@@ -1,0 +1,44 @@
+# Handvoll: Arbeitsregeln für Agents
+
+Diese Datei ist kurz gehalten. Sie enthält nur, was sich nicht aus dem Code ergibt.
+
+## Zuerst lesen
+
+1. `docs/LEITBLATT.md`: was das Spiel ist und was nicht hineinkommt.
+2. `docs/STAND.md`: aktuelle Stufe, laufende Einheit, nächster Schritt.
+3. `docs/STUFEN.md`: was die aktuelle Stufe beweisen muss.
+
+Alles andere nur bei Bedarf. Frühere Spielprojekte des Auftraggebers sind keine Vorgabe. Was aus ihnen weiter gilt, steht in `docs/ERKENNTNISSE.md`.
+
+## Harte Regeln
+
+1. **Der Code gilt.** Widerspricht ein Dokument dem Code, gilt der Code. Melde den Widerspruch und korrigiere das Dokument in derselben Einheit.
+2. **Eine Einheit je Sitzung.** Eine Einheit ist klein genug, um sie in einer Sitzung zu bauen und zu prüfen. Am Ende steht ein Commit und ein aktualisiertes `docs/STAND.md`.
+3. **Nichts für spätere Stufen.** Gebaut wird nur, was die aktuelle Stufe laut `docs/STUFEN.md` beweisen muss.
+4. **Wer baut, nimmt nicht ab.** "Bestanden" setzt nur ein Prüfer in frischem Kontext ohne Schreibrecht am Code, nach `docs/PRUEFLISTE.md`.
+5. **Kein Rückgabewert zählt als Beweis.** Godot beendet sich auch nach Fehlern mit Erfolg. Ein Lauf gilt nur als bestanden, wenn das Protokoll keine Fehlermarken enthält (`SCRIPT ERROR`, `Parse Error`, `ERROR:`), die erwartete Erfolgsmarke enthält und die Zahl der ausgeführten Prüfungen der erwarteten Zahl entspricht.
+6. **Regeln getrennt von Darstellung.** Spielregeln liegen in `game/core/` ohne Abhängigkeit von Szenen oder Knoten, mit festem Zufallsstartwert. Bots und Tests spielen über diese Schicht, nie über den Bildschirm.
+7. **Inhalte sind Daten.** Menschen, Eigenheiten, Orte, Gefahren, Ereignisse, Ausbildungen und Gebäude stehen als Datenzeilen in `game/content/`, nicht als eigener Code je Inhalt.
+8. **Neue Ideen parken.** Jede Idee, die nicht zur laufenden Einheit gehört, kommt nach `docs/PARKLISTE.md`. Das gilt auch für Ideen des Auftraggebers. Angeschaut wird die Liste nur an einem Stufentor.
+9. **Rückmeldung ist ein Symptom.** Sagt der Auftraggeber "X ist schlecht", such die Ursache und alle verwandten Stellen und behebe die ganze Klasse. Schreib dazu in `docs/STAND.md`: Beobachtung, vermutete Ursache, woran die Behebung erkannt wird.
+10. **Darstellungsboden.** Der Auftraggeber bekommt nie einen Stand mit Debug-Text, grauen Kästen, Standardschrift der Engine oder Platzhaltern, die nicht zum Stil passen. Lieber weniger zeigen.
+11. **Nach zwei gescheiterten Korrekturen** an derselben Sache: Kontext leeren und neu ansetzen, oder an den Auftraggeber melden. Nicht weiterflicken.
+12. **Kein "macht Spaß" in Berichten.** Ob etwas Spaß macht, entscheidet nur der spielende Mensch. Agents urteilen höchstens "strukturell tragfähig, noch unbewiesen".
+
+## Fertig heißt
+
+- Syntaxprüfung, Tests und Protokollprüfung nach Regel 5 sind grün.
+- Der Stand wurde wirklich gestartet. Für alles Sichtbare liegen Bildschirmfotos vor und wurden angesehen.
+- `docs/STAND.md` ist aktuell, veraltete Dokumente sind gelöscht oder korrigiert.
+- Der Bericht nennt Belege (Protokollzeile, Bildpfad) und endet mit dem nächsten Schritt.
+
+## Technik
+
+- Engine: Godot 4.x, reines 2D. GDScript in Godot-4-Schreibweise (keine Godot-3-Namen wie `set_shader_param`, `yield`, `export var`).
+- Der Auftraggeber spielt auf Linux.
+- Befehle zum Starten, Testen und Exportieren werden mit dem ersten Projektstand in Stufe 2 hier eingetragen. Bis dahin gibt es keinen Spielcode.
+- Dateien klein halten: eine Aufgabe je Skript, möglichst unter 300 Zeilen.
+
+## Modellwahl
+
+Je Aufgabe abwägen: höchste nötige Qualität bei niedrigsten Kosten. Recherche, Datenpflege und Bot-Läufe brauchen kein starkes Modell. Entwurf, Architektur und Stufenabnahmen schon.
