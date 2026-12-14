@@ -8,7 +8,7 @@ Ein Lauf erzeugt wechselnde Probleme und den Wunsch nach einem weiteren. Die Spi
 
 ## Aufbau
 
-- Vier Jahreszeiten zu je sechs Tagen, 24 Tage, Zielwert 35 bis 45 Minuten.
+- Vier Jahreszeiten zu je sechs Tagen, 24 Tage. Zielwert 45 bis 60 Minuten je Lauf (Vorgabe des Auftraggebers vom 15.12.2026 für das fertige Spiel).
 - Gegessen wird jeden dritten Tag. Niederlage bei weniger als sechs Spielbaren. Wer Tag 24 übersteht, gewinnt.
 - Die Tage wachsen mit der Siedlung:
 

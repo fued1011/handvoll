@@ -72,17 +72,20 @@ static func fire_smart(s: Dictionary) -> int:
 	return best
 
 static func day_random(s: Dictionary, counts: Dictionary) -> void:
-	while true:
-		var moves := legal(s)
-		if moves.is_empty():
-			break
-		do_move(s, moves[R.rnd(s, moves.size())], R.rnd(s, 2) == 1, false, counts)
+	for ph in range(R.phases()):
+		if ph > 0:
+			R.next_phase(s)
+		while true:
+			var moves := legal(s)
+			if moves.is_empty():
+				break
+			do_move(s, moves[R.rnd(s, moves.size())], R.rnd(s, 2) == 1, false, counts)
 	var fire := -1
 	if not s.hand.is_empty() and R.rnd(s, 2) == 1:
 		fire = s.hand[R.rnd(s, s.hand.size())]
 	R.evening(s, fire, pick_random)
 
-static func day_greedy(s: Dictionary, counts: Dictionary) -> void:
+static func greedy_phase(s: Dictionary, counts: Dictionary) -> void:
 	while true:
 		var moves := legal(s)
 		if moves.is_empty():
@@ -92,6 +95,12 @@ static func day_greedy(s: Dictionary, counts: Dictionary) -> void:
 			if _greedy_key(s, m) > _greedy_key(s, best):
 				best = m
 		do_move(s, best, true, true, counts)
+
+static func day_greedy(s: Dictionary, counts: Dictionary) -> void:
+	for ph in range(R.phases()):
+		if ph > 0:
+			R.next_phase(s)
+		greedy_phase(s, counts)
 	R.evening(s, fire_smart(s), pick_smart)
 
 static func _greedy_key(s: Dictionary, m: Array) -> int:
@@ -123,22 +132,26 @@ static func leaf_value(s: Dictionary) -> float:
 		v += 3.0
 	return v
 
-## Probiert alle Reihenfolgen und Ziele des Tages. info sammelt Messwerte.
+## Probiert alle Reihenfolgen und Ziele eines Tagesabschnitts. info sammelt Messwerte:
+## "klar" zählt Abschnitte, in denen der gierige Zug so gut ist wie der beste.
 static func day_search(s: Dictionary, counts: Dictionary, info: Dictionary) -> void:
-	var best := {"v": -INF, "seq": [], "vals": {}, "memo": {}}
-	_dfs(s, [], best)
-	var vals: Array = best.vals.keys()
-	vals.sort()
-	if vals.size() >= 2:
-		info.days = int(info.get("days", 0)) + 1
-		if vals[-1] - vals[-2] <= 100:
-			info.close = int(info.get("close", 0)) + 1
-	if s.day == 1 and not best.seq.is_empty():
-		var m: Array = best.seq[0]
-		var key: String = s.people[m[0][0]].k + ">" + s.lagen[m[0][1]].k
-		info.open[key] = int(info.open.get(key, 0)) + 1
-	for step in best.seq:
-		do_move(s, step[0], step[1], true, counts)
+	for ph in range(R.phases()):
+		if ph > 0:
+			R.next_phase(s)
+		var best := {"v": -INF, "seq": [], "vals": {}, "memo": {}}
+		_dfs(s, [], best)
+		var g: Dictionary = s.duplicate(true)
+		greedy_phase(g, {})
+		info.punkte = int(info.get("punkte", 0)) + 1
+		if leaf_value(g) >= best.v - 0.5:
+			info.klar = int(info.get("klar", 0)) + 1
+		info.zuege = int(info.get("zuege", 0)) + best.seq.size()
+		if s.day == 1 and ph == 0 and not best.seq.is_empty():
+			var m: Array = best.seq[0]
+			var key: String = s.people[m[0][0]].k + ">" + s.lagen[m[0][1]].k
+			info.open[key] = int(info.open.get(key, 0)) + 1
+		for step in best.seq:
+			do_move(s, step[0], step[1], true, counts)
 	R.evening(s, fire_smart(s), pick_smart)
 
 static func _sig(s: Dictionary) -> String:

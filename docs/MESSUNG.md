@@ -37,3 +37,19 @@ Fast alle Niederlagen des gierigen Bots fallen auf Tag 6. Das ist der Räuberhau
 ## Fehler, den die Tests gefunden haben
 
 Der Essenstag wurde anfangs nie ausgelöst (Vergleich einer ganzen Zahl mit Kommazahlen aus der Datendatei). Die ersten Probeläufe davor sind deshalb verworfen; alle Zahlen oben stammen aus Läufen nach der Korrektur.
+
+## Nachtrag 15.12.2026: Wie offensichtlich ist ein Tag, und zwei Versuchsregeln
+
+Anlass: Der Auftraggeber fand nach zwei Läufen, es sei "relativ schnell klar, wo ich die hinmache", und es komme nur auf die Starthand an. Neue Kennzahl statt "nahe Zweitwahl": Anteil der Tagesabschnitte, in denen der gierige Zug so gut ist wie der beste. Rechnender Bot, je 80 Läufe, gieriger Bot je 40. Die Regeln für Oswin waren bei diesen Läufen noch die alten.
+
+| Regeln | Rechnend geschafft | Wertung | Gierig geschafft | Gierig so gut wie bester | Züge je Tag |
+|---|---|---|---|---|---|
+| Gebaut: Hand 5, 3 Handlungen | 99 % | 33,5 | 16 % (200 Läufe) | 9 % | 3,9 |
+| Zwei Abschnitte: je Hand 4 und 2 Handlungen | 98 % | 45,6 | 98 % | 31 % | 5,4 |
+| Nachzug: Hand 4, nach jedem Zug eine Karte nachziehen | 100 % | 44,2 | 65 % | 8 % | 5,2 |
+
+Lesart:
+- Nach der Kennzahl ist der gebaute Tag nicht offensichtlich: Stumpfes Spielen trifft nur an jedem zehnten Tag das Beste. Das widerspricht dem Eindruck des Auftraggebers nicht, es misst etwas anderes. Ein Mensch spielt klüger als der gierige Bot und kann die gute Lösung trotzdem schnell sehen. Die Kennzahl zeigt nur, dass Nachdenken sich lohnt, nicht, wie lange es dauert.
+- Zwei Abschnitte mit kleinen Händen machen den einzelnen Abschnitt offensichtlicher (31 %) und das Spiel so leicht, dass auch der gierige Bot fast immer gewinnt. In dieser Form verworfen.
+- Nachzug hält die Kennzahl (8 %), bringt mehr Züge je Tag und lässt den gierigen Bot noch scheitern. Er ist mit diesen Zahlen leichter als der gebaute Stand und müsste nachgestellt werden. Der rechnende Bot kennt dabei die Reihenfolge des Stapels, seine Zahlen sind also eine Obergrenze.
+- Keine dieser Zahlen beantwortet, ob sich ein Tag für einen Menschen besser anfühlt. Das kann nur eine Vergleichsprobe.

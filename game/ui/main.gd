@@ -159,6 +159,23 @@ func _fotos() -> void:
 	table.shot = _shot
 	await get_tree().create_timer(0.5).timeout
 	var Flow = load("res://ui/flow.gd")
+	# Klicktest: Auswahl mit echtem Mausklick, ohne automatische Wahl
+	table.auto = false
+	table.s.offer = table.s.pool.slice(0, 3)
+	table.s.pending = "neu"
+	Flow.resolve_pending(table)
+	await get_tree().create_timer(0.5).timeout
+	for pos in [Vector2(960, 480), Vector2(700, 480)]:
+		for down in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = down; ev.position = pos; ev.global_position = pos
+			Input.parse_input_event(ev)
+			await get_tree().process_frame
+		await get_tree().create_timer(0.3).timeout
+		if table.s.pending == "":
+			break
+	print("KLICKTEST neuankoemmling pending='%s' leute=%d" % [table.s.pending, table.s.people.size()])
+	table.auto = true
 	table.s.offer = table.s.pool.slice(0, 3)
 	table.s.pending = "neu"
 	await Flow.resolve_pending(table)

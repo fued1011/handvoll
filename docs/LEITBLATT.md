@@ -14,7 +14,7 @@ Handvoll ist ein Karten-Roguelite über eine kleine Siedlung. Jede Karte ist ein
 - Im Lauf: das Gefühl, dass aus einem Haufen Leute eine eingespielte Truppe geworden ist, die man selbst geformt hat.
 - Nach dem Scheitern: "Noch ein Lauf", weil man weiß, wen man nicht hätte durchfüttern oder nicht hätte opfern sollen.
 
-Die erste Probe (Stufe 2) spielt nur den Frühling: sechs Tage, etwa zehn Minuten. Der ganze Lauf (Stufe 3) ist ein Jahr mit vier Jahreszeiten zu je sechs Tagen, Zielwert 30 bis 40 Minuten. Die endgültige Länge wird am Tor nach Stufe 3 entschieden.
+Die erste Probe (Stufe 2) spielt nur den Frühling: sechs Tage, etwa zehn Minuten. Der ganze Lauf (Stufe 3) ist ein Jahr mit vier Jahreszeiten zu je sechs Tagen, Zielwert 45 bis 60 Minuten (Vorgabe des Auftraggebers vom 15.12.2026). Die endgültige Länge wird am Tor nach Stufe 3 entschieden.
 
 ## Säulen
 

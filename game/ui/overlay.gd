@@ -37,20 +37,24 @@ func _build(title: String, sub: String, accent: Color) -> void:
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("h_separation", 24)
 	row.add_theme_constant_override("v_separation", 4)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
 	lines_box = VBoxContainer.new()
 	lines_box.position = Vector2(460, 290); lines_box.size = Vector2(1000, 340)
 	lines_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lines_box.add_theme_constant_override("separation", 10)
 	add_child(lines_box)
 	buttons = HBoxContainer.new()
 	buttons.position = Vector2(0, 880); buttons.size = Vector2(1920, 90)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 30)
+	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(buttons)
 
 func add_card(card: Control, index: int, caption: String = "", caption_color: Color = T.PAPER) -> void:
 	var slot := Control.new()
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shown: Vector2 = card.size * card.scale
 	card.pivot_offset = Vector2.ZERO
 	slot.custom_minimum_size = shown + Vector2(0, 50)

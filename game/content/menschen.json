@@ -1,14 +1,14 @@
 {
- "oswin":  {"name": "Oswin",  "rolle": "Bauer",       "st": 3, "start": true,  "text": "Erledigt er eine Arbeit: zieh einen Menschen nach."},
- "hedda":  {"name": "Hedda",  "rolle": "Schmiedin",   "st": 2, "start": true,  "text": "Der Nächste, den du heute spielst, senkt doppelt."},
- "rik":    {"name": "Rik",    "rolle": "Dieb",        "st": 1, "start": true,  "text": "Auf eine Gefahr: senkt sie um 4. Kostet 1 Essen."},
- "yrsa":   {"name": "Yrsa",   "rolle": "Berserkerin", "st": 2, "start": true,  "text": "Gegen Gefahr: nimmt eine Wunde. Verwundet Stärke 5, trägt aber die erste Wunde des Abends."},
- "tam":    {"name": "Tam",    "rolle": "Bruder",      "st": 2, "start": true,  "text": "Kostet keine Handlung, wenn Jorn heute schon gespielt wurde."},
- "jorn":   {"name": "Jorn",   "rolle": "Bruder",      "st": 2, "start": true,  "text": "Kostet keine Handlung, wenn Tam heute schon gespielt wurde."},
- "mila":   {"name": "Mila",   "rolle": "Kind",        "st": 1, "start": true,  "text": "Wiederholt die Handlung des Menschen direkt vor ihr."},
- "gret":   {"name": "Gret",   "rolle": "Heilerin",    "st": 1, "start": true,  "text": "Heilt einen Menschen auf der Hand. Er ist sofort spielbar."},
- "bolko":  {"name": "Bolko",  "rolle": "Säufer",      "st": 5, "start": false, "text": "Nach ihm spielst du heute niemanden mehr."},
- "ilse":   {"name": "Ilse",   "rolle": "Jägerin",     "st": 2, "start": false, "text": "Erledigt sie eine Gefahr: plus 3 Essen."},
- "wenzel": {"name": "Wenzel", "rolle": "Späher",      "st": 1, "start": false, "text": "Zieh zwei Leute nach."},
- "kuno":   {"name": "Kuno",   "rolle": "Wächter",     "st": 2, "start": false, "text": "Auf einer Gefahr: kostet keine Handlung, senkt nicht, fängt abends eine Wunde ab."}
+ "oswin": {"name": "Oswin", "rolle": "Bauer", "st": 3, "start": true, "text": "Auf einer Arbeit gespielt: zieh einen Menschen nach."},
+ "hedda": {"name": "Hedda", "rolle": "Schmiedin", "st": 2, "start": true, "text": "Der Nächste, den du heute spielst, senkt doppelt."},
+ "rik": {"name": "Rik", "rolle": "Dieb", "st": 1, "start": true, "text": "Auf eine Gefahr: senkt sie um 4. Kostet 1 Essen."},
+ "yrsa": {"name": "Yrsa", "rolle": "Berserkerin", "st": 2, "start": true, "text": "Gegen Gefahr: nimmt eine Wunde. Verwundet Stärke 5, trägt aber die erste Wunde des Abends."},
+ "tam": {"name": "Tam", "rolle": "Bruder", "st": 2, "start": true, "text": "Kostet keine Handlung, wenn Jorn heute schon gespielt wurde."},
+ "jorn": {"name": "Jorn", "rolle": "Bruder", "st": 2, "start": true, "text": "Kostet keine Handlung, wenn Tam heute schon gespielt wurde."},
+ "mila": {"name": "Mila", "rolle": "Kind", "st": 1, "start": true, "text": "Wiederholt die Handlung des Menschen direkt vor ihr."},
+ "gret": {"name": "Gret", "rolle": "Heilerin", "st": 1, "start": true, "text": "Heilt einen Menschen auf der Hand. Er ist sofort spielbar."},
+ "bolko": {"name": "Bolko", "rolle": "Säufer", "st": 5, "start": false, "text": "Nach ihm spielst du heute niemanden mehr."},
+ "ilse": {"name": "Ilse", "rolle": "Jägerin", "st": 2, "start": false, "text": "Erledigt sie eine Gefahr: plus 3 Essen."},
+ "wenzel": {"name": "Wenzel", "rolle": "Späher", "st": 1, "start": false, "text": "Zieh zwei Leute nach."},
+ "kuno": {"name": "Kuno", "rolle": "Wächter", "st": 2, "start": false, "text": "Auf einer Gefahr: kostet keine Handlung, senkt nicht, fängt abends eine Wunde ab."}
 }

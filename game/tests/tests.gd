@@ -60,6 +60,11 @@ func _init() -> void:
 	check("Arbeit zahlt je Punkt", s.food == 7)
 	R.play(s, pid(s, "oswin"), 0)
 	check("Oswin erledigt Acker und zieht nach", s.lagen.size() == 1 and s.hand.size() == 3)
+	var s2 := setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker", "woelfe"])
+	R.play(s2, pid(s2, "oswin"), 0)
+	check("Oswin zieht auch nach, wenn die Arbeit offen bleibt", s2.lagen.size() == 2 and s2.hand.size() == 5)
+	R.play(s2, pid(s2, "tam"), 1)
+	check("auf einer Gefahr zieht niemand nach", s2.hand.size() == 4)
 	check("Überschuss verfällt", s.food == 9)
 
 	s = setup(["hedda", "mila", "oswin", "tam", "gret"], ["schmiede", "acker"])

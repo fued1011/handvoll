@@ -16,6 +16,11 @@ func _init() -> void:
 	var offset := 0
 	if args.size() > 2:
 		offset = int(args[2])
+	if args.size() > 3:
+		for pair in args[3].split(","):
+			var kv := pair.split("=")
+			R.K[kv[0]] = float(kv[1])
+		print("REGELN ", args[3])
 	var done := 0
 	for bot in ["zufall", "gierig", "rechnend"]:
 		if only != "" and only != bot:
@@ -52,7 +57,7 @@ func _init() -> void:
 		for nk in by_new:
 			print("  neuankoemmling %s: laeufe=%d wertung=%.1f geschafft=%.0f%%" % [nk, by_new[nk][0], by_new[nk][1] / by_new[nk][0], 100.0 * by_new[nk][2] / by_new[nk][0]])
 		if bot == "rechnend":
-			print("  tage_mit_naher_zweitwahl %d von %d" % [int(info.get("close", 0)), int(info.get("days", 0))])
+			print("  gieriger_zug_so_gut_wie_bester %d von %d Abschnitten (%.0f%%), zuege_je_tag %.1f" % [int(info.get("klar", 0)), int(info.get("punkte", 0)), 100.0 * int(info.get("klar", 0)) / max(int(info.get("punkte", 0)), 1), float(info.get("zuege", 0)) / max(float(info.get("punkte", 0)) / R.phases(), 1.0)])
 			print("  eroeffnung_tag1 ", info.open)
 	print("SIM OK laeufe=%d" % done)
 	quit()

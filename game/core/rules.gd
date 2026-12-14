@@ -29,7 +29,7 @@ static func new_game(seed_value: int) -> Dictionary:
 		"lagen": [], "plan": [], "pool": [], "master": -1, "smith_used": false,
 		"double_next": false, "locked": false, "last": "", "yrsa_risk": false,
 		"pending": "", "offer": [], "lost": false, "won": false, "deaths": 0,
-		"boss_done": false, "lost_day": 0, "picked": "", "log": [], "ask": {}}
+		"boss_done": false, "lost_day": 0, "picked": "", "log": [], "ask": {}, "abschnitt": 1}
 	for k in M:
 		if M[k].start:
 			s.people.append({"k": k, "w": 0, "alive": true})
@@ -64,12 +64,27 @@ static func start_day(s: Dictionary) -> void:
 	s.actions = int(K.handlungen)
 	s.smith_used = false; s.double_next = false; s.locked = false
 	s.last = ""; s.yrsa_risk = false; s.fire = -1
+	s.abschnitt = 1
 	draw(s, int(K.hand) - s.hand.size())
 	var p: Dictionary = s.plan[s.day - 1]
 	_add_lage(s, p.gefahr)
 	_add_lage(s, p.arbeit)
 	if not _add_lage(s, p.dritte) and p.dritte == "schmiede" and s.day < int(K.tage):
 		s.plan[s.day].dritte = "schmiede"
+
+## Versuchsregel: Ein Tag kann mehrere Abschnitte haben. Die Hand wird abgelegt und
+## neu gezogen, die Lagen bleiben liegen. Mit K.abschnitte = 1 gibt es das nicht.
+static func phases() -> int:
+	return int(K.get("abschnitte", 1))
+
+static func next_phase(s: Dictionary) -> void:
+	s.abschnitt += 1
+	for id in s.hand:
+		s.discard.append(id)
+	s.hand = []
+	s.actions = int(K.handlungen)
+	s.locked = false
+	draw(s, int(K.hand))
 
 static func draw(s: Dictionary, n: int) -> void:
 	for i in range(n):
@@ -168,6 +183,10 @@ static func play(s: Dictionary, id: int, li: int, smith: bool = false, heal: int
 	s.hand.erase(id)
 	s.played.append(id)
 	s.last = p.k
+	if int(K.get("nachzug", 0)) > 0:
+		draw(s, int(K.nachzug))
+	if h == "oswin" and lage.art == "arbeit":
+		draw(s, 1)
 	if h == "wenzel":
 		draw(s, 2)
 	if h == "gret" and heal >= 0 and heal in s.hand and s.people[heal].w > 0:
@@ -181,8 +200,6 @@ static func _finish(s: Dictionary, li: int, h: String) -> void:
 	var lage: Dictionary = s.lagen[li]
 	s.lagen.remove_at(li)
 	s.food += int(L[lage.k].essen)
-	if lage.art == "arbeit" and h == "oswin":
-		draw(s, 1)
 	if lage.art == "gefahr" and h == "ilse":
 		s.food += 3
 	match lage.k:

@@ -29,7 +29,7 @@ Auf dem Tisch liegen höchstens fünf Lagen. Ist kein Platz, entfällt zuerst di
 
 | Name | Stärke | Handlung |
 |---|---|---|
-| Oswin, Bauer | 3 | Erledigt er eine Arbeit: zieh einen Menschen nach. |
+| Oswin, Bauer | 3 | Auf einer Arbeit gespielt: zieh einen Menschen nach. (Bis 15.12.2026: nur wenn er sie erledigt. In der Spielprobe nicht als Wirkung erkannt.) |
 | Hedda, Schmiedin | 2 | Der Nächste, den du heute spielst, senkt doppelt. |
 | Rik, Dieb | 1 | Auf eine Gefahr: senkt sie um 4 statt um 1. Kostet 1 Essen. |
 | Yrsa, Berserkerin | 2 | Auf eine Gefahr gespielt, nimmt sie eine Wunde. Verwundet bleibt sie spielbar mit Stärke 5, aber die erste Wunde des Abends trifft dann sie. |
