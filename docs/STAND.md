@@ -2,10 +2,9 @@
 
 Diese Datei wird überschrieben, nicht verlängert.
 
-- **Stufe:** 1 (Entwurf auf dem Papier)
-- **Erledigt:** Stufe 0 mit Abweichung abgeschlossen: Bildstil an drei Porträts und fünf Lagenbildern bestätigt, erste Aussehensprobe durchgefallen ("langweilig"), Kern daraufhin geändert (Menschen mit Handlung, Lagen als Gegner). Leitblatt angepasst, `ENTWURF.md` für den Frühling geschrieben. Acht gelieferte Bilder liegen in `game/art/`.
+- **Stufe:** 2 (Kernprototyp), noch nicht begonnen
+- **Erledigt:** Stufe 1. Prüfung 1 durchgefallen, Prüfung 2 "bestanden mit Mängeln, strukturell tragfähig, noch unbewiesen". Die blockierenden Punkte (Lohn der Arbeit, Nachziehen, Wundenlücken, Mila, Tischgrenze) und die Niederlage (weniger als fünf spielbare Leute) sind in `ENTWURF.md` eingearbeitet. Offene Zahlenfragen stehen dort unter "Bekannte Schwächen".
 - **Rückmeldung als Symptom:** Beobachtung: "Personen irgendwo hinziehen und Tag beenden ist extrem langweilig." Vermutete Ursache: Menschen waren nur Zahlen ohne eigene Wirkung, der Tisch bestand aus Textkästen. Behoben, wenn der Auftraggeber im spielbaren Frühling freiwillig einen zweiten Durchgang startet.
-- **Prüfung 1:** durchgefallen. Hauptmängel: Bauer deckelte jede Arbeit allein, keine echte Niederlage, Wunden kostenlos abladbar, unklare Regeln, reine Zahlenboni. `ENTWURF.md` ist dagegen neu geschrieben (zweite Fassung).
-- **Offen in dieser Stufe:** zweite Prüfung in frischem Kontext. Fällt auch sie durch, gilt Regel 11: neu ansetzen oder an den Auftraggeber melden.
-- **Nächster Schritt:** Prüfbericht 2 auswerten, dann Bildliste an den Auftraggeber und Stufe 2 beginnen.
+- **Bilder:** Vorhanden sind 3 Porträts (Oswin, Hedda, Rik) und 5 Lagenbilder. Es fehlen 9 Porträts (Yrsa, Tam, Jorn, Mila, Gret, Bolko, Ilse, Wenzel, Kuno) und 5 Lagen (Fischgrund, Verlassener Hof, Wölfe, Brand, Räuberhauptmann). Der Auftraggeber lässt sie malen.
+- **Nächster Schritt:** Regelschicht in `game/core/` mit Tests und den drei Bots bauen, Zahlen mit 200 Läufen je Bot nachstellen. Danach der Tisch mit den gemalten Karten.
 - **Bekannte Widersprüche zwischen Dokumenten und Code:** keine, es gibt noch keinen Code.
