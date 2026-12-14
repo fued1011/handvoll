@@ -1,127 +1,136 @@
 # Entwurf: das ganze Jahr
 
-Stand: 14.12.2026, Stufe 3, erste Fassung, ungeprüft. Baut auf `ENTWURF.md` auf: Alles, was dort für den Frühling gilt, gilt weiter, wenn hier nichts anderes steht. Alle Zahlen sind Startwerte ohne Beleg.
+Stand: 15.12.2026, Stufe 3, zweite Fassung. Die erste ist in der unabhängigen Prüfung durchgefallen: Gegner ab Sommer waren an einem Tag nicht zu schaffen und prüften nur die Kopfzahl, der Herbst war eine Wand, zehn von zwanzig Meisterwirkungen waren passive Boni mit einer offensichtlich besten, mehrere Ausbildungen und Leute waren reine Zahlen, die Läufe glichen sich, und der Umfang lag über dem Budget. Diese Fassung baut auf `ENTWURF.md` auf: Was dort für den Frühling gilt, gilt weiter, wenn hier nichts anderes steht. Alle Zahlen sind Startwerte ohne Beleg.
 
 ## Was das Jahr beweisen muss
 
-Ein Lauf erzeugt wechselnde Probleme und den Wunsch nach einem weiteren. Die Spielprobe des Frühlings hat den einzelnen Tag bestätigt und eine Schwäche benannt: "Mit acht Leuten kommen immer die gleichen, und ich wusste, dass nichts Neues mehr kommt." Neugierig blieb der Auftraggeber auf die Schmiede und auf neue Leute. Der Entwurf des Jahres hat deshalb ein Ziel vor allen anderen: **In jedem Abschnitt von drei Tagen kommt etwas Neues, und der Spieler formt daraus einen eigenen Stapel.**
+Ein Lauf erzeugt wechselnde Probleme und den Wunsch nach einem weiteren. Die Spielprobe des Frühlings hat den einzelnen Tag bestätigt und zwei Dinge benannt: "Mit acht Leuten kommen immer die gleichen, und ich wusste, dass nichts Neues mehr kommt" und "drei Handlungen fand ich evtl. etwas wenig, später könnten es mehr werden". Ziel des Entwurfs: **Alle paar Tage kommt etwas Neues, die Tage werden größer, und der Spieler formt daraus einen eigenen Stapel.**
 
 ## Aufbau
 
 - Vier Jahreszeiten zu je sechs Tagen, 24 Tage, Zielwert 35 bis 45 Minuten.
-- Jede Jahreszeit hat eigene Lagen, eine eigene Regel und an ihrem sechsten Tag einen Gegner, der zwei Tage vorher sichtbar ist.
-- Gegessen wird weiter jeden dritten Tag. Niederlage weiter bei weniger als sechs Spielbaren. Wer Tag 24 übersteht, gewinnt.
+- Gegessen wird jeden dritten Tag. Niederlage bei weniger als sechs Spielbaren. Wer Tag 24 übersteht, gewinnt.
+- Die Tage wachsen mit der Siedlung:
 
-| Jahreszeit | Regel | Druck | Gegner an Tag 6 |
+| Jahreszeit | Hand | Handlungen | Regel der Jahreszeit |
 |---|---|---|---|
-| Frühling | keine | lernen, erste Kombinationen | Räuberhauptmann 12, 3 Wunden |
-| Sommer | Lange Tage: vier Handlungen statt drei | Gefahren 8 bis 10, der Stapel wächst schneller als das Essen | Raubritter 18, 4 Wunden |
-| Herbst | Ernte: Arbeit zahlt doppelt. Jeden Tag kommen zwei Gefahren | Vorrat für den Winter anlegen oder Gefahren abwehren | Belagerung 24, 4 Wunden und minus 4 Essen |
-| Winter | Keine Arbeit außer Jagd. Das Feuer heilt nur, wenn kein Frost liegt | vom Vorrat leben, Leute wegschicken oder durchfüttern | Winterheer 36, 5 Wunden |
+| Frühling | 5 | 3 | keine |
+| Sommer | 6 | 4 | keine weitere |
+| Herbst | 6 | 4 | Unruhe: Jede Gefahr, die über Nacht liegen bleibt, wird um 2 stärker |
+| Winter | 7 | 5 | Kein Feld: Die einzige Arbeit ist die Jagd. Liegt Frost, heilt das Feuer nicht |
+
+Es bleiben in jeder Jahreszeit zwei Leute auf der Hand ungespielt. Die Frage "wen lasse ich liegen" bleibt also erhalten.
+
+## Der Gegner der Jahreszeit
+
+Jede Jahreszeit hat einen Gegner. Er ist ab Tag 2 in "Kommt" sichtbar, **liegt ab Tag 4 auf dem Tisch und kann drei Tage lang gesenkt werden**, schlägt aber nur am Abend von Tag 6 zu. Danach zieht er ab, erledigt oder nicht. Er wächst im Herbst nicht über Nacht.
+
+| Gegner | Stärke | Am Abend von Tag 6 | Erledigt |
+|---|---|---|---|
+| Räuberhauptmann | 16 | 3 Wunden | Ausbildung, eins aus drei |
+| Raubritter | 24 | 4 Wunden | Ausbildung, eins aus drei |
+| Belagerung | 30 | 4 Wunden und minus 4 Essen | Ausbildung, eins aus drei |
+| Winterheer | 40 | 5 Wunden | Das Jahr ist gewonnen, Wertung plus 10 |
+
+Damit ist der Gegner eine Aufgabe über drei Tage: Wie viel der Tageskraft geht in ihn, wie viel in Essen und die Gefahr des Tages. Ein kleiner Stapel kann ihn erledigen und braucht dann keine Leute, die Wunden auffangen. Ein großer Stapel kann die Wunden schlucken. Der Frühling ändert sich gegenüber dem gebauten Stand: Hauptmann 16 statt 12, dafür ab Tag 4 angreifbar.
 
 ## Was Neues bringt
 
-1. **Zuzug.** Am ersten Morgen von Sommer, Herbst und Winter schließt sich ein Mensch an: eins aus drei, ohne Gegenleistung. Dazu weiter die Gelegenheiten Fremder und Deserteure.
-2. **Werkstätten.** Statt fester Gebäude gibt es bis zu drei Werkstätten im Jahr (Bau 8, 10, 12). Wer als Meister einzieht, verlässt den Stapel, isst weiter mit, und **seine eigene Handlung wird zur Wirkung der Werkstatt**: einmal am Tag einsetzbar, ohne Karte und ohne Handlung. Die Schmiede aus dem Frühling ist damit der Fall "Hedda zieht ein". Jeder Mensch ergibt eine andere Werkstatt.
-3. **Ausbildung.** Wanderhändler, Verlassener Hof und besiegte Gegner der Jahreszeit geben eins aus drei. Eine Ausbildung hängt eine zweite Zeile an einen Menschen der Wahl.
-4. **Wegschicken.** Am Essenstag darf der Spieler vor dem Essen einen Menschen fortschicken. Er ist weg und isst nicht mehr.
+1. **Zuzug.** Am ersten Morgen von Sommer, Herbst und Winter schließt sich ein Mensch an: eins aus drei. Dazu die Gelegenheit "Fremder", die in jeder Jahreszeit vorkommt. Abgelehnte Angebote werden zurückgemischt.
+2. **Werkstatt.** Bis zu drei im Jahr (Bau 8, 10, 12; die Lage "Schmiede bauen" heißt ab jetzt "Werkstatt bauen"). Wer als Meister einzieht, verlässt den Stapel, isst weiter mit und kann nicht verwundet werden. Eine einzige Regel für alle: **Einmal am Tag bekommt ein Mensch, den du spielst, zusätzlich die Handlung des Meisters.** Mit Hedda als Meisterin ist das die Schmiede aus dem Frühling. Mit Rik senkt einmal am Tag jemand eine Gefahr um 4 für 1 Essen. Es gibt keine eigenen Meistertexte.
+3. **Ausbildung.** Vom Wanderhändler und von besiegten Gegnern: eins aus drei, als zweite Zeile an einen Menschen der Wahl.
+4. **Zufälliger Start.** Der erste Lauf beginnt mit den acht bekannten Leuten. Danach sind Oswin, Hedda, Rik und Gret gesetzt, vier weitere werden aus dem Rest gezogen. Die Brüder kommen nur gemeinsam.
 
-Damit hat der Spieler vier Hebel am Stapel: aufnehmen, als Meister herausnehmen, ausbilden, fortschicken.
+Wegschicken entfällt. Der Stapel wird nur über Meister kleiner.
 
-## Zwanzig Leute
+## Achtzehn Leute
 
-Die zwölf aus `ENTWURF.md`, dazu acht neue. Start weiter mit denselben acht.
+Die zwölf aus `ENTWURF.md`, dazu sechs neue.
 
-| Name | Stärke | Handlung | Als Meister (einmal am Tag, wenn nichts anderes steht) |
-|---|---|---|---|
-| Oswin, Bauer | 3 | Erledigt er eine Arbeit: zieh nach | Wird eine Arbeit erledigt: zieh nach |
-| Hedda, Schmiedin | 2 | Der Nächste senkt doppelt | Ein Mensch senkt doppelt |
-| Rik, Dieb | 1 | Gefahr minus 4, kostet 1 Essen | Eine Gefahr minus 4, kostet 1 Essen |
-| Yrsa, Berserkerin | 2 | Blutet an Gefahr, verwundet Stärke 5 mit Abendrisiko | Ein Mensch plus 3 gegen eine Gefahr, nimmt dabei eine Wunde |
-| Tam, Bruder | 2 | Gratis nach Jorn | Dauerhaft: Jorn kostet nie eine Handlung |
-| Jorn, Bruder | 2 | Gratis nach Tam | Dauerhaft: Tam kostet nie eine Handlung |
-| Mila, Kind | 1 | Wiederholt die Handlung des Vorgängers | Ein Mensch wiederholt die Handlung seines Vorgängers |
-| Gret, Heilerin | 1 | Heilt einen auf der Hand | Jeden Morgen heilt ein Mensch auf der Hand |
-| Bolko, Säufer | 5 | Nach ihm niemand mehr | Eine Lage minus 5, danach endet der Tag |
-| Ilse, Jägerin | 2 | Erledigt sie eine Gefahr: plus 3 Essen | Dauerhaft: jede erledigte Gefahr plus 1 Essen |
-| Wenzel, Späher | 1 | Zieh zwei nach | Dauerhaft: sechs Leute auf der Hand |
-| Kuno, Wächter | 2 | Gratis auf Gefahr, fängt eine Wunde ab | Dauerhaft: jeden Abend eine Wunde weniger |
-| Ansgar, Zimmermann | 2 | Was er senkt und liegen bleibt, fällt morgen früh noch einmal um 2 | Dauerhaft: liegengebliebene Lagen fallen jeden Morgen um 1 |
-| Runa, Fallenstellerin | 1 | Wird auf eine Gefahr in "Kommt" gespielt: sie erscheint um 4 schwächer | Dauerhaft: jede neue Gefahr erscheint um 1 schwächer |
-| Berta, Köchin | 1 | Der Mensch direkt vor ihr kommt zurück auf die Hand | Ein gespielter Mensch kommt zurück auf die Hand |
-| Gunnar, Söldner | 4 | Kostet 1 Essen | Eine Lage minus 4, kostet 1 Essen |
-| Lene, Botin | 1 | Gratis, wenn sie die Erste des Tages ist | Dauerhaft: der erste Mensch des Tages kostet keine Handlung |
-| Falk, Raufbold | 2 | Auf eine Gefahr, die heute schon gesenkt wurde: senkt um 6 | Eine heute schon gesenkte Gefahr minus 3 |
-| Ottilie, Predigerin | 1 | Erledigt sie eine Lage: eine Handlung zurück | Wird die erste Lage des Tages erledigt: eine Handlung mehr |
-| Ulf, Totengräber | 2 | Plus 2 für jeden Toten der Siedlung | Dauerhaft: stirbt jemand, plus 3 Essen |
+| Name | Stärke | Handlung |
+|---|---|---|
+| Ansgar, Zimmermann | 2 | Bleibt die Lage liegen, fällt sie morgen früh noch einmal um 2 |
+| Runa, Fallenstellerin | 1 | Kann auf eine Gefahr in "Kommt" gespielt werden: Sie erscheint um 4 schwächer |
+| Berta, Köchin | 1 | Der Mensch direkt vor ihr kommt zurück auf die Hand |
+| Lene, Botin | 1 | Kostet keine Handlung, wenn sie die Erste des Tages ist |
+| Falk, Raufbold | 2 | Auf eine Gefahr, die heute schon gesenkt wurde: senkt um 6 statt um 2 |
+| Ottilie, Predigerin | 1 | Erledigt sie eine Lage: eine Handlung zurück |
 
-## Ausbildungen (eine zweite Zeile am Menschen)
+## Drei Ausbildungen
 
 | Name | Wirkung |
 |---|---|
-| Zäh | Stirbt erst an der dritten Wunde, bleibt mit einer Wunde spielbar |
-| Flink | Kostet an Tagen, an denen er zuerst gespielt wird, keine Handlung |
-| Vorarbeiter | Wer direkt nach ihm auf dieselbe Lage gespielt wird, senkt plus 2 |
-| Kundig | Beim Ausspielen: zieh nach |
-| Genügsam | Isst nicht |
+| Flink | Kostet keine Handlung, wenn er der Erste des Tages ist |
+| Vorarbeiter | Wer direkt nach ihm auf dieselbe Lage gespielt wird, senkt um 2 mehr |
 | Verbissen | Senkt doppelt auf Lagen, die seit gestern liegen |
 
 ## Lagen des Jahres
 
-Die neun des Frühlings bleiben. Arbeit und Gelegenheit des Frühlings kommen auch später vor.
+Die acht Lagen des Frühlings ohne den Hauptmann kommen in jeder Jahreszeit vor, mit einer Stärkestufe: Gefahren im Sommer plus 3, im Herbst plus 5, im Winter plus 7; ab Herbst eine Wunde mehr. Acker und Fischgrund im Sommer und Herbst plus 2, im Winter gar nicht. Neu sind sieben Lagen:
 
-| Lage | Jahreszeit | Art | Stärke | Lohn oder Ansage |
+| Lage | Wann | Art | Stärke | Lohn oder Ansage |
 |---|---|---|---|---|
-| Heuernte | Sommer | Arbeit | 8 | 1 Essen je Punkt |
-| Dürre | Sommer | Gefahr | 8 | Abends minus 4 Essen |
-| Wegelagerer | Sommer | Gefahr | 9 | Abends 2 Wunden. Erledigt: 3 Essen |
-| Wanderhändler | Sommer, Herbst | Gelegenheit | 5 | Erledigt: Ausbildung, eins aus drei |
-| Werkstatt bauen | ab Sommer | Bau | 10, dann 12 | Fertig: Werkstatt mit Meister |
-| Raubritter | Sommer, Tag 6 | Gefahr | 18 | Abends 4 Wunden. Erledigt: Ausbildung |
-| Große Ernte | Herbst | Arbeit | 10 | 2 Essen je Punkt (Regel der Jahreszeit) |
-| Wolfsrudel | Herbst | Gefahr | 9 | Abends 2 Wunden. Erledigt: 4 Essen |
-| Seuche | Herbst | Gefahr | 10 | Abends 1 Wunde, die jeden treffen kann, auch im Stapel |
-| Deserteure | Herbst | Gelegenheit | 6 | Erledigt: Neuankömmling, eins aus drei |
-| Belagerung | Herbst, Tag 6 | Gefahr | 24 | Abends 4 Wunden und minus 4 Essen. Erledigt: Ausbildung |
+| Wanderhändler | Sommer, Herbst, Winter | Gelegenheit | 5 | Erledigt: Ausbildung, eins aus drei |
+| Seuche | Herbst | Gefahr | 9 | Abends 1 Wunde, die jeden treffen kann, auch im Stapel, außer Meister und dem am Feuer |
 | Jagd | Winter | Arbeit | 6 | 1 Essen je Punkt |
-| Frost | Winter | Gefahr | 8 | Abends 1 Wunde. Solange er liegt, heilt das Feuer nicht |
-| Eiswölfe | Winter | Gefahr | 12 | Abends 3 Wunden. Erledigt: 4 Essen |
-| Winterheer | Winter, Tag 6 | Gefahr | 36 | Abends 5 Wunden. Sichtbar ab Tag 4 des Winters |
+| Frost | Winter | Gefahr | 9 | Abends 1 Wunde. Solange er liegt, heilt das Feuer nicht |
+| Raubritter, Belagerung, Winterheer | Tag 4 bis 6 | Gefahr | 24, 30, 40 | siehe oben |
+
+Je Tag weiter eine Arbeit, eine Gefahr, eine dritte Lage. Der Tisch fasst sechs Lagen statt fünf, damit der Gegner Platz hat.
+
+## Regeln für Sonderfälle
+
+| Fall | Regel |
+|---|---|
+| Runa | Die kommenden Gefahren liegen als Karten in "Kommt" und haben eine eigene Stärke. Runa auf einer solchen Karte kostet eine Handlung und senkt nur dort. Auf den Gegner der Jahreszeit wirkt sie in "Kommt" nicht |
+| Berta | Der zurückgeholte Mensch kann heute noch einmal gespielt werden, jeder Mensch aber höchstens einmal je Tag zurückgeholt. Mila wiederholt Berta nicht |
+| Zweimal gespielt | Für Wunden zählt jeder Mensch einmal |
+| Werkstatt | Die Handlung des Meisters gilt zusätzlich zur eigenen. Der Spieler wählt vor dem Ausspielen, ob sie dieses Mal gilt. Bedingungen der Handlung gelten für den gespielten Menschen (mit Tam als Meister: gratis, wenn Jorn heute schon gespielt wurde). Bolkos Handlung als Meister beendet den Tag |
+| Mehrere Werkstätten | Jede einmal am Tag, nicht zwei auf denselben Menschen |
+| Erste Werkstatt | Sie ist nicht an Hedda gebunden |
+| Unruhe im Herbst | Gilt für Gefahren, nicht für den Gegner und nicht für den Bau |
+| Jahreszeitenwechsel | Offene Gefahren bleiben liegen und behalten ihre alte Stärkestufe |
+| Arbeit im Winter | Nur Jagd. Verlassener Hof und Fremder kommen weiter vor |
+| Flink und Lene | "Erster des Tages" heißt: noch kein Mensch wurde heute gespielt |
 
 ## Bauweisen, die entstehen sollen
 
-- **Wenige Veteranen:** Leute fortschicken und als Meister herausnehmen, bis sechs bis acht starke übrig sind, die jede Hand füllen. Verletzlich, weil sechs Spielbare die Grenze sind.
-- **Große Horde:** jeden Zuzug nehmen, Wenzel oder Lene als Meister, Genügsam ausbilden. Viel Kraft, viel Hunger.
-- **Wunden und Tod:** Yrsa, Zäh, Ulf, Gret als Meisterin. Risiko als Antrieb.
-- **Vorarbeit:** Ansgar, Runa, Verbissen, Falk. Gefahren über mehrere Tage abtragen statt an einem.
-- **Ketten:** Hedda, Mila, Berta, Ottilie. Ein Tag mit sechs bis sieben Zügen.
+- **Wenige Veteranen:** zwei bis drei Meister, acht bis neun starke Leute im Stapel, jeder Gegner wird erledigt.
+- **Große Horde:** jeden Zuzug nehmen, Gegner nur anschlagen und die Wunden verteilen. Viel Kraft, viel Hunger.
+- **Vorarbeit:** Ansgar, Runa, Verbissen, Falk. Gefahren und Gegner über mehrere Tage abtragen.
+- **Ketten:** Hedda oder Mila als Meisterin, dazu Berta, Ottilie, Lene, Flink und die Brüder. Die Werkstatt macht eine Kette jeden Tag möglich, auch wenn die passende Karte nicht auf der Hand ist.
+- **Wunden:** Yrsa, Gret, Kuno. Risiko als Antrieb.
 
 ## Bekannte Schwächen und offene Fragen
 
-- **Umfang.** 20 Menschen, 24 Lagen, 6 Ausbildungen sind 50 Datenzeilen und 22 neue Bilder. Das Leitblatt erlaubt 40 Zeilen bis Stufe 3. Vorschlag am Stufentor: Budget auf 55 anheben, dafür keine weiteren Systeme.
-- **Meisterwirkungen sind 20 Sonderfälle.** Das ist viel Regeltext und viel Balancing. Fällt die Idee in der Prüfung durch, bleibt die Rückfallebene: vier feste Werkstätten.
-- **Stapelgröße gegen Handgröße.** Mit 14 Leuten sieht man jeden nur alle drei Tage. Kombinationen aus zwei bestimmten Leuten werden selten. Ob Nachziehen, Feuer und Berta das auffangen, ist unbelegt.
-- **Schwierigkeitskurve.** Die Stärken der vier Gegner (12, 18, 24, 36) sind geschätzt. Der Frühling wurde in der einzigen Spielprobe beim ersten Versuch geschafft, er könnte zu leicht sein.
-- **Herbstregel.** Doppeltes Essen könnte Hunger für den Rest des Jahres erledigen.
-- **Winter ohne Arbeit** könnte sich nach Abwarten anfühlen statt nach Spielen.
-- **Wegschicken** macht das Opfern eines Menschen billig. Vielleicht braucht es einen Preis.
-- **Lesemenge.** 20 Handlungen, 20 Meisterwirkungen, 6 Ausbildungen. In der Spielprobe verwirrten schon einige der zwölf Texte.
+- **Paare sind selten.** Bei 12 bis 14 Leuten liegen zwei bestimmte nur an 11 bis 15 % der Tage zusammen auf der Hand (Rechnung des Prüfers). Die größere Hand und die Werkstatt sollen das auffangen. Ob es reicht, ist unbelegt.
+- **Eine beste Werkstatt.** Hedda oder Lene als Meisterin könnten jede andere Wahl schlagen.
+- **Stärken der Gegner und Stärkestufen sind geschätzt.** Der Frühling wurde in der einzigen Spielprobe beim ersten Versuch geschafft.
+- **Essen.** Ohne Sonderregel im Herbst hängt alles an den Stärkestufen von Acker und Fischgrund und am Winter mit Jagd allein.
+- **Scheitern ist teuer.** Wer am Winterheer verliert, hat 40 Minuten gespielt. Bewusst so: Jede Jahreszeit hat mit ihrem Gegner einen eigenen Höhepunkt, und das Ergebnis nennt, wie weit man kam. Ob das reicht, zeigt die Spielprobe.
+- **Lesemenge.** 18 Handlungen und 3 Ausbildungen, dazu die Werkstattregel. Die Texte der ersten zwölf werden vor dem Bau nach einem festen Wortschatz neu geschrieben.
+- **Zufälliger Start** kann Starts ohne Kämpfer oder ohne Essen ergeben.
+
+## Umfang
+
+18 Menschen, 16 Lagen, 3 Ausbildungen, 4 Jahreszeiten: 41 Datenzeilen gegen 40 im Leitblatt. Neue Bilder: 6 Porträts und 7 Lagen. Am Stufentor ist das Budget um eine Zeile und das Bildbudget (18 statt 12 Porträts, 16 statt 14 Lagen) anzupassen.
 
 ## Was bewusst fehlt
 
-Fortschritt zwischen Läufen, verschiedene Startsiedlungen, Beziehungen außer den Brüdern, Altern, Ereignisse mit Text, eine Karte.
+Wegschicken, eigene Meistertexte, feste Gebäude, die Ausbildungen Zäh, Genügsam und Kundig, die Leute Gunnar und Ulf, eigene Ernte- und Wolfslagen je Jahreszeit, Fortschritt zwischen Läufen, Beziehungen außer den Brüdern, Altern, Ereignisse mit Text, eine Karte.
 
 ## Der kleinste Versuch, der den Entwurf widerlegt
 
-Erst nur die Regelschicht des Jahres mit Bots, ohne Bildschirm und ohne neue Bilder. Je 200 Läufe, drei Bots wie bisher, der rechnende mit einfacher Vorausschau für Zuzug, Meister und Ausbildung.
+Erst nur die Regelschicht des Jahres mit Bots, ohne Bildschirm und ohne neue Bilder. Je 200 Läufe, drei Bots wie bisher, der rechnende mit einfacher Bewertung für Zuzug, Meister und Ausbildung.
 
 | Messung | Widerlegt, wenn |
 |---|---|
 | Geschaffte Jahre je Bot und Tag der Niederlage | Fast alle scheitern an derselben Jahreszeit, oder der rechnende Bot schafft es fast immer |
-| Zahl verschiedener siegreicher Bauweisen (Stapelgröße, Zahl der Meister, häufigste Leute) | Weniger als drei erkennbar verschiedene |
-| Wie oft jeder Mensch gewählt, gespielt und zum Meister gemacht wird | Einer fast immer oder fast nie |
-| Tage ohne neue Auswahl (Zuzug, Meister, Ausbildung) am Stück | Regelmäßig mehr als vier |
+| Wie oft jeder Gegner erledigt wird | Einer fast nie oder fast immer |
+| Siegreiche Stapelgrößen und Zahl der Meister | Nur ein enger Bereich gewinnt |
+| Wie oft jeder Mensch gewählt, gespielt und Meister wird | Einer fast immer oder fast nie |
+| Tage ohne neue Auswahl am Stück | Regelmäßig mehr als vier |
 | Vorrat über das Jahr | Ab Herbst nie mehr knapp |
-| Züge je Tag im Sommer und Herbst | Selten mehr als vier: Ketten kommen nicht zustande |
+| Züge je Tag je Jahreszeit | Steigen nicht an |
 
-Danach entscheidet das Ergebnis, welche Leute und Lagen gemalt werden. Bilder werden erst bestellt, wenn die Besetzung die Bot-Läufe überstanden hat.
+Bilder werden erst bestellt, wenn die Besetzung die Bot-Läufe überstanden hat.
