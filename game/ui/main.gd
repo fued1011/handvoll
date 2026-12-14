@@ -100,6 +100,7 @@ func show_result(s: Dictionary) -> void:
 	else:
 		o.add_line("Der Räuberhauptmann ist nicht besiegt, aber ihr steht noch.", T.PAPER_DIM)
 	o.add_line("Wertung: %d" % R.score(s), T.OCHRE, 44)
+	o.add_line("Zum Vergleich: stumpf gespielt rund 25, sehr gut rund 33.", T.PAPER_DIM, 22)
 	o.add_button("Noch einmal", 0)
 	o.add_button("Zum Titel", 1, T.STONE)
 	result = o
@@ -167,6 +168,13 @@ func _fotos() -> void:
 	table.refresh()
 	await get_tree().create_timer(0.3).timeout
 	await _shot("06_mit_schmiede")
+	# Nachtest: Neuaufbau mitten in der Zuganimation darf den Tisch nicht einfrieren
+	var mv: Array = B.legal(table.s)[0]
+	table.do_play(mv[0], mv[1], -1)
+	await get_tree().create_timer(0.08).timeout
+	table.refresh()
+	await get_tree().create_timer(2.0).timeout
+	print("NACHTEST busy=%s" % table.busy)
 	# Gret heilt, Merker nach Hedda, abgelehnter Zug, Hungerwahl, Niederlage
 	start_run(7)
 	table.auto = true
@@ -191,6 +199,13 @@ func _fotos() -> void:
 	await get_tree().create_timer(0.2).timeout
 	await _shot("08_gret_fragt")
 	await table.do_play(by.gret, 0, by.oswin)
+	t.lagen[1].left = 2
+	table.refresh()
+	table.do_play(by.tam, 1, -1)
+	await get_tree().create_timer(0.42).timeout
+	await _shot("10_erledigt")
+	await get_tree().create_timer(1.2).timeout
+	await _shot("11_nach_erledigt")
 	await table.do_play(by.hedda, t.lagen.size() - 1, -1)
 	await get_tree().create_timer(0.3).timeout
 	await _shot("09_merker_nach_hedda")

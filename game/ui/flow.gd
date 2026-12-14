@@ -109,7 +109,11 @@ static func _ask_wound(table: Control, ask: Dictionary) -> int:
 	var q: String = ask.info.quelle
 	var count := "Wunde %d von %d" % [ask.info.nr, ask.info.von]
 	var title := ("Das Essen reicht nicht: %s" % count) if q == "hunger" else ("%s: %s" % [source_name(q), count])
-	var o := Overlay.open(table, title, "Wen trifft sie? Verwundete können nicht gespielt werden. Eine zweite Wunde tötet.", T.RUST.lightened(0.15))
+	var lead := ""
+	for e in st.log:
+		if e.art == "tod" and e.quelle == q and st.people[e.id].k == "yrsa":
+			lead = "Yrsa hat die erste Wunde getragen und ist tot. "
+	var o := Overlay.open(table, title, lead + "Wen trifft die nächste? Verwundete können nicht gespielt werden. Eine zweite Wunde tötet.", T.RUST.lightened(0.15))
 	var cands: Array = ask.cands
 	var sc: float = Overlay.fit(cands.size())
 	for i in range(cands.size()):

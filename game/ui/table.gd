@@ -119,7 +119,7 @@ func _tags(id: int, c: Control) -> void:
 	if not R.playable(s, id) or s.locked:
 		return
 	var h := R.handlung(s, id)
-	if s.double_next:
+	if s.double_next or (smith_on and R.smith_available(s)):
 		c.add_tag("×2")
 	if s.people[id].k == "mila" and h != "":
 		c.add_tag("wie %s" % R.M[h].name, T.PAPER_DIM)
@@ -164,7 +164,12 @@ func _build_side() -> void:
 		var sb := T.button("Schmiede: Nächster doppelt" if not smith_on else "Schmiede: aktiv", 17, T.OCHRE if smith_on else T.STONE, T.INK)
 		sb.position = Vector2(1600, HAND_Y + 208); sb.size = Vector2(284, 40)
 		sb.disabled = busy
-		sb.pressed.connect(func(): smith_on = not smith_on; sfx.play("klick"); refresh())
+		sb.pressed.connect(func():
+			if busy:
+				return
+			smith_on = not smith_on
+			sfx.play("klick")
+			refresh())
 		side.add_child(sb)
 	var eb := T.button("Tag beenden", 34)
 	eb.name = "Ende"
@@ -180,7 +185,7 @@ func _set_hint() -> void:
 		flash = ""
 	elif not heal_for.is_empty():
 		t = "Gret heilt: klick einen Verwundeten auf der Hand. Klick daneben bricht ab."
-	elif s.double_next:
+	elif s.double_next and s.actions > 0:
 		t = "Der Nächste, den du spielst, senkt doppelt."
 	elif selected >= 0:
 		t = "%s gewählt: klick eine Lage oder das Feuer." % R.M[s.people[selected].k].name
@@ -191,7 +196,7 @@ func _set_hint() -> void:
 	elif s.day == 1 and s.played.size() == 1:
 		t = "Die Reihenfolge zählt: Manche verändern, was der Nächste kann."
 	elif s.actions <= 0:
-		t = "Keine Handlung mehr. Leg noch jemanden ans Feuer, dann Tag beenden."
+		t = "Keine Handlung mehr. Beende den Tag." if fire_choice >= 0 else "Keine Handlung mehr. Leg noch jemanden ans Feuer, dann Tag beenden."
 	elif s.day == 1:
 		t = "Offene Gefahren schlagen abends zu und bleiben liegen."
 	hint.text = t
@@ -332,7 +337,7 @@ func do_play(id: int, li: int, heal: int) -> void:
 		var tw := c.create_tween().set_parallel(true)
 		tw.tween_property(c, "global_position", center - c.size / 2, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(c, "scale", Vector2(0.45, 0.45), 0.16)
-		await tw.finished
+		await get_tree().create_timer(0.18).timeout
 	if not lage.has("who"):
 		lage["who"] = []
 	lage.who.append(id)
@@ -345,12 +350,11 @@ func do_play(id: int, li: int, heal: int) -> void:
 	sfx.play("treffer")
 	if done:
 		sfx.play("erledigt", 1.0, 0.1)
-		if drop > 0:
-			T.floating(self, "−%d" % drop, center + Vector2(-30, -150), T.PAPER, 64)
-		var gone := target.create_tween().set_parallel(true)
-		gone.tween_property(target, "modulate:a", 0.0, 0.32)
-		gone.tween_property(target, "scale", Vector2(1.1, 1.1), 0.32)
-		await gone.finished
+		if hand_cards.has(id) and is_instance_valid(hand_cards[id]):
+			hand_cards[id].visible = false
+		if is_instance_valid(target):
+			target.stamp()
+		await get_tree().create_timer(0.6).timeout
 	refresh()
 	var now: int = s.lagen.find(lage)
 	if not done and now >= 0 and now < lage_cards.size():
@@ -366,9 +370,9 @@ func do_play(id: int, li: int, heal: int) -> void:
 		T.floating(self, "Yrsa blutet", center + Vector2(-110, -120), T.RUST.lightened(0.2), 38)
 		sfx.play("wunde", 1.0, 0.15)
 	if heal >= 0:
-		T.floating(self, "geheilt", Vector2(900, HAND_Y - 40), T.OLIVE.lightened(0.3), 38)
+		T.floating(self, "geheilt", Vector2(900, HAND_Y - 52), T.OLIVE.lightened(0.3), 38, 14.0)
 	if s.hand.size() >= before.hand:
-		T.floating(self, "nachgezogen", Vector2(860, HAND_Y - 40), T.OCHRE, 34)
+		T.floating(self, "nachgezogen", Vector2(1060, HAND_Y - 52), T.OCHRE, 34, 14.0)
 	if s.actions > before.actions:
 		T.floating(self, "+1 Handlung", Vector2(1612, 620), T.OCHRE, 34)
 	await get_tree().create_timer(0.22).timeout

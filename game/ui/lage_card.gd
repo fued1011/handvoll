@@ -65,7 +65,9 @@ func _build(lage: Dictionary, s: Dictionary) -> void:
 
 func _danger_text(lage: Dictionary, s: Dictionary) -> String:
 	if lage.k == "brand":
-		return "−3 ESSEN" if s.food >= 3 else "1 WUNDE"
+		if s.food >= int(R.K.brand_essen):
+			return "−%d ESSEN" % int(R.K.brand_essen)
+		return "1 WUNDE" if int(lage.absorb) == 0 else "ABGEFANGEN"
 	var w: int = max(int(R.L[lage.k].wunden) - int(lage.absorb), 0)
 	return "%d WUNDE%s" % [w, "" if w == 1 else "N"]
 
@@ -82,6 +84,23 @@ func preview(to: int, from: int) -> void:
 		l.label_settings.font_size = 28 if from < 10 else 23
 		frame.add_theme_stylebox_override("panel", T.box(T.PAPER, T.PAPER, 6, 14))
 		scale = Vector2(1.04, 1.04)
+
+## Zeigt die Lage als erledigt und blendet sie aus.
+func stamp() -> void:
+	preview(-1, 0)
+	var l := T.label("ERLEDIGT", 46, T.PAPER, 900)
+	l.label_settings.outline_size = 14
+	l.label_settings.outline_color = T.INK
+	l.size = Vector2(W, 80)
+	l.position = Vector2(0, 70)
+	l.pivot_offset = l.size / 2
+	l.rotation = -0.12
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(l)
+	mark.visible = false
+	var tw := create_tween()
+	tw.tween_interval(0.3)
+	tw.tween_property(self, "modulate:a", 0.0, 0.28)
 
 func punch() -> void:
 	var tw := create_tween()
