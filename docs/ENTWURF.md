@@ -21,7 +21,7 @@ Auf dem Tisch liegen höchstens fünf Lagen. Ist kein Platz, entfällt zuerst di
 - **Verwundet:** Der Mensch kann nicht gespielt werden, bis er geheilt ist. Er liegt trotzdem auf der Hand und nimmt dort einen Platz weg.
 - **Zweite Wunde:** tot, die Karte ist weg.
 - **Hunger:** Nach dem Abend von Tag 3 und Tag 6 isst jeder lebende Mensch ein Essen, egal wo er liegt. Jedes fehlende Essen ist eine Wunde, die der Spieler unter allen lebenden Leuten außer dem am Feuer verteilt.
-- **Niederlage:** Nach einem Abend (an Tag 3 und 6 nach dem Essen) sind weniger als fünf Leute spielbar. Verwundete zählen nicht, außer Yrsa. Der Meister zählt nicht. Der Frühling ist geschafft, wenn die Siedlung Tag 6 so übersteht.
+- **Niederlage:** Nach einem Abend (an Tag 3 und 6 nach dem Essen) sind weniger als sechs Leute spielbar (nach den Messläufen von fünf angehoben, siehe `MESSUNG.md`). Verwundete zählen nicht, außer Yrsa. Der Meister zählt nicht. Der Frühling ist geschafft, wenn die Siedlung Tag 6 so übersteht.
 - **Wunden treffen nur Lebende.** Gibt es mehr Wunden als Leute, die eine nehmen können, verfällt der Rest.
 - **Wertung für Vergleiche:** 3 Punkte je lebendem Menschen, plus Vorrat, minus 2 je Wunde.
 

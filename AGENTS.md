@@ -36,7 +36,9 @@ Alles andere nur bei Bedarf. Frühere Spielprojekte des Auftraggebers sind keine
 
 - Engine: Godot 4.x, reines 2D. GDScript in Godot-4-Schreibweise (keine Godot-3-Namen wie `set_shader_param`, `yield`, `export var`).
 - Der Auftraggeber spielt auf Linux.
-- Befehle zum Starten, Testen und Exportieren werden mit dem ersten Projektstand in Stufe 2 hier eingetragen. Bis dahin gibt es keinen Spielcode.
+- Tests und Messlauf mit Protokollprüfung: `game/tools/check.sh <pfad-zu-godot> [läufe]`. Erwartet `TESTS OK 31/31` und `SIM OK`. Ändert sich die Zahl der Tests, `EXPECT` im Skript anpassen.
+- Einzeln: `godot --headless --path game -s tests/tests.gd` und `godot --headless --path game -s tools/sim.gd -- <läufe> [bot] [versatz]`. 200 Läufe des rechnenden Bots dauern rund 13 Minuten auf einem Kern.
+- Zahlen stehen in `game/content/*.json`, nicht im Code. Einen Bildschirm gibt es noch nicht.
 - Dateien klein halten: eine Aufgabe je Skript, möglichst unter 300 Zeilen.
 
 ## Modellwahl

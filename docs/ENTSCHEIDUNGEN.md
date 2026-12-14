@@ -2,6 +2,10 @@
 
 Neueste oben. Jeder Eintrag: Datum, Entscheidung, Grund, was sie ersetzt.
 
+## 14.12.2026: Niederlage bei weniger als sechs Spielbaren
+
+Mit der Grenze fünf schaffte der gierige Bot 97 % der Frühlinge und der rechnende 100 %: keine Gefahr. Mit sechs schafft der gierige 16 %, der rechnende 99 %. Die drei Wunden des Räuberhauptmanns sind damit bei acht Leuten das Ende, wenn er nicht erledigt, abgefangen oder durch einen Neuankömmling aufgefangen wird. Zahlen in `MESSUNG.md`. Ersetzt: die Grenze fünf aus dem Entwurf.
+
 ## 14.12.2026: Menschen haben Handlungen, Lagen liegen als Gegner auf dem Tisch
 
 Der Auftraggeber fand die erste Aussehensprobe langweilig und den Ablauf dahinter auch: "Personen irgendwo hinziehen und Tag beenden". Ursache: Menschen waren nur Zahlen, die auf Orte gelegt und addiert wurden. Neu: Jeder Mensch hat eine Handlung, die beim Ausspielen auslöst, die Reihenfolge zählt, und statt vier fester Orte liegen jeden Tag drei Lagen mit Stärke und Ansage auf dem Tisch. Den durchgespielten Beispieltag hat er bestätigt ("hört sich besser an"). Ersetzt: die vier Orte, die drei Werte je Mensch und "der Abend wird abgerechnet, nicht gespielt".
