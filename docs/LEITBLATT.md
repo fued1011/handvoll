@@ -6,11 +6,11 @@ Stand: 14.12.2026. Dieses Blatt ist der Filter für alles, was ins Spiel kommt. 
 
 **Deine Siedlung ist ein Stapel Menschen, und jeden Tag entscheidest du, wen du wofür riskierst.**
 
-Handvoll ist ein Karten-Roguelite über eine kleine Siedlung. Jede Karte ist ein Mensch. Jeden Tag zieht der Spieler fünf Leute und verteilt sie auf Orte: Essen holen, bauen, wachen, draußen erkunden. Ein Lauf ist ein Jahr. Wer den Winter übersteht, gewinnt.
+Handvoll ist ein Karten-Roguelite über eine kleine Siedlung. Jede Karte ist ein Mensch. Jeden Tag liegen Lagen auf dem Tisch: Gefahren, Arbeit, Gelegenheiten. Der Spieler zieht fünf Leute und spielt drei davon aus. Jeder Mensch hat eine eigene Handlung, und die Reihenfolge zählt. Ein Lauf ist ein Jahr. Wer den Winter übersteht, gewinnt.
 
 ## Zielerlebnis
 
-- Am Tag: eine knappe Hand und zu viele Aufgaben. Irgendwo muss man eine Lücke lassen und entscheidet, wo.
+- Am Tag: eine knappe Hand und zu viele Lagen. Man sucht die Reihenfolge, in der drei Leute mehr schaffen als drei Leute, und entscheidet, welche Lage man liegen lässt.
 - Im Lauf: das Gefühl, dass aus einem Haufen Leute eine eingespielte Truppe geworden ist, die man selbst geformt hat.
 - Nach dem Scheitern: "Noch ein Lauf", weil man weiß, wen man nicht hätte durchfüttern oder nicht hätte opfern sollen.
 
@@ -23,39 +23,40 @@ Jede Säule ist eine Frage, mit der eine Idee abgelehnt wird.
 | Säule | Ablehnungsfrage |
 |---|---|
 | **Jeder Mensch ist Kraft und Hunger zugleich.** | Macht die Idee einen Menschen zum reinen Gewinn, oder die Frage "wen füttere ich durch" leichter oder egal? Dann raus. |
-| **Eigenheiten greifen ineinander.** | Verändert die Idee den Wert anderer Menschen, Orte oder Gebäude und gibt dem Spieler etwas zu tun? Eine bloß höhere Zahl oder ein Bonus bei Glück kommt nicht hinein. |
+| **Menschen handeln, sie zählen nicht nur.** | Löst die Idee beim Ausspielen etwas Sichtbares aus und verändert sie, was der Nächste kann? Eine bloß höhere Zahl oder ein Bonus bei Glück kommt nicht hinein. |
 | **Gefahr ist angekündigt.** | Sieht der Spieler die Folge, bevor er entscheidet? Verliert er durch eine Entscheidung und nicht durch die gezogene Hand? Wenn nicht, raus oder ankündigen. |
 
 Dazu gilt für jeden Bildschirm: Alles Wichtige ist am Tisch ablesbar, ohne Textwand und ohne Extra-Fenster.
 
 ## Bezugskern
 
-- **Bewährt übernommen:** das Gerüst der Deckbuilder (Stapel, Hand, Ablage, neu mischen, Auswahl eins aus drei), das Einsetzen von Arbeitern auf Orte und die vorab gezeigte Absicht des Gegners.
-- **Die eine eigene Abwandlung:** Die Karten sind Menschen. Sie essen, werden verwundet und sterben. Ist der Stapel durch, ist eine Woche um und jeder im Stapel will Essen. Ein großer Stapel ist also stark und teuer zugleich. Verkleinert wird er nicht durch Wegwerfen, sondern indem ein Mensch als Meister für immer in ein Gebäude zieht oder weggeschickt wird.
+- **Bewährt übernommen:** das Gerüst der Deckbuilder (Stapel, Hand, Ablage, neu mischen, Auswahl eins aus drei), Karten mit eigener Wirkung, deren Reihenfolge Kombinationen ergibt, und Gegner auf dem Tisch, die ihre Absicht vorab zeigen.
+- **Die eine eigene Abwandlung:** Die Karten sind Menschen. Sie essen, werden verwundet und sterben. Alle drei Tage will jeder im Stapel Essen. Ein großer Stapel ist also stark und teuer zugleich. Verkleinert wird er nicht durch Wegwerfen, sondern indem ein Mensch als Meister für immer in ein Gebäude zieht oder weggeschickt wird.
 
 Mehr als diese eine Abwandlung kommt in die erste Fassung nicht hinein.
 
 ## Regeln der ersten Fassung
 
-Startwerte, die in Stufe 1 und 2 geprüft und nachgestellt werden.
+Startwerte, die in Stufe 1 und 2 geprüft und nachgestellt werden. Einzelheiten und Zahlen stehen in `ENTWURF.md`.
 
-- **Menschen:** drei Werte (Kraft, Geschick, Kopf) und ein bis zwei Eigenheiten. Start mit acht Leuten.
-- **Tag:** fünf Leute ziehen, auf Orte verteilen, Tag beenden. Eingesetzte Leute gehen auf die Ablage. Wer nicht eingesetzt wird, ruht.
-- **Orte:** Feld (Essen), Baustelle (Gebäude), Wache (gegen die Gefahr des Abends), Draußen (ein Ereignis). Die Werte der Leute an einem Ort zählen zusammen.
-- **Gefahr:** Angriffe und Stürme sind zwei bis drei Tage vorher mit Stärke sichtbar. Reicht die Wache nicht, werden Leute verwundet. Die zweite Wunde ist der Tod.
-- **Woche:** Ist der Stapel durch, wird gegessen. Fehlt Essen, hungern Leute und werden schwächer.
-- **Wachstum:** nach Kampf oder Ereignis eins aus drei: Neuankömmling, Ausbildung (neue Eigenheit), Gebäude. Ein Gebäude braucht einen Meister, der den Stapel für immer verlässt und alle anderen verstärkt.
-- **Wachfeuer:** Eine Karte der Hand darf für morgen zurückgehalten werden.
-- **Jahreszeiten:** Jede ändert eine Regel. Im Winter gibt das Feld nichts.
+- **Menschen:** eine Stärke und eine Handlung, die beim Ausspielen auslöst. Start mit acht Leuten.
+- **Lagen:** Jeden Tag liegen drei auf dem Tisch. Gefahr (richtet abends Schaden an), Arbeit (bringt Essen oder Baufortschritt), Gelegenheit (bringt eine Belohnung, verfällt abends). Jede Lage hat eine Stärke und sagt an, was abends passiert.
+- **Tag:** fünf Leute auf der Hand, drei Handlungen. Ein Mensch wird auf eine Lage gespielt: seine Handlung löst aus, dann senkt er die Lage um seine Stärke. Fällt eine Lage auf null, ist sie erledigt.
+- **Reihenfolge:** Handlungen verändern, was der Nächste kann. Daraus entstehen Kombinationen.
+- **Abend:** Offene Gefahren verwunden Leute. Die zweite Wunde ist der Tod.
+- **Feuer:** Ein nicht gespielter Mensch darf ans Feuer. Er heilt eine Wunde und bleibt für morgen auf der Hand.
+- **Hunger:** Jeden dritten Tag isst jeder im Stapel. Wer nichts bekommt, wird schwächer und geht beim zweiten Mal.
+- **Wachstum:** Erledigte Gefahren und Gelegenheiten geben eins aus drei: Neuankömmling, Ausbildung (neue Handlung), Gebäude. Ein Gebäude braucht einen Meister, der den Stapel für immer verlässt und dafür jeden Tag wirkt.
+- **Jahreszeiten:** Jede hat eigene Lagen und ändert eine Regel.
 
 ## Umfang der ersten Fassung
 
 | Was | Budget |
 |---|---|
-| Systeme | 4: Tag (Hand auf Orte verteilen), Gefahr mit Vorwarnung, Hunger und Wochenabrechnung, Wachstum (eins aus drei, Meister ins Gebäude) |
+| Systeme | 4: Tag (drei Handlungen auf Lagen spielen), Lagen mit Ansage, Hunger alle drei Tage, Wachstum (eins aus drei, Meister ins Gebäude) |
 | Bildschirme | 4: Titel, Tisch, Belohnung, Ergebnis mit schnellem Neustart |
-| Inhalte bis Stufe 3 | höchstens 40 Datenzeilen: etwa 12 Eigenheiten, 12 Gefahren und Ereignisse, 6 Gebäude, 6 Ausbildungen, 4 Jahreszeiten |
-| Eigene Grafik | 1 Tischbild, 4 Orte, 12 Porträts, 1 Kartenrahmen, Symbole für Werte und Eigenheiten |
+| Inhalte bis Stufe 3 | höchstens 40 Datenzeilen: etwa 12 Menschen mit Handlung, 14 Lagen, 4 Gebäude, 6 Ausbildungen, 4 Jahreszeiten |
+| Eigene Grafik | 1 Tischbild, 12 Porträts, 14 Lagenbilder, 2 Kartenrahmen, wenige Symbole. Gemalt wird außerhalb des Repos, die Bilder liefert der Auftraggeber |
 | Ton | 1 Musikschleife, etwa 15 Geräusche mit Tonhöhenvarianten |
 
 ## Nicht-Ziele
@@ -63,7 +64,7 @@ Startwerte, die in Stufe 1 und 2 geprüft und nachgestellt werden.
 Das kommt in der ersten Fassung nicht vor, egal wie gut die Idee klingt:
 
 - Eine Karte, Wegfindung, Figuren, die herumlaufen, Kamera. Das Spiel findet an einem Tisch statt.
-- Figurensteuerung und Kämpfe mit eigenen Zügen. Der Abend wird abgerechnet und gezeigt, nicht gespielt.
+- Figurensteuerung und ein eigener Kampfbildschirm. Der Tag am Tisch ist der Kampf; der Abend zeigt nur, was offen blieb.
 - Freies Bauen. Gebäude sind Karten mit Meister, kein Grundriss.
 - Animierte Figuren. Leben kommt aus Bewegung der Karten, Effekten und Ton.
 - Geschichte in Texten, Dialoge, Zwischensequenzen. Die Erzählung entsteht aus den Leuten und Entscheidungen.
@@ -72,30 +73,31 @@ Das kommt in der ersten Fassung nicht vor, egal wie gut die Idee klingt:
 
 ## Aussehen
 
-Noch offen. Ausgangsvermutung aus früheren Abnahmen des Auftraggebers: gemalt, dicke schwarze Kontur, flache Flächen, kantig. Der Tisch mit Karten und Orten ist das Hauptbild, der Hintergrund bleibt ruhig. Karten müssen in Handgröße lesbar sein: Werte und Eigenheiten auf einen Blick.
+Bildstil bestätigt an drei Porträts vom 14.12.2026: gemalt, dicke unregelmäßige schwarze Tuschekontur, flache erdige Farbflächen, kantig, heller Papiergrund. Menschen und Lagen sind große gemalte Karten; sie tragen das Bild, Schrift gibt es fast nur als Zahlen und eine Zeile Handlung.
 
-Die Aussehensprobe (höchstens drei stehende Bilder vom Tisch zur Auswahl) gehört zu Stufe 0 und steht noch aus.
+Die erste Aussehensprobe (drei Tische aus Textkästen) fiel durch: "langweilig". Ursache: Kästen und Schrift statt Bilder, Menschen ohne Handlung. Die zweite und letzte Runde ist der spielbare Frühling selbst.
 
 ## Was schon bewiesen ist und was nicht
 
 Bewiesen ist nichts. Es gibt keinen Code und keine Spielprobe. Der Auftraggeber hat die Idee anhand eines beschriebenen Beispiel-Laufs gewählt (14.12.2026). Hinweise aus seinen früheren Projekten stehen in `ERKENNTNISSE.md`.
 
-Die Frage von Stufe 2: Ist das Verteilen der Hand an einem Tag eine echte Entscheidung? Die Frage von Stufe 3: Erzeugt ein ganzes Jahr wechselnde Probleme und den Wunsch nach einem zweiten Lauf?
+Die Frage von Stufe 2: Ist ein Tag aus drei Handlungen eine echte Entscheidung, und sieht man, was sie auslöst? Die Frage von Stufe 3: Erzeugt ein ganzes Jahr wechselnde Probleme und den Wunsch nach einem zweiten Lauf?
 
 ## Größte Risiken und der billigste Versuch dazu
 
 | Risiko | Versuch |
 |---|---|
-| Das Verteilen ist offensichtlich: jeden Tag dieselbe beste Lösung | Stufe 2: Bots mit festen Regeln; gewinnt eine einfache Regel fast immer, ist die Entscheidung tot |
+| Der Tag ist offensichtlich: jeden Tag dieselbe beste Reihenfolge | Stufe 2: Bots mit festen Regeln; gewinnt eine einfache Regel fast immer, ist die Entscheidung tot |
+| Handlungen sind zu viel Text und werden nicht gelesen | Höchstens eine Zeile je Karte; in Stufe 2 fragt die Probe, welche Handlung unklar war |
 | Ziehpech entscheidet: am Angriffstag ist kein Kämpfer auf der Hand | Stufe 2: Bots messen, wie viele Niederlagen trotz bester Entscheidung unvermeidbar waren; Vorwarnung und Wachfeuer danach einstellen |
-| Hunger wird Buchhaltung statt Spannung | Stufe 2: Wochenabrechnung in der Probe; der Auftraggeber sagt, ob er sie gespürt oder nur abgenickt hat |
+| Hunger wird Buchhaltung statt Spannung | Stufe 2: zwei Essenstage in der Probe; der Auftraggeber sagt, ob er sie gespürt oder nur abgenickt hat |
 | Porträts werden zum Fass ohne Boden | Aussehensprobe vor dem Bau, danach Kosten je Porträt messen; Budget oben gilt |
 
 ## Abbruchregeln
 
 Vorab festgelegt, damit sie im Moment nicht verhandelt werden:
 
-- Fühlt sich das Verteilen nach zwei Überarbeitungen in Stufe 2 noch offensichtlich an, bekommen die Orte wechselnde Tagesregeln, bevor irgendetwas anderes dazukommt.
+- Fühlt sich der Tag nach zwei Überarbeitungen in Stufe 2 noch offensichtlich an, werden Handlungen gestrichen und geschärft, bevor irgendetwas anderes dazukommt.
 - Will der Auftraggeber nach zwei Überarbeitungsrunden in Stufe 3 keinen zweiten Lauf freiwillig spielen, wird der Kern neu geprüft. Es werden dann keine Inhalte nachgelegt.
 - Kostet eine Grafik in Zielqualität mehr als einen halben Arbeitstag, wird die Bildsprache vereinfacht.
 - Die Idee bleibt gesetzt, bis der Auftraggeber eine Stunde gespielt hat. Ein Neustart des Projekts ist keine Option innerhalb dieses Rahmens. Wer neu anfangen will, legt das Projekt weg und beginnt ein kleineres.
