@@ -1,6 +1,6 @@
 #!/bin/sh
 # Protokollprüfung nach Arbeitsregel 5. Aufruf: tools/check.sh <godot> [läufe]
-GODOT="${1:-godot}"; RUNS="${2:-20}"; EXPECT=31
+GODOT="${1:-godot}"; RUNS="${2:-20}"; EXPECT=33
 cd "$(dirname "$0")/.." || exit 1
 LOG="$(mktemp)"
 "$GODOT" --headless --path . -s tests/tests.gd >"$LOG" 2>&1

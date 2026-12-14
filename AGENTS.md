@@ -36,11 +36,11 @@ Alles andere nur bei Bedarf. Frühere Spielprojekte des Auftraggebers sind keine
 
 - Engine: Godot 4.x, reines 2D. GDScript in Godot-4-Schreibweise (keine Godot-3-Namen wie `set_shader_param`, `yield`, `export var`).
 - Der Auftraggeber spielt auf Linux.
-- Tests und Messlauf mit Protokollprüfung: `game/tools/check.sh <pfad-zu-godot> [läufe]`. Erwartet `TESTS OK 31/31` und `SIM OK`. Ändert sich die Zahl der Tests, `EXPECT` im Skript anpassen.
+- Tests und Messlauf mit Protokollprüfung: `game/tools/check.sh <pfad-zu-godot> [läufe]`. Erwartet `TESTS OK 33/33` und `SIM OK`. Ändert sich die Zahl der Tests, `EXPECT` im Skript anpassen.
 - Einzeln: `godot --headless --path game -s tests/tests.gd` und `godot --headless --path game -s tools/sim.gd -- <läufe> [bot] [versatz]`. 200 Läufe des rechnenden Bots dauern rund 13 Minuten auf einem Kern.
 - Zahlen stehen in `game/content/*.json`, nicht im Code.
 - Spielen: `./spielen.sh [pfad-zu-godot]` (importiert erst, startet dann).
-- Bildschirmfotos eines automatischen Durchlaufs: `godot --path game -- --fotos <ordner>` (ohne Bildschirm unter `xvfb-run` mit `--rendering-driver opengl3`). Erwartet `FOTOS OK`. Der Durchlauf zieht eine Karte mit echten Mausereignissen und öffnet jede Auswahl einmal.
+- Bildschirmfotos eines automatischen Durchlaufs: `godot --path game -- --fotos <ordner>` (ohne Bildschirm unter `xvfb-run` mit `--rendering-driver opengl3`). Erwartet `FOTOS OK`. Mit `--audio-driver Dummy` starten, wenn der Rechner kein Audiogerät hat. Beim Beenden schreibt die Engine eine Zeile `ERROR: 1 resources still in use at exit`; sie ist bekannt, Ursache ungeklärt, und zählt nicht als Fehlermarke des Laufs. Der Durchlauf zieht eine Karte mit echten Mausereignissen und öffnet jede Auswahl einmal.
 - Bildschirm: `game/ui/`. `table.gd` führt den Tag, `flow.gd` die Rückfragen und den Abend, `hud.gd` die Kopfleiste. Der Abend wird erst auf einer Kopie des Zustands durchgerechnet, um die Wundenwahl abzufragen, und dann einmal echt ausgeführt.
 - Dateien klein halten: eine Aufgabe je Skript, möglichst unter 300 Zeilen.
 

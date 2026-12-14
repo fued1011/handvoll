@@ -10,6 +10,7 @@ var pid := -1
 var key := ""
 var frame: Panel
 var home := Vector2.ZERO
+var tags := 0
 
 static func make(key_: String, strength: int, wounded: bool, note: String = "") -> Control:
 	var c: Control = load("res://ui/person_card.gd").new()
@@ -57,6 +58,20 @@ func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
 		band.add_child(wl)
 		if key != "yrsa":
 			pic.modulate = Color(0.62, 0.55, 0.5)
+
+## Merker oben rechts, zum Beispiel "×2" oder "gratis".
+func add_tag(text: String, color: Color = T.OCHRE) -> void:
+	var l := T.label(text, 17, T.INK, 900)
+	var w: float = max(l.get_minimum_size().x + 20.0, 54.0)
+	var p := T.panel(color, T.INK, 4, 6)
+	p.size = Vector2(w, 32)
+	p.position = Vector2(W - w + 8, -12 + tags * 36)
+	tags += 1
+	l.size = p.size
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	add_child(p)
 
 func set_dim(on: bool) -> void:
 	modulate = Color(0.55, 0.52, 0.5) if on else Color.WHITE

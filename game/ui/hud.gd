@@ -109,21 +109,36 @@ static func _roster(box: Control, s: Dictionary) -> void:
 
 static func _coming(box: Control, s: Dictionary) -> void:
 	var t := T.label("KOMMT", 20, T.PAPER_DIM, 900)
-	t.position = Vector2(1500, 10)
+	t.position = Vector2(1440, 10)
 	box.add_child(t)
-	var y := 12.0
+	var x := 1440.0
+	var any := false
 	for ahead in [1, 2]:
 		var d: int = s.day + ahead
 		if d > int(R.K.tage):
 			break
+		any = true
 		var k: String = s.plan[d - 1].gefahr
-		var pic := T.crop("res://art/lagen/%s.jpg" % k, Vector2(64, 46), 0.15)
-		pic.position = Vector2(1590, y)
+		var pic := T.crop("res://art/lagen/%s.jpg" % k, Vector2(60, 60), 0.15)
+		pic.position = Vector2(x, 42)
 		box.add_child(pic)
 		var fr := T.panel(Color(0, 0, 0, 0), T.RUST, 4, 6)
 		fr.position = pic.position; fr.size = pic.size
 		box.add_child(fr)
-		var l := T.label("%s: %s %d" % ["Morgen" if ahead == 1 else "Übermorgen", R.L[k].name, int(R.L[k].st)], 17, T.PAPER, 700)
-		l.position = Vector2(1664, y + 10)
+		var when := T.label("Morgen" if ahead == 1 else "Übermorgen", 15, T.PAPER_DIM, 700)
+		when.position = Vector2(x + 68, 42)
+		box.add_child(when)
+		var nm: String = R.L[k].name
+		if nm.length() > 12:
+			nm = nm.split(" ")[0]
+		var l := T.label(nm, 17, T.PAPER, 800)
+		l.position = Vector2(x + 68, 60)
 		box.add_child(l)
-		y += 54
+		var st := T.label("Stärke %d" % int(R.L[k].st), 15, T.RUST.lightened(0.3), 800)
+		st.position = Vector2(x + 68, 82)
+		box.add_child(st)
+		x += 216
+	if not any:
+		var l2 := T.label("Danach ist der\nFrühling geschafft.", 18, T.PAPER, 700)
+		l2.position = Vector2(1440, 44)
+		box.add_child(l2)

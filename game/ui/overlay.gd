@@ -5,7 +5,7 @@ signal picked(index: int)
 
 const T = preload("res://ui/theme.gd")
 
-var row: HBoxContainer
+var row: HFlowContainer
 var lines_box: VBoxContainer
 var buttons: HBoxContainer
 
@@ -32,10 +32,11 @@ func _build(title: String, sub: String, accent: Color) -> void:
 	var sl := T.text(sub, 26, T.PAPER, 500, Vector2(260, 196), Vector2(1400, 80))
 	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(sl)
-	row = HBoxContainer.new()
-	row.position = Vector2(0, 310); row.size = Vector2(1920, 400)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 26)
+	row = HFlowContainer.new()
+	row.position = Vector2(160, 296); row.size = Vector2(1600, 700)
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 24)
+	row.add_theme_constant_override("v_separation", 4)
 	add_child(row)
 	lines_box = VBoxContainer.new()
 	lines_box.position = Vector2(460, 290); lines_box.size = Vector2(1000, 340)
@@ -52,7 +53,7 @@ func add_card(card: Control, index: int, caption: String = "", caption_color: Co
 	var slot := Control.new()
 	var shown: Vector2 = card.size * card.scale
 	card.pivot_offset = Vector2.ZERO
-	slot.custom_minimum_size = shown + Vector2(0, 56)
+	slot.custom_minimum_size = shown + Vector2(0, 50)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	slot.add_child(card)
@@ -72,7 +73,7 @@ func add_card(card: Control, index: int, caption: String = "", caption_color: Co
 
 ## Maßstab, bei dem n Karten nebeneinander passen.
 static func fit(n: int) -> float:
-	return 1.0 if n <= 6 else (0.82 if n <= 8 else (0.72 if n <= 10 else 0.6))
+	return 1.0 if n <= 6 else 0.86
 
 func add_line(text: String, color: Color = T.PAPER, size_px: int = 30) -> void:
 	if lines_box.get_child_count() == 0:

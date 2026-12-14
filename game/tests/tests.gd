@@ -121,6 +121,16 @@ func _init() -> void:
 	R.evening(s, -1, first, false)
 	check("Kuno fängt die Wunde ab", R.playable_count(s) == 9)
 
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["brand", "acker"], 1)
+	ku = add(s, "kuno")
+	R.play(s, ku, 0)
+	R.evening(s, -1, first, false)
+	check("Kuno fängt auch die Wunde des Brands ab", R.playable_count(s) == 9 and s.food == 1)
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["woelfe", "acker"])
+	R.evening(s, -1, first, false)
+	check("Abendprotokoll nennt Quelle und was liegen bleibt", s.log.size() == 2 and s.log[0].quelle == "woelfe" and s.log[1].art == "bleibt")
+
 	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["woelfe", "acker"])
 	var bo := add(s, "bolko")
 	R.play(s, bo, 0)

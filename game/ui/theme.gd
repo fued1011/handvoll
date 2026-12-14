@@ -119,7 +119,7 @@ static func badge(text: String, bg: Color, size: int = 64, fg: Color = PAPER) ->
 	p.add_child(l)
 	return p
 
-static func floating(parent: Node, text: String, pos: Vector2, color: Color, size: int = 40) -> void:
+static func floating(parent: Node, text: String, pos: Vector2, color: Color, size: int = 40, rise: float = 90.0) -> void:
 	var l := label(text, size, color, 900)
 	l.label_settings.outline_size = 10
 	l.label_settings.outline_color = INK
@@ -127,6 +127,6 @@ static func floating(parent: Node, text: String, pos: Vector2, color: Color, siz
 	l.z_index = 50
 	parent.add_child(l)
 	var tw := l.create_tween()
-	tw.tween_property(l, "position:y", pos.y - 90, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:y", pos.y - rise, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.35)
 	tw.tween_callback(l.queue_free)

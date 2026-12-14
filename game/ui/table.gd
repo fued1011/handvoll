@@ -24,6 +24,7 @@ var smith_on := false
 var selected := -1
 var drag := {}
 var heal_for := []
+var flash := ""
 var hud: Control
 var lagen_box: Control
 var hand_box: Control
@@ -100,6 +101,7 @@ func _build_hand() -> void:
 		c.home = Vector2(x0 + i * step, HAND_Y)
 		c.position = c.home
 		c.set_dim(not _can_act(ids[i]))
+		_tags(ids[i], c)
 		if ids[i] == selected:
 			c.set_glow(T.OCHRE, true)
 			c.position.y -= 26
@@ -111,6 +113,20 @@ func _build_hand() -> void:
 		fc.position = fc.home
 		hand_box.add_child(fc)
 		hand_cards[fire_choice] = fc
+
+## Merker für das, was gerade für diese Karte gilt: Verdopplung, Gratiszug, Milas Vorbild.
+func _tags(id: int, c: Control) -> void:
+	if not R.playable(s, id) or s.locked:
+		return
+	var h := R.handlung(s, id)
+	if s.double_next:
+		c.add_tag("×2")
+	if s.people[id].k == "mila" and h != "":
+		c.add_tag("wie %s" % R.M[h].name, T.PAPER_DIM)
+	if (h == "tam" and R.has_played(s, "jorn")) or (h == "jorn" and R.has_played(s, "tam")):
+		c.add_tag("gratis", T.OLIVE.lightened(0.25))
+	elif h == "kuno":
+		c.add_tag("gratis auf Gefahr", T.OLIVE.lightened(0.25))
 
 func _card(id: int) -> Control:
 	var p: Dictionary = s.people[id]
@@ -147,6 +163,7 @@ func _build_side() -> void:
 	if R.smith_available(s) or smith_on:
 		var sb := T.button("Schmiede: Nächster doppelt" if not smith_on else "Schmiede: aktiv", 17, T.OCHRE if smith_on else T.STONE, T.INK)
 		sb.position = Vector2(1600, HAND_Y + 208); sb.size = Vector2(284, 40)
+		sb.disabled = busy
 		sb.pressed.connect(func(): smith_on = not smith_on; sfx.play("klick"); refresh())
 		side.add_child(sb)
 	var eb := T.button("Tag beenden", 34)
@@ -158,8 +175,13 @@ func _build_side() -> void:
 
 func _set_hint() -> void:
 	var t := ""
-	if not heal_for.is_empty():
-		t = "Gret heilt: klick einen Verwundeten auf der Hand."
+	if flash != "":
+		t = flash
+		flash = ""
+	elif not heal_for.is_empty():
+		t = "Gret heilt: klick einen Verwundeten auf der Hand. Klick daneben bricht ab."
+	elif s.double_next:
+		t = "Der Nächste, den du spielst, senkt doppelt."
 	elif selected >= 0:
 		t = "%s gewählt: klick eine Lage oder das Feuer." % R.M[s.people[selected].k].name
 	elif s.locked:
@@ -209,10 +231,12 @@ func _input(ev: InputEvent) -> void:
 		if ev.pressed:
 			var id := _card_at(p)
 			if not heal_for.is_empty():
-				if id >= 0 and s.people[id].w > 0:
-					var hf := heal_for
-					heal_for = []
+				var hf := heal_for
+				heal_for = []
+				if id >= 0 and s.people[id].w > 0 and id != hf[0]:
 					do_play(hf[0], hf[1], id)
+				else:
+					refresh()
 				return
 			if id >= 0:
 				var c: Control = hand_cards[id]
@@ -232,10 +256,10 @@ func _input(ev: InputEvent) -> void:
 				selected = -1 if selected == d.id else d.id
 				sfx.play("klick")
 				refresh()
-			elif _lage_at(p) >= 0 and R.can_play(s, d.id, _lage_at(p)):
+			elif _lage_at(p) >= 0:
 				try_play(d.id, _lage_at(p))
 			elif fire_slot.get_global_rect().has_point(p):
-				set_fire(d.id)
+				set_fire(d.id, false)
 			else:
 				if d.id == fire_choice:
 					fire_choice = -1
@@ -259,17 +283,29 @@ func _input(ev: InputEvent) -> void:
 					c.position.y = c.home.y - (22.0 if id == over else 0.0)
 					c.z_index = 10 if id == over else 0
 
-func set_fire(id: int) -> void:
+func set_fire(id: int, toggle: bool = true) -> void:
 	selected = -1
 	if id in s.hand:
-		fire_choice = -1 if fire_choice == id else id
+		fire_choice = -1 if (toggle and fire_choice == id) else id
 		sfx.play("karte", 0.8)
+	refresh()
+
+## Sagt, warum ein Zug nicht geht.
+func _reject(id: int) -> void:
+	var nm: String = R.M[s.people[id].k].name
+	if not R.playable(s, id):
+		flash = "%s ist verwundet: ans Feuer legen oder von Gret heilen lassen." % nm
+	elif s.locked:
+		flash = "Nach Bolko spielt heute niemand mehr."
+	else:
+		flash = "Keine Handlung mehr. %s kann noch ans Feuer." % nm
+	sfx.play("klick", 0.5)
+	selected = -1
 	refresh()
 
 func try_play(id: int, li: int) -> void:
 	if not R.can_play(s, id, li):
-		selected = -1
-		refresh()
+		_reject(id)
 		return
 	if R.handlung(s, id) == "gret":
 		for other in s.hand:
@@ -283,6 +319,7 @@ func try_play(id: int, li: int) -> void:
 func do_play(id: int, li: int, heal: int) -> void:
 	busy = true
 	selected = -1
+	heal_for = []
 	if id == fire_choice:
 		fire_choice = -1
 	var lage: Dictionary = s.lagen[li]
@@ -304,16 +341,26 @@ func do_play(id: int, li: int, heal: int) -> void:
 	if used_smith:
 		smith_on = false
 	var done: bool = s.lagen.size() < before.count
+	var drop: int = before.left - (0 if done else int(lage.left))
 	sfx.play("treffer")
 	if done:
 		sfx.play("erledigt", 1.0, 0.1)
+		if drop > 0:
+			T.floating(self, "−%d" % drop, center + Vector2(-30, -150), T.PAPER, 64)
+		var gone := target.create_tween().set_parallel(true)
+		gone.tween_property(target, "modulate:a", 0.0, 0.32)
+		gone.tween_property(target, "scale", Vector2(1.1, 1.1), 0.32)
+		await gone.finished
 	refresh()
-	var drop: int = before.left - (0 if done else int(lage.left))
-	if drop > 0:
-		T.floating(self, "−%d" % drop, center + Vector2(-30, -150), T.PAPER, 64)
+	var now: int = s.lagen.find(lage)
+	if not done and now >= 0 and now < lage_cards.size():
+		var card: Control = lage_cards[now]
+		if drop > 0:
+			T.floating(self, "−%d" % drop, card.global_position + card.size / 2 + Vector2(-30, -150), T.PAPER, 64)
+		card.punch()
 	if s.food != before.food:
 		var df: int = s.food - before.food
-		T.floating(self, "%+d Essen" % df, Vector2(430, 170), T.OLIVE.lightened(0.35) if df > 0 else T.RUST.lightened(0.2), 44)
+		T.floating(self, "%+d Essen" % df, Vector2(300, 136), T.OLIVE.lightened(0.35) if df > 0 else T.RUST.lightened(0.2), 40, -30.0)
 		sfx.play("essen", 1.0 if df > 0 else 0.6, 0.12)
 	if s.people[id].w > before.w:
 		T.floating(self, "Yrsa blutet", center + Vector2(-110, -120), T.RUST.lightened(0.2), 38)
@@ -324,8 +371,6 @@ func do_play(id: int, li: int, heal: int) -> void:
 		T.floating(self, "nachgezogen", Vector2(860, HAND_Y - 40), T.OCHRE, 34)
 	if s.actions > before.actions:
 		T.floating(self, "+1 Handlung", Vector2(1612, 620), T.OCHRE, 34)
-	if not done and li < lage_cards.size():
-		lage_cards[li].punch()
 	await get_tree().create_timer(0.22).timeout
 	await Flow.resolve_pending(self)
 	busy = false

@@ -82,7 +82,7 @@ Ausbildungen gibt es im Frühling nicht. Sie stehen im Leitblatt und kommen frü
 | Verwundete auf der Hand | Können abends eine zweite Wunde bekommen und sterben daran. Der Spieler entscheidet |
 | Zu wenige Leute für die Wunden | Jede Wunde muss verteilt werden, solange jemand außer dem am Feuer da ist |
 | Yrsa | Die Wunde aus ihrer Handlung nimmt sie nur, wenn sie unverwundet ist. Wurde sie verwundet gespielt und fällt abends mindestens eine Wunde an, bekommt sie die erste und stirbt. Bleiben alle Gefahren erledigt, passiert ihr nichts |
-| Kuno | Fängt eine Wunde der Gefahr ab, auf der er liegt, ohne selbst verwundet zu werden. Das geht auch bei einer liegengebliebenen Gefahr |
+| Kuno | Fängt eine Wunde der Gefahr ab, auf der er liegt, ohne selbst verwundet zu werden. Das geht auch bei einer liegengebliebenen Gefahr und bei der Wunde des Brands, wenn der Vorrat nicht reicht. Verbranntes Essen fängt er nicht ab |
 | Neuankömmling | Kommt auf die Ablage |
 | Verlassener Hof und Bolko | Die Zusatzhandlung nützt nichts mehr, wenn Bolko schon gespielt wurde |
 | Meister | Zählt beim Essen als lebender Mensch, kann aber nicht verwundet werden. Bekommt er kein Essen, trifft die Wunde einen anderen |

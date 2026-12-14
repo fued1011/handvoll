@@ -29,7 +29,7 @@ static func new_game(seed_value: int) -> Dictionary:
 		"lagen": [], "plan": [], "pool": [], "master": -1, "smith_used": false,
 		"double_next": false, "locked": false, "last": "", "yrsa_risk": false,
 		"pending": "", "offer": [], "lost": false, "won": false, "deaths": 0,
-		"boss_done": false, "lost_day": 0, "picked": "", "phase": ""}
+		"boss_done": false, "lost_day": 0, "picked": "", "log": [], "ask": {}}
 	for k in M:
 		if M[k].start:
 			s.people.append({"k": k, "w": 0, "alive": true})
@@ -257,33 +257,45 @@ static func evening_preview(s: Dictionary) -> Dictionary:
 		if lage.k == "brand":
 			if s.food - burn >= int(K.brand_essen):
 				burn += int(K.brand_essen)
-			else:
+			elif int(lage.absorb) == 0:
 				wounds += 1
 		wounds += max(int(L[lage.k].wunden) - int(lage.absorb), 0)
 	return {"wounds": wounds, "burn": burn}
 
-## Abend. chooser(s, kandidaten) liefert, wen eine Wunde trifft.
+## Abend. chooser(s, kandidaten) liefert, wen eine Wunde trifft. Vor jedem Aufruf
+## stehen in s.ask Quelle, Nummer und Gesamtzahl. s.log hält fest, was geschah.
 static func evening(s: Dictionary, fire_id: int, chooser: Callable, advance: bool = true) -> void:
 	s.fire = fire_id if (fire_id in s.hand) else -1
-	var pre := evening_preview(s)
-	s.food -= pre.burn
-	var wounds: int = pre.wounds
-	if s.yrsa_risk and wounds > 0:
-		for id in s.played:
-			if s.people[id].k == "yrsa":
-				wound(s, id)
-				wounds -= 1
-				break
-	s.phase = "gefahr"
-	_deal(s, wounds, chooser, false)
-	if s.fire >= 0:
+	s.log = []
+	var first := true
+	for lage in s.lagen:
+		if lage.art != "gefahr":
+			continue
+		var w: int = max(int(L[lage.k].wunden) - int(lage.absorb), 0)
+		if lage.k == "brand":
+			if s.food >= int(K.brand_essen):
+				s.food -= int(K.brand_essen)
+				s.log.append({"art": "brand", "n": int(K.brand_essen)})
+			elif int(lage.absorb) == 0:
+				w = 1
+		if w > 0 and first and s.yrsa_risk:
+			for id in s.played:
+				if s.people[id].k == "yrsa":
+					_hit(s, id, lage.k)
+					w -= 1
+					break
+		if w > 0:
+			first = false
+		_deal(s, w, chooser, false, lage.k)
+	if s.fire >= 0 and s.people[s.fire].w > 0:
 		s.people[s.fire].w = 0
+		s.log.append({"art": "heil", "id": s.fire})
 	if K.esstage.has(float(s.day)):
 		var need := living(s).size()
 		var miss: int = max(need - s.food, 0)
+		s.log.append({"art": "essen", "vor": s.food, "esser": need, "fehlt": miss})
 		s.food = max(s.food - need, 0)
-		s.phase = "hunger"
-		_deal(s, miss, chooser, true)
+		_deal(s, miss, chooser, true, "hunger")
 	if playable_count(s) < int(K.min_spielbar):
 		s.lost = true
 		s.lost_day = s.day
@@ -298,12 +310,19 @@ static func evening(s: Dictionary, fire_id: int, chooser: Callable, advance: boo
 	for lage in s.lagen:
 		if lage.art == "gefahr" or lage.art == "bau":
 			lage.absorb = 0
+			lage.erase("who")
 			keep.append(lage)
+			if lage.art == "gefahr":
+				s.log.append({"art": "bleibt", "k": lage.k, "left": int(lage.left)})
 	s.lagen = keep
 	if advance and not s.lost:
 		start_day(s)
 
-static func _deal(s: Dictionary, n: int, chooser: Callable, everyone: bool) -> void:
+static func _hit(s: Dictionary, id: int, source: String) -> void:
+	wound(s, id)
+	s.log.append({"art": "wunde" if s.people[id].alive else "tod", "id": id, "quelle": source})
+
+static func _deal(s: Dictionary, n: int, chooser: Callable, everyone: bool, source: String) -> void:
 	for i in range(n):
 		var cands := []
 		var src: Array = living(s) if everyone else (s.hand + s.played)
@@ -312,7 +331,8 @@ static func _deal(s: Dictionary, n: int, chooser: Callable, everyone: bool) -> v
 				cands.append(id)
 		if cands.is_empty():
 			return
-		wound(s, chooser.call(s, cands))
+		s.ask = {"quelle": source, "nr": i + 1, "von": n}
+		_hit(s, chooser.call(s, cands), source)
 
 static func score(s: Dictionary) -> int:
 	var v: int = s.food

@@ -15,6 +15,7 @@ var runs := 0
 var started_ms := 0
 var session_ms := 0
 var foto_dir := ""
+var result: Control
 
 func _ready() -> void:
 	R.setup()
@@ -31,6 +32,9 @@ func _ready() -> void:
 		show_title()
 
 func _clear() -> void:
+	if result != null and is_instance_valid(result):
+		result.queue_free()
+	result = null
 	if screen:
 		screen.queue_free()
 	screen = null
@@ -89,10 +93,16 @@ func show_result(s: Dictionary) -> void:
 	o.add_line("Tag %d von %d" % [min(s.day, int(R.K.tage)), int(R.K.tage)], T.PAPER_DIM, 26)
 	o.add_line("%d Leute leben, %d sind gestorben." % [alive, s.deaths])
 	o.add_line("Vorrat: %d Essen." % s.food)
-	o.add_line("Räuberhauptmann besiegt." if s.boss_done else "Der Räuberhauptmann lebt.", T.OLIVE.lightened(0.3) if s.boss_done else T.RUST.lightened(0.3))
+	if s.lost:
+		o.add_line("Weniger als %d waren noch auf den Beinen." % int(R.K.min_spielbar), T.RUST.lightened(0.3))
+	elif s.boss_done:
+		o.add_line("Der Räuberhauptmann ist besiegt.", T.OLIVE.lightened(0.3))
+	else:
+		o.add_line("Der Räuberhauptmann ist nicht besiegt, aber ihr steht noch.", T.PAPER_DIM)
 	o.add_line("Wertung: %d" % R.score(s), T.OCHRE, 44)
 	o.add_button("Noch einmal", 0)
 	o.add_button("Zum Titel", 1, T.STONE)
+	result = o
 	if foto_dir != "":
 		return
 	var pick: int = await o.picked
@@ -157,6 +167,38 @@ func _fotos() -> void:
 	table.refresh()
 	await get_tree().create_timer(0.3).timeout
 	await _shot("06_mit_schmiede")
+	# Gret heilt, Merker nach Hedda, abgelehnter Zug, Hungerwahl, Niederlage
+	start_run(7)
+	table.auto = true
+	table.shot = _shot
+	await get_tree().create_timer(0.3).timeout
+	var t: Dictionary = table.s
+	t.hand = []; t.deck = []
+	for id in range(t.people.size()):
+		if t.people[id].k in ["gret", "oswin", "hedda", "mila", "tam"]:
+			t.hand.append(id)
+		else:
+			t.deck.append(id)
+	var by := {}
+	for id in range(t.people.size()):
+		by[t.people[id].k] = id
+	t.people[by.oswin].w = 1
+	table.refresh()
+	table.try_play(by.oswin, 0)
+	await get_tree().create_timer(0.2).timeout
+	await _shot("07_abgelehnt")
+	table.try_play(by.gret, 0)
+	await get_tree().create_timer(0.2).timeout
+	await _shot("08_gret_fragt")
+	await table.do_play(by.gret, 0, by.oswin)
+	await table.do_play(by.hedda, t.lagen.size() - 1, -1)
+	await get_tree().create_timer(0.3).timeout
+	await _shot("09_merker_nach_hedda")
+	t.day = 3; t.food = 4
+	table.refresh()
+	await table.end_day()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("98_niederlage")
 	start_run(7)
 	table.auto = true
 	table.shot = _shot
@@ -194,7 +236,13 @@ func _fotos() -> void:
 		await get_tree().create_timer(0.15).timeout
 		if s.day == 1:
 			await _shot("04_nach_zug_%d" % s.played.size())
+			await get_tree().create_timer(1.0).timeout
 	await get_tree().create_timer(0.6).timeout
 	await _shot("99_ergebnis")
 	print("FOTOS OK")
+	_clear()
+	T._fonts.clear()
+	T._tex.clear()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	get_tree().quit()
