@@ -1,94 +1,116 @@
 # Entwurf: der Frühling
 
-Stand: 14.12.2026, Stufe 1. Dieser Entwurf beschreibt genau das, was Stufe 2 baut: sechs Tage, etwa zehn Minuten. Alle Zahlen sind Startwerte ohne Beleg und werden mit Bot-Läufen nachgestellt.
+Stand: 14.12.2026, Stufe 1, zweite Fassung. Die erste Fassung ist in der unabhängigen Prüfung durchgefallen (Bauer deckelte jede Arbeit allein, keine echte Niederlage, Wunden kostenlos abladbar, unklare Regeln, mehrere reine Zahlenboni). Dieser Entwurf beschreibt genau das, was Stufe 2 baut: sechs Tage, etwa zehn Minuten. Alle Zahlen sind Startwerte ohne Beleg und werden mit Bot-Läufen nachgestellt.
 
 ## Kernhandlung
 
-Spiel einen Menschen auf eine Lage. Seine Handlung löst aus, dann senkt er die Lage um seine Stärke. Du hast drei Handlungen am Tag und fünf Leute auf der Hand.
+Spiel einen Menschen auf eine Lage. Er senkt die Lage um seine Stärke, und seine Handlung löst aus. Du hast drei Handlungen am Tag und fünf Leute auf der Hand.
 
 ## Ein Tag
 
-1. **Morgen.** Auf fünf Leute nachziehen. Drei neue Lagen kommen auf den Tisch. Gefahren, die in ein oder zwei Tagen kommen, liegen sichtbar in der Reihe "Kommt".
-2. **Tag.** Bis zu drei Leute nacheinander ausspielen, jeden auf eine Lage. Vor dem Loslassen zeigt die Lage, auf welchen Wert sie fällt. Fällt sie auf null, ist sie erledigt und gibt ihren Lohn sofort.
-3. **Feuer.** Einen nicht gespielten Menschen darf man ans Feuer legen. Er heilt eine Wunde und bleibt für morgen auf der Hand.
-4. **Abend.** Jede offene Gefahr führt ihre Ansage aus. Wunden verteilt der Spieler selbst unter den fünf Leuten dieses Tages. Offene Arbeit und Gelegenheiten verfallen, ein Bau bleibt liegen.
-5. Alle fünf gehen auf die Ablage, außer dem am Feuer. Ist der Stapel leer, wird die Ablage gemischt.
+1. **Morgen.** Auf fünf Leute nachziehen. Drei neue Lagen kommen auf den Tisch: eine Arbeit, eine Gefahr, eine dritte (Bau oder Gelegenheit). Die Gefahren der nächsten zwei Tage liegen sichtbar in der Reihe "Kommt".
+2. **Tag.** Bis zu drei Handlungen: nacheinander je einen Menschen auf eine Lage spielen. Vor dem Loslassen zeigt die Lage, auf welchen Wert sie fällt. Fällt sie auf null, ist sie erledigt und gibt ihren Lohn sofort.
+3. **Feuer.** Ein nicht gespielter Mensch darf ans Feuer. Er ist heute Abend geschützt, heilt seine Wunde und bleibt für morgen auf der Hand.
+4. **Abend.** Jede offene Gefahr führt ihre Ansage aus. Wunden verteilt der Spieler selbst unter den Leuten dieses Tages, außer dem am Feuer. Offene Arbeit und Gelegenheiten verfallen. Ein offener Bau und offene Gefahren bleiben mit ihrem gesenkten Wert liegen; eine Gefahr schlägt jeden Abend wieder zu, bis sie erledigt ist.
+5. Alle gehen auf die Ablage, außer dem am Feuer. Ist der Stapel leer, wird die Ablage gemischt.
 
-Jeden dritten Tag (Tag 3 und Tag 6) wird nach dem Abend gegessen: ein Essen je Mensch im Stapel. Für jedes fehlende Essen wählt der Spieler einen Menschen, der hungert (Stärke minus 1 bis zum nächsten Essen). Wer schon hungert und wieder nichts bekommt, geht.
+## Wunden, Hunger, Niederlage
 
-Wunde: Stärke minus 1. Zweite Wunde: tot, die Karte ist weg. Niederlage, wenn weniger als drei Leute übrig sind. Der Frühling ist geschafft, wenn Tag 6 überstanden ist.
+- **Verwundet:** Der Mensch kann nicht gespielt werden, bis er geheilt ist. Er liegt trotzdem auf der Hand und nimmt dort einen Platz weg.
+- **Zweite Wunde:** tot, die Karte ist weg.
+- **Hunger:** Nach dem Abend von Tag 3 und Tag 6 isst jeder lebende Mensch ein Essen, egal wo er liegt. Jedes fehlende Essen ist eine Wunde, die der Spieler unter allen Leuten verteilt.
+- **Niederlage:** weniger als fünf lebende Leute. Der Frühling ist geschafft, wenn nach dem Essen von Tag 6 noch mindestens fünf leben.
+- **Wertung für Vergleiche:** 3 Punkte je lebendem Menschen, plus Vorrat, minus 2 je Wunde.
 
 ## Die acht Leute am Start
 
 | Name | Stärke | Handlung |
 |---|---|---|
-| Oswin, Bauer | 3 | Zählt bei Arbeit doppelt. |
-| Hedda, Schmiedin | 2 | Der Nächste, den du heute spielst, zählt doppelt. |
-| Rik, Dieb | 1 | Senkt eine Gefahr um 4 statt um seine Stärke. Fehlt morgen. |
-| Yrsa, Berserkerin | 2 | Gegen eine Gefahr: nimmt eine Wunde. Verwundet hat sie Stärke 5. |
-| Tam, Bruder | 2 | Plus 2, wenn Jorn heute schon gespielt wurde. |
-| Jorn, Bruder | 2 | Plus 2, wenn Tam heute schon gespielt wurde. |
-| Mila, Kind | 1 | Kostet keine Handlung. |
-| Gret, Heilerin | 1 | Heilt eine Wunde bei einem Menschen auf der Hand. |
+| Oswin, Bauer | 3 | Erledigt er eine Arbeit: zieh einen Menschen nach. |
+| Hedda, Schmiedin | 2 | Der Nächste, den du heute spielst, senkt doppelt. |
+| Rik, Dieb | 1 | Auf eine Gefahr: senkt sie um 4 statt um 1. Kostet 1 Essen. |
+| Yrsa, Berserkerin | 2 | Verwundet bleibt sie spielbar und hat Stärke 5. Unverwundet auf eine Gefahr gespielt, nimmt sie eine Wunde. |
+| Tam, Bruder | 2 | Kostet keine Handlung, wenn Jorn heute schon gespielt wurde. |
+| Jorn, Bruder | 2 | Kostet keine Handlung, wenn Tam heute schon gespielt wurde. |
+| Mila, Kind | 1 | Wiederholt die Handlung des Menschen, der direkt vor ihr gespielt wurde. |
+| Gret, Heilerin | 1 | Heilt einen Menschen auf der Hand. Er ist sofort spielbar. |
 
 ## Vier Neuankömmlinge (Auswahl eins aus drei)
 
 | Name | Stärke | Handlung |
 |---|---|---|
-| Bolko, Säufer | 5 | Isst für zwei. |
+| Bolko, Säufer | 5 | Nach ihm spielst du heute niemanden mehr. |
 | Ilse, Jägerin | 2 | Erledigt sie eine Gefahr: plus 3 Essen. |
 | Wenzel, Späher | 1 | Zieh zwei Leute nach. |
-| Kuno, Wächter | 2 | Senkt nichts. Fängt heute Abend eine Wunde ab. |
+| Kuno, Wächter | 2 | Kostet keine Handlung. Auf eine Gefahr gespielt, senkt er sie nicht, fängt aber abends eine ihrer Wunden ab. |
 
 ## Die Lagen des Frühlings
 
 | Lage | Art | Stärke | Lohn oder Ansage |
 |---|---|---|---|
-| Acker | Arbeit | 6 | 1 Essen je gesenktem Punkt |
-| Fischgrund | Arbeit | 4 | 1 Essen je gesenktem Punkt |
+| Acker | Arbeit | 6 | 1 Essen je gesenktem Punkt, höchstens 6 |
+| Fischgrund | Arbeit | 4 | 1 Essen je gesenktem Punkt, höchstens 4 |
 | Schmiede bauen | Bau | 8 | Fertig: Gebäude Schmiede. Bleibt liegen |
 | Fremder am Waldrand | Gelegenheit | 3 | Erledigt: Neuankömmling, eins aus drei |
-| Verlassener Hof | Gelegenheit | 4 | Erledigt: Ausbildung, eins aus drei |
+| Verlassener Hof | Gelegenheit | 4 | Erledigt: 2 Essen und heute eine Handlung mehr |
 | Wölfe | Gefahr | 5 | Abends 1 Wunde. Erledigt: 2 Essen |
-| Plünderer | Gefahr | 7 | Abends 2 Wunden. Erledigt: Ausbildung, eins aus drei |
-| Brand im Lager | Gefahr | 4 | Abends minus 3 Essen |
-| Räuberhauptmann | Gefahr | 12 | Nur Tag 6, angekündigt ab Tag 4. Abends 3 Wunden |
+| Plünderer | Gefahr | 7 | Abends 2 Wunden. Erledigt: 3 Essen |
+| Brand im Lager | Gefahr | 4 | Abends minus 3 Essen, bleibt liegen wie jede Gefahr |
+| Räuberhauptmann | Gefahr | 12 | Die Gefahr von Tag 6, sichtbar ab Tag 4. Abends 3 Wunden |
 
-Jeden Tag kommen eine Arbeit, eine Gefahr und eine dritte Lage (Bau oder Gelegenheit). Der Vorrat startet bei 3.
+Die Lagen eines Tages haben zusammen 11 bis 21 Punkte, an Tag 6 mit dem Hauptmann 19 bis 26, dazu liegengebliebene Gefahren. Drei Handlungen ohne Kombination schaffen etwa 5 bis 6 Punkte. Der Vorrat startet bei 3. Bei acht Essern braucht der Frühling 16 Essen.
 
-Ausbildungen: Abgehärtet (plus 1 Stärke), Zäh (stirbt erst an der dritten Wunde), Lehrling (wiederholt die Handlung des zuvor Gespielten).
+Schmiede: Ist sie fertig, zieht ein Mensch nach Wahl als Meister ein. Er verlässt den Stapel für immer, isst aber weiter mit. Dafür darf der Spieler einmal am Tag einen ausgespielten Menschen doppelt senken lassen.
 
-Schmiede: Wer als Meister einzieht, verlässt den Stapel für immer und isst nicht mehr mit. Dafür zählt jeden Tag der erste Ausgespielte plus 2.
+Ausbildungen gibt es im Frühling nicht. Sie stehen im Leitblatt und kommen frühestens in Stufe 3.
+
+## Regeln für Sonderfälle
+
+| Fall | Regel |
+|---|---|
+| Reihenfolge beim Ausspielen | Erst steht der Betrag fest (Stärke, bei Rik auf einer Gefahr 4), dann wird verdoppelt, dann wird gesenkt, dann lösen Folgen aus (Lohn, Nachziehen, Wunde) |
+| Verdoppeln | Gilt für jeden Betrag, auch für Riks 4. Ein Mensch wird höchstens einmal verdoppelt, auch wenn Hedda und Schmiede zusammenkommen |
+| "Der Nächste" | Der nächste ausgespielte Mensch, auch wenn er keine Handlung kostet |
+| Mila | Wiederholt die Handlung des direkt zuvor Gespielten mit ihrer eigenen Stärke. Nach Hedda: der Nächste nach Mila senkt doppelt. Nach Rik auf einer Gefahr: senkt um 4, kostet 1 Essen. Nach Tam oder Jorn: kostet keine Handlung, wenn der andere Bruder schon gespielt wurde. Als Erste des Tages: keine Wirkung |
+| Rik bei leerem Vorrat | Senkt nur um seine Stärke |
+| Arbeit und Bau | Ein Bau ist keine Arbeit. Oswins Handlung gilt nur für Arbeit |
+| Überschuss | Was über null hinaus gesenkt wird, verfällt |
+| Teilweise gesenkte Gefahr | Wirkt abends voll und bleibt mit dem gesenkten Wert liegen |
+| Verwundete auf der Hand | Können abends eine zweite Wunde bekommen und sterben daran. Der Spieler entscheidet |
+| Zu wenige Leute für die Wunden | Jede Wunde muss verteilt werden, solange jemand außer dem am Feuer da ist |
+| Yrsa | Die Wunde aus ihrer Handlung nimmt sie nur, wenn sie unverwundet ist. Eine zweite Wunde am Abend tötet auch sie |
+| Kuno | Fängt die Wunde ab, ohne selbst verwundet zu werden. Je Tag eine |
+| Meister | Zählt beim Essen als lebender Mensch, kann aber nicht verwundet werden. Bekommt er kein Essen, trifft die Wunde einen anderen |
 
 ## Warum das Entscheidungen ergibt
 
-- **Drei aus fünf, in Reihenfolge, auf drei Lagen.** Ein durchschnittlicher Tag schafft ohne Kombination etwa 6 Punkte, die Lagen eines Tages haben zusammen 13 bis 18. Etwas bleibt immer liegen.
-- **Kombinationen heben einen Tag auf 10 bis 14 Punkte:** Hedda vor Oswin auf den Acker (12 Essen-Punkte, gedeckelt bei 6), Tam und Jorn nacheinander (6 statt 4), Mila als vierte Karte, Hedda vor der verwundeten Yrsa (10).
-- **Jede starke Handlung kostet etwas:** Rik fehlt morgen, Yrsa blutet, Bolko frisst, der Meister ist weg, Hedda selbst schafft wenig.
-- **Wunden und Hunger verteilt der Spieler selbst.** Wen er opfert, verändert die nächsten Tage.
-- **Zufall kommt vor der Entscheidung:** Hand und Lagen liegen offen, bevor gespielt wird. Gefahren sind angekündigt.
+- **Etwas bleibt immer liegen.** Drei Handlungen reichen für etwa die Hälfte der Lagen. Liegengelassene Gefahren kommen wieder.
+- **Wunden kosten Karten.** Ein Verwundeter blockiert einen Handplatz, bis ein Abend am Feuer oder Gret ihn heilt. Eine Wunde auf Rik oder Mila abzuladen kostet deren Handlung.
+- **Reihenfolge baut Tage:** Hedda vor Rik (8 auf eine Gefahr für zwei Handlungen und 1 Essen), ein Mensch auf den Acker und Oswin erledigt ihn (Nachziehen), Jorn dann Tam (zwei Leute für eine Handlung), Mila nach Gret (zwei Heilungen), Bolko nur als Letzter, Ilse braucht den letzten Schlag.
+- **Jede starke Handlung kostet:** Rik kostet Essen, Yrsa blutet und stirbt an der nächsten Wunde, Bolko beendet den Tag, Hedda selbst schafft wenig, der Meister isst weiter und fehlt auf der Hand.
+- **Zufall kommt vor der Entscheidung:** Hand und Lagen liegen offen, Gefahren sind zwei Tage vorher sichtbar, und das Feuer hält eine Karte für morgen.
 
 ## Bekannte Schwächen
 
-- Hedda vor Oswin auf den Acker könnte jede Woche die beste Eröffnung sein. Der Deckel des Ackers (6) soll das begrenzen.
-- Mila ist ohne Nachteil gut. Ihr Nachteil ist nur, dass sie isst und wenig schafft.
-- Gret ist schwach, solange niemand verwundet ist.
-- Acht Handlungen sind acht Zeilen, die ein Neuling lesen muss.
+- "Hedda vor dem Stärksten" bleibt eine naheliegende Faustregel. Ob Ziele, letzter Schlag und Kosten genug dagegenhalten, müssen die Bots zeigen.
+- Kuno kostet nichts und könnte unter den Neuankömmlingen immer die beste Wahl sein.
+- Acht Essen an Tag 3 könnten zu hart sein, weil jedes fehlende Essen eine Karte lahmlegt.
+- Zwölf Handlungen sind zwölf Zeilen, die ein Neuling lesen muss. Yrsa und Kuno haben die längsten.
 
 ## Was bewusst fehlt
 
-Drei Werte je Mensch, feste Orte, Sommer bis Winter, weitere Gebäude, Beziehungen außer den Brüdern, Fortschritt zwischen Läufen, Ton über einfache Geräusche hinaus.
+Drei Werte je Mensch, feste Orte, Sommer bis Winter, Ausbildungen, weitere Gebäude, Beziehungen außer den Brüdern, Fortschritt zwischen Läufen, Ton über einfache Geräusche hinaus.
 
 ## Der kleinste Versuch, der den Entwurf widerlegt
 
-Bot-Läufe über die Regelschicht, je 200 mit festem Startwert, drei Bots: zufällig, gierig (stärkster Mensch auf die größte Gefahr, ohne Reihenfolge zu beachten) und rechnend (probiert alle Reihenfolgen und Ziele des Tages).
+Bot-Läufe über die Regelschicht, je 200 mit festem Startwert, drei Bots: zufällig, gierig (stärkster Mensch auf die größte Gefahr, ohne Reihenfolge zu beachten) und rechnend (probiert alle Reihenfolgen und Ziele des Tages und wählt nach der Wertung).
 
 | Messung | Widerlegt, wenn |
 |---|---|
-| Siegquote je Bot | Der gierige Bot gewinnt fast so oft wie der rechnende: Reihenfolge ist egal |
-| Anteil der Tage, an denen die beste und zweitbeste Wahl nah beieinander liegen | Kleine Minderheit: der Tag ist ausrechenbar und offensichtlich |
-| Häufigste Eröffnung des rechnenden Bots | Dieselbe an fast jedem Tag 1 |
-| Niederlagen des rechnenden Bots | Häufung an einem einzigen Tag |
-| Wie oft jede Handlung gespielt wird | Eine fast nie oder fast immer |
+| Anteil geschaffter Frühlinge und mittlere Wertung je Bot | Der gierige Bot liegt nah am rechnenden: Reihenfolge ist egal. Oder alle schaffen es fast immer: keine Gefahr |
+| Anteil der Tage, an denen beste und zweitbeste Wahl nah beieinander liegen | Kleine Minderheit: der Tag ist offensichtlich |
+| Häufigste Eröffnung des rechnenden Bots an Tag 1 | Fast immer dieselbe |
+| Tag, an dem Läufe scheitern | Häufung an einem einzigen Tag |
+| Wie oft jede Handlung gespielt und jeder Neuankömmling gewählt wird | Einer fast nie oder fast immer |
 
 Danach spielt der Auftraggeber zehn Minuten. Die Zahlen zeigen nur, ob das Spiel kaputt oder einseitig ist. Ob es trägt, entscheidet er.

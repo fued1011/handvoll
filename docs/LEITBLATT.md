@@ -43,10 +43,10 @@ Startwerte, die in Stufe 1 und 2 geprüft und nachgestellt werden. Einzelheiten 
 - **Lagen:** Jeden Tag liegen drei auf dem Tisch. Gefahr (richtet abends Schaden an), Arbeit (bringt Essen oder Baufortschritt), Gelegenheit (bringt eine Belohnung, verfällt abends). Jede Lage hat eine Stärke und sagt an, was abends passiert.
 - **Tag:** fünf Leute auf der Hand, drei Handlungen. Ein Mensch wird auf eine Lage gespielt: seine Handlung löst aus, dann senkt er die Lage um seine Stärke. Fällt eine Lage auf null, ist sie erledigt.
 - **Reihenfolge:** Handlungen verändern, was der Nächste kann. Daraus entstehen Kombinationen.
-- **Abend:** Offene Gefahren verwunden Leute. Die zweite Wunde ist der Tod.
-- **Feuer:** Ein nicht gespielter Mensch darf ans Feuer. Er heilt eine Wunde und bleibt für morgen auf der Hand.
-- **Hunger:** Jeden dritten Tag isst jeder im Stapel. Wer nichts bekommt, wird schwächer und geht beim zweiten Mal.
-- **Wachstum:** Erledigte Gefahren und Gelegenheiten geben eins aus drei: Neuankömmling, Ausbildung (neue Handlung), Gebäude. Ein Gebäude braucht einen Meister, der den Stapel für immer verlässt und dafür jeden Tag wirkt.
+- **Abend:** Offene Gefahren verwunden Leute und bleiben liegen. Wer verwundet ist, kann nicht gespielt werden. Die zweite Wunde ist der Tod.
+- **Feuer:** Ein nicht gespielter Mensch darf ans Feuer. Er ist geschützt, heilt und bleibt für morgen auf der Hand.
+- **Hunger:** Jeden dritten Tag isst jeder lebende Mensch. Jedes fehlende Essen ist eine Wunde.
+- **Wachstum:** Erledigte Gefahren und Gelegenheiten geben eins aus drei: Neuankömmling, Ausbildung (neue Handlung), Gebäude. Ein Gebäude braucht einen Meister, der den Stapel für immer verlässt, weiter mitisst und dafür jeden Tag wirkt.
 - **Jahreszeiten:** Jede hat eigene Lagen und ändert eine Regel.
 
 ## Umfang der ersten Fassung
