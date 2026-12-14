@@ -2,6 +2,10 @@
 
 Neueste oben. Jeder Eintrag: Datum, Entscheidung, Grund, was sie ersetzt.
 
+## 14.12.2026: Stufentor 2 offen, mit einer Abweichung
+
+Spielprobe des Auftraggebers am Abend des 14.12.2026: ein Frühling, beim ersten Versuch geschafft. Seine Antworten: Er musste wirklich entscheiden, wen er wohin spielt, auf Fähigkeiten achten und über Kombinationen nachdenken. Das Interesse ließ nur minimal nach, weil mit acht Leuten immer dieselben kommen und er wusste, dass nichts Neues mehr kommt; neugierig blieb er auf Schmiede und neue Leute. Verwirrt haben ihn einige Fähigkeitstexte und anfangs einzelne Anzeigen, die sich in der ersten Minute ohne Erklärung klärten. Urteil: "sehr zufrieden", "überzeugt", "noch sehr viel Potenzial". Die Frage der Stufe (echte Entscheidung, sichtbare Wirkung) ist damit vom Menschen bejaht. Abweichung: Das Kriterium "freiwilliger zweiter Durchgang" ist nicht erfüllt, er hat einmal gespielt. Das Tor wird trotzdem geöffnet, weil sein einziger Einwand genau die Frage von Stufe 3 ist. Ersetzt: nichts.
+
 ## 14.12.2026: Niederlage bei weniger als sechs Spielbaren
 
 Mit der Grenze fünf schaffte der gierige Bot 97 % der Frühlinge und der rechnende 100 %: keine Gefahr. Mit sechs schafft der gierige 16 %, der rechnende 99 %. Die drei Wunden des Räuberhauptmanns sind damit bei acht Leuten das Ende, wenn er nicht erledigt, abgefangen oder durch einen Neuankömmling aufgefangen wird. Zahlen in `MESSUNG.md`. Ersetzt: die Grenze fünf aus dem Entwurf.
