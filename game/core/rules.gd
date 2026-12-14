@@ -29,7 +29,7 @@ static func new_game(seed_value: int) -> Dictionary:
 		"lagen": [], "plan": [], "pool": [], "master": -1, "smith_used": false,
 		"double_next": false, "locked": false, "last": "", "yrsa_risk": false,
 		"pending": "", "offer": [], "lost": false, "won": false, "deaths": 0,
-		"boss_done": false, "lost_day": 0, "picked": ""}
+		"boss_done": false, "lost_day": 0, "picked": "", "phase": ""}
 	for k in M:
 		if M[k].start:
 			s.people.append({"k": k, "w": 0, "alive": true})
@@ -274,6 +274,7 @@ static func evening(s: Dictionary, fire_id: int, chooser: Callable, advance: boo
 				wound(s, id)
 				wounds -= 1
 				break
+	s.phase = "gefahr"
 	_deal(s, wounds, chooser, false)
 	if s.fire >= 0:
 		s.people[s.fire].w = 0
@@ -281,6 +282,7 @@ static func evening(s: Dictionary, fire_id: int, chooser: Callable, advance: boo
 		var need := living(s).size()
 		var miss: int = max(need - s.food, 0)
 		s.food = max(s.food - need, 0)
+		s.phase = "hunger"
 		_deal(s, miss, chooser, true)
 	if playable_count(s) < int(K.min_spielbar):
 		s.lost = true

@@ -1,0 +1,78 @@
+extends Control
+## Karte eines Menschen: gemaltes Porträt, Stärke, Name, eine Zeile Handlung.
+
+const R = preload("res://core/rules.gd")
+const T = preload("res://ui/theme.gd")
+const W := 212.0
+const H := 322.0
+
+var pid := -1
+var key := ""
+var frame: Panel
+var home := Vector2.ZERO
+
+static func make(key_: String, strength: int, wounded: bool, note: String = "") -> Control:
+	var c: Control = load("res://ui/person_card.gd").new()
+	c._build(key_, strength, wounded, note)
+	return c
+
+func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
+	key = key_
+	var m: Dictionary = R.M[key]
+	size = Vector2(W, H)
+	custom_minimum_size = size
+	pivot_offset = size / 2
+	frame = T.panel(T.PAPER, T.INK, 6, 14)
+	frame.size = size
+	add_child(frame)
+	var pic := T.crop("res://art/menschen/%s.jpg" % key, Vector2(W - 12, 168), 0.06)
+	pic.position = Vector2(6, 6)
+	add_child(pic)
+	var line := ColorRect.new()
+	line.color = T.INK
+	line.position = Vector2(6, 174); line.size = Vector2(W - 12, 5)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(line)
+	var nm := T.label(m.name, 25, T.INK, 900)
+	nm.position = Vector2(14, 181)
+	add_child(nm)
+	var rl := T.label(m.rolle, 14, T.INK.lightened(0.25), 600)
+	rl.position = Vector2(14, 184); rl.size = Vector2(W - 28, 26)
+	rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	add_child(rl)
+	add_child(T.text(note if note != "" else m.text, 15, T.INK, 500, Vector2(14, 216), Vector2(W - 28, 96)))
+	var b := T.badge(str(strength), T.RUST if not wounded or key == "yrsa" else T.STONE, 58)
+	b.position = Vector2(-10, -10)
+	b.name = "Marke"
+	add_child(b)
+	if wounded:
+		var band := T.panel(T.BLOOD, T.INK, 4, 4)
+		band.position = Vector2(6, 132); band.size = Vector2(W - 12, 42)
+		add_child(band)
+		var wl := T.label("VERWUNDET", 22, T.PAPER, 900)
+		wl.size = band.size
+		wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		wl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		band.add_child(wl)
+		if key != "yrsa":
+			pic.modulate = Color(0.62, 0.55, 0.5)
+
+func set_dim(on: bool) -> void:
+	modulate = Color(0.55, 0.52, 0.5) if on else Color.WHITE
+
+func set_glow(color: Color, on: bool) -> void:
+	frame.add_theme_stylebox_override("panel", T.box(T.PAPER, color if on else T.INK, 6, 14))
+
+## Kleiner Kopf für Lagen und die Leiste aller Leute.
+static func head(key_: String, px: int, border: Color = T.INK) -> Control:
+	var c := Control.new()
+	c.size = Vector2(px, px)
+	c.custom_minimum_size = c.size
+	var pic := T.crop("res://art/menschen/%s.jpg" % key_, Vector2(px - 6, px - 6), 0.1)
+	pic.position = Vector2(3, 3)
+	c.add_child(pic)
+	var fr := T.panel(Color(0, 0, 0, 0), border, 4, 6)
+	fr.size = c.size
+	c.add_child(fr)
+	return c

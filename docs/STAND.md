@@ -2,9 +2,10 @@
 
 Diese Datei wird überschrieben, nicht verlängert.
 
-- **Stufe:** 2 (Kernprototyp), Regelschicht fertig, Bildschirm fehlt
-- **Erledigt:** `game/core/rules.gd` (Regeln), `game/core/bots.gd` (zufällig, gierig, rechnend), 31 Tests, Messlauf, Protokollprüfung. Ergebnisse in `MESSUNG.md`. Niederlage nach Messung auf weniger als sechs Spielbare gestellt.
+- **Stufe:** 2 (Kernprototyp), spielbar, Abgabeprüfung läuft
+- **Erledigt:** Regelschicht mit 31 Tests und Messlauf. Bildschirm: Titel, Tisch (Ziehen oder Anklicken, Vorschau auf der Lage, Feuer, Schmiede), Auswahl für Neuankömmling, Meister und Wunden, Abendbericht, Ergebnis mit Neustart. Alle 12 Porträts und 9 Lagenbilder eingebaut, Schrift Bitter, zehn Geräusche. Automatischer Durchlauf mit 30 Bildschirmfotos, alle angesehen, vier davon in `docs/bilder/`. Dauer und Neustarts jeder Probe landen in `user://proben.jsonl`.
 - **Rückmeldung als Symptom:** Beobachtung: "Personen irgendwo hinziehen und Tag beenden ist extrem langweilig." Vermutete Ursache: Menschen waren nur Zahlen ohne eigene Wirkung, der Tisch bestand aus Textkästen. Behoben, wenn der Auftraggeber im spielbaren Frühling freiwillig einen zweiten Durchgang startet.
-- **Bilder:** Vorhanden sind 3 Porträts (Oswin, Hedda, Rik) und 5 Lagenbilder. Es fehlen 9 Porträts (Yrsa, Tam, Jorn, Mila, Gret, Bolko, Ilse, Wenzel, Kuno) und 5 Lagen (Fischgrund, Verlassener Hof, Wölfe, Brand, Räuberhauptmann). Der Auftraggeber lässt sie malen.
-- **Nächster Schritt:** Der Tisch: Hand, Lagen, Reihe "Kommt", Vorschau vor dem Loslassen, Abend mit Wundenwahl, Ergebnis mit Neustart. Mit den gemalten Karten, sobald die fehlenden Bilder da sind. Davor die Kennzahl "nahe Zweitwahl" ersetzen.
+- **Offen in dieser Stufe:** Bericht des unabhängigen Prüfers nach Prüfliste Teil A, danach Mängel beheben. Dann die Spielprobe des Auftraggebers (zehn Minuten, drei Fragen). Die Kennzahl "nahe Zweitwahl" ist noch nicht ersetzt.
+- **Nicht geprüft:** Ton (der Testrechner hat kein Audiogerät), Fenster in anderen Größen, das Spiel auf dem Rechner des Auftraggebers.
+- **Nächster Schritt:** Prüfbericht einarbeiten, dann Übergabe zur Spielprobe mit genau einer Frage: Ist ein Tag aus drei Handlungen eine echte Entscheidung, und sieht man, was sie auslöst?
 - **Bekannte Widersprüche zwischen Dokumenten und Code:** keine, es gibt noch keinen Code.

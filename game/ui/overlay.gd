@@ -1,0 +1,98 @@
+extends Control
+## Auswahl oder Mitteilung über dem Tisch. Meldet die gewählte Nummer.
+
+signal picked(index: int)
+
+const T = preload("res://ui/theme.gd")
+
+var row: HBoxContainer
+var lines_box: VBoxContainer
+var buttons: HBoxContainer
+
+static func open(parent: Control, title: String, sub: String, accent: Color = T.OCHRE) -> Control:
+	var o: Control = load("res://ui/overlay.gd").new()
+	o._build(title, sub, accent)
+	parent.add_child(o)
+	o.modulate.a = 0.0
+	o.create_tween().tween_property(o, "modulate:a", 1.0, 0.18)
+	return o
+
+func _build(title: String, sub: String, accent: Color) -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	size = Vector2(1920, 1080)
+	z_index = 100
+	var scrim := ColorRect.new()
+	scrim.color = Color(0.05, 0.04, 0.03, 0.97)
+	scrim.size = size
+	add_child(scrim)
+	var tl := T.label(title, 60, accent, 900)
+	tl.position = Vector2(0, 110); tl.size = Vector2(1920, 80)
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(tl)
+	var sl := T.text(sub, 26, T.PAPER, 500, Vector2(260, 196), Vector2(1400, 80))
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(sl)
+	row = HBoxContainer.new()
+	row.position = Vector2(0, 310); row.size = Vector2(1920, 400)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 26)
+	add_child(row)
+	lines_box = VBoxContainer.new()
+	lines_box.position = Vector2(460, 290); lines_box.size = Vector2(1000, 340)
+	lines_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines_box.add_theme_constant_override("separation", 10)
+	add_child(lines_box)
+	buttons = HBoxContainer.new()
+	buttons.position = Vector2(0, 880); buttons.size = Vector2(1920, 90)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 30)
+	add_child(buttons)
+
+func add_card(card: Control, index: int, caption: String = "", caption_color: Color = T.PAPER) -> void:
+	var slot := Control.new()
+	var shown: Vector2 = card.size * card.scale
+	card.pivot_offset = Vector2.ZERO
+	slot.custom_minimum_size = shown + Vector2(0, 56)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	slot.add_child(card)
+	if caption != "":
+		var c := T.label(caption, 20, caption_color, 800)
+		c.position = Vector2(-20, shown.y + 12); c.size = Vector2(shown.x + 40, 30)
+		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.add_child(c)
+	var base: Vector2 = card.scale
+	card.mouse_entered.connect(func(): card.create_tween().tween_property(card, "position:y", -14.0, 0.08))
+	card.mouse_exited.connect(func(): card.create_tween().tween_property(card, "position:y", 0.0, 0.08))
+	card.scale = base
+	card.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			choose(index))
+	row.add_child(slot)
+
+## Maßstab, bei dem n Karten nebeneinander passen.
+static func fit(n: int) -> float:
+	return 1.0 if n <= 6 else (0.82 if n <= 8 else (0.72 if n <= 10 else 0.6))
+
+func add_line(text: String, color: Color = T.PAPER, size_px: int = 30) -> void:
+	if lines_box.get_child_count() == 0:
+		var plate := T.panel(T.TABLE_LIGHT, T.INK, 6, 16)
+		plate.position = Vector2(400, 270); plate.size = Vector2(1120, 380)
+		buttons.position.y = 700
+		add_child(plate)
+		move_child(plate, 1)
+	var l := T.text(text, size_px, color, 700, Vector2.ZERO, Vector2(1000, 0))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lines_box.add_child(l)
+
+func add_button(text: String, index: int, color: Color = T.RUST) -> void:
+	var b := T.button(text, 32, color)
+	b.custom_minimum_size = Vector2(360, 84)
+	b.pressed.connect(func(): choose(index))
+	buttons.add_child(b)
+
+func choose(index: int) -> void:
+	if is_queued_for_deletion():
+		return
+	picked.emit(index)
+	queue_free()

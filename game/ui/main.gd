@@ -1,0 +1,200 @@
+extends Control
+## Titel, Tisch, Ergebnis. Zeichnet Dauer und Neustarts jeder Probe auf.
+
+const R = preload("res://core/rules.gd")
+const B = preload("res://core/bots.gd")
+const T = preload("res://ui/theme.gd")
+const Table = preload("res://ui/table.gd")
+const Overlay = preload("res://ui/overlay.gd")
+const Sfx = preload("res://ui/sfx.gd")
+
+var sfx: Node
+var table: Control
+var screen: Control
+var runs := 0
+var started_ms := 0
+var session_ms := 0
+var foto_dir := ""
+
+func _ready() -> void:
+	R.setup()
+	randomize()
+	sfx = Sfx.new()
+	add_child(sfx)
+	session_ms = Time.get_ticks_msec()
+	var args := OS.get_cmdline_user_args()
+	if args.size() >= 2 and args[0] == "--fotos":
+		foto_dir = args[1]
+		DirAccess.make_dir_recursive_absolute(foto_dir)
+		_fotos()
+	else:
+		show_title()
+
+func _clear() -> void:
+	if screen:
+		screen.queue_free()
+	screen = null
+	table = null
+
+func show_title() -> void:
+	_clear()
+	screen = Control.new()
+	screen.size = Vector2(1920, 1080)
+	add_child(screen)
+	var keys := ["hedda", "yrsa", "oswin", "mila", "rik"]
+	for i in range(keys.size()):
+		var holder := Control.new()
+		holder.position = Vector2(150 + i * 330, 110)
+		holder.size = Vector2(300, 400)
+		holder.pivot_offset = holder.size / 2
+		holder.rotation = [-0.05, 0.03, -0.02, 0.04, -0.03][i]
+		screen.add_child(holder)
+		var mat := T.panel(T.PAPER, T.INK, 8, 16)
+		mat.size = holder.size
+		holder.add_child(mat)
+		var pic := T.crop("res://art/menschen/%s.jpg" % keys[i], Vector2(284, 384), 0.0)
+		pic.position = Vector2(8, 8)
+		holder.add_child(pic)
+	var t := T.label("HANDVOLL", 150, T.PAPER, 900)
+	t.position = Vector2(0, 540); t.size = Vector2(1920, 170)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.label_settings.outline_size = 24
+	t.label_settings.outline_color = T.INK
+	screen.add_child(t)
+	var sub := T.label("Acht Leute. Sechs Tage. Am sechsten kommt der Räuberhauptmann.", 32, T.OCHRE, 700)
+	sub.position = Vector2(0, 720); sub.size = Vector2(1920, 50)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	screen.add_child(sub)
+	var b := T.button("Frühling beginnen", 38)
+	b.position = Vector2(730, 830); b.size = Vector2(460, 100)
+	b.pressed.connect(func(): sfx.play("klick"); start_run(randi()))
+	screen.add_child(b)
+
+func start_run(seed_value: int) -> void:
+	_clear()
+	runs += 1
+	started_ms = Time.get_ticks_msec()
+	table = Table.new()
+	table.sfx = sfx
+	screen = table
+	add_child(table)
+	table.finished.connect(show_result)
+	table.start(seed_value)
+
+func show_result(s: Dictionary) -> void:
+	_log(s, "ende")
+	sfx.play("sieg" if s.won else "niederlage")
+	var o := Overlay.open(self, "Der Frühling ist geschafft" if s.won else "Die Siedlung ist verloren", "", T.OCHRE if s.won else T.RUST.lightened(0.15))
+	var alive := R.living(s).size()
+	o.add_line("Tag %d von %d" % [min(s.day, int(R.K.tage)), int(R.K.tage)], T.PAPER_DIM, 26)
+	o.add_line("%d Leute leben, %d sind gestorben." % [alive, s.deaths])
+	o.add_line("Vorrat: %d Essen." % s.food)
+	o.add_line("Räuberhauptmann besiegt." if s.boss_done else "Der Räuberhauptmann lebt.", T.OLIVE.lightened(0.3) if s.boss_done else T.RUST.lightened(0.3))
+	o.add_line("Wertung: %d" % R.score(s), T.OCHRE, 44)
+	o.add_button("Noch einmal", 0)
+	o.add_button("Zum Titel", 1, T.STONE)
+	if foto_dir != "":
+		return
+	var pick: int = await o.picked
+	if pick == 0:
+		start_run(randi())
+	else:
+		show_title()
+
+func _log(s: Dictionary, why: String) -> void:
+	var f := FileAccess.open("user://proben.jsonl", FileAccess.READ_WRITE if FileAccess.file_exists("user://proben.jsonl") else FileAccess.WRITE)
+	if f == null:
+		return
+	f.seek_end()
+	f.store_line(JSON.stringify({"zeit": Time.get_datetime_string_from_system(), "anlass": why, "lauf": runs,
+		"dauer_s": (Time.get_ticks_msec() - started_ms) / 1000, "sitzung_s": (Time.get_ticks_msec() - session_ms) / 1000,
+		"tag": s.get("day", 0), "geschafft": s.get("won", false), "wertung": R.score(s) if not s.is_empty() else 0}))
+	f.close()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and table != null and not table.s.is_empty() and not (table.s.won or table.s.lost):
+		_log(table.s, "abbruch")
+
+func _shot(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [foto_dir, n])
+	print("FOTO ", n)
+
+## Zieht eine Karte mit echten Mausereignissen auf eine Lage.
+func _drag(card: Control, lage: Control) -> void:
+	var a: Vector2 = card.global_position + card.size / 2
+	var b: Vector2 = lage.global_position + lage.size / 2
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT; press.pressed = true; press.position = a; press.global_position = a
+	Input.parse_input_event(press)
+	for i in range(1, 9):
+		var mo := InputEventMouseMotion.new()
+		mo.position = a.lerp(b, i / 8.0); mo.global_position = mo.position; mo.relative = (b - a) / 8.0
+		Input.parse_input_event(mo)
+		await get_tree().process_frame
+	await _shot("05_ziehen")
+	var rel := InputEventMouseButton.new()
+	rel.button_index = MOUSE_BUTTON_LEFT; rel.pressed = false; rel.position = b; rel.global_position = b
+	Input.parse_input_event(rel)
+	await get_tree().create_timer(0.8).timeout
+
+## Spielt einen Frühling über die Bedienfunktionen des Tischs und macht Bilder.
+func _fotos() -> void:
+	show_title()
+	await get_tree().create_timer(0.5).timeout
+	await _shot("01_titel")
+	start_run(7)
+	table.auto = true
+	table.shot = _shot
+	await get_tree().create_timer(0.5).timeout
+	var Flow = load("res://ui/flow.gd")
+	table.s.offer = table.s.pool.slice(0, 3)
+	table.s.pending = "neu"
+	await Flow.resolve_pending(table)
+	table.s.pending = "meister"
+	await Flow.resolve_pending(table)
+	table.smith_on = true
+	table.refresh()
+	await get_tree().create_timer(0.3).timeout
+	await _shot("06_mit_schmiede")
+	start_run(7)
+	table.auto = true
+	table.shot = _shot
+	await get_tree().create_timer(0.5).timeout
+	await _shot("02_tag1")
+	var first := true
+	while not (table.s.won or table.s.lost):
+		var s: Dictionary = table.s
+		var moves := B.legal(s)
+		if moves.is_empty() or s.played.size() >= 6:
+			var f := B.fire_smart(s)
+			if f >= 0:
+				table.set_fire(f)
+			await get_tree().create_timer(0.2).timeout
+			await _shot("tag%d_vor_abend" % s.day)
+			await table.end_day()
+			await get_tree().create_timer(0.3).timeout
+			if not (table.s.won or table.s.lost):
+				await _shot("tag%d_morgen" % table.s.day)
+			continue
+		var best: Array = moves[0]
+		for m in moves:
+			if B._greedy_key(s, m) > B._greedy_key(s, best):
+				best = m
+		if first:
+			first = false
+			table.selected = best[0]
+			table.refresh()
+			table.lage_cards[best[1]].preview(max(int(s.lagen[best[1]].left) - R.amount(s, best[0], best[1], false), 0), int(s.lagen[best[1]].left))
+			await _shot("03_vorschau")
+		if s.day == 2 and s.played.is_empty() and table.hand_cards.has(best[0]):
+			await _drag(table.hand_cards[best[0]], table.lage_cards[best[1]])
+		else:
+			await table.do_play(best[0], best[1], B.heal_target(s))
+		await get_tree().create_timer(0.15).timeout
+		if s.day == 1:
+			await _shot("04_nach_zug_%d" % s.played.size())
+	await get_tree().create_timer(0.6).timeout
+	await _shot("99_ergebnis")
+	print("FOTOS OK")
+	get_tree().quit()
