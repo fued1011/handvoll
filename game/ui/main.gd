@@ -15,6 +15,7 @@ var runs := 0
 var started_ms := 0
 var session_ms := 0
 var foto_dir := ""
+var variant := ""
 var result: Control
 
 func _ready() -> void:
@@ -69,13 +70,29 @@ func show_title() -> void:
 	sub.position = Vector2(0, 720); sub.size = Vector2(1920, 50)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	screen.add_child(sub)
-	var b := T.button("Frühling beginnen", 38)
-	b.position = Vector2(730, 830); b.size = Vector2(460, 100)
-	b.pressed.connect(func(): sfx.play("klick"); start_run(randi()))
-	screen.add_child(b)
+	var ask := T.label("Welche Fassung willst du spielen?", 24, T.PAPER_DIM, 700)
+	ask.position = Vector2(0, 790); ask.size = Vector2(1920, 34)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	screen.add_child(ask)
+	var opts := [["Wie bisher", "", "Fünf Leute auf der Hand, drei Handlungen."], ["Nachziehen", "nachzug", "Vier Leute auf der Hand. Nach jedem Zug kommt ein neuer nach."]]
+	for i in range(2):
+		var b := T.button(opts[i][0], 36, T.RUST if i == 0 else T.OLIVE)
+		b.position = Vector2(470 + i * 520, 836); b.size = Vector2(460, 92)
+		var v: String = opts[i][1]
+		b.pressed.connect(func(): sfx.play("klick"); start_run(randi(), v))
+		screen.add_child(b)
+		var d := T.label(opts[i][2], 19, T.PAPER, 600)
+		d.position = Vector2(440 + i * 520, 940); d.size = Vector2(520, 30)
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		screen.add_child(d)
 
-func start_run(seed_value: int) -> void:
+func start_run(seed_value: int, variant_: String = "") -> void:
 	_clear()
+	variant = variant_
+	R.setup()
+	if variant == "nachzug":
+		R.K.hand = 4
+		R.K.nachzug = 1
 	runs += 1
 	started_ms = Time.get_ticks_msec()
 	table = Table.new()
@@ -100,7 +117,10 @@ func show_result(s: Dictionary) -> void:
 	else:
 		o.add_line("Der Räuberhauptmann ist nicht besiegt, aber ihr steht noch.", T.PAPER_DIM)
 	o.add_line("Wertung: %d" % R.score(s), T.OCHRE, 44)
-	o.add_line("Zum Vergleich: stumpf gespielt rund 25, sehr gut rund 33.", T.PAPER_DIM, 22)
+	if variant == "nachzug":
+		o.add_line("Fassung Nachziehen. Zum Vergleich: stumpf gespielt rund 34, sehr gut rund 44.", T.PAPER_DIM, 22)
+	else:
+		o.add_line("Fassung wie bisher. Zum Vergleich: stumpf gespielt rund 25, sehr gut rund 33.", T.PAPER_DIM, 22)
 	o.add_button("Noch einmal", 0)
 	o.add_button("Zum Titel", 1, T.STONE)
 	result = o
@@ -108,7 +128,7 @@ func show_result(s: Dictionary) -> void:
 		return
 	var pick: int = await o.picked
 	if pick == 0:
-		start_run(randi())
+		start_run(randi(), variant)
 	else:
 		show_title()
 
@@ -117,7 +137,7 @@ func _log(s: Dictionary, why: String) -> void:
 	if f == null:
 		return
 	f.seek_end()
-	f.store_line(JSON.stringify({"zeit": Time.get_datetime_string_from_system(), "anlass": why, "lauf": runs,
+	f.store_line(JSON.stringify({"zeit": Time.get_datetime_string_from_system(), "anlass": why, "lauf": runs, "fassung": variant if variant != "" else "bisher",
 		"dauer_s": (Time.get_ticks_msec() - started_ms) / 1000, "sitzung_s": (Time.get_ticks_msec() - session_ms) / 1000,
 		"tag": s.get("day", 0), "geschafft": s.get("won", false), "wertung": R.score(s) if not s.is_empty() else 0}))
 	f.close()
@@ -154,6 +174,15 @@ func _fotos() -> void:
 	show_title()
 	await get_tree().create_timer(0.5).timeout
 	await _shot("01_titel")
+	# Fassung Nachziehen: Hand bleibt nach einem Zug bei vier
+	start_run(7, "nachzug")
+	await get_tree().create_timer(0.6).timeout
+	await _shot("20_nachzug_tag1")
+	var nm: Array = B.legal(table.s)[0]
+	await table.do_play(nm[0], nm[1], -1)
+	await get_tree().create_timer(0.5).timeout
+	print("NACHZUGTEST hand=%d handlungen=%d" % [table.s.hand.size(), table.s.actions])
+	await _shot("21_nachzug_nach_zug")
 	start_run(7)
 	table.auto = true
 	table.shot = _shot
@@ -216,6 +245,16 @@ func _fotos() -> void:
 	await get_tree().create_timer(0.2).timeout
 	await _shot("08_gret_fragt")
 	await table.do_play(by.gret, 0, by.oswin)
+	t.lagen[1].left = 3
+	table.refresh()
+	var hand_before: int = t.hand.size()
+	var deck_before: int = t.deck.size() + t.discard.size()
+	await table.do_play(by.oswin, 1, -1)
+	await get_tree().create_timer(0.3).timeout
+	print("OSWINTEST lage=%s hand %d->%d sichtbar=%d stapel+ablage %d->%d" % [t.lagen.map(func(l): return l.k), hand_before, t.hand.size(), table.hand_cards.size(), deck_before, t.deck.size() + t.discard.size()])
+	await _shot("12_oswin_zieht_nach")
+	t.lagen.insert(1, {"k": "fischgrund", "art": "arbeit", "left": 4, "absorb": 0})
+	table.refresh()
 	t.lagen[1].left = 2
 	table.refresh()
 	table.do_play(by.tam, 1, -1)

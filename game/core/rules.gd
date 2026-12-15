@@ -185,8 +185,6 @@ static func play(s: Dictionary, id: int, li: int, smith: bool = false, heal: int
 	s.last = p.k
 	if int(K.get("nachzug", 0)) > 0:
 		draw(s, int(K.nachzug))
-	if h == "oswin" and lage.art == "arbeit":
-		draw(s, 1)
 	if h == "wenzel":
 		draw(s, 2)
 	if h == "gret" and heal >= 0 and heal in s.hand and s.people[heal].w > 0:
@@ -200,6 +198,8 @@ static func _finish(s: Dictionary, li: int, h: String) -> void:
 	var lage: Dictionary = s.lagen[li]
 	s.lagen.remove_at(li)
 	s.food += int(L[lage.k].essen)
+	if lage.art == "arbeit" and h == "oswin":
+		draw(s, 1)
 	if lage.art == "gefahr" and h == "ilse":
 		s.food += 3
 	match lage.k:

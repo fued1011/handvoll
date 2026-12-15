@@ -25,6 +25,7 @@ var selected := -1
 var drag := {}
 var heal_for := []
 var flash := ""
+var seen_hand := {}
 var hud: Control
 var lagen_box: Control
 var hand_box: Control
@@ -56,6 +57,7 @@ func _ready() -> void:
 func start(seed_value: int) -> void:
 	s = R.new_game(seed_value)
 	fire_choice = -1; smith_on = false; selected = -1; busy = false
+	seen_hand = {}
 	refresh()
 
 func refresh() -> void:
@@ -107,12 +109,25 @@ func _build_hand() -> void:
 			c.position.y -= 26
 		hand_box.add_child(c)
 		hand_cards[ids[i]] = c
+		if not seen_hand.has(ids[i]):
+			_deal_in(c, i)
+	seen_hand = {}
+	for id in s.hand:
+		seen_hand[id] = true
 	if fire_choice >= 0 and fire_choice in s.hand:
 		var fc := _card(fire_choice)
 		fc.home = fire_slot.position
 		fc.position = fc.home
 		hand_box.add_child(fc)
 		hand_cards[fire_choice] = fc
+
+## Neue Karte kommt sichtbar auf die Hand.
+func _deal_in(c: Control, order: int) -> void:
+	c.modulate.a = 0.0
+	c.scale = Vector2(0.7, 0.7)
+	var tw := c.create_tween().set_parallel(true)
+	tw.tween_property(c, "modulate:a", 1.0, 0.18).set_delay(0.05 * order)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.26).set_delay(0.05 * order).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 ## Merker für das, was gerade für diese Karte gilt: Verdopplung, Gratiszug, Milas Vorbild.
 func _tags(id: int, c: Control) -> void:
@@ -193,6 +208,8 @@ func _set_hint() -> void:
 		t = "Nach Bolko spielt heute niemand mehr. Beende den Tag."
 	elif s.day == 1 and s.played.is_empty():
 		t = "Zieh einen Menschen auf eine Lage. Drei Handlungen am Tag."
+		if int(R.K.get("nachzug", 0)) > 0:
+			t = "Zieh einen Menschen auf eine Lage. Nach jedem Zug kommt ein neuer nach."
 	elif s.day == 1 and s.played.size() == 1:
 		t = "Die Reihenfolge zählt: Manche verändern, was der Nächste kann."
 	elif s.actions <= 0:

@@ -1,5 +1,5 @@
 {
- "oswin": {"name": "Oswin", "rolle": "Bauer", "st": 3, "start": true, "text": "Auf einer Arbeit gespielt: zieh einen Menschen nach."},
+ "oswin": {"name": "Oswin", "rolle": "Bauer", "st": 3, "start": true, "text": "Erledigt er eine ARBEIT: zieh einen Menschen nach."},
  "hedda": {"name": "Hedda", "rolle": "Schmiedin", "st": 2, "start": true, "text": "Der Nächste, den du heute spielst, senkt doppelt."},
  "rik": {"name": "Rik", "rolle": "Dieb", "st": 1, "start": true, "text": "Auf eine Gefahr: senkt sie um 4. Kostet 1 Essen."},
  "yrsa": {"name": "Yrsa", "rolle": "Berserkerin", "st": 2, "start": true, "text": "Gegen Gefahr: nimmt eine Wunde. Verwundet Stärke 5, trägt aber die erste Wunde des Abends."},
