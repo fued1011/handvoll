@@ -1,7 +1,9 @@
 extends RefCounted
-## Abläufe mit Rückfragen: Auswahl nach Lohn, Abend mit Wundenwahl, Bericht.
+## Abläufe mit Rückfragen: Morgen, Auswahl nach Lohn, Abend mit Wundenwahl, Bericht.
 
 const R = preload("res://core/rules.gd")
+const P = preload("res://core/play.gd")
+const E = preload("res://core/evening.gd")
 const T = preload("res://ui/theme.gd")
 const PersonCard = preload("res://ui/person_card.gd")
 const Overlay = preload("res://ui/overlay.gd")
@@ -9,71 +11,158 @@ const Overlay = preload("res://ui/overlay.gd")
 static func source_name(q: String) -> String:
 	return "Hunger" if q == "hunger" else str(R.L[q].name)
 
+static func person_name(s: Dictionary, id: int) -> String:
+	return str(R.M[s.people[id].k].name)
+
 static func preview_lines(s: Dictionary, fire: int) -> Dictionary:
 	var lines := []
 	var bad := false
-	var food: int = s.food
 	var total := 0
-	for lage in s.lagen:
-		if lage.art != "gefahr":
-			continue
-		var w: int = max(int(R.L[lage.k].wunden) - int(lage.absorb), 0)
-		if lage.k == "brand":
-			if food >= int(R.K.brand_essen):
-				food -= int(R.K.brand_essen)
-				lines.append("Brand: −%d Essen" % int(R.K.brand_essen))
-			elif int(lage.absorb) == 0:
-				w = 1
-		if w > 0:
-			lines.append("%s: %d Wunde%s" % [R.L[lage.k].name, w, "" if w == 1 else "n"])
-			total += w
+	var burn := 0
+	for e in E.preview(s):
+		if e.essen > 0:
+			lines.append("%s: −%d Essen" % [R.L[e.k].name, e.essen])
+			burn += e.essen
+		if e.wunden > 0:
+			lines.append("%s: %d Wunde%s" % [R.L[e.k].name, e.wunden, "" if e.wunden == 1 else "n"])
+			total += e.wunden
 			bad = true
 	var dies := 0
 	if s.yrsa_risk and total > 0:
 		lines.append("Yrsa stirbt daran")
 		dies = 1
-	if R.K.esstage.has(float(s.day)):
+	if R.is_meal_day(s.day):
 		var need := R.living(s).size() - dies
+		var food: int = s.food - burn
 		if food >= need:
 			lines.append("Essen: alle satt")
 		else:
 			lines.append("Hunger: bis zu %d Wunde%s" % [need - food, "" if need - food == 1 else "n"])
 			bad = true
 	if fire >= 0:
-		lines.append("%s am Feuer" % R.M[s.people[fire].k].name)
+		lines.append("%s am Feuer" % person_name(s, fire))
 	if lines.is_empty():
 		lines.append("Ruhiger Abend")
 	return {"lines": lines, "bad": bad}
 
 static func _pick(table: Control, o: Control, shot_name: String) -> int:
 	if table.auto:
-		await table.get_tree().create_timer(0.4).timeout
+		await table.get_tree().create_timer(0.35).timeout
 		await table.shot.call(shot_name)
 		o.choose(0)
 		return 0
 	return await o.picked
 
+static func _wait(table: Control, sec: float) -> void:
+	await table.get_tree().create_timer(sec if not table.auto else min(sec, 0.25)).timeout
+
+## Morgen: Nacht hellt auf, Neuigkeiten des Tages, Zuzug.
+static func morning(table: Control, first: bool) -> void:
+	var s: Dictionary = table.s
+	var z := R.season(s)
+	var zi := R.season_index(s.day)
+	table.create_tween().tween_property(table.night, "color:a", 0.0, 0.5)
+	if R.day_in(s) == 1:
+		table.sfx.play("jahreszeit")
+		if first:
+			T.banner(table, str(z.name), "Tag 1 von %d. Am sechsten Tag greift der Räuberhauptmann an." % R.days_total(), T.SEASON_LIGHT[zi], 1.6)
+			await _wait(table, 2.0)
+		else:
+			var o := Overlay.open(table, str(z.name), "Tag %d von %d" % [s.day, R.days_total()], T.SEASON_LIGHT[zi])
+			o.add_line(str(z.regel), T.PAPER, 30)
+			o.add_line("Gegner dieser Jahreszeit: %s, Stärke %d. Er liegt ab Tag 4 auf dem Tisch." % [R.L[z.boss].name, int(R.L[z.boss].st)], T.RUST.lightened(0.3), 26)
+			if s.pending == "neu":
+				o.add_line("Ein Mensch schließt sich euch an.", T.OLIVE.lightened(0.35), 26)
+			o.add_button("Weiter", 0, T.OLIVE)
+			await _pick(table, o, "jahreszeit_%s" % str(z.name).to_lower())
+	else:
+		table.sfx.play("morgen")
+	for e in s.news:
+		match e.art:
+			"boss":
+				table.sfx.play("gegner")
+				T.banner(table, str(R.L[e.k].name), "liegt jetzt auf dem Tisch. Schlägt am Abend von Tag 6 zu.", T.RUST.lightened(0.2), 1.5)
+				await _wait(table, 1.9)
+			"unruhe":
+				_note_on(table, e.k, "+%d über Nacht" % e.n, T.RUST.lightened(0.25))
+			"ansgar":
+				_note_on(table, e.k, "Ansgar: −%d" % e.n, T.OLIVE.lightened(0.35))
+	await resolve_pending(table)
+
+static func _note_on(table: Control, k: String, text: String, color: Color) -> void:
+	for i in range(table.s.lagen.size()):
+		if table.s.lagen[i].k == k and i < table.lage_cards.size():
+			var c: Control = table.lage_cards[i]
+			T.floating(table, text, c.global_position + Vector2(20, 40), color, 30)
+			return
+
 static func resolve_pending(table: Control) -> void:
 	var s: Dictionary = table.s
-	if s.pending == "neu":
-		var o := Overlay.open(table, "Ein Fremder schließt sich an", "Wähle einen. Er kommt auf die Ablage und isst ab jetzt mit.")
-		for i in range(s.offer.size()):
-			var k: String = s.offer[i]
-			o.add_card(PersonCard.make(k, int(R.M[k].st), false), i)
-		var i: int = await _pick(table, o, "wahl_neu")
-		R.choose(s, i)
-		table.sfx.play("erledigt")
-	elif s.pending == "meister":
-		var cands := R.master_candidates(s)
-		var o := Overlay.open(table, "Die Schmiede steht", "Wer zieht als Meister ein? Er verlässt den Stapel für immer und isst weiter mit. Dafür senkt einmal am Tag ein Mensch doppelt.")
-		var sc: float = Overlay.fit(cands.size())
-		for i in range(cands.size()):
-			var c := PersonCard.make(s.people[cands[i]].k, R.strength(s, cands[i]), false)
-			c.scale = Vector2(sc, sc)
-			o.add_card(c, i)
-		var i: int = await _pick(table, o, "wahl_meister")
-		R.choose(s, cands[i])
-		table.sfx.play("erledigt")
+	var guard := 0
+	while s.pending != "" and guard < 6:
+		guard += 1
+		match s.pending:
+			"neu":
+				var o := Overlay.open(table, "Ein Mensch schließt sich an", "Wähle einen. Er kommt auf die Ablage und isst ab jetzt mit.")
+				for i in range(s.offer.size()):
+					var k: String = s.offer[i]
+					o.add_card(PersonCard.make(k, int(R.M[k].st), false), i)
+				var i: int = await _pick(table, o, "wahl_neu")
+				P.choose(s, i)
+				table.sfx.play("erledigt")
+			"meister":
+				var cands := P.master_candidates(s)
+				var o := Overlay.open(table, "Die Werkstatt steht", "Wer zieht als Meister ein? Er verlässt den Stapel für immer und isst weiter mit. Dafür bekommt einmal am Tag ein Mensch, den du spielst, zusätzlich seine Handlung.")
+				var sc: float = Overlay.fit(cands.size())
+				for i in range(cands.size()):
+					var c := PersonCard.of(s, cands[i])
+					c.scale = Vector2(sc, sc)
+					o.add_card(c, i)
+				var i: int = await _pick(table, o, "wahl_meister")
+				P.choose(s, cands[i])
+				table.sfx.play("meister")
+			"ausbildung":
+				var o := Overlay.open(table, "Eine Ausbildung", "Wähle eine. Danach bestimmst du, wer sie bekommt. Sie gilt für den Rest des Jahres.")
+				for i in range(s.offer.size()):
+					var a: Dictionary = R.K.ausbildungen[s.offer[i]]
+					o.add_card(_training_card(a), i)
+				var i: int = await _pick(table, o, "wahl_ausbildung")
+				P.choose(s, i)
+				table.sfx.play("klick")
+			"aus_wer":
+				var cands := P.training_candidates(s)
+				var a: Dictionary = R.K.ausbildungen[s.aus_pick]
+				var o := Overlay.open(table, "%s: Wer lernt das?" % a.name, str(a.text))
+				var sc: float = Overlay.fit(cands.size())
+				for i in range(cands.size()):
+					var c := PersonCard.of(s, cands[i])
+					c.scale = Vector2(sc, sc)
+					o.add_card(c, i)
+				var i: int = await _pick(table, o, "wahl_wer_lernt")
+				P.choose(s, cands[i])
+				table.sfx.play("meister")
+		table.refresh()
+
+static func _training_card(a: Dictionary) -> Control:
+	var c := Control.new()
+	c.size = Vector2(300, 240)
+	var p := T.panel(T.PAPER, T.INK, 6, 14)
+	p.size = c.size
+	c.add_child(p)
+	var band := ColorRect.new()
+	band.color = T.OCHRE
+	band.position = Vector2(6, 6); band.size = Vector2(288, 64)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(band)
+	var nm := T.label(str(a.name).to_upper(), 32, T.INK, 900)
+	nm.position = Vector2(6, 6); nm.size = Vector2(288, 64)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	c.add_child(nm)
+	var t := T.text(str(a.text), 21, T.INK, 600, Vector2(22, 92), Vector2(256, 130))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.add_child(t)
+	return c
 
 ## Fragt nacheinander ab, wen die Wunden treffen, und führt dann den Abend aus.
 ## Dazu wird der Abend auf einer Kopie gerechnet, bis eine Antwort fehlt.
@@ -82,11 +171,13 @@ static func evening(table: Control) -> void:
 	var fire: int = table.fire_choice
 	var choices: Array = []
 	table.sfx.play("abend")
+	table.create_tween().tween_property(table.night, "color:a", 0.55, 0.6)
+	await _wait(table, 0.6)
 	while true:
 		var sim: Dictionary = s.duplicate(true)
 		var ask := {"need": false, "cands": [], "info": {}, "state": {}}
 		var queue := choices.duplicate()
-		R.evening(sim, fire, func(st: Dictionary, cands: Array) -> int:
+		E.run(sim, fire, func(st: Dictionary, cands: Array) -> int:
 			if not queue.is_empty():
 				return queue.pop_front()
 			if not ask.need:
@@ -100,7 +191,7 @@ static func evening(table: Control) -> void:
 		choices.append(await _ask_wound(table, ask))
 	var day: int = s.day
 	var queue2 := choices.duplicate()
-	R.evening(s, fire, func(_st: Dictionary, cands: Array) -> int:
+	E.run(s, fire, func(_st: Dictionary, cands: Array) -> int:
 		return queue2.pop_front() if not queue2.is_empty() else cands[0])
 	await _report(table, day)
 
@@ -119,7 +210,7 @@ static func _ask_wound(table: Control, ask: Dictionary) -> int:
 	for i in range(cands.size()):
 		var id: int = cands[i]
 		var hurt: bool = st.people[id].w > 0
-		var c := PersonCard.make(st.people[id].k, R.strength(st, id), hurt)
+		var c := PersonCard.of(st, id)
 		c.scale = Vector2(sc, sc)
 		o.add_card(c, i, "stirbt" if hurt else "", T.RUST.lightened(0.25))
 	table.sfx.play("wunde")
@@ -133,18 +224,22 @@ static func _report(table: Control, day: int) -> void:
 	var harm := false
 	var dead := false
 	var stay := []
+	var gone := []
 	for e in s.log:
 		match e.art:
 			"brand":
-				lines.append(["Brand im Lager: %d Essen verbrennen." % e.n, T.RUST.lightened(0.3)])
+				if e.n > 0:
+					lines.append(["%s: %d Essen gehen verloren." % [R.L[e.k].name, e.n], T.RUST.lightened(0.3)])
 			"wunde":
-				lines.append(["%s: %s ist verwundet." % [source_name(e.quelle), R.M[s.people[e.id].k].name], T.RUST.lightened(0.3)])
+				lines.append(["%s: %s ist verwundet." % [source_name(e.quelle), person_name(s, e.id)], T.RUST.lightened(0.3)])
 				harm = true
 			"tod":
-				lines.append(["%s: %s stirbt." % [source_name(e.quelle), R.M[s.people[e.id].k].name], T.RUST.lightened(0.15)])
+				lines.append(["%s: %s stirbt." % [source_name(e.quelle), person_name(s, e.id)], T.RUST.lightened(0.15)])
 				harm = true; dead = true
 			"heil":
-				lines.append(["%s ist am Feuer geheilt." % R.M[s.people[e.id].k].name, T.OLIVE.lightened(0.35)])
+				lines.append(["%s ist am Feuer geheilt." % person_name(s, e.id), T.OLIVE.lightened(0.35)])
+			"frost":
+				lines.append(["Frost: Das Feuer wärmt %s, heilt aber nicht." % person_name(s, e.id), T.PAPER_DIM])
 			"essen":
 				if e.fehlt > 0:
 					lines.append(["Essenstag: %d Esser, Vorrat %d. Es fehlen %d." % [e.esser, e.vor, e.fehlt], T.RUST.lightened(0.3)])
@@ -152,10 +247,16 @@ static func _report(table: Control, day: int) -> void:
 					lines.append(["Essenstag: %d Esser, alle satt. Es bleiben %d." % [e.esser, e.vor - e.esser], T.PAPER])
 			"bleibt":
 				stay.append("%s (noch %d)" % [R.L[e.k].name, e.left])
+			"verfallen":
+				gone.append(str(R.L[e.k].name))
+			"abzug":
+				lines.append(["%s zieht ab, ungeschlagen (noch %d)." % [R.L[e.k].name, e.left], T.PAPER_DIM])
 	if not harm:
 		lines.push_front(["Niemand kommt zu Schaden.", T.PAPER])
 	if not stay.is_empty():
 		lines.append(["Bleibt liegen: %s." % ", ".join(stay), T.OCHRE])
+	if not gone.is_empty():
+		lines.append(["Verfallen: %s." % ", ".join(gone), T.PAPER_DIM])
 	if s.lost:
 		lines.append(["Weniger als %d sind noch auf den Beinen." % int(R.K.min_spielbar), T.RUST.lightened(0.15)])
 	if harm:
@@ -164,8 +265,9 @@ static func _report(table: Control, day: int) -> void:
 		for i in range(6):
 			tw.tween_property(table, "position", Vector2(randf_range(-14, 14), randf_range(-10, 10)), 0.04)
 		tw.tween_property(table, "position", Vector2.ZERO, 0.04)
-	var o := Overlay.open(table, "Abend von Tag %d" % day, "", T.OCHRE)
+	var z: Dictionary = R.K.zeiten[R.season_index(day)]
+	var o := Overlay.open(table, "Abend von Tag %d" % ((day - 1) % int(R.K.tage_je_zeit) + 1), "%s · Tag %d von %d" % [z.name, day, R.days_total()], T.OCHRE)
 	for l in lines:
-		o.add_line(l[0], l[1], 30 if lines.size() <= 6 else 25)
+		o.add_line(l[0], l[1], 30 if lines.size() <= 6 else (25 if lines.size() <= 9 else 21))
 	o.add_button("Weiter" if not (s.won or s.lost) else "Zum Ergebnis", 0)
 	await _pick(table, o, "abend_tag%d" % day)

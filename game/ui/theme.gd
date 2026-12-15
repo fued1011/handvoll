@@ -11,6 +11,11 @@ const OCHRE := Color("e3a531")
 const OLIVE := Color("7f8a3a")
 const STONE := Color("8b8275")
 const BLOOD := Color("a52416")
+const NIGHT := Color("0d1320")
+const SEASON := [Color(0.24, 0.27, 0.16), Color(0.36, 0.27, 0.12), Color(0.34, 0.15, 0.1), Color(0.1, 0.19, 0.34)]
+const SEASON_LIGHT := [Color("a9b85a"), Color("e9b44a"), Color("d9743a"), Color("9ec1dc")]
+const TINT := {"seuche": Color(0.72, 1.0, 0.62), "frost": Color(0.62, 0.82, 1.2), "winterheer": Color(0.7, 0.88, 1.25),
+	"raubritter": Color(1.15, 0.8, 0.72), "jagd": Color(0.95, 1.05, 0.9), "wanderhaendler": Color(1.08, 1.0, 0.85)}
 const ART := {"gefahr": Color("c4471f"), "arbeit": Color("7f8a3a"), "gelegenheit": Color("e3a531"), "bau": Color("8b8275")}
 const ART_NAME := {"gefahr": "Gefahr", "arbeit": "Arbeit", "gelegenheit": "Gelegenheit", "bau": "Bau"}
 
@@ -130,3 +135,86 @@ static func floating(parent: Node, text: String, pos: Vector2, color: Color, siz
 	tw.tween_property(l, "position:y", pos.y - rise, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.35)
 	tw.tween_callback(l.queue_free)
+
+
+## Bild einer Lage. Fehlt ein eigenes Bild, wird ein vorhandenes eingefärbt.
+static func lage_art(k: String, size: Vector2, bias: float = 0.12) -> TextureRect:
+	var own := "res://art/lagen/%s.jpg" % k
+	if ResourceLoader.exists(own):
+		return crop(own, size, bias)
+	var R = load("res://core/rules.gd")
+	var r := crop("res://art/lagen/%s.jpg" % R.L[k].get("bild", "acker"), size, bias)
+	r.modulate = TINT.get(k, Color.WHITE)
+	return r
+
+static func has_portrait(k: String) -> bool:
+	return ResourceLoader.exists("res://art/menschen/%s.jpg" % k)
+
+## Kleine Splitter, die von einem Punkt wegfliegen.
+static func burst(parent: Node, pos: Vector2, color: Color, n: int = 10) -> void:
+	for i in range(n):
+		var c := ColorRect.new()
+		c.color = color.lightened(randf_range(0.0, 0.3))
+		c.size = Vector2(randf_range(8, 18), randf_range(8, 18))
+		c.position = pos
+		c.rotation = randf_range(0, TAU)
+		c.z_index = 60
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(c)
+		var dir := Vector2.from_angle(randf_range(0, TAU)) * randf_range(70, 190)
+		var tw := c.create_tween().set_parallel(true)
+		tw.tween_property(c, "position", pos + dir + Vector2(0, 60), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(c, "modulate:a", 0.0, 0.55).set_delay(0.15)
+		tw.tween_property(c, "rotation", c.rotation + randf_range(-3, 3), 0.55)
+		tw.chain().tween_callback(c.queue_free)
+
+## Kurzes Aufblitzen und Wackeln, wenn etwas getroffen wird.
+static func hit(c: Control) -> void:
+	var base := c.position
+	var tw := c.create_tween()
+	c.modulate = Color(1.6, 1.5, 1.4)
+	tw.tween_property(c, "modulate", Color.WHITE, 0.22)
+	var sh := c.create_tween()
+	for i in range(4):
+		sh.tween_property(c, "position", base + Vector2(randf_range(-7, 7), randf_range(-5, 5)), 0.035)
+	sh.tween_property(c, "position", base, 0.035)
+
+## Breites Band quer über den Bildschirm, das kurz stehen bleibt.
+static func banner(parent: Control, title: String, sub: String, color: Color, hold: float = 1.3) -> void:
+	var band := ColorRect.new()
+	band.color = Color(INK, 0.92)
+	band.size = Vector2(1920, 190)
+	band.position = Vector2(-1920, 420)
+	band.z_index = 90
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(band)
+	var edge := ColorRect.new()
+	edge.color = color
+	edge.size = Vector2(1920, 8)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.add_child(edge)
+	var edge2 := ColorRect.new()
+	edge2.color = color
+	edge2.size = Vector2(1920, 8); edge2.position = Vector2(0, 182)
+	edge2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.add_child(edge2)
+	var t := label(title, 78, color, 900)
+	t.size = Vector2(1920, 110); t.position = Vector2(0, 22)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	band.add_child(t)
+	var st := label(sub, 26, PAPER, 600)
+	st.size = Vector2(1920, 40); st.position = Vector2(0, 128)
+	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	band.add_child(st)
+	var tw := band.create_tween()
+	tw.tween_property(band, "position:x", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(hold)
+	tw.tween_property(band, "position:x", 1920.0, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(band.queue_free)
+
+
+## Entfernt alle Kinder sofort aus dem Baum, damit neue denselben Namen tragen können.
+static func clear(node: Node) -> void:
+	for c in node.get_children():
+		node.remove_child(c)
+		c.queue_free()

@@ -163,6 +163,31 @@ static func leaf_value(s: Dictionary) -> float:
 			v += (0.9 if lage.art == "bau" else 0.35) * (int(lage.full) - int(lage.left))
 	return v
 
+## Bester nächster Zug nach dem klugen Bot: [zug, werkstätten] oder [] für "aufhören".
+static func best_move(s: Dictionary) -> Array:
+	var moves := legal(s)
+	if moves.is_empty():
+		return []
+	var best_v: float = leaf_value(s)
+	var best: Array = []
+	var best_use: Array = []
+	var options: Array = [[]]
+	for mi in _all_masters(s):
+		options.append([mi])
+	for m in moves:
+		for use in options:
+			if not P.can_play(s, m[0], m[1], use):
+				continue
+			var t: Dictionary = s.duplicate(true)
+			do_move(t, m, use, true)
+			greedy_rest(t, {})
+			var v: float = leaf_value(t)
+			if v > best_v + 0.01:
+				best_v = v
+				best = m
+				best_use = use
+	return [best, best_use] if not best.is_empty() else []
+
 ## Kluger Bot: probiert jeden Zug (mit und ohne Werkstatt), spielt den Rest gierig
 ## zu Ende und nimmt den besten. Hört auf, wenn kein Zug den Tag verbessert.
 static func day_smart(s: Dictionary, counts: Dictionary, info: Dictionary) -> void:
@@ -170,29 +195,9 @@ static func day_smart(s: Dictionary, counts: Dictionary, info: Dictionary) -> vo
 	var guard := 0
 	while guard < 16:
 		guard += 1
-		var moves := legal(s)
-		if moves.is_empty():
+		var mv := best_move(s)
+		if mv.is_empty():
 			break
-		var best_v: float = leaf_value(s)
-		var best: Array = []
-		var best_use: Array = []
-		var options: Array = [[]]
-		for mi in _all_masters(s):
-			options.append([mi])
-		for m in moves:
-			for use in options:
-				if not P.can_play(s, m[0], m[1], use):
-					continue
-				var t: Dictionary = s.duplicate(true)
-				do_move(t, m, use, true)
-				greedy_rest(t, {})
-				var v: float = leaf_value(t)
-				if v > best_v + 0.01:
-					best_v = v
-					best = m
-					best_use = use
-		if best.is_empty():
-			break
-		do_move(s, best, best_use, true, counts)
+		do_move(s, mv[0], mv[1], true, counts)
 		info.zuege = int(info.get("zuege", 0)) + 1
 	E.run(s, fire_smart(s), pick_smart)

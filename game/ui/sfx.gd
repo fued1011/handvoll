@@ -5,9 +5,9 @@ var players: Array = []
 var streams := {}
 
 func _ready() -> void:
-	for n in ["karte", "treffer", "essen", "wunde", "erledigt", "abend", "sieg", "niederlage", "tod", "klick"]:
+	for n in ["karte", "treffer", "essen", "wunde", "erledigt", "abend", "sieg", "niederlage", "tod", "klick", "gegner", "morgen", "jahreszeit", "meister", "nein", "pip"]:
 		streams[n] = load("res://sfx/%s.wav" % n)
-	for i in range(6):
+	for i in range(8):
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		players.append(p)

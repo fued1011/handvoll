@@ -12,10 +12,33 @@ var frame: Panel
 var home := Vector2.ZERO
 var tags := 0
 
-static func make(key_: String, strength: int, wounded: bool, note: String = "") -> Control:
+static func make(key_: String, strength: int, wounded: bool, note: String = "", aus: Array = []) -> Control:
 	var c: Control = load("res://ui/person_card.gd").new()
 	c._build(key_, strength, wounded, note)
+	c._training(aus)
 	return c
+
+## Karte aus dem Spielzustand.
+static func of(s: Dictionary, id: int) -> Control:
+	var p: Dictionary = s.people[id]
+	var c := make(p.k, R.strength(s, id), p.w > 0, "", p.aus)
+	c.pid = id
+	return c
+
+## Ausbildungen als Bänder am unteren Rand des Porträts.
+func _training(aus: Array) -> void:
+	var y := 144.0 - (42.0 if has_node("Wunde") else 0.0)
+	for a in aus:
+		var l := T.label(str(R.K.ausbildungen[a].name).to_upper(), 15, T.INK, 900)
+		var w: float = l.get_minimum_size().x + 18.0
+		var p := T.panel(T.OCHRE, T.INK, 3, 4)
+		p.position = Vector2(6, y); p.size = Vector2(w, 26)
+		l.size = p.size
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		p.add_child(l)
+		add_child(p)
+		y -= 28.0
 
 func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
 	key = key_
@@ -49,6 +72,7 @@ func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
 	add_child(b)
 	if wounded:
 		var band := T.panel(T.BLOOD, T.INK, 4, 4)
+		band.name = "Wunde"
 		band.position = Vector2(6, 132); band.size = Vector2(W - 12, 42)
 		add_child(band)
 		var wl := T.label("VERWUNDET", 22, T.PAPER, 900)
