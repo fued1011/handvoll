@@ -66,6 +66,13 @@ func night(s: Dictionary, keep_boss: bool) -> void:
 
 func _init() -> void:
 	R.setup()
+	# Die Tests prüfen Regeln, nicht die Abstimmung: feste Zahlen, unabhängig von den Inhaltsdateien.
+	R.K.min_spielbar = 5
+	for zi in range(4):
+		R.K.zeiten[zi].stufe = zi
+	var fest := {"hauptmann": 14, "raubritter": 20, "belagerung": 26, "winterheer": 34}
+	for k in fest:
+		R.L[k].st = fest[k]
 	_fruehling()
 	_jahr()
 	_neue_leute()
