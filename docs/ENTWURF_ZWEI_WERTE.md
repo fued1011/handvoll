@@ -59,6 +59,26 @@ Empfehlung: **B, mit einem Baustein aus D als spätere Option.** B ist der einzi
 2. Meisterwahl freiwillig, Werkstatt darf leer stehen und später besetzt werden.
 3. Leute fortschicken können (einmal je Jahreszeit oder beim Wanderhändler). Ohne das ist "ablehnen" die einzige Entscheidung gegen eine Karte.
 
+## Fristen statt "jetzt oder nie" (Rückmeldung 12:17, Auftraggeber dafür)
+
+Heute gilt starr: ARBEIT und GELEGENHEIT verfallen immer in derselben Nacht, GEFAHR und Bau nie. Folge: Alles, was über Nacht wirkt, hat nur bei Gefahren und am Bau ein Ziel. Das trifft Ansgar ("sinkt am nächsten Morgen um 2"), die Ausbildung Verbissen ("doppelt auf Lagen, die seit gestern liegen") und jede künftige Karte dieser Art. Beobachtung des Auftraggebers an Ansgar.
+
+Vorschlag: Jede Lage bekommt eine Frist als Datenwert, sichtbar als kleine Marken auf der Karte.
+
+- Acker, Fischgrund: 2 Tage. Was du heute nicht erntest, steht morgen noch, übermorgen nicht mehr.
+- Jagd: 1 Tag. Das Wild ist weg. Passt zum knappen Winter.
+- Fremder am Waldrand: 2 Tage. Verlassener Hof: 3 Tage. Wanderhändler: 1 Tag, er zieht weiter.
+- Gefahr, Bau, Gegner: wie bisher.
+
+Dafür: "Heute oder morgen?" wird eine Frage, die es bisher nicht gibt. Ansgar und Verbissen bekommen Ziele bei Arbeit und Gelegenheit. Der Tisch ist voller, also mehr Auswahl je Tag. Passt zu Weg B, weil dort mehr Leute anpacken und mehr Plätze brauchen.
+
+Dagegen und zu lösen:
+- Mehr liegengebliebene Arbeit heißt mehr Essen. Entweder kommt keine neue Arbeit, solange noch eine liegt, oder die Werte der Arbeit sinken.
+- Der Tisch fasst sechs Lagen. Mit Fristen wird die Grenze öfter erreicht; dann muss klar sein, was nicht mehr dazukommt (Vorschlag: neue Gelegenheit entfällt zuerst, neue Gefahr nie).
+- Eine dritte Angabe auf der Lagenkarte neben Zahl und Sorte. Muss als Bild geprüft werden.
+
+Wertung: sinnvoll und klein genug, um es zusammen mit Weg B zu bauen. Allein gebaut würde es das Spiel eher leichter machen.
+
 ## Was offen ist
 
 - Ob zwei Zahlen auf der Karte bei 7 Handkarten noch auf einen Blick lesbar sind. Muss als Bild geprüft werden, bevor Regeln gebaut werden.
