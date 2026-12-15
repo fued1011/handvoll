@@ -389,7 +389,10 @@ func do_play(id: int, li: int, heal: int) -> void:
 		tw.tween_property(c, "scale", Vector2(0.45, 0.45), 0.15)
 		await get_tree().create_timer(0.17).timeout
 	var probe_vor := Probe.snap(s) if Probe.active() else {}
+	var kerben_vor: int = int(s.people[id].get("kerben", 0))
 	P.play(s, id, li, use, heal)
+	if int(s.people[id].get("kerben", 0)) > kerben_vor:
+		T.floating(self, "Kerbe für %s" % R.M[s.people[id].k].name, center + Vector2(-120, 40), T.OCHRE, 30, 40.0)
 	Probe.note("zug", {"wer": Probe.names(s, [id])[0], "auf": lage.k, "vorher": before.left, "nachher": int(lage.left),
 		"werkstatt": use.size(), "gratis": before.free, "geheilt": heal >= 0, "kombo": combo, "davor": probe_vor}, s)
 	for mi in use:

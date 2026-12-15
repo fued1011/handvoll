@@ -12,16 +12,16 @@ var frame: Panel
 var home := Vector2.ZERO
 var tags := 0
 
-static func make(key_: String, strength: int, wounded: bool, note: String = "", aus: Array = []) -> Control:
+static func make(key_: String, strength: int, wounded: bool, note: String = "", aus: Array = [], plus: Array = [0, 0], kerben: int = 0) -> Control:
 	var c: Control = load("res://ui/person_card.gd").new()
-	c._build(key_, wounded, note, aus)
+	c._build(key_, wounded, note, aus, plus, kerben)
 	c._training(aus)
 	return c
 
 ## Karte aus dem Spielzustand.
 static func of(s: Dictionary, id: int) -> Control:
 	var p: Dictionary = s.people[id]
-	var c := make(p.k, R.strength(s, id), p.w > 0, "", p.aus)
+	var c := make(p.k, R.strength(s, id), p.w > 0, "", p.aus, p.get("plus", [0, 0]), int(p.get("kerben", 0)))
 	c.pid = id
 	return c
 
@@ -40,7 +40,7 @@ func _training(aus: Array) -> void:
 		add_child(p)
 		y -= 28.0
 
-func _build(key_: String, wounded: bool, note: String, aus: Array) -> void:
+func _build(key_: String, wounded: bool, note: String, aus: Array, plus: Array = [0, 0], kerben: int = 0) -> void:
 	key = key_
 	var m: Dictionary = R.M[key]
 	size = Vector2(W, H)
@@ -67,7 +67,7 @@ func _build(key_: String, wounded: bool, note: String, aus: Array) -> void:
 	add_child(rl)
 	add_child(T.text(note if note != "" else m.text, 15, T.INK, 500, Vector2(14, 216), Vector2(W - 28, 96)))
 	# Zwei Marken in den Farben der Lagen: rot Kampf (GEFAHR), grün Arbeit (ARBEIT, Bau).
-	var vals: Array = R.values_of(key, aus, wounded)
+	var vals: Array = R.values_of(key, aus, wounded, plus)
 	var out: bool = wounded and key != "yrsa"
 	var b := T.badge(str(vals[0]), T.RUST if not out else T.STONE, 54)
 	b.position = Vector2(-12, -12)
@@ -79,6 +79,14 @@ func _build(key_: String, wounded: bool, note: String, aus: Array) -> void:
 	b2.name = "Arbeit"
 	b2.tooltip_text = "Arbeit: zählt bei ARBEIT und am Bau"
 	add_child(b2)
+	# Kerben: eine je erledigter Lage, volle Reihe gibt +1 auf einen Wert.
+	var need: int = int(R.K.get("kerben", 3))
+	if need <= 6:
+		for i in range(need):
+			var kb := T.panel(T.OCHRE if i < kerben else T.PAPER, T.INK, 3, 2)
+			kb.position = Vector2(4 + 15 * i, 98); kb.size = Vector2(13, 13)
+			kb.tooltip_text = "Kerben: Wer eine Lage erledigt, bekommt eine. %d Kerben sind +1 Kampf oder +1 Arbeit." % need
+			add_child(kb)
 	if wounded:
 		var band := T.panel(T.BLOOD, T.INK, 4, 4)
 		band.name = "Wunde"

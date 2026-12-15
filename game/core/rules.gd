@@ -80,7 +80,7 @@ static func new_game(seed_value: int, random_start: bool = false, available: Arr
 	return s
 
 static func add_person(s: Dictionary, k: String, pile: String) -> int:
-	s.people.append({"k": k, "w": 0, "alive": true, "aus": []})
+	s.people.append({"k": k, "w": 0, "alive": true, "aus": [], "kerben": 0, "plus": [0, 0]})
 	var id: int = s.people.size() - 1
 	s[pile].append(id)
 	return id
@@ -242,16 +242,16 @@ static func draw(s: Dictionary, n: int) -> void:
 # ---------- Menschen ----------
 
 ## Kampf und Arbeit eines Menschen als [kampf, arbeit].
-static func values_of(k: String, aus: Array, wounded: bool) -> Array:
+static func values_of(k: String, aus: Array, wounded: bool, plus: Array = [0, 0]) -> Array:
 	var bonus: int = 1 if "kraeftig" in aus else 0
 	var ka: int = int(M[k].kampf)
 	if k == "yrsa" and wounded:
 		ka = int(K.yrsa_wund)
-	return [ka + bonus, int(M[k].arbeit) + bonus]
+	return [ka + bonus + int(plus[0]), int(M[k].arbeit) + bonus + int(plus[1])]
 
 static func values(s: Dictionary, id: int) -> Array:
 	var p: Dictionary = s.people[id]
-	return values_of(p.k, p.aus, p.w > 0)
+	return values_of(p.k, p.aus, p.w > 0, p.get("plus", [0, 0]))
 
 ## Der Wert, der auf dieser Sorte Lage zählt: Kampf gegen GEFAHR, Arbeit bei ARBEIT
 ## und Bau, der höhere bei GELEGENHEIT. Ohne Sorte: der höhere.

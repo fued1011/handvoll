@@ -109,18 +109,42 @@ static func resolve_pending(table: Control) -> void:
 			"neu":
 				var erster: bool = s.day == 1
 				var zweite: bool = erster and int(s.startwahl) < int(R.K.get("start_wahlen", 1))
-				var o := Overlay.open(table, ("Und wer kommt noch mit?" if zweite else "Wer führt euch an?") if erster else "Jemand will sich anschließen", "Sechs einfache Leute und zwei, die etwas können. Wähle." if erster else "Nimm einen auf, schick sie weiter, oder schick stattdessen einen eurer Leute fort. Wer bleibt, isst mit.")
+				var o := Overlay.open(table, ("Und wer kommt noch mit?" if zweite else "Wer führt euch an?") if erster else "Jemand will sich anschließen", "Sechs einfache Leute und zwei, die etwas können. Wähle." if erster else "Wähle einen oder schick sie weiter. Danach entscheidest du, ob er dazukommt oder den Platz eines Einfachen übernimmt.")
 				for i in range(s.offer.size()):
 					var k: String = s.offer[i]
 					o.add_card(PersonCard.make(k, int(R.M[k].st), false), i)
 				if not erster:
 					o.add_button("Weiterschicken", -1, T.STONE)
-					if not P.dismiss_candidates(s).is_empty():
-						o.add_button("Einen fortschicken", -2, T.RUST)
 				var i: int = await _pick(table, o, "wahl_neu")
 				Probe.note("wahl_zuzug", {"angebot": s.offer.duplicate(), "genommen": s.offer[i] if i >= 0 else ("" if i == -1 else "fortschicken")}, s)
 				P.choose(s, i)
 				table.sfx.play("erledigt" if i >= 0 else "klick")
+			"tausch":
+				var basis := P.swap_candidates(s)
+				var neu_k: String = s.people[s.neu_id].k
+				var o := Overlay.open(table, "%s kommt zu euch" % R.M[neu_k].name, "Übernimmt %s den Platz eines Einfachen? Der geht dann, und die Siedlung bleibt gleich groß. Sonst kommt ein Esser dazu." % R.M[neu_k].name, T.OLIVE.lightened(0.3))
+				var sc: float = Overlay.fit(basis.size())
+				for i in range(basis.size()):
+					var c := PersonCard.of(s, basis[i])
+					c.scale = Vector2(sc, sc)
+					o.add_card(c, i)
+				o.add_button("Nur aufnehmen", -1, T.OLIVE)
+				var i: int = await _pick(table, o, "wahl_tausch")
+				Probe.note("wahl_tausch", {"neu": neu_k, "geht": Probe.names(s, [basis[i]])[0] if i >= 0 else ""}, s)
+				P.choose(s, basis[i] if i >= 0 else -1)
+				table.sfx.play("erledigt")
+			"kerbe":
+				var kid: int = s.kerbe_id
+				var kn: String = R.M[s.people[kid].k].name
+				var o := Overlay.open(table, "%s hat sich bewährt" % kn, "%d Lagen erledigt. Was wird stärker? Es bleibt für den Rest des Jahres." % int(R.K.get("kerben", 3)), T.OCHRE)
+				var kv: Array = R.values(s, kid)
+				o.add_line("Jetzt: Kampf %d, Arbeit %d." % [kv[0], kv[1]], T.PAPER, 30)
+				o.add_button("+1 Kampf", 0, T.RUST)
+				o.add_button("+1 Arbeit", 1, T.OLIVE)
+				var i: int = await _pick(table, o, "wahl_kerbe")
+				Probe.note("wahl_kerbe", {"wer": Probe.names(s, [kid])[0], "wert": "kampf" if i == 0 else "arbeit"}, s)
+				P.choose(s, i)
+				table.sfx.play("meister")
 			"fort":
 				var weg := P.dismiss_candidates(s)
 				var o := Overlay.open(table, "Wen schickt ihr fort?", "Er verlässt die Siedlung für immer. Ein Esser weniger, eine Karte weniger im Stapel.", T.RUST.lightened(0.2))

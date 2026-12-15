@@ -107,11 +107,18 @@ static func _klicktest(main: Control) -> void:
 	await main.shot("04_nach_zug")
 	table.s.offer = table.s.pool.slice(0, 3)
 	table.s.pending = "neu"
+	table.s.day = 2
 	table.busy = true
 	Flow.resolve_pending(table)
 	await wait(main, 0.6)
 	await click(main, Vector2(960, 450))
-	await wait(main, 0.4)
+	await wait(main, 0.8)
+	await main.shot("04b_tausch")
+	var offen: String = table.s.pending
+	await click(main, Vector2(960, 923))
+	await wait(main, 0.6)
+	print("TAUSCHTEST vorher='%s' nachher='%s' lebende=%d" % [offen, table.s.pending, R.living(table.s).size()])
+	table.s.day = 1
 	print("KLICKTEST neuankoemmling pending='%s' leute=%d" % [table.s.pending, table.s.people.size()])
 	table.busy = false
 	# Tag beenden mit echtem Klick auf den Knopf, Bericht mit Klick schließen
@@ -235,6 +242,18 @@ static func _saft(main: Control) -> void:
 	await wait(main, 0.5)
 	await main.shot("31_saft_gegner_besiegt")
 	await wait(main, 2.5)
+	main.start_run(7, true)
+	await bereit(main)
+	table = main.table
+	t = table.s
+	by = deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
+	t.actions = 3
+	t.people[by.oswin].kerben = 2
+	t.lagen[0].left = 1
+	table.refresh()
+	await main.shot("34_kerben_auf_karte")
+	await table.do_play(by.oswin, 0, -1)
+	print("KERBENTEST plus=%s kerben=%d pending='%s'" % [str(t.people[by.oswin].plus), int(t.people[by.oswin].kerben), t.pending])
 	main.start_run(11, true)
 	await bereit(main)
 	table = main.table

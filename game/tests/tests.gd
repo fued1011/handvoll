@@ -68,6 +68,7 @@ func _init() -> void:
 	R.setup()
 	# Die Tests prüfen Regeln, nicht die Abstimmung: feste Zahlen, unabhängig von den Inhaltsdateien.
 	R.K.min_spielbar = 5
+	R.K.kerben = 99
 	R.L.woelfe.essen = 2
 	R.L.pluenderer.essen = 3
 	R.K.esstakt = 3
@@ -218,6 +219,7 @@ func _jahr() -> void:
 	check("Sommer: sechs auf der Hand, vier Handlungen, Zuzug wartet", s.day == 7 and s.hand.size() == 6 and s.actions == 4 and s.pending == "neu")
 	var n: int = s.people.size()
 	P.choose(s, 0)
+	P.choose(s, -1)
 	check("Zuzug kommt auf die Ablage", s.people.size() == n + 1 and s.pending == "" and (n in s.discard))
 	check("Gefahren im Sommer sind stärker", R.make_lage(s, "woelfe").left == 6)
 	check("Kommt zeigt die nächste Gefahr", R.coming(s).size() > 0)
@@ -405,3 +407,42 @@ func _zwei_werte() -> void:
 	check("Statt aufzunehmen: jemanden fortschicken", s.pending == "fort" and P.dismiss_candidates(s).size() == n)
 	P.choose(s, pid(s, "rik"))
 	check("Fortgeschickt zählt nicht als Toter", R.living(s).size() == n - 1 and s.deaths == 0 and s.pending == "" and not (pid(s, "rik") in s.hand))
+
+	# Kerben und Platztausch
+	R.K.kerben = 2
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["fremder", "hof", "acker"])
+	s.pool = []
+	s.lagen[0].left = 1
+	s.lagen[1].left = 1
+	P.play(s, pid(s, "tam"), 0)
+	check("Wer eine Lage erledigt, bekommt eine Kerbe", s.people[pid(s, "tam")].kerben == 1 and s.pending == "")
+	P.play(s, pid(s, "jorn"), 1)
+	s.people[pid(s, "tam")].kerben = 1
+	s.lagen[0].left = 1
+	s.hand.append(pid(s, "tam")); s.played.erase(pid(s, "tam")); s.actions = 3
+	P.play(s, pid(s, "tam"), 0)
+	check("Volle Kerben: Wahl steht an", s.pending == "kerbe" and s.kerbe_id == pid(s, "tam"))
+	var before_k: int = R.strength(s, pid(s, "tam"), "gefahr")
+	P.choose(s, 0)
+	check("Kerben werden zu +1 Kampf", R.strength(s, pid(s, "tam"), "gefahr") == before_k + 1 and s.people[pid(s, "tam")].kerben == 0 and s.pending == "")
+	R.K.kerben = 99
+
+	s = setup(["knecht", "oswin", "tam", "jorn", "rik"], ["acker"])
+	s.day = 4
+	s.pending = "neu"
+	s.offer = ["bolko"]
+	s.pool = ["bolko"]
+	var kn2: int = pid(s, "knecht")
+	var at_hand: int = s.hand.find(kn2)
+	P.choose(s, 0)
+	check("Zuzug: danach die Frage nach dem Platz", s.pending == "tausch" and P.swap_candidates(s) == [kn2])
+	var bo: int = pid(s, "bolko")
+	P.choose(s, kn2)
+	check("Der Neue übernimmt Platz und Stelle des Einfachen", s.hand[at_hand] == bo and not s.people[kn2].alive and s.deaths == 0 and not (bo in s.discard) and s.pending == "")
+	s = setup(["knecht", "oswin", "tam", "jorn", "rik"], ["acker"])
+	s.day = 4
+	s.pending = "neu"; s.offer = ["bolko"]; s.pool = ["bolko"]
+	var n3: int = R.living(s).size()
+	P.choose(s, 0)
+	P.choose(s, -1)
+	check("Ohne Tausch: einfach aufgenommen", R.living(s).size() == n3 + 1 and s.pending == "")

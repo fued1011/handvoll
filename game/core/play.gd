@@ -141,6 +141,15 @@ static func play(s: Dictionary, id: int, li: int, use: Array = [], heal: int = -
 		R.wound(s, id)
 	if lage.left == 0:
 		finish(s, li, hs, id)
+		# Wer eine Lage erledigt, bekommt eine Kerbe. Volle Kerben sind +1 auf einen Wert nach Wahl.
+		if p.alive:
+			p.kerben = int(p.get("kerben", 0)) + 1
+			if p.kerben >= int(R.K.get("kerben", 3)):
+				if s.pending == "":
+					s.kerbe_id = id
+					s.pending = "kerbe"
+				else:
+					s.kerbe_wartet = id
 
 ## Lohn einer erledigten Lage. hs: Handlungen des Menschen, der sie erledigt hat.
 static func finish(s: Dictionary, li: int, hs: Array, _id: int) -> void:
@@ -219,6 +228,18 @@ static func _done(s: Dictionary) -> void:
 		R.shuffle(s, s.pool)
 		s.offer = s.pool.slice(0, 3)
 		s.pending = "neu"
+	if s.pending == "" and int(s.get("kerbe_wartet", -1)) >= 0:
+		s.kerbe_id = s.kerbe_wartet
+		s.kerbe_wartet = -1
+		s.pending = "kerbe"
+
+## Einfache, deren Platz ein Neuer übernehmen kann.
+static func swap_candidates(s: Dictionary) -> Array:
+	var out := []
+	for id in R.living(s):
+		if R.M[s.people[id].k].get("basis", false) and not R.is_master(s, id):
+			out.append(id)
+	return out
 
 ## Auswahl: Neuankömmling (Nummer im Angebot), Meister (Mensch), Ausbildung
 ## (Nummer im Angebot), dann der Mensch, der sie bekommt.
@@ -238,12 +259,34 @@ static func choose(s: Dictionary, value: int) -> void:
 			if value == -2:
 				s.pending = "fort"
 				return
+			if value >= 0 and s.day > 1 and not swap_candidates(s).is_empty():
+				s.neu_id = s.people.size() - 1
+				s.pending = "tausch"
+				return
 			if s.day <= 1:
 				s.startwahl -= 1
 				if s.startwahl > 0 and not s.pool.is_empty():
 					R.shuffle(s, s.pool)
 					s.offer = s.pool.slice(0, 3)
 					return
+			_done(s)
+		"tausch":
+			# Der Neue übernimmt den Platz eines Einfachen: gleicher Stapel, gleiche Stelle.
+			if value >= 0:
+				var neu: int = s.neu_id
+				for pile in ["hand", "played", "deck", "discard"]:
+					var at: int = s[pile].find(value)
+					if at >= 0:
+						R.remove_everywhere(s, neu)
+						s[pile][at] = neu
+				R.remove_everywhere(s, value)
+				s.people[value].alive = false
+				s.people[value]["fort"] = true
+			_done(s)
+		"kerbe":
+			var kp: Dictionary = s.people[s.kerbe_id]
+			kp.kerben = int(kp.kerben) - int(R.K.get("kerben", 3))
+			kp.plus[0 if value == 0 else 1] += 1
 			_done(s)
 		"fort":
 			if value >= 0:

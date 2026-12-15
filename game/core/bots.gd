@@ -39,6 +39,13 @@ static func resolve(s: Dictionary, smart: bool) -> void:
 		match s.pending:
 			"neu", "ausbildung":
 				P.choose(s, R.rnd(s, s.offer.size()))
+			"tausch":
+				var sw := P.swap_candidates(s)
+				P.choose(s, sw[R.rnd(s, sw.size())] if smart and R.living(s).size() > 9 else -1)
+			"kerbe":
+				P.choose(s, R.rnd(s, 2))
+			"fort":
+				P.choose(s, -1)
 			"meister":
 				var c := P.master_candidates(s)
 				var pick: int = c[R.rnd(s, c.size())]
