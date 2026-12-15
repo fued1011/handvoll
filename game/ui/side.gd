@@ -61,8 +61,8 @@ static func _workshops(table: Control, side: Control) -> void:
 		var bg := T.OCHRE if on else (T.TABLE_LIGHT if used else T.STONE)
 		var b := T.button("", 16, bg, T.INK)
 		b.position = Vector2(x, 602); b.size = Vector2(318, 62)
-		b.disabled = used or table.busy
-		b.tooltip_text = "Werkstatt von %s: Einmal am Tag bekommt ein Mensch, den du spielst, zusätzlich diese Handlung:\n%s" % [R.M[k].name, "Auf einer GEFAHR senkt der Mensch 3 mehr und nimmt dafür 1 Wunde." if k == "yrsa" else R.M[k].text]
+		b.disabled = used or table.busy or not P.workshop_ready(s)
+		b.tooltip_text = "Werkstatt von %s: Einmal am Tag bekommt ein Mensch, den du spielst, zusätzlich diese Handlung. Erst nachdem heute jemand auf ARBEIT oder Bau gespielt wurde.\n%s" % [R.M[k].name, "Auf einer GEFAHR senkt der Mensch 3 mehr und nimmt dafür 1 Wunde." if k == "yrsa" else R.M[k].text]
 		b.pressed.connect(table.toggle_master.bind(mi))
 		side.add_child(b)
 		var h := PersonCard.head(k, 50, T.INK)
@@ -70,7 +70,8 @@ static func _workshops(table: Control, side: Control) -> void:
 		if used:
 			h.modulate = Color(0.5, 0.48, 0.45)
 		side.add_child(h)
-		var state := "heute verbraucht" if used else ("gilt für den nächsten Zug" if on else "bereit: anklicken")
+		var ruht: bool = not P.workshop_ready(s)
+		var state := "heute verbraucht" if used else ("ruht, bis heute jemand arbeitet" if ruht else ("gilt für den nächsten Zug" if on else "bereit: anklicken"))
 		var l := T.label("Werkstatt %s" % R.M[k].name, 19, T.PAPER_DIM if used else T.INK, 900)
 		l.position = Vector2(x + 64, 606)
 		side.add_child(l)

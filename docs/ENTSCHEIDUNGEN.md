@@ -61,3 +61,11 @@ Ersetzt: Start mit acht Besonderen, Zuzug einmal je Jahreszeit. Grund: Rückmeld
 ## 15.12.2026: Neuer Kern mit zwei Werten
 
 Ersetzt: eine Stärke je Mensch, drei Handlungen aus fünf Karten, freie Wahl bei jeder Wunde, Start mit einem Besonderen, Pflicht-Meister. Grund: Probe des Auftraggebers am 15.12. (Einfache nur besser oder schlechter, Wunden immer auf die Tagelöhnerin, der einzige Besondere ging an die Werkstatt verloren) und das Rechenmodell in `ENTWURF_ZWEI_WERTE.md`: Zwei Werte allein ändern nichts, solange man drei von fünf Karten spielt. Gebaut ohne Entwurfsprüfung nach Teil B, auf ausdrückliches "mach". Schritt 2 (Fristen, Wachstum am Überleben) erst nach seiner Probe.
+
+## 15.12.2026, 20:09: "Mach das Game einfach gut. Schöpfe das Potenzial aus."
+
+Auftrag des Auftraggebers nach der fünften Probe. Gelesen als Zusage, die Empfehlungen aus `ENTWURF_SYSTEME.md`, `ENTWURF_BERUFE.md` und `ENTWURF_INHALT.md` umzusetzen, ohne jede einzeln freigeben zu lassen. Regel 13 (erst Runde, dann Bau) bleibt für alles, wozu es noch keine Runde gibt. Neu und bindend: Er wird nicht mehr als Messgerät benutzt. Eine Fassung geht erst an ihn, wenn der geeichte Bot zeigt, dass sie sich von der vorigen unterscheidet, und dann mit den Zahlen dazu.
+
+## 15.12.2026: Die Gegenseite wächst mit
+
+Ersetzt: flache Gefahrenstufen, Kräftig, doppelte Wanderhändler, Werkstatt ohne Preis, feste Beträge bei Rik und Falk. Grund: fünfte Probe ohne eine Wunde. Maßstab ist ab jetzt der an seinen Aufzeichnungen geeichte Bot, Zielbereich 55 bis 65 %.

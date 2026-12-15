@@ -85,6 +85,10 @@ static func run(s: Dictionary, fire_id: int, chooser: Callable, advance: bool = 
 	for id in s.hand:
 		if id != s.fire and not (id in s.discard):
 			s.discard.append(id)
+	# Lene: Blieb sie auf der Hand, zieht die Siedlung morgen zwei mehr.
+	for id in s.hand:
+		if s.people[id].k == "lene" and s.people[id].alive:
+			s.mehr_ziehen = 2
 	s.hand = [s.fire] if s.fire >= 0 else []
 	s.played = []
 	var keep := []
@@ -108,6 +112,11 @@ static func run(s: Dictionary, fire_id: int, chooser: Callable, advance: bool = 
 		R.start_day(s)
 
 static func _hit(s: Dictionary, id: int, source: String) -> void:
+	var p: Dictionary = s.people[id]
+	if "zaeh" in p.aus and not p.get("zaeh_weg", false):
+		p["zaeh_weg"] = true
+		s.log.append({"art": "zaeh", "id": id, "quelle": source})
+		return
 	R.wound(s, id)
 	s.log.append({"art": "wunde" if s.people[id].alive else "tod", "id": id, "quelle": source})
 

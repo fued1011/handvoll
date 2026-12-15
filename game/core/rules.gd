@@ -96,7 +96,7 @@ static func _make_plan(s: Dictionary) -> void:
 				gef.append("seuche")
 			if z.nur_jagd:
 				gef.append("frost")
-			var dritt: Array = ["fremder", "hof", "wanderhaendler", "wanderhaendler"]
+			var dritt: Array = ["fremder", "hof", "wanderhaendler"]
 			var e := {"arbeit": "jagd" if z.nur_jagd else ["acker", "fischgrund"][rnd(s, 2)],
 				"gefahr": gef[rnd(s, gef.size())], "dritte": dritt[rnd(s, dritt.size())], "minus": 0}
 			if d == per:
@@ -124,8 +124,6 @@ static func make_lage(s: Dictionary, k: String, minus: int = 0) -> Dictionary:
 				wunden += int(z.wunden)
 		elif d.art == "arbeit" and k != "jagd":
 			st += int(z.arbeit)
-		elif d.art == "gelegenheit":
-			st += season_index(s.day)
 	s.uid += 1
 	return {"k": k, "art": d.art, "left": max(st - minus, 1), "full": st, "wunden": wunden,
 		"absorb": 0, "alt": 0, "ansgar": false, "boss": boss, "touched": false, "uid": s.uid}
@@ -172,6 +170,7 @@ static func start_day(s: Dictionary) -> void:
 	var di := day_in(s)
 	s.actions = actions_per_day(s)
 	s.masters_used = []
+	s.werk_bereit = false
 	s.double_next = false; s.locked = false
 	s.last = ""; s.last_id = -1; s.returned = []; s.vor = -1
 	s.yrsa_risk = false; s.fire = -1; s.abschnitt = 1; s.moves = 0
@@ -194,7 +193,8 @@ static func start_day(s: Dictionary) -> void:
 				load("res://core/play.gd").finish(s, i, [], -1)
 				continue
 		i += 1
-	draw(s, hand_size(s) - s.hand.size())
+	draw(s, hand_size(s) - s.hand.size() + int(s.get("mehr_ziehen", 0)))
+	s.mehr_ziehen = 0
 	var p: Dictionary = s.plan[s.day - 1]
 	if di == int(K.boss_ab_tag):
 		_add_lage(s, z.boss)

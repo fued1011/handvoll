@@ -21,6 +21,7 @@ func setup(hand: Array, lagen: Array, food: int = 3, day: int = 1) -> Dictionary
 	s.day = day
 	s.actions = R.actions_per_day(s)
 	s.deck = []; s.discard = []; s.hand = []; s.lagen = []; s.food = food; s.pending = ""; s.offer = []
+	s.werk_bereit = true
 	s.people = []
 	for k in ["oswin", "hedda", "rik", "yrsa", "tam", "jorn", "mila", "gret"]:
 		R.add_person(s, k, "deck")
@@ -68,6 +69,8 @@ func _init() -> void:
 	R.setup()
 	# Die Tests prüfen Regeln, nicht die Abstimmung: feste Zahlen, unabhängig von den Inhaltsdateien.
 	R.K.min_spielbar = 5
+	R.L.hof.essen = 2
+	R.K.rik_betrag = 3
 	R.K.kerben = 99
 	R.L.woelfe.essen = 2
 	R.L.pluenderer.essen = 3
@@ -175,7 +178,7 @@ func _fruehling() -> void:
 
 	s = setup(["oswin", "tam", "jorn", "rik", "gret", "kuno"], ["woelfe", "acker"])
 	P.play(s, pid(s, "kuno"), 0)
-	check("Kuno kostet nichts und senkt nicht", s.actions == 3 and s.lagen[0].left == 5)
+	check("Kuno kostet auf einer Gefahr nichts und senkt mit seinem Kampf", s.actions == 3 and s.lagen[0].left == 3)
 	E.run(s, -1, first, false)
 	check("Kuno fängt die Wunde ab", R.playable_count(s) == 9)
 	check("Abendprotokoll nennt, was liegen bleibt und was verfällt", s.log.any(func(e): return e.art == "bleibt") and s.log.any(func(e): return e.art == "verfallen"))
@@ -242,7 +245,7 @@ func _jahr() -> void:
 	s.masters = [pid(s, "rik")]
 	s.hand.erase(pid(s, "rik"))
 	P.play(s, pid(s, "tam"), 0, [0])
-	check("mit Rik als Meister senkt ein Mensch eine Gefahr um 4 für 1 Essen", s.lagen[0].left == 2 and s.food == 2)
+	check("mit Rik als Meister: Kampf +3 für 1 Essen", s.lagen[0].left == 1 and s.food == 2)
 
 	# Ausbildungen
 	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["wanderhaendler", "acker", "woelfe"])
@@ -324,8 +327,20 @@ func _neue_leute() -> void:
 	check("der Zurückgeholte kann noch einmal gespielt werden", s.lagen.size() == 1 or s.lagen[1].left == 0)
 
 	s = setup(["lene", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
-	P.play(s, pid(s, "lene"), 0)
-	check("Lene als Erste kostet nichts", s.actions == 3)
+	E.run(s, -1, first)
+	check("Lene blieb auf der Hand: morgen zwei mehr", s.hand.size() == R.hand_size(s) + 2 and s.mehr_ziehen == 0)
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker", "woelfe"])
+	s.masters = [pid(s, "hedda")]
+	s.werk_bereit = false
+	check("Werkstatt ruht, bis heute jemand gearbeitet hat", P.usable(s, [0]).is_empty())
+	P.play(s, pid(s, "tam"), 0)
+	check("Nach Arbeit ist die Werkstatt bereit", P.usable(s, [0]) == [0])
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["woelfe", "acker"])
+	s.people[pid(s, "tam")].aus.append("zaeh")
+	s.lagen[0].left = 30
+	P.play(s, pid(s, "tam"), 0)
+	E.run(s, -1, first, false)
+	check("Zäh: die erste Wunde prallt ab", s.people[pid(s, "tam")].w == 0 and s.people[pid(s, "tam")].zaeh_weg)
 	s = setup(["lene", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
 	P.play(s, pid(s, "oswin"), 0)
 	P.play(s, pid(s, "lene"), 0)
@@ -334,11 +349,11 @@ func _neue_leute() -> void:
 	s = setup(["falk", "oswin", "tam", "jorn", "rik"], ["pluenderer", "acker"])
 	check("Falk auf frischer Gefahr senkt 2", P.amount(s, pid(s, "falk"), 0) == 2)
 	P.play(s, pid(s, "tam"), 0)
-	check("Falk auf heute gesenkter Gefahr senkt 6", P.amount(s, pid(s, "falk"), 0) == 6)
+	check("Falk: stand dort schon jemand, zählt sein Kampf doppelt", P.amount(s, pid(s, "falk"), 0) == 4)
 
 	s = setup(["falk", "kuno", "tam", "jorn", "rik"], ["pluenderer", "acker"])
 	P.play(s, pid(s, "kuno"), 0)
-	check("Kuno senkt nicht, Falk bleibt bei 2", P.amount(s, pid(s, "falk"), 0) == 2)
+	check("Auch Kuno stand dort: Falk doppelt", P.amount(s, pid(s, "falk"), 0) == 4)
 
 	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker"])
 	s.pool = ["bolko", "ilse"]

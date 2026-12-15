@@ -31,8 +31,14 @@ static func own(s: Dictionary, id: int) -> String:
 	var hs := handlungen(s, id)
 	return hs[0] if not hs.is_empty() else ""
 
+## Die Werkstatt arbeitet erst, wenn heute schon jemand auf ARBEIT oder Bau gespielt wurde.
+static func workshop_ready(s: Dictionary) -> bool:
+	return bool(s.get("werk_bereit", false))
+
 static func usable(s: Dictionary, use: Array) -> Array:
 	var out := []
+	if not workshop_ready(s):
+		return out
 	for mi in use:
 		if mi >= 0 and mi < s.masters.size() and not (mi in s.masters_used) and not (mi in out):
 			out.append(mi)
@@ -46,7 +52,7 @@ static func is_free(s: Dictionary, id: int, li: int, use: Array = []) -> bool:
 		return true
 	if "kuno" in hs and s.lagen[li].art == "gefahr":
 		return true
-	if s.moves == 0 and ("lene" in hs or R.has_aus(s, id, "flink")):
+	if s.moves == 0 and R.has_aus(s, id, "flink"):
 		return true
 	return false
 
@@ -64,9 +70,9 @@ static func amount(s: Dictionary, id: int, li: int, use: Array = []) -> int:
 	var a := R.strength(s, id, s.lagen[li].art)
 	var danger: bool = lage.art == "gefahr"
 	if "rik" in hs and danger and s.food >= 1:
-		a = max(a, int(R.K.rik_betrag))
-	if "falk" in hs and danger and lage.touched:
-		a = max(a, int(R.K.falk_betrag))
+		a += int(R.K.rik_betrag)
+	if "falk" in hs and danger and not lage.get("who", []).is_empty():
+		a *= 2
 	if "yrsa_meister" in hs and danger:
 		a += 3
 	if danger and R.has_aus(s, id, "jaeger"):
@@ -75,8 +81,6 @@ static func amount(s: Dictionary, id: int, li: int, use: Array = []) -> int:
 		a += 2
 	if s.vor == lage.uid:
 		a += 2
-	if "kuno" in hs and danger:
-		a = 0
 	if s.double_next or (R.has_aus(s, id, "verbissen") and lage.alt >= 1):
 		a *= 2
 	return a
@@ -109,6 +113,8 @@ static func play(s: Dictionary, id: int, li: int, use: Array = [], heal: int = -
 	lage.who.append(id)
 	var delta: int = min(a, lage.left)
 	lage.left -= delta
+	if delta > 0 and (lage.art == "arbeit" or lage.art == "bau"):
+		s.werk_bereit = true
 	if delta > 0:
 		lage.touched = true
 	if lage.art == "arbeit":

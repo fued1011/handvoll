@@ -37,7 +37,7 @@ Alles andere nur bei Bedarf. Frühere Spielprojekte des Auftraggebers sind keine
 
 - Engine: Godot 4.x, reines 2D. GDScript in Godot-4-Schreibweise (keine Godot-3-Namen wie `set_shader_param`, `yield`, `export var`).
 - Der Auftraggeber spielt auf Linux.
-- Tests und Messlauf mit Protokollprüfung: `game/tools/check.sh <pfad-zu-godot> [läufe]`. Erwartet `TESTS OK 87/87` und `SIM OK`. Jeden Lauf mit `timeout` starten: Ein Skript mit Parse-Fehler beendet sich unter `-s` nicht. Ändert sich die Zahl der Tests, `EXPECT` im Skript anpassen.
+- Tests und Messlauf mit Protokollprüfung: `game/tools/check.sh <pfad-zu-godot> [läufe]`. Erwartet `TESTS OK 90/90` und `SIM OK`. Jeden Lauf mit `timeout` starten: Ein Skript mit Parse-Fehler beendet sich unter `-s` nicht. Ändert sich die Zahl der Tests, `EXPECT` im Skript anpassen.
 - Einzeln: `godot --headless --path game -s tests/tests.gd` und `godot --headless --path game -s tools/sim.gd -- <läufe> [bot] [versatz] [regeln] [zufallsstart] [leute]`. Bots: `zufall`, `gierig`, `klug`. Ein Jahr des klugen Bots dauert rund 0,4 Sekunden.
 - Zahlen stehen in `game/content/*.json`, nicht im Code.
 - Spielen: `./spielen.sh [pfad-zu-godot]` (importiert erst, startet dann).

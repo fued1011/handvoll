@@ -165,7 +165,7 @@ static func resolve_pending(table: Control) -> void:
 				table.sfx.play("klick")
 			"meister":
 				var cands := P.master_candidates(s)
-				var o := Overlay.open(table, "Die Werkstatt steht", "Wer zieht als Meister ein? Er verlässt den Stapel für immer und isst weiter mit. Dafür bekommt einmal am Tag ein Mensch, den du spielst, zusätzlich seine Handlung. Du kannst sie auch leer lassen und später besetzen.")
+				var o := Overlay.open(table, "Die Werkstatt steht", "Wer zieht als Meister ein? Er verlässt den Stapel für immer und isst weiter mit. Dafür bekommt einmal am Tag ein Mensch, den du spielst, zusätzlich seine Handlung, sobald heute jemand gearbeitet hat. Du kannst sie auch leer lassen.")
 				var sc: float = Overlay.fit(cands.size())
 				for i in range(cands.size()):
 					var c := PersonCard.of(s, cands[i])
@@ -348,6 +348,8 @@ static func _report(table: Control, day: int) -> void:
 				lines.append(["%s ist am Feuer geheilt." % person_name(s, e.id), T.OLIVE.lightened(0.35)])
 			"frost":
 				lines.append(["Frost: Das Feuer wärmt %s, heilt aber nicht." % person_name(s, e.id), T.PAPER_DIM])
+			"zaeh":
+				lines.append(["%s: %s ist zäh, die Wunde prallt ab." % [source_name(e.quelle), person_name(s, e.id)], T.OLIVE.lightened(0.35)])
 			"essen":
 				if e.fehlt > 0:
 					lines.append(["Essenstag: %d Esser, Vorrat %d. Es fehlen %d." % [e.esser, e.vor, e.fehlt], T.RUST.lightened(0.3)])

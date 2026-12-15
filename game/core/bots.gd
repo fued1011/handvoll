@@ -37,13 +37,29 @@ static func resolve(s: Dictionary, smart: bool) -> void:
 	while s.pending != "" and guard < 6:
 		guard += 1
 		match s.pending:
-			"neu", "ausbildung":
-				P.choose(s, R.rnd(s, s.offer.size()))
+			"neu":
+				# Wie in den Aufzeichnungen: den Stärksten nehmen, nie ablehnen.
+				var bi := R.rnd(s, s.offer.size())
+				if smart:
+					for i in range(s.offer.size()):
+						if _recruit_value(s.offer[i]) > _recruit_value(s.offer[bi]):
+							bi = i
+				P.choose(s, bi)
+			"ausbildung":
+				var ai := R.rnd(s, s.offer.size())
+				if smart:
+					var order := ["jaeger", "zaeh", "pflueger", "vorarbeiter", "verbissen", "flink"]
+					for i in range(s.offer.size()):
+						if order.find(s.offer[i]) >= 0 and (order.find(s.offer[ai]) < 0 or order.find(s.offer[i]) < order.find(s.offer[ai])):
+							ai = i
+				P.choose(s, ai)
 			"tausch":
+				# Früh den Platz eines Einfachen nehmen, später dazunehmen.
 				var sw := P.swap_candidates(s)
-				P.choose(s, sw[R.rnd(s, sw.size())] if smart and R.living(s).size() > 9 else -1)
+				P.choose(s, sw[R.rnd(s, sw.size())] if smart and s.day <= 12 else -1)
 			"kerbe":
-				P.choose(s, R.rnd(s, 2))
+				var kv: Array = R.values(s, s.kerbe_id)
+				P.choose(s, (0 if kv[0] >= kv[1] else 1) if smart else R.rnd(s, 2))
 			"fort":
 				P.choose(s, -1)
 			"meister":
@@ -62,6 +78,10 @@ static func resolve(s: Dictionary, smart: bool) -> void:
 						if R.strength(s, id) > R.strength(s, pick2):
 							pick2 = id
 				P.choose(s, pick2)
+
+static func _recruit_value(k: String) -> float:
+	var good := {"yrsa": 3.0, "ilse": 2.5, "hedda": 3.0, "bolko": 2.0, "oswin": 2.0, "rik": 1.5, "falk": 1.5, "ansgar": 1.0}
+	return float(R.M[k].kampf) + float(R.M[k].arbeit) + float(good.get(k, 0.0))
 
 static func _master_value(s: Dictionary, id: int) -> float:
 	var k: String = s.people[id].k
@@ -170,7 +190,7 @@ static func leaf_value(s: Dictionary) -> float:
 		elif lage.art == "gefahr":
 			v -= 1.5 * int(lage.wunden) + 0.25 * int(lage.left) + (1.0 if lage.k == "brand" else 0.0)
 		else:
-			v += (0.9 if lage.art == "bau" else 0.35) * (int(lage.full) - int(lage.left))
+			v += (0.9 if lage.art == "bau" else (0.8 if lage.art == "gelegenheit" else 0.35)) * (int(lage.full) - int(lage.left))
 	return v
 
 ## Bester nächster Zug nach dem klugen Bot: [zug, werkstätten] oder [] für "aufhören".

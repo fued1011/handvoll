@@ -189,6 +189,11 @@ static func _gestellt(main: Control) -> void:
 	R.remove_everywhere(t, t.masters[0])
 	t.masters = [by.rik]
 	R.remove_everywhere(t, by.rik)
+	t.werk_bereit = false
+	table.refresh()
+	await wait(main, 0.2)
+	await main.shot("10a_werkstatt_ruht")
+	t.werk_bereit = true
 	table.refresh()
 	await wait(main, 0.2)
 	await main.shot("10_werkstatt_bereit")
