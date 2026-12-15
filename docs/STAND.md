@@ -10,6 +10,12 @@ Diese Datei wird überschrieben, nicht verlängert.
   - Fotolauf: `ZIEHTEST gespielt=1`, `KLICKTEST neuankoemmling pending=''`, `ENDETEST tag=2 busy=false`, `OSWINTEST hand 4->4`, `WERKSTATTTEST gefahr 5->1`, `JAHRTEST tag=25 gewonnen=true`, `FOTOS OK`, 87 Bilder. Auswahl in `docs/bilder/`.
   - Frischer Klon: Import ohne Fehlermarke, Tests grün.
   - Messung: kluger Bot 35 % von 300 Jahren, Einzelheiten in `MESSUNG.md`.
+- **Probe des Auftraggebers am neuen Kern (15.12.2026, 14:15, Stand 54d499e, Aufzeichnung `proben/lauf_2026-12-15T14-15-03.jsonl`):** Jahr geschafft in 24,6 Minuten, Wertung 79, 0 Tote, 6 Wunden im ganzen Jahr, alle vier Gegner besiegt, 3 Werkstätten, 7 Ausbildungen, 16 Leute.
+  - Was trägt: An 19 von 24 Tagen wurde jemand gegen seine Stärke eingesetzt (26 von 89 Zügen). Jede Handlung wurde an jedem Tag verbraucht. Die zwei Werte tun, was das Rechenmodell vorhergesagt hat.
+  - Was nicht trägt: Er hat 10 von 10 Zuzügen genommen, nie abgelehnt, nie fortgeschickt; der Vorrat stand bei bis zu 25, obwohl 15 Arbeiten ungenutzt verfielen. Wachstum kostet nichts. Gefahren lagen abends fast nie noch offen. Die Werkstatt wurde 30-mal genutzt.
+  - Vermutete Ursache: Essen ist kein Druck, und die Gefahren wachsen langsamer als die Siedlung.
+  - Geändert (nur Zahlen): Essen jeden zweiten Tag statt jeden dritten; Gefahrenstufen 0/1/2/3 statt −1/0/1/2; Gegner 15/20/27/34 statt 13/16/22/28. Der Bot schafft damit 0 % von 200 Jahren und taugt nicht mehr als Messlatte; geeicht ist an genau einer Probe eines Menschen. Erkannt als behoben, wenn die nächste Aufzeichnung abgelehnte Zuzüge, Tote oder einen verlorenen Gegner zeigt und er das Jahr trotzdem schaffen kann.
+  - Dauer: 24,6 Minuten bei Ziel 45 bis 60. Offen.
 - **Einheit Neuer Kern, Schritt 1 (15.12.2026, 13:15):** Auf "mach" des Auftraggebers gebaut nach `ENTWURF_ZWEI_WERTE.md`, Bausteine 1, 4 und 5.
   - Zwei Werte: Jeder Mensch hat Kampf (rot, gegen GEFAHR und Gegner) und Arbeit (grün, ARBEIT und Bau); bei GELEGENHEIT zählt der höhere. Knecht 2/1, Tagelöhnerin 1/2, Profile der Besonderen in `menschen.json`.
   - Fast alle packen an: Handlungen 4/5/5/6 bei Hand 5/6/6/7. Ab Sommer an 40 bis 60 % der Tage eine zweite Gefahr.
