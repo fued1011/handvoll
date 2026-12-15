@@ -71,10 +71,34 @@ Aufzeichnung 15:38: zwei Abende, 11 Wunden, 5 Tote, Lauf vorbei.
 
 **Empfehlung:** 5c. Es macht aus dem schlimmsten Moment eine Entscheidung und lässt Raum, sich zu erholen.
 
+## 6. Das Deck verwandelt sich nicht (Rückmeldung 16:38)
+
+Beobachtung im Herbst: 6 Einfache, 7 Besondere, 2 Werkstätten. Fast die Hälfte des Stapels ist noch die Startkarte, kurz vor dem Ende.
+
+Ursachen, soweit aus Regeln und Aufzeichnungen ablesbar:
+- Neue kommen langsam: zwei Zuzüge je Jahreszeit und ab und zu ein Fremder.
+- Jede Werkstatt nimmt einen Besonderen aus dem Stapel.
+- Einfache können nichts werden: Ausbildungen sind selten, die Werkstatt schließt sie aus.
+- Fortschicken kostet einen Zuzug, und jeder Körper zählt für die Untergrenze und als Reserve bei Wunden. Es wurde in keiner Probe genutzt.
+
+Wege:
+- **6a: Mehr Zuzug.** Nach jeder erledigten Gefahr eine Wahl aus drei. Dafür: bekannt, sofort wirksam. Dagegen: braucht sehr viele Besondere (heute 16), und die Einfachen bleiben trotzdem liegen.
+- **6b: Einfache werden jemand.** Knecht und Tagelöhnerin sind Rohlinge. Durch Lehre in der Werkstatt, durch Erfahrung oder durch ein Ereignis bekommt ein Einfacher einen Beruf: Er behält sein Gesicht, bekommt einen Namen, ein Band und eine Handlung aus einer Lebensweise. Dafür: Das Deck verwandelt sich aus sich selbst heraus; es passt zum Thema (Menschen wachsen) und ist etwas, das ein Spiel mit Zaubersprüchen nicht kann; es braucht keine vierzig neuen Porträts; es verbindet Abschnitt 1, 3 und 4. Dagegen: Man muss erkennen können, welcher Knecht was geworden ist; die Zahl der Berufe muss groß genug sein, damit es nicht jedes Mal dieselben sind.
+- **6c: Einfache gehen von selbst.** Tagelöhner sind für eine Jahreszeit da. Am Ende zieht weiter, in wen nichts gesteckt wurde. Dafür: Das Deck wird von selbst schlanker, und "in wen stecke ich etwas" wird dringend. Dagegen: weniger Körper drücken gegen die Untergrenze; kann sich wie Wegnehmen anfühlen.
+- **6d: Weniger Einfache am Start** (vier statt sechs). Verschiebt das Verhältnis, löst die Ursache nicht.
+- **6e: Fortschicken ohne Preis** an festen Stellen (nach einem besiegten Gegner). Dafür: Ausdünnen wird genutzt. Dagegen: allein macht es das Deck nur kleiner, nicht anders.
+
+Vergleich: 6a und 6d drehen am Verhältnis. 6e und 6c machen kleiner. Nur 6b verändert, *was* im Stapel liegt, und nur 6b nutzt, dass jede Karte ein Mensch ist.
+**Empfehlung:** 6b als Kern dieses Blocks, die Werkstatt als der Ort dafür (ersetzt Empfehlung 3b, nimmt 3d auf), Erfahrung (4b) als zweiter Weg dorthin. 6e als kleiner Zusatz. 6c parken: reizvoll, aber erst wenn 6b steht.
+
+Vor dem Bauen zu klären: Wie viele Berufe braucht es, damit zwei Läufe verschieden ausgehen (Schätzung: drei je Lebensweise, also fünfzehn)? Wird ein Einfacher nach der Lehre zum Besonderen ohne Doppelte, oder darf es zwei Schmiedgesellen geben?
+
 ## Reihenfolge, falls zugesagt
 
-1. **Wahl des nächsten Tages** (2b) mit acht bis zehn Bündeln. Größte Wirkung gegen "immer das Gleiche" bei kleinstem Eingriff in vorhandene Karten.
-2. **Lebensweisen** (1b): die 16 vorhandenen durchsehen und schärfen, Lene neu, Werkstatt nach 3b.
+Geändert nach Abschnitt 6: Dass sich das Deck nicht verwandelt, wiegt schwerer als der gleichförmige Tag, weil es die Laufebene betrifft, um die es seit dem Vormittag geht.
+
+1. **Einfache werden jemand** (6b) mit der Werkstatt als Ort der Lehre, zusammen mit den **Lebensweisen** (1b) für die 16 vorhandenen Besonderen und die neuen Berufe. Lene neu.
+2. **Wahl des nächsten Tages** (2b) mit acht bis zehn Bündeln.
 3. **Erfahrung** (4b).
 4. **Hungerwahl** (5c).
 Nach jedem Schritt zwei aufgezeichnete Läufe, vorher kein nächster Schritt.
