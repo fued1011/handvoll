@@ -94,6 +94,17 @@ Wege:
 
 Empfehlung: alle drei, der erste ist der wichtigste.
 
+## Wer wird verwundet (Rückmeldung 12:24 und 12:31)
+
+Heute wählt der Spieler bei jeder Wunde selbst: bei Gefahren unter Hand und Gespielten, bei Hunger und Seuche unter allen. Beobachtung des Auftraggebers: wirkt komisch, und er hat die Wunde immer der Tagelöhnerin gegeben. Damit ist die Wahl keine Entscheidung, die schwächste Karte ist ein Wundenschwamm, und Gefahren verlieren ihr Gewicht. Das macht auch "Wunden hinnehmen" billiger, als es sein soll.
+
+Vorschlag:
+- Eine ungeschlagene GEFAHR verwundet zuerst die Leute, die heute auf sie gespielt wurden. Stand niemand dort, trifft es jemanden von der Hand; wen, zeigt die Abendvorschau vorher an (fester Zufallsstartwert, also kein Nachwürfeln).
+- Nur beim Hunger wählt der Spieler selbst. "Wer bekommt nichts" ist eine Entscheidung der Siedlung.
+- Yrsa (trägt die erste Wunde) und Kuno (fängt eine ab) werden damit zu den Karten, mit denen man steuert, wer getroffen wird.
+
+Folge für die Abstimmung: Hinnehmen wird teurer. Zusammen mit "Wachstum hängt am Überleben" neu einstellen.
+
 ## Was offen ist
 
 - Ob zwei Zahlen auf der Karte bei 7 Handkarten noch auf einen Blick lesbar sind. Muss als Bild geprüft werden, bevor Regeln gebaut werden.
