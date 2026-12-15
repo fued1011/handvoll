@@ -61,3 +61,29 @@ Danach in `game/content/menschen.json` bei `knecht` und `tageloehner` den Eintra
 ## Danach
 
 Wenn die sechs Menschen da sind, kommen sie von selbst in die Auswahl beim Zuzug. Ob sie gut zu den anderen passen, ist dann noch einmal mit dem Bot zu messen (`game/tools/check.sh`), weil die Zahlen bisher nur mit den zwölf gemalten Leuten eingestellt sind.
+
+## Fünfzehn neue Besondere (vorbereitet am 15.12.2026, abends)
+
+Gehört zu `ENTWURF_INHALT.md`, Abschnitt 3. Noch nicht zugesagt; die Bilder schaden aber nicht, das Spiel nimmt nur Menschen auf, die in `menschen.json` stehen.
+
+**Wichtig für den Stil:** Knecht und Tagelöhnerin sind feiner schraffiert und blasser geraten als Oswin und Hedda. Deshalb bei jedem Auftrag das Bild `game/art/menschen/oswin.jpg` mit hochladen und den Satz davor setzen: "Exakt der Stil des angehängten Bildes: gleiche dicke Kontur, gleiche kräftige, flache Farbflächen, gleiche Sättigung, wenig Schraffur." Das hält besser als jede Beschreibung. Wenn Zeit ist, Knecht und Tagelöhnerin so noch einmal machen lassen.
+
+Alle: Brustbild, Hochformat 3:4, heller einfarbiger Grund in gebrochenem Weiß, kein Text.
+
+1. `harm.jpg`: Veteran um die fünfzig, kahl, viele alte Narben im Gesicht, ein Ohr fehlt halb, abgewetzter Lederkoller, ruhiger Blick.
+2. `wibke.jpg`: Totengräberin um die vierzig, blass, dunkles Kopftuch, Spaten über der Schulter, schmaler Mund, wache Augen.
+3. `ludger.jpg`: Bader um die sechzig, rundes Gesicht, weiße Haarkränze, Schürze mit Flecken, Tuch über dem Arm, freundlich.
+4. `jost.jpg`: Geselle um die zwanzig, Sommersprossen, Lederschurz, Wanderhut mit Feder, neugieriger Blick zur Seite.
+5. `agnes.jpg`: Antreiberin um die fünfundvierzig, straffer Zopf, Hände in die Hüften gestemmt, offener Mund im Ruf, strenge Brauen.
+6. `kord.jpg`: Fuhrmann um die fünfzig, breiter Hut, grauer Schnauzbart, Peitsche lose in der Hand, müde und gelassen.
+7. `benno.jpg`: Schankwirt um die vierzig, dick, Halbglatze, Tuch über der Schulter, zwei Krüge in einer Hand, lacht.
+8. `tebbe.jpg`: Wilderer um die dreißig, hager, Stoppelbart, Kapuze, ein toter Hase am Gürtel, Blick über die Schulter.
+9. `sibille.jpg`: Zahlmeisterin um die fünfzig, hochgestecktes graues Haar, Schlüsselbund und kleines Buch, prüfender Blick über eine Brille.
+10. `ortrud.jpg`: Glöcknerin um die sechzig, kräftige Arme, kurzes weißes Haar, Seil in beiden Händen, Kopf im Nacken.
+11. `frido.jpg`: Handlanger um die achtzehn, zu große Jacke, Sack über der Schulter, verschwitzt, grinst verlegen.
+12. `gesa.jpg`: Kundschafterin um die fünfundzwanzig, kurzes dunkles Haar, Umhang, eine Hand über den Augen gegen die Sonne.
+13. `eilert.jpg`: Nachtwächter um die fünfundfünfzig, Laterne in der Hand, hochgeschlagener Kragen, Augenringe, wachsam.
+14. `momme.jpg`: Sämann um die vierzig, Saattuch quer über der Brust, sonnenverbrannt, Strohhut im Nacken, Blick nach unten auf die Hand.
+15. `thea.jpg`: Dachdeckerin um die dreißig, Kopftuch, Hammer im Gürtel, Schindeln unter dem Arm, kneift ein Auge zu.
+
+Ablegen unter `game/art/menschen/<name>.jpg`.
