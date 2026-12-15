@@ -100,6 +100,7 @@ func show_result(s: Dictionary) -> void:
 	else:
 		o.add_line("%s, Tag %d von %d. Weniger als %d waren noch auf den Beinen." % [z.name, day, R.days_total(), int(R.K.min_spielbar)], T.RUST.lightened(0.3), 26)
 	o.add_line("%d Leute leben, %d sind gestorben." % [R.living(s).size(), s.deaths])
+	o.add_heads(s)
 	var beaten := []
 	for zz in R.K.zeiten:
 		if zz.boss in s.bosses:

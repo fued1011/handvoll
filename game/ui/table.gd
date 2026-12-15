@@ -223,9 +223,13 @@ func _clear_previews() -> void:
 	for i in range(lage_cards.size()):
 		if is_instance_valid(lage_cards[i]) and i < s.lagen.size():
 			lage_cards[i].preview(-1, int(s.lagen[i].left))
+			lage_cards[i].modulate = Color.WHITE
 
 func _show_preview(id: int, p: Vector2) -> void:
 	_clear_previews()
+	for i in range(lage_cards.size()):
+		if is_instance_valid(lage_cards[i]) and i < s.lagen.size() and not P.can_play(s, id, i, use_now()):
+			lage_cards[i].modulate = Color(0.5, 0.47, 0.45)
 	var li := _lage_at(p)
 	if li >= 0 and P.can_play(s, id, li, use_now()):
 		var left: int = s.lagen[li].left

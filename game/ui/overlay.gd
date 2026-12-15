@@ -4,6 +4,7 @@ extends Control
 signal picked(index: int)
 
 const T = preload("res://ui/theme.gd")
+const PersonCard = preload("res://ui/person_card.gd")
 
 var row: HFlowContainer
 var lines_box: VBoxContainer
@@ -89,6 +90,30 @@ func add_line(text: String, color: Color = T.PAPER, size_px: int = 30) -> void:
 	var l := T.text(text, size_px, color, 700, Vector2.ZERO, Vector2(1000, 0))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lines_box.add_child(l)
+
+func add_heads(s: Dictionary) -> void:
+	var box := HBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for alive in [true, false]:
+		for p in s.people:
+			if p.alive != alive:
+				continue
+			var slot := Control.new()
+			slot.custom_minimum_size = Vector2(58, 58)
+			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var h := PersonCard.head(p.k, 58, T.OLIVE if alive else T.BLOOD)
+			if not alive:
+				h.modulate = Color(0.45, 0.4, 0.4)
+			slot.add_child(h)
+			slot.scale = Vector2.ZERO
+			slot.pivot_offset = Vector2(29, 29)
+			box.add_child(slot)
+			var tw := slot.create_tween()
+			tw.tween_interval(0.25 + 0.07 * box.get_child_count())
+			tw.tween_property(slot, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	lines_box.add_child(box)
 
 func add_button(text: String, index: int, color: Color = T.RUST) -> void:
 	var b := T.button(text, 32, color)
