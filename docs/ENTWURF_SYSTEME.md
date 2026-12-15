@@ -93,6 +93,20 @@ Vergleich: 6a und 6d drehen am Verhältnis. 6e und 6c machen kleiner. Nur 6b ver
 
 Vor dem Bauen zu klären: Wie viele Berufe braucht es, damit zwei Läufe verschieden ausgehen (Schätzung: drei je Lebensweise, also fünfzehn)? Wird ein Einfacher nach der Lehre zum Besonderen ohne Doppelte, oder darf es zwei Schmiedgesellen geben?
 
+## 7. Was ist die Werkstatt überhaupt? (Einwand 16:43)
+
+Einwand des Auftraggebers zu Abschnitt 6: Komisch, wenn die Werkstatt nur Einfache verwandeln kann und sonst nichts. Der Einwand trifft. Ein Gebäude mit genau einer Aufgabe, die irgendwann aufgebraucht ist, ist dünn, und für Besondere wäre es tot.
+
+Dahinter liegt eine größere Lücke: Slay the Spire hat neben den Karten eine zweite Schicht dauerhafter Dinge, die den Lauf formen (Relikte) und einen Ort, an dem man Karten aufwertet (Rast). Handvoll hat dafür bisher nur "Werkstatt mit Meister".
+
+- **7a: Werkstatt als Ort der Arbeit an Menschen, für alle.** Ein Einfacher bekommt dort einen Beruf, ein Besonderer sein Meisterstück (seine eigene Handlung wird stärker oder bekommt einen Zusatz). Der Meister bestimmt, *was* gelehrt wird: seine Lebensweise legt fest, welche Berufe und Meisterstücke zur Wahl stehen. Dafür: bleibt das ganze Jahr sinnvoll; die Meisterwahl wird eine Entscheidung über die Bauweise. Dagegen: Der tägliche Kombo-Moment, den er mochte, entfällt.
+- **7b: Verschiedene Gebäude statt einer Werkstatt.** Die drei Bauplätze des Jahres werden eine Wahl: Schmiede, Mühle, Schule, Wachturm, Heilhaus, Räucherkammer. Jedes Gebäude ändert eine Regel dauerhaft ("Mühle: Arbeit verfällt nicht über Nacht", "Wachturm: die erste Wunde jedes Abends entfällt", "Schule: Lehre für Einfache"). Dafür: Das ist die fehlende zweite Schicht; drei aus vielen ergibt verschiedene Siedlungen; es ist der Teil "Kolonie", den ein reines Kartenspiel nicht hat. Dagegen: viel Inhalt, jedes Gebäude muss einzeln stimmen.
+- **7c: Werkstatt bleibt tägliche Fähigkeit, aber mit Ladungen.** Der Meister kann je Jahreszeit nur eine feste Zahl von Malen helfen. Dafür: kleinster Eingriff, der Kombo-Moment bleibt. Dagegen: löst weder "zu wenig Verwandlung" noch den Einwand.
+- **7d: 7b, und eines der Gebäude ist die heutige Werkstatt.** Die tägliche Meister-Fähigkeit bleibt als *ein* Gebäude unter mehreren erhalten (mit Preis nach Abschnitt 3), Lehre und Meisterstück liegen in der Schule oder Schmiede.
+
+Vergleich: 7c ist die einfache Lösung und bleibt deshalb liegen. 7a macht die Werkstatt rund, lässt die zweite Schicht aber leer. 7b füllt sie, ist aber der größte Brocken. 7d behält, was er mochte, und öffnet die Schicht.
+**Vorläufige Empfehlung:** 7d, begonnen mit vier bis fünf Gebäuden. Ersetzt die Empfehlungen in Abschnitt 3 und den Werkstatt-Teil von 6. Offen und vor dem Bauen zu rechnen: Bei drei Bauplätzen im Jahr und fünf Gebäuden zur Wahl sieht man in zwei Läufen fast alles; trägt das, oder braucht es mehr Plätze oder mehr Gebäude?
+
 ## Reihenfolge, falls zugesagt
 
 Geändert nach Abschnitt 6: Dass sich das Deck nicht verwandelt, wiegt schwerer als der gleichförmige Tag, weil es die Laufebene betrifft, um die es seit dem Vormittag geht.
