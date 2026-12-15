@@ -20,3 +20,5 @@ Ideen, die nicht zur laufenden Einheit gehören. Angeschaut wird die Liste nur a
 - 15.12.2026: Start mit zwei bis drei Besonderen statt einem, Rest Einfache (Nachtschicht, nach Rückmeldung 12:02).
 - 15.12.2026: Meisterwahl freiwillig oder später nachholbar; Werkstatt darf leer stehen (Nachtschicht, nach Rückmeldung 12:02).
 - 15.12.2026: Leute wieder loswerden (Ausdünnen) als eigener Baustein der Laufebene (Nachtschicht).
+- 15.12.2026, 15:30: Werkstätten sind zu stark und kosten nichts: einmal am Tag beliebig zuschaltbar (Auftraggeber; Aufzeichnung 14:15 zeigt 30 Einsätze in 24 Tagen bei drei Meistern). Wege: Einsatz kostet eine Handlung; Einsatz kostet Essen; wirkt nur auf Einfache; lädt sich erst auf, wenn eine ARBEIT oder ein Bau erledigt wurde. Erst nach der nächsten Probe entscheiden.
+- 15.12.2026, 15:30: Wann gegessen wird und was es sonst an Systemen gibt, gehört noch einmal als Ganzes angesehen (Auftraggeber). Stufentor, nicht einzeln flicken.
