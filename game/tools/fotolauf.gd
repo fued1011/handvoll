@@ -292,6 +292,12 @@ static func _jahr(main: Control) -> void:
 	await bereit(main)
 	var table: Control = main.table
 	await main.shot("20_tag1")
+	# Dieser Durchlauf soll jeden Bildschirm des Jahres erreichen, nicht die Abstimmung messen:
+	# Die Auswahlen werden hier blind mit der ersten Möglichkeit beantwortet. Deshalb leichte Zahlen.
+	for zi in range(R.K.zeiten.size()):
+		R.K.zeiten[zi].stufe = -3
+	for k in ["hauptmann", "raubritter", "belagerung", "winterheer"]:
+		R.L[k].st = 8
 	var shots := [1, 4, 6, 7, 10, 13, 16, 19, 22, 24]
 	var guard := 0
 	while not (table.s.won or table.s.lost) and guard < 400:
@@ -319,5 +325,5 @@ static func _jahr(main: Control) -> void:
 		await wait(main, 0.05)
 	await wait(main, 1.0)
 	var e: Dictionary = table.s
-	print("JAHRTEST tag=%d gewonnen=%s verloren=%s leute=%d meister=%d gegner=%s" % [e.day, e.won, e.lost, R.living(e).size(), e.masters.size(), e.bosses])
+	print("JAHRTEST leichte_zahlen=true tag=%d gewonnen=%s verloren=%s leute=%d meister=%d gegner=%s" % [e.day, e.won, e.lost, R.living(e).size(), e.masters.size(), e.bosses])
 	await main.shot("99_ergebnis")

@@ -10,7 +10,7 @@ Stand 15.12.2026, abends. Vorbereitet für den Auftraggeber; entschieden ist nic
 |---|---|---|
 | Vollständiges Jahr, Auswahl, steigende Gefahr, Ende, schneller Neustart | erfüllt | drei aufgezeichnete Läufe über 24 Tage, `proben/` |
 | Höchstens 40 Inhalte als Daten | überschritten | 18 Menschen, 16 Lagen, 6 Ausbildungen, 4 Jahreszeiten: 44; die Entwürfe sehen rund 30 Menschen und 12 Gebäude mehr vor |
-| Bot-Serien: keine beste Eröffnung, drei siegreiche Bauweisen, kein Tag, an dem die meisten Läufe enden | nicht prüfbar | der Bot gewinnt seit dem neuen Kern 0 % und sagt nichts mehr aus |
+| Bot-Serien: keine beste Eröffnung, drei siegreiche Bauweisen, kein Tag, an dem die meisten Läufe enden | offen | der Bot war bis zum Abend fehlerhaft (rechnete mit dem falschen Wert); repariert schafft er 30,7 %, ein Drittel der Läufe endet im Sommer. Bauweisen sind nicht ausgewertet |
 | Zwei bis drei Sitzungen des Auftraggebers | erfüllt | vier Proben am 15.12., drei aufgezeichnet |
 | Wunsch nach einem weiteren Lauf | gemischt | er spielt weiter und sagt "extrem Potenzial", aber auch "immer das Gleiche", "kenne alle", "Deck baut sich nicht gescheit auf" |
 
@@ -42,7 +42,7 @@ Mein Vorschlag dazu: Inhalt ist hier nicht Beiwerk. Die Rechnung in `ENTWURF_INH
 1. **Säule 2 ("Menschen handeln") gegen die Einfachen.** Entweder die Säule bekommt eine Ausnahme für Startkarten, oder die Einfachen bekommen doch eine kleine Handlung. Der Auftraggeber will Einfache als das, was man ersetzt; dann braucht die Säule die Ausnahme, und Kerben sollten nicht das einzige sein, was eine Karte besser macht.
 2. **Säule 1 ("Kraft und Hunger").** Behalten und endlich wahr machen (dann gehört Essen als Preis des Wachstums in die nächste Entwurfsrunde), oder ersetzen durch das, was sich als eigener Reiz gezeigt hat: viele Körper gegen wenige Gute.
 3. **Umfang.** Neues Budget, etwa: 31 Menschen, 20 Lagen, 8 Ausbildungen, 8 Gebäude. Jede Zahl darüber braucht wieder ein Tor.
-4. **Messlatte.** Der Bot taugt nicht mehr. Entweder einen Bot bauen, der an den drei Aufzeichnungen geeicht ist, oder offen sagen, dass bis auf Weiteres nur seine Proben zählen.
+4. **Messlatte.** Der Bot ist repariert, spielt aber schwächer als der Auftraggeber (er verliert bei Zahlen, mit denen der Auftraggeber fast ohne Wunden gewann). Vorschlag: Bot als grobe Richtung, seine Proben als Maß; Zielwert für den Bot neu festlegen, sobald zwei Proben bei gleichen Zahlen vorliegen.
 5. **Laufdauer.** 24 bis 31 Minuten bei Ziel 45 bis 60. Mehr Tage, mehr Entscheidungen je Tag (Wahl des nächsten Tages), oder das Ziel senken.
 6. **Kernsatz.** "… jeden Tag entscheidest du, wen du wofür riskierst." Gilt weiter. Der Zusatz "und über das Jahr, wer deine Siedlung ist" wäre das, woran gerade gebaut wird.
 

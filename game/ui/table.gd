@@ -74,6 +74,9 @@ func start(seed_value: int, random_start: bool, available: Array) -> void:
 	refresh()
 
 func refresh() -> void:
+	# Wer die Hand verlassen hat (Tausch, Meister, Tod), sitzt nicht mehr am Feuer.
+	if fire_choice >= 0 and not (fire_choice in s.hand):
+		fire_choice = -1
 	var zi := R.season_index(min(s.day, R.days_total()))
 	back.modulate = T.SEASON[zi]
 	Hud.build(hud, s)
@@ -196,7 +199,7 @@ func _set_hint() -> void:
 	elif s.double_next and s.actions > 0:
 		t = "Der Nächste, den du spielst, senkt doppelt."
 	elif s.day == 1 and s.moves == 0:
-		t = "Zieh einen Menschen auf eine Lage. Rot zählt gegen GEFAHR, Grün bei ARBEIT und Bau."
+		t = "Zieh einen Menschen auf eine Lage. Rot zählt gegen GEFAHR, Grün bei ARBEIT."
 	elif s.day == 1 and s.moves == 1:
 		t = "Die Reihenfolge zählt: Manche verändern, was der Nächste kann."
 	elif s.actions <= 0:

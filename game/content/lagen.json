@@ -9,7 +9,7 @@
  "woelfe": {"name": "Wölfe", "art": "gefahr", "st": 5, "wunden": 1, "essen": 1, "text": "Erledigt: 1 Essen"},
  "pluenderer": {"name": "Plünderer", "art": "gefahr", "st": 6, "wunden": 2, "essen": 1, "text": "Erledigt: 1 Essen"},
  "brand": {"name": "Brand im Lager", "art": "gefahr", "st": 4, "wunden": 0, "essen": 0, "text": "Abends −3 Essen. Bei weniger als 3 Essen stattdessen 1 Wunde"},
- "seuche": {"name": "Seuche", "art": "gefahr", "st": 9, "wunden": 1, "essen": 0, "text": "Die Wunde kann jeden treffen, auch im Stapel"},
+ "seuche": {"name": "Seuche", "art": "gefahr", "st": 9, "wunden": 1, "essen": 0, "text": "Stand niemand dort, kann die Wunde jeden treffen, auch im Stapel"},
  "frost": {"name": "Frost", "art": "gefahr", "st": 9, "wunden": 1, "essen": 0, "text": "Solange er liegt, heilt das Feuer nicht"},
  "hauptmann": {"name": "Räuberhauptmann", "art": "gefahr", "st": 15, "wunden": 3, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Ausbildung", "boss": true},
  "raubritter": {"name": "Raubritter", "art": "gefahr", "st": 20, "wunden": 4, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Ausbildung", "boss": true},

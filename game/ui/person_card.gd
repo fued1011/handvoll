@@ -83,8 +83,8 @@ func _build(key_: String, wounded: bool, note: String, aus: Array, plus: Array =
 	var need: int = int(R.K.get("kerben", 3))
 	if need <= 6:
 		for i in range(need):
-			var kb := T.panel(T.OCHRE if i < kerben else T.PAPER, T.INK, 3, 2)
-			kb.position = Vector2(4 + 15 * i, 98); kb.size = Vector2(13, 13)
+			var kb := T.panel(T.OCHRE if i < kerben else Color(0.16, 0.13, 0.11, 0.55), T.INK, 3, 2)
+			kb.position = Vector2(-8 + 18 * i, 98); kb.size = Vector2(16, 16)
 			kb.tooltip_text = "Kerben: Wer eine Lage erledigt, bekommt eine. %d Kerben sind +1 Kampf oder +1 Arbeit." % need
 			add_child(kb)
 	if wounded:

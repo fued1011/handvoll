@@ -229,9 +229,12 @@ static func _done(s: Dictionary) -> void:
 		s.offer = s.pool.slice(0, 3)
 		s.pending = "neu"
 	if s.pending == "" and int(s.get("kerbe_wartet", -1)) >= 0:
-		s.kerbe_id = s.kerbe_wartet
+		var wer: int = s.kerbe_wartet
 		s.kerbe_wartet = -1
-		s.pending = "kerbe"
+		# Wer inzwischen gegangen oder gestorben ist, bekommt keine Wahl mehr.
+		if s.people[wer].alive:
+			s.kerbe_id = wer
+			s.pending = "kerbe"
 
 ## Einfache, deren Platz ein Neuer übernehmen kann.
 static func swap_candidates(s: Dictionary) -> Array:

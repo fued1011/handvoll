@@ -53,6 +53,12 @@ func _build(lage: Dictionary, s: Dictionary) -> void:
 		danger.position = Vector2(16, 215); danger.size = Vector2(W - 32, 28)
 		danger.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		add_child(danger)
+	if d.art == "gelegenheit" or d.art == "bau":
+		# Sagt, welcher der zwei Werte hier zählt.
+		var which := T.label("HÖHERER WERT" if d.art == "gelegenheit" else "ARBEIT ZÄHLT", 15, fg, 800)
+		which.position = Vector2(16, 217); which.size = Vector2(W - 32, 28)
+		which.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		add_child(which)
 	var nm := T.label(d.name, 25 if d.name.length() <= 16 else 21, T.INK, 900)
 	nm.position = Vector2(16, 254); nm.size = Vector2(W - 32, 34)
 	nm.clip_text = true

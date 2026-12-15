@@ -127,7 +127,10 @@ static func _greedy_key(s: Dictionary, m: Array) -> int:
 		art = 2
 	elif lage.art == "arbeit":
 		art = 1
-	return R.strength(s, m[0]) * 1000 + art * 100 + int(lage.left)
+	# Zählt, was der Zug auf dieser Lage wirklich senkt (Kampf oder Arbeit), nicht den höheren Wert.
+	var eff: int = min(P.amount(s, m[0], m[1]), int(lage.left))
+	var done: int = 1 if eff >= int(lage.left) and lage.art == "gefahr" else 0
+	return done * 100000 + eff * 1000 + art * 100 + int(lage.left)
 
 static func greedy_rest(s: Dictionary, counts: Dictionary) -> void:
 	var guard := 0

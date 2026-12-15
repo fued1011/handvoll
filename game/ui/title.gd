@@ -82,12 +82,12 @@ static func how_to(parent: Control) -> void:
 	var o := Overlay.open(parent, "Wie es geht", "", T.OCHRE)
 	for line in [
 		"Jede Karte ist ein Mensch. Ihr beginnt mit einfachen Leuten und holt euch Besondere dazu.",
-		"Rot ist Kampf: zählt gegen GEFAHR. Grün ist Arbeit: zählt bei ARBEIT und am Bau.",
+		"Rot ist Kampf: zählt gegen GEFAHR. Grün ist Arbeit: bei ARBEIT und Bau. Bei GELEGENHEIT der höhere.",
 		"GEFAHREN, die abends noch liegen, verwunden zuerst, wer dort stand.",
 		"Wer verwundet ist, kann nicht gespielt werden. Die zweite Wunde tötet.",
-		"Alle drei Tage isst jeder. Jedes fehlende Essen ist eine Wunde.",
+		"Alle %d Tage isst jeder. Jedes fehlende Essen ist eine Wunde." % int(R.K.esstakt),
 		"Am sechsten Tag jeder Jahreszeit greift ihr Gegner an.",
-		"Wer eine Lage erledigt, bekommt eine Kerbe. Drei Kerben machen ihn stärker.",
+		"Wer eine Lage erledigt, bekommt eine Kerbe. %d Kerben machen ihn stärker." % int(R.K.kerben),
 		"Verloren ist, wenn weniger als %d Leute spielbar sind." % int(R.K.min_spielbar),
 	]:
 		o.add_line(line, T.PAPER, 26)

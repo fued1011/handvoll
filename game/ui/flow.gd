@@ -31,11 +31,16 @@ static func preview_lines(s: Dictionary, fire: int) -> Dictionary:
 	if total > 0:
 		var sim: Dictionary = s.duplicate(true)
 		E.run(sim, fire, func(_st: Dictionary, c: Array) -> int: return c[0], false)
+		var je := {}
 		for e in sim.log:
 			if e.art in ["wunde", "tod"] and e.quelle != "hunger":
-				lines.append("%s trifft %s%s" % [source_name(e.quelle), person_name(sim, e.id), ": stirbt" if e.art == "tod" else ""])
+				if not je.has(e.quelle):
+					je[e.quelle] = []
+				je[e.quelle].append("%s%s" % [person_name(sim, e.id), " (stirbt)" if e.art == "tod" else ""])
 				if e.art == "tod":
 					dies += 1
+		for q in je:
+			lines.append("%s trifft: %s" % [source_name(q), ", ".join(je[q])])
 	if R.is_meal_day(s.day):
 		var need := R.living(s).size() - dies
 		var food: int = s.food - burn
@@ -365,6 +370,6 @@ static func _report(table: Control, day: int) -> void:
 	var z: Dictionary = R.K.zeiten[R.season_index(day)]
 	var o := Overlay.open(table, "Abend von Tag %d" % ((day - 1) % int(R.K.tage_je_zeit) + 1), "%s · Tag %d von %d" % [z.name, day, R.days_total()], T.OCHRE)
 	for l in lines:
-		o.add_line(l[0], l[1], 30 if lines.size() <= 6 else (25 if lines.size() <= 9 else 21))
+		o.add_line(l[0], l[1], 30 if lines.size() <= 6 else (25 if lines.size() <= 9 else (21 if lines.size() <= 11 else 18)))
 	o.add_button("Weiter" if not (s.won or s.lost) else "Zum Ergebnis", 0)
 	await _pick(table, o, "abend_tag%d" % day)
