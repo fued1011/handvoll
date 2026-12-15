@@ -107,6 +107,61 @@ Dahinter liegt eine größere Lücke: Slay the Spire hat neben den Karten eine z
 Vergleich: 7c ist die einfache Lösung und bleibt deshalb liegen. 7a macht die Werkstatt rund, lässt die zweite Schicht aber leer. 7b füllt sie, ist aber der größte Brocken. 7d behält, was er mochte, und öffnet die Schicht.
 **Vorläufige Empfehlung:** 7d, begonnen mit vier bis fünf Gebäuden. Ersetzt die Empfehlungen in Abschnitt 3 und den Werkstatt-Teil von 6. Offen und vor dem Bauen zu rechnen: Bei drei Bauplätzen im Jahr und fünf Gebäuden zur Wahl sieht man in zwei Läufen fast alles; trägt das, oder braucht es mehr Plätze oder mehr Gebäude?
 
+## 8. Ausarbeitung: Gebäude als zweite Schicht
+
+Der Auftraggeber hält verschiedene Gebäude für eine mögliche Richtung (16:48). Das ist noch keine Zusage zum Bauen. Hier steht, wie es aussehen könnte und was dagegen spricht.
+
+### Eine Folge für Abschnitt 6
+
+Wenn die Lehre nur in einem Gebäude läge, das man vielleicht nie angeboten bekommt, bliebe das Deck in vielen Läufen so starr wie heute. Die Verwandlung der Einfachen darf deshalb nicht an einem Gebäude hängen. Sie gehört in die Grundregel, über Erfahrung (4b): Wer Lagen erledigt, sammelt Kerben; ein Einfacher mit drei Kerben wählt einen Beruf aus drei, ein Besonderer bekommt +1 auf einen Wert. Gebäude können das beschleunigen oder färben, aber nicht ersetzen.
+
+### Wie viele braucht es?
+
+Gerechnet (drei Bauplätze im Jahr, jeweils Wahl aus drei):
+
+| Gebäude im Vorrat | verschiedene Dreiergruppen | nach 1 / 2 / 4 Läufen schon angeboten |
+|---|---|---|
+| 5 | 10 | 100 / 100 / 100 % |
+| 8 | 56 | 82 / 97 / 100 % |
+| 12 | 220 | 62 / 85 / 98 % |
+
+Fünf sind nach einem Lauf verbraucht. Zwölf halten ein paar Läufe vor und geben 220 verschiedene Siedlungen. Untergrenze für den ersten Bau: acht. Jedes braucht ein Bild.
+
+### Wie kommt man an ein Gebäude? Drei Wege
+
+- **8a: Wie heute, Wahl bei Fertigstellung.** Ein Bau liegt aus; ist er fertig, wählt man eins aus drei. Dafür: kleinster Umbau. Dagegen: Man arbeitet auf etwas Unbekanntes hin, keine Vorfreude, keine Abwägung.
+- **8b: Bauplan zu Beginn der Jahreszeit.** Am ersten Tag stehen drei Pläne zur Wahl. Der gewählte liegt als Bau auf dem Tisch, mit eigenen Kosten (Mühle 8, Wachturm 12), bis er fertig ist; er darf liegen bleiben. Dafür: Man weiß, wofür man Arbeit vom Feld abzieht; teurere Gebäude dürfen stärker sein; vier im Jahr möglich, aber keines geschenkt. Dagegen: eine weitere Wahl am ohnehin vollen Jahreszeitenanfang (Zuzug).
+- **8c: Jedes Gebäude als eigene Lage im Lauf der Tage.** Mal liegt eine Mühle aus, mal ein Turm, wie Gelegenheiten. Dafür: fügt sich in den Tag ein. Dagegen: Zufall statt Wahl; passt schlecht zu "eine Siedlung planen".
+
+**Empfehlung:** 8b.
+
+### Erster Vorrat (Vorschlag, zwölf)
+
+Jedes ändert eine Regel und stützt mindestens eine Lebensweise. Zahlen sind Platzhalter.
+
+| Gebäude | Regel | stützt |
+|---|---|---|
+| Werkstatt | Ein Meister zieht ein. Einmal am Tag bekommt ein Mensch, den du spielst, seine Handlung dazu, aber erst nachdem heute eine ARBEIT oder ein Bau erledigt wurde. | Eingespielte |
+| Schule | Einfache brauchen nur zwei Kerben bis zum Beruf und wählen aus vier. | alle |
+| Schmiede | Jeder Beruf und jeder Besondere mit drei Kerben bekommt zusätzlich ein Meisterstück: seine Handlung wird stärker. | alle |
+| Mühle | ARBEIT verfällt nicht in der ersten Nacht. | Vorsorger |
+| Speicher | Der Brand nimmt nichts. An Essenstagen essen zwei weniger. | Hungrige |
+| Wachturm | Die erste GEFAHR jedes Tages kommt um 2 schwächer. Du siehst einen Tag weiter voraus. | Vorsorger |
+| Heilhaus | Ein zweiter Platz am Feuer. | Verbissene |
+| Palisade | Der Gegner schlägt erst am Morgen danach zu: ein Tag mehr. | alle |
+| Gasthaus | Beim Zuzug stehen vier zur Wahl. Fremde bleiben zwei Tage. | Flinke |
+| Glockenturm | Der Erste jedes Tages kostet keine Handlung. | Flinke |
+| Kapelle | Stirbt jemand, bekommt ein anderer +1 Kampf und +1 Arbeit. Fortschicken kostet keinen Zuzug. | Verbissene |
+| Räucherkammer | Jede erledigte GEFAHR gibt 1 Essen mehr. | Hungrige |
+
+### Was dagegen spricht und offen ist
+
+- Viel Inhalt auf einmal. Jedes Gebäude ist eine Sonderregel in den Regeln und in der Anzeige. Gegenmittel: erst acht, als Datenzeilen mit wenigen gemeinsamen Haken (Morgen, Abend, Zug, Zuzug).
+- Glockenturm ist dasselbe wie Lene und die Ausbildung Flink. Entweder fällt eines davon weg, oder die Regel "kein Besonderer kann, was eine Ausbildung gibt" gilt auch gegenüber Gebäuden.
+- Zwölf neue Bilder.
+- Ob drei Gebäude je Lauf spürbar genug sind, oder ob sie nur Zahlen verschieben. Maßstab: Nach einem Lauf muss er sagen können, welches Gebäude den Lauf verändert hat.
+- Alles hier ist ungerechnet, was die Stärke angeht.
+
 ## Reihenfolge, falls zugesagt
 
 Geändert nach Abschnitt 6: Dass sich das Deck nicht verwandelt, wiegt schwerer als der gleichförmige Tag, weil es die Laufebene betrifft, um die es seit dem Vormittag geht.
