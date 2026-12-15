@@ -7,7 +7,7 @@
    "ab": 0,
    "arbeit": "acker",
    "gefahr": "woelfe",
-   "dritte": "hof"
+   "dritte": ""
   },
   {
    "k": "fluss",
@@ -16,7 +16,16 @@
    "ab": 0,
    "arbeit": "fischgrund",
    "gefahr": "woelfe",
-   "dritte": "fremder"
+   "dritte": ""
+  },
+  {
+   "k": "hofarbeit",
+   "name": "Am Hof",
+   "art": "ruhig",
+   "ab": 0,
+   "arbeit": "acker",
+   "gefahr": "brand",
+   "dritte": ""
   },
   {
    "k": "ernte",
@@ -29,23 +38,34 @@
    "dritte": ""
   },
   {
-   "k": "hof",
-   "name": "Am Hof",
-   "art": "ruhig",
-   "ab": 0,
-   "arbeit": "fischgrund",
-   "gefahr": "brand",
-   "dritte": "hof"
-  },
-  {
    "k": "markt",
    "name": "Markttag",
    "art": "riskant",
    "ab": 0,
-   "arbeit": "",
+   "arbeit": "fischgrund",
    "gefahr": "pluenderer",
    "dritte": "wanderhaendler",
    "dritte2": "fremder"
+  },
+  {
+   "k": "haendler",
+   "name": "Zug der Händler",
+   "art": "riskant",
+   "ab": 0,
+   "arbeit": "acker",
+   "gefahr": "pluenderer",
+   "dritte": "wanderhaendler",
+   "dritte2": "hof"
+  },
+  {
+   "k": "jagdzug",
+   "name": "Auf der Jagd",
+   "art": "riskant",
+   "ab": 0,
+   "arbeit": "jagd",
+   "gefahr": "woelfe",
+   "dritte": "fremder",
+   "dritte2": "hof"
   },
   {
    "k": "wald",
@@ -55,7 +75,8 @@
    "arbeit": "jagd",
    "gefahr": "woelfe",
    "gefahr2": "woelfe",
-   "dritte": ""
+   "dritte": "fremder",
+   "dritte2": "wanderhaendler"
   },
   {
    "k": "nacht",
@@ -65,16 +86,8 @@
    "arbeit": "acker",
    "gefahr": "pluenderer",
    "gefahr2": "brand",
-   "dritte": "hof"
-  },
-  {
-   "k": "haendler",
-   "name": "Zug der Händler",
-   "art": "riskant",
-   "ab": 0,
-   "arbeit": "fischgrund",
-   "gefahr": "pluenderer",
-   "dritte": "wanderhaendler"
+   "dritte": "wanderhaendler",
+   "dritte2": "hof"
   },
   {
    "k": "siechen",
@@ -83,7 +96,8 @@
    "ab": 2,
    "arbeit": "acker",
    "gefahr": "seuche",
-   "dritte": "wanderhaendler"
+   "dritte": "wanderhaendler",
+   "dritte2": "fremder"
   },
   {
    "k": "klirren",
@@ -92,16 +106,8 @@
    "ab": 3,
    "arbeit": "jagd",
    "gefahr": "frost",
-   "dritte": "fremder"
-  },
-  {
-   "k": "jagdzug",
-   "name": "Auf der Jagd",
-   "art": "riskant",
-   "ab": 0,
-   "arbeit": "jagd",
-   "gefahr": "woelfe",
-   "dritte": "fremder"
+   "dritte": "fremder",
+   "dritte2": "wanderhaendler"
   }
  ]
 }

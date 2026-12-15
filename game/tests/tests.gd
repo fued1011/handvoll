@@ -225,7 +225,12 @@ func _jahr() -> void:
 	P.choose(s, -1)
 	check("Zuzug kommt auf die Ablage", s.people.size() == n + 1 and s.pending == "" and (n in s.discard))
 	check("Gefahren im Sommer sind stärker", R.make_lage(s, "woelfe").left == 6)
-	check("Kommt zeigt die nächste Gefahr", R.coming(s).size() > 0)
+	check("Vor der Wahl zeigt Kommt keinen veralteten Plan", R.coming(s).is_empty() and s.wege.size() == 2)
+	R.choose_way(s, 1)
+	check("Nach der Wahl zeigt Kommt die Gefahr von morgen", R.coming(s).size() > 0 and R.coming(s)[0].k == s.wege[1].gefahr)
+	s.plan[s.day].dritte = "schmiede"
+	R.choose_way(s, 0)
+	check("Ein verschobener Bau übersteht die Wahl", s.plan[s.day].dritte == "schmiede")
 
 	# Werkstatt: eine Regel für alle Meister
 	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["schmiede", "acker", "pluenderer"])

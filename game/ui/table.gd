@@ -89,7 +89,7 @@ func _build_lagen() -> void:
 	T.clear(lagen_box)
 	lage_cards = []
 	var n: int = s.lagen.size()
-	var gap := 24.0 if n <= 5 else 14.0
+	var gap := 24.0 if n <= 5 else (14.0 if n == 6 else 8.0)
 	var x0 := 960.0 - (n * LageCard.W + (n - 1) * gap) / 2.0
 	for i in range(n):
 		var c := LageCard.make(s.lagen[i], s)
@@ -166,7 +166,7 @@ func _tags(id: int, c: Control) -> void:
 	var free := false
 	if ("tam" in hs and R.has_played(s, "jorn")) or ("jorn" in hs and R.has_played(s, "tam")):
 		free = true
-	if s.moves == 0 and ("lene" in hs or R.has_aus(s, id, "flink")):
+	if s.moves == 0 and R.has_aus(s, id, "flink"):
 		free = true
 	if free:
 		c.add_tag("gratis", T.OLIVE.lightened(0.25))

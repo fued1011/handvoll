@@ -4,7 +4,7 @@
  "oswin":   {"name": "Oswin",   "rolle": "Bauer",          "st": 3, "kampf": 1, "arbeit": 3, "start": true,  "text": "Erledigt er eine ARBEIT: zieh 1 Menschen nach."},
  "hedda":   {"name": "Hedda",   "rolle": "Schmiedin",      "st": 2, "kampf": 2, "arbeit": 2, "start": true,  "text": "Der Nächste, den du heute spielst, senkt doppelt."},
  "rik":     {"name": "Rik",     "rolle": "Dieb",           "st": 1, "kampf": 1, "arbeit": 1, "start": true,  "text": "Auf einer GEFAHR: gib 1 Essen aus, dann Kampf +3."},
- "yrsa":    {"name": "Yrsa",    "rolle": "Berserkerin",    "st": 2, "kampf": 3, "arbeit": 0, "start": true,  "text": "Nach ihrem Zug auf einer GEFAHR nimmt sie 1 Wunde. Solange sie verwundet ist: Kampf 5, aber die erste Wunde einer GEFAHR trifft sie."},
+ "yrsa":    {"name": "Yrsa",    "rolle": "Berserkerin",    "st": 2, "kampf": 3, "arbeit": 0, "start": true,  "text": "Nach ihrem Zug auf einer GEFAHR nimmt sie 1 Wunde. Verwundet: Kampf 5, wird aber zuerst getroffen."},
  "tam":     {"aus": true, "name": "Tam",     "rolle": "Bruder",         "st": 2, "kampf": 2, "arbeit": 2, "start": true,  "text": "Kostet keine Handlung, wenn Jorn heute schon gespielt wurde."},
  "jorn":    {"aus": true, "name": "Jorn",    "rolle": "Bruder",         "st": 2, "kampf": 2, "arbeit": 2, "start": true,  "text": "Kostet keine Handlung, wenn Tam heute schon gespielt wurde."},
  "mila":    {"name": "Mila",    "rolle": "Kind",           "st": 1, "kampf": 1, "arbeit": 1, "start": true,  "text": "Macht die Handlung des Menschen direkt vor ihr nach. Nicht bei Yrsa, Bolko und Berta."},

@@ -41,6 +41,9 @@ static func preview_lines(s: Dictionary, fire: int) -> Dictionary:
 					dies += 1
 		for q in je:
 			lines.append("%s trifft: %s" % [source_name(q), ", ".join(je[q])])
+		for e in sim.log:
+			if e.art == "zaeh":
+				lines.append("%s: %s ist zäh, die Wunde prallt ab" % [source_name(e.quelle), person_name(sim, e.id)])
 	if R.is_meal_day(s.day):
 		var need := R.living(s).size() - dies
 		var food: int = s.food - burn
@@ -95,6 +98,8 @@ static func morning(table: Control, first: bool) -> void:
 				_note_on(table, e.k, "+%d über Nacht" % e.n, T.RUST.lightened(0.25))
 			"ansgar":
 				_note_on(table, e.k, "Ansgar: −%d" % e.n, T.OLIVE.lightened(0.35))
+			"kein_platz":
+				T.callout(table, "Kein Platz mehr: %s fällt aus" % R.L[e.k].name, Vector2(960, 470), T.PAPER, 34, 1.6)
 	await resolve_pending(table)
 	Probe.note("morgen", {"stapel": s.deck.size(), "ablage": s.discard.size(), "werkstaetten": Probe.names(s, s.masters)}, s)
 
@@ -228,7 +233,7 @@ static func _ask_way(table: Control) -> void:
 	var s: Dictionary = table.s
 	if s.get("wege", []).size() < 2:
 		return
-	var o := Overlay.open(table, "Wohin morgen?", "Der Tag geht zu Ende. Entscheide, was die Siedlung morgen angeht. Mehr Lagen heißt mehr Lohn und mehr Gefahr.", T.OCHRE)
+	var o := Overlay.open(table, "Wohin morgen?", "Der Tag geht zu Ende. Entscheide, was die Siedlung morgen angeht. Der riskante Tag bringt mehr Gelegenheiten und mehr Gefahr.", T.OCHRE)
 	for i in range(s.wege.size()):
 		o.add_card(_way_plate(s.wege[i]), i)
 	var i: int = await _pick(table, o, "wahl_weg")
@@ -238,7 +243,7 @@ static func _ask_way(table: Control) -> void:
 
 static func _way_plate(e: Dictionary) -> Control:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(470, 400)
+	c.custom_minimum_size = Vector2(470, max(400.0, 112.0 + 74.0 * R.way_lagen(e).size()))
 	c.size = c.custom_minimum_size
 	var riskant: bool = e.art == "riskant"
 	var bg := T.panel(T.PAPER, T.RUST if riskant else T.OLIVE, 7, 16)

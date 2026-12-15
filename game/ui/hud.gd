@@ -140,6 +140,6 @@ static func _coming(box: Control, s: Dictionary) -> void:
 		box.add_child(l)
 		y += 30
 	if list.is_empty():
-		var l2 := T.label("Danach ist das Jahr geschafft." if s.day >= R.days_total() else "Morgen kommt keine neue Gefahr.", 17, T.PAPER, 600)
+		var l2 := T.label("Danach ist das Jahr geschafft." if s.day >= R.days_total() else ("Morgen: entscheidest du am Abend." if int(s.get("weg", -1)) < 0 and s.get("wege", []).size() == 2 else "Morgen kommt keine neue Gefahr."), 17, T.PAPER, 600)
 		l2.position = Vector2(1500, 36)
 		box.add_child(l2)

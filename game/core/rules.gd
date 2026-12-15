@@ -131,7 +131,11 @@ static func make_lage(s: Dictionary, k: String, minus: int = 0) -> Dictionary:
 		"absorb": 0, "alt": 0, "ansgar": false, "boss": boss, "touched": false, "uid": s.uid}
 
 static func _add_lage(s: Dictionary, k: String, minus: int = 0) -> bool:
-	if k == "" or s.lagen.size() >= int(K.max_lagen):
+	if k == "":
+		return false
+	if s.lagen.size() >= int(K.max_lagen):
+		if s.has("news"):
+			s.news.append({"art": "kein_platz", "k": k})
 		return false
 	s.lagen.append(make_lage(s, k, minus))
 	return true
@@ -154,10 +158,15 @@ static func coming(s: Dictionary) -> Array:
 		var z: Dictionary = K.zeiten[season_index(d)]
 		if di == int(K.boss_ab_tag):
 			out.append({"k": z.boss, "st": int(L[z.boss].st), "ahead": ahead, "boss": true})
+		# Gewiss ist nur ein gewählter Morgen. Alles andere entscheidet die Wahl am Abend.
+		if ahead != 1 or (int(s.get("weg", -1)) < 0 and s.get("wege", []).size() == 2):
+			continue
 		var p: Dictionary = s.plan[d - 1]
 		if p.gefahr != "":
 			var base := int(L[p.gefahr].st) + int(z.stufe)
 			out.append({"k": p.gefahr, "st": max(base - int(p.minus), 1), "ahead": ahead, "boss": false})
+		if p.get("gefahr2", "") != "":
+			out.append({"k": p.gefahr2, "st": int(L[p.gefahr2].st) + int(z.stufe), "ahead": ahead, "boss": false})
 	return out
 
 # ---------- Tagesbeginn ----------
@@ -206,12 +215,12 @@ static func start_day(s: Dictionary) -> void:
 	_add_lage(s, p.arbeit)
 	_add_lage(s, p.get("arbeit2", ""))
 	_add_lage(s, p.get("dritte2", ""))
-	_offer_ways(s)
 	var third: String = p.dritte
 	if third == "schmiede" and (has_lage(s, "schmiede") or s.bau_done >= K.werkstatt_bau.size()):
 		third = "hof"
 	if not _add_lage(s, third) and p.dritte == "schmiede" and s.day < days_total():
 		s.plan[s.day].dritte = "schmiede"
+	_offer_ways(s)
 	if K.zuzug_tage.has(float(di)) and not s.pool.is_empty():
 		s.news.append({"art": "zuzug"})
 		if s.pending != "":
@@ -267,6 +276,10 @@ static func choose_way(s: Dictionary, i: int) -> void:
 		return
 	var e: Dictionary = s.wege[i].duplicate()
 	e.minus = int(s.plan[s.day].minus)
+	if s.plan[s.day].dritte == "schmiede" and e.dritte != "schmiede":
+		if e.get("dritte2", "") == "":
+			e["dritte2"] = e.dritte
+		e.dritte = "schmiede"
 	s.plan[s.day] = e
 	s.weg = i
 

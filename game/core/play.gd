@@ -113,7 +113,7 @@ static func play(s: Dictionary, id: int, li: int, use: Array = [], heal: int = -
 	lage.who.append(id)
 	var delta: int = min(a, lage.left)
 	lage.left -= delta
-	if delta > 0 and (lage.art == "arbeit" or lage.art == "bau"):
+	if lage.art == "arbeit" or lage.art == "bau":
 		s.werk_bereit = true
 	if delta > 0:
 		lage.touched = true

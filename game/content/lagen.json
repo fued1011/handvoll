@@ -14,5 +14,5 @@
  "hauptmann": {"name": "Räuberhauptmann", "art": "gefahr", "st": 16, "wunden": 3, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Ausbildung", "boss": true},
  "raubritter": {"name": "Raubritter", "art": "gefahr", "st": 27, "wunden": 4, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Ausbildung", "boss": true},
  "belagerung": {"name": "Belagerung", "art": "gefahr", "st": 37, "wunden": 4, "essen": 0, "text": "Tag 6 abends: 4 Wunden und −4 Essen. Erledigt: Ausbildung", "boss": true},
- "winterheer": {"name": "Winterheer", "art": "gefahr", "st": 48, "wunden": 5, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Es schlägt nicht zu", "boss": true}
+ "winterheer": {"name": "Winterheer", "art": "gefahr", "st": 44, "wunden": 5, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Es schlägt nicht zu", "boss": true}
 }
