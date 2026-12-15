@@ -83,7 +83,7 @@ func _body(lage: Dictionary, s: Dictionary) -> String:
 	if lage.boss:
 		var left: int = int(R.K.tage_je_zeit) - R.day_in(s)
 		var when := "Schlägt heute Abend zu." if left == 0 else ("Schlägt morgen Abend zu." if left == 1 else "Schlägt in %d Tagen zu." % left)
-		return when + (" Erledigt: Ausbildung." if lage.k != "winterheer" else " Erledigt: Sieg.")
+		return when + (" Erledigt: Ausbildung." if lage.k != "winterheer" else " Erledigt: Es schlägt nicht zu.")
 	return R.L[lage.k].text
 
 func _danger_text(lage: Dictionary, s: Dictionary) -> String:

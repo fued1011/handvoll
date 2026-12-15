@@ -3,16 +3,16 @@
  "fischgrund": {"name": "Fischgrund", "art": "arbeit", "st": 4, "wunden": 0, "essen": 0, "text": "1 Essen je Punkt"},
  "jagd": {"name": "Jagd", "art": "arbeit", "st": 6, "wunden": 0, "essen": 0, "text": "1 Essen je Punkt. Die einzige Arbeit im Winter", "bild": "fremder"},
  "schmiede": {"name": "Werkstatt bauen", "art": "bau", "st": 8, "wunden": 0, "essen": 0, "text": "Fertig: Ein Meister zieht ein. Bleibt liegen"},
- "fremder": {"name": "Fremder am Waldrand", "art": "gelegenheit", "st": 3, "wunden": 0, "essen": 0, "text": "Erledigt: Neuankömmling, 1 aus 3"},
+ "fremder": {"name": "Fremder am Waldrand", "art": "gelegenheit", "st": 3, "wunden": 0, "essen": 0, "text": "Erledigt: Ein Neuankömmling zur Wahl"},
  "hof": {"name": "Verlassener Hof", "art": "gelegenheit", "st": 4, "wunden": 0, "essen": 2, "text": "Erledigt: 2 Essen und heute +1 Handlung"},
- "wanderhaendler": {"name": "Wanderhändler", "art": "gelegenheit", "st": 5, "wunden": 0, "essen": 0, "text": "Erledigt: Ausbildung, 1 aus 3", "bild": "hof"},
+ "wanderhaendler": {"name": "Wanderhändler", "art": "gelegenheit", "st": 5, "wunden": 0, "essen": 0, "text": "Erledigt: Eine Ausbildung zur Wahl", "bild": "hof"},
  "woelfe": {"name": "Wölfe", "art": "gefahr", "st": 5, "wunden": 1, "essen": 2, "text": "Erledigt: 2 Essen"},
  "pluenderer": {"name": "Plünderer", "art": "gefahr", "st": 6, "wunden": 2, "essen": 3, "text": "Erledigt: 3 Essen"},
- "brand": {"name": "Brand im Lager", "art": "gefahr", "st": 4, "wunden": 0, "essen": 0, "text": "Abends −3 Essen. Fehlt Essen: 1 Wunde"},
+ "brand": {"name": "Brand im Lager", "art": "gefahr", "st": 4, "wunden": 0, "essen": 0, "text": "Abends −3 Essen. Bei weniger als 3 Essen stattdessen 1 Wunde"},
  "seuche": {"name": "Seuche", "art": "gefahr", "st": 9, "wunden": 1, "essen": 0, "text": "Die Wunde kann jeden treffen, auch im Stapel", "bild": "brand"},
  "frost": {"name": "Frost", "art": "gefahr", "st": 9, "wunden": 1, "essen": 0, "text": "Solange er liegt, heilt das Feuer nicht", "bild": "woelfe"},
  "hauptmann": {"name": "Räuberhauptmann", "art": "gefahr", "st": 14, "wunden": 3, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Ausbildung", "boss": true},
  "raubritter": {"name": "Raubritter", "art": "gefahr", "st": 20, "wunden": 4, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Ausbildung", "boss": true, "bild": "pluenderer"},
  "belagerung": {"name": "Belagerung", "art": "gefahr", "st": 26, "wunden": 4, "essen": 0, "text": "Tag 6 abends: 4 Wunden und −4 Essen. Erledigt: Ausbildung", "boss": true, "bild": "wache"},
- "winterheer": {"name": "Winterheer", "art": "gefahr", "st": 34, "wunden": 5, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Das Jahr ist gewonnen", "boss": true, "bild": "hauptmann"}
+ "winterheer": {"name": "Winterheer", "art": "gefahr", "st": 34, "wunden": 5, "essen": 0, "text": "Schlägt am Abend von Tag 6 zu. Erledigt: Es schlägt nicht zu", "boss": true, "bild": "hauptmann"}
 }

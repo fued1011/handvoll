@@ -296,6 +296,17 @@ func _neue_leute() -> void:
 	P.play(s, pid(s, "tam"), 0)
 	check("Falk auf heute gesenkter Gefahr senkt 6", P.amount(s, pid(s, "falk"), 0) == 6)
 
+	s = setup(["falk", "kuno", "tam", "jorn", "rik"], ["pluenderer", "acker"])
+	P.play(s, pid(s, "kuno"), 0)
+	check("Kuno senkt nicht, Falk bleibt bei 2", P.amount(s, pid(s, "falk"), 0) == 2)
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker"])
+	s.pool = ["bolko", "ilse"]
+	s.pending = "meister"
+	s.zuzug_wartet = true
+	P.choose(s, pid(s, "gret"))
+	check("Zuzug wartet auf die Meisterwahl", s.pending == "neu" and s.masters.size() == 1 and s.offer.size() == 2)
+
 	s = setup(["ottilie", "oswin", "tam", "jorn", "rik"], ["fremder", "acker"])
 	s.lagen[0].left = 1
 	P.play(s, pid(s, "ottilie"), 0)

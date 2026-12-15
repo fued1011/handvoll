@@ -56,7 +56,7 @@ static func _workshops(table: Control, side: Control) -> void:
 		var b := T.button("", 16, bg, T.INK)
 		b.position = Vector2(x, 602); b.size = Vector2(318, 62)
 		b.disabled = used or table.busy
-		b.tooltip_text = "Werkstatt von %s: Einmal am Tag bekommt ein Mensch, den du spielst, zusätzlich diese Handlung:\n%s" % [R.M[k].name, R.M[k].text]
+		b.tooltip_text = "Werkstatt von %s: Einmal am Tag bekommt ein Mensch, den du spielst, zusätzlich diese Handlung:\n%s" % [R.M[k].name, "Auf einer GEFAHR senkt der Mensch 3 mehr und nimmt dafür 1 Wunde." if k == "yrsa" else R.M[k].text]
 		b.pressed.connect(table.toggle_master.bind(mi))
 		side.add_child(b)
 		var h := PersonCard.head(k, 50, T.INK)

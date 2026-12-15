@@ -49,7 +49,7 @@
    "unruhe": 1,
    "nur_jagd": false,
    "boss": "belagerung",
-   "regel": "Unruhe: Jede GEFAHR, die über Nacht liegen bleibt, wird um 1 stärker."
+   "regel": "Unruhe: Jede GEFAHR, die über Nacht liegen bleibt, wird um 1 stärker. Der Gegner nicht."
   },
   {
    "name": "Winter",

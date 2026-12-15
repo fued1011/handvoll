@@ -148,13 +148,17 @@ func use_now() -> Array:
 
 ## Merker für das, was gerade für diese Karte gilt.
 func _tags(id: int, c: Control) -> void:
-	if not R.playable(s, id) or s.locked:
+	if not R.playable(s, id) or s.locked or not _can_act(id):
 		return
 	var hs := P.handlungen(s, id, use_now())
 	if s.double_next:
 		c.add_tag("×2")
-	if s.people[id].k == "mila" and not hs.is_empty():
-		c.add_tag("wie %s" % R.M[hs[0]].name, T.PAPER_DIM)
+	if s.people[id].k == "mila":
+		var ok: bool = not (s.last in P.NO_COPY)
+		if ok:
+			c.add_tag("wie %s" % R.M[s.last].name, T.PAPER_DIM)
+		elif s.last != "":
+			c.add_tag("macht %s nicht nach" % R.M[s.last].name, T.PAPER_DIM)
 	var free := false
 	if ("tam" in hs and R.has_played(s, "jorn")) or ("jorn" in hs and R.has_played(s, "tam")):
 		free = true

@@ -102,7 +102,8 @@ static func play(s: Dictionary, id: int, li: int, use: Array = [], heal: int = -
 		p.w += 1
 	var delta: int = min(a, lage.left)
 	lage.left -= delta
-	lage.touched = true
+	if delta > 0:
+		lage.touched = true
 	if lage.art == "arbeit":
 		s.food += delta
 	if "ansgar" in hs:
@@ -115,6 +116,8 @@ static func play(s: Dictionary, id: int, li: int, use: Array = [], heal: int = -
 		s.played.erase(s.last_id)
 		s.hand.append(s.last_id)
 		s.returned.append(s.last_id)
+		if s.people[s.last_id].k == "yrsa":
+			s.yrsa_risk = false
 	s.last = p.k
 	s.last_id = id
 	s.moves += 1
@@ -183,6 +186,15 @@ static func training_candidates(s: Dictionary) -> Array:
 			out.append(id)
 	return out
 
+## Schließt eine Auswahl ab und öffnet den Zuzug, falls er warten musste.
+static func _done(s: Dictionary) -> void:
+	s.pending = ""
+	if s.get("zuzug_wartet", false) and not s.pool.is_empty():
+		s.zuzug_wartet = false
+		R.shuffle(s, s.pool)
+		s.offer = s.pool.slice(0, 3)
+		s.pending = "neu"
+
 ## Auswahl: Neuankömmling (Nummer im Angebot), Meister (Mensch), Ausbildung
 ## (Nummer im Angebot), dann der Mensch, der sie bekommt.
 static func choose(s: Dictionary, value: int) -> void:
@@ -193,15 +205,18 @@ static func choose(s: Dictionary, value: int) -> void:
 			R.add_person(s, k, "discard")
 			s.picked = k
 			s.offer = []
-			s.pending = ""
+			_done(s)
 		"meister":
 			R.remove_everywhere(s, value)
 			s.masters.append(value)
-			s.pending = ""
+			_done(s)
 		"ausbildung":
 			s.aus_pick = s.offer[value]
 			s.offer = []
-			s.pending = "aus_wer" if not training_candidates(s).is_empty() else ""
+			if training_candidates(s).is_empty():
+				_done(s)
+			else:
+				s.pending = "aus_wer"
 		"aus_wer":
 			s.people[value].aus.append(s.aus_pick)
-			s.pending = ""
+			_done(s)

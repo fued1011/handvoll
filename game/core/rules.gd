@@ -225,10 +225,13 @@ static func start_day(s: Dictionary) -> void:
 	if not _add_lage(s, third) and p.dritte == "schmiede" and s.day < days_total():
 		s.plan[s.day].dritte = "schmiede"
 	if di == 1 and season_index(s.day) > 0 and not s.pool.is_empty():
-		shuffle(s, s.pool)
-		s.offer = s.pool.slice(0, 3)
-		s.pending = "neu"
 		s.news.append({"art": "zuzug"})
+		if s.pending != "":
+			s.zuzug_wartet = true
+		else:
+			shuffle(s, s.pool)
+			s.offer = s.pool.slice(0, 3)
+			s.pending = "neu"
 
 ## Versuchsregel für Messläufe: mehrere Abschnitte je Tag.
 static func phases() -> int:

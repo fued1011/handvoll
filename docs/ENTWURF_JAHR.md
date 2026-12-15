@@ -1,5 +1,7 @@
 # Entwurf: das ganze Jahr
 
+> Stand 15.12.2026: Das Jahr ist gebaut. Wo dieser Entwurf vom Code abweicht, gilt der Code; die Abweichungen stehen in `ENTSCHEIDUNGEN.md` unter dem 15.12.2026.
+
 Stand: 15.12.2026, Stufe 3, zweite Fassung. Die erste ist in der unabhängigen Prüfung durchgefallen: Gegner ab Sommer waren an einem Tag nicht zu schaffen und prüften nur die Kopfzahl, der Herbst war eine Wand, zehn von zwanzig Meisterwirkungen waren passive Boni mit einer offensichtlich besten, mehrere Ausbildungen und Leute waren reine Zahlen, die Läufe glichen sich, und der Umfang lag über dem Budget. Diese Fassung baut auf `ENTWURF.md` auf: Was dort für den Frühling gilt, gilt weiter, wenn hier nichts anderes steht. Alle Zahlen sind Startwerte ohne Beleg.
 
 ## Was das Jahr beweisen muss
