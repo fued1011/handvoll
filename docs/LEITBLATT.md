@@ -2,6 +2,8 @@
 
 Stand: 14.12.2026. Dieses Blatt ist der Filter für alles, was ins Spiel kommt. Es wird nur an einem Stufentor geändert. "Handvoll" ist ein Arbeitstitel.
 
+> **Hinweis vom 15.12.2026:** Dieses Blatt ist an mehreren Stellen überholt (zwei Werte statt einer Stärke, Start, Handlungen, Umfang). Es wird nur an einem Stufentor geändert; die Abweichungen und die anstehenden Entscheidungen stehen in `TOR_STUFE3.md`. Bis dahin gilt bei Widerspruch der Code.
+
 ## Kernsatz
 
 **Deine Siedlung ist ein Stapel Menschen, und jeden Tag entscheidest du, wen du wofür riskierst.**
