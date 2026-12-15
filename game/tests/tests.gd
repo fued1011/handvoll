@@ -68,6 +68,8 @@ func _init() -> void:
 	R.setup()
 	# Die Tests prüfen Regeln, nicht die Abstimmung: feste Zahlen, unabhängig von den Inhaltsdateien.
 	R.K.min_spielbar = 5
+	R.L.woelfe.essen = 2
+	R.L.pluenderer.essen = 3
 	R.K.esstakt = 3
 	R.K.start_wahlen = 1
 	for k in R.M:

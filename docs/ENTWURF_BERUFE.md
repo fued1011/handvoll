@@ -71,6 +71,18 @@ Werte: Zuschlag auf Kampf/Arbeit des Einfachen.
 - Fünfzehn Berufe, drei zur Wahl, höchstens sechs je Lauf: Nach zwei bis drei Läufen hat man die meisten gesehen. Für länger braucht es mehr.
 - Anzeige: Band mit Beruf und Vorname, drei Kerben als kleine Marken. Muss als Bild geprüft werden, bevor Regeln entstehen.
 
+## Einwand des Auftraggebers (17:05) und neue Abwägung
+
+Kerben findet er nicht schlecht. Aber: Wenn Einfache eine eigene Rolle bekommen, werden sie zu wichtig; eigentlich will er sie gar nicht haben. Sein Bild ist das von Slay the Spire: Startkarten sind das, was man loswerden und ersetzen will, nicht das, worin man investiert. Welche Berufe ihm gefallen, kann er erst beim Spielen sagen.
+
+Das widerspricht der Empfehlung 6b ("Einfache werden jemand"). Die Frage ist also neu: **Wie verwandelt sich der Stapel, wenn man in Einfache nicht investieren will?**
+
+- **T1: Ersetzen wie im Vorbild.** Deutlich mehr Zuzug und Fortschicken ohne Preis. Dafür: bekanntes, erprobtes Gefühl. Dagegen: Jeder Fortgeschickte fehlt als Körper (Untergrenze, Wunden), und die Siedlung wird nur größer, bis man aktiv ausdünnt; das hat er in drei Proben nie getan.
+- **T2: Einfache ziehen von selbst weiter.** Am Ende jeder Jahreszeit gehen ein oder zwei Tagelöhner. Dafür: Der Stapel wird ohne Zutun schlanker, das Thema stimmt. Dagegen: fühlt sich leicht nach Wegnehmen an; der Spieler entscheidet nichts.
+- **T3: Platz tauschen.** Bei jedem Zuzug gibt es drei Antworten: aufnehmen (ein Esser mehr), **den Platz eines Einfachen übernehmen** (der Einfache geht, die Siedlung bleibt gleich groß, wird aber besser), oder weiterschicken. Dafür: Aus der Nicht-Entscheidung "nehme ich halt" wird eine echte Wahl zwischen Größe und Güte; der Stapel verwandelt sich Zug um Zug; es ersetzt das nie genutzte "stattdessen einen fortschicken". Und es gibt eine eigene Spannung, die das Vorbild nicht hat: viele Körper (Reserve bei Wunden, mehr Esser) gegen wenige Gute (bessere Hand). Dagegen: Wer immer tauscht, bleibt bei acht Leuten; ob das trägt, muss die Probe zeigen.
+
+**Empfehlung jetzt:** T3, dazu Kerben nur für Werte (drei Kerben sind +1 Kampf oder +1 Arbeit, für jeden Menschen). T2 parken. Die fünfzehn Berufe gehen nicht verloren: Ihre Handlungen werden **fünfzehn neue Besondere** mit eigenem Gesicht. Das hebt den Vorrat von 16 auf 31 und trifft zugleich "zu wenige, ich kenne alle". Preis: fünfzehn neue Porträts.
+
 ## Wenn zugesagt, in dieser Reihenfolge
 
 1. Kartenbild mit Kerben, Band und Vorname als Standbild zum Ansehen.
