@@ -6,6 +6,7 @@ const P = preload("res://core/play.gd")
 const E = preload("res://core/evening.gd")
 const T = preload("res://ui/theme.gd")
 const PersonCard = preload("res://ui/person_card.gd")
+const Probe = preload("res://ui/probe.gd")
 const Overlay = preload("res://ui/overlay.gd")
 
 static func source_name(q: String) -> String:
@@ -86,6 +87,7 @@ static func morning(table: Control, first: bool) -> void:
 			"ansgar":
 				_note_on(table, e.k, "Ansgar: −%d" % e.n, T.OLIVE.lightened(0.35))
 	await resolve_pending(table)
+	Probe.note("morgen", {"stapel": s.deck.size(), "ablage": s.discard.size(), "werkstaetten": Probe.names(s, s.masters)}, s)
 
 static func _note_on(table: Control, k: String, text: String, color: Color) -> void:
 	for i in range(table.s.lagen.size()):
@@ -109,6 +111,7 @@ static func resolve_pending(table: Control) -> void:
 				if not erster:
 					o.add_button("Weiterschicken", -1, T.STONE)
 				var i: int = await _pick(table, o, "wahl_neu")
+				Probe.note("wahl_zuzug", {"angebot": s.offer.duplicate(), "genommen": s.offer[i] if i >= 0 else ""}, s)
 				P.choose(s, i)
 				table.sfx.play("erledigt" if i >= 0 else "klick")
 			"meister":
@@ -120,6 +123,7 @@ static func resolve_pending(table: Control) -> void:
 					c.scale = Vector2(sc, sc)
 					o.add_card(c, i)
 				var i: int = await _pick(table, o, "wahl_meister")
+				Probe.note("wahl_meister", {"zur_wahl": Probe.names(s, cands), "genommen": Probe.names(s, [cands[i]])[0]}, s)
 				P.choose(s, cands[i])
 				table.sfx.play("meister")
 			"ausbildung":
@@ -128,6 +132,7 @@ static func resolve_pending(table: Control) -> void:
 					var a: Dictionary = R.K.ausbildungen[s.offer[i]]
 					o.add_card(_training_card(a), i)
 				var i: int = await _pick(table, o, "wahl_ausbildung")
+				Probe.note("wahl_ausbildung", {"angebot": s.offer.duplicate(), "genommen": s.offer[i]}, s)
 				P.choose(s, i)
 				table.sfx.play("klick")
 			"aus_wer":
@@ -140,6 +145,7 @@ static func resolve_pending(table: Control) -> void:
 					c.scale = Vector2(sc, sc)
 					o.add_card(c, i)
 				var i: int = await _pick(table, o, "wahl_wer_lernt")
+				Probe.note("wahl_wer_lernt", {"ausbildung": s.aus_pick, "wer": Probe.names(s, [cands[i]])[0]}, s)
 				P.choose(s, cands[i])
 				table.sfx.play("meister")
 		table.refresh()
@@ -266,6 +272,7 @@ static func _ask_wound(table: Control, ask: Dictionary) -> int:
 		o.add_card(c, i, "stirbt" if hurt else "", T.RUST.lightened(0.25))
 	table.sfx.play("wunde")
 	var i: int = await _pick(table, o, "wahl_wunde_%s_%d" % [q, ask.info.nr])
+	Probe.note("wahl_wunde", {"quelle": q, "nr": ask.info.nr, "von": ask.info.von, "zur_wahl": Probe.names(st, cands), "getroffen": Probe.names(st, [cands[i]])[0]})
 	return cands[i]
 
 ## Abendbericht aus dem Protokoll der Regelschicht: jede Folge mit ihrer Ursache.

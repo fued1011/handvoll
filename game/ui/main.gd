@@ -1,6 +1,7 @@
 extends Control
 ## Titel, Tisch, Ergebnis. Zeichnet Dauer und Ausgang jedes Laufs auf.
 
+const Probe = preload("res://ui/probe.gd")
 const R = preload("res://core/rules.gd")
 const T = preload("res://ui/theme.gd")
 const Table = preload("res://ui/table.gd")
@@ -81,10 +82,16 @@ func start_run(seed_value: int, auto: bool = false, random_start: bool = false) 
 	screen = table
 	add_child(table)
 	table.finished.connect(show_result)
+	if (foto_dir == "" or "--aufzeichnen" in OS.get_cmdline_user_args()) and not auto:
+		Probe.begin(seed_value)
+	else:
+		Probe.end()
 	table.start(seed_value, random_start, available())
 
 func show_result(s: Dictionary) -> void:
 	_log(s, "ende")
+	Probe.note("ende", {"gewonnen": s.won, "wertung": R.score(s), "tote": s.deaths, "besiegt": s.bosses, "dauer_min": snappedf((Time.get_ticks_msec() - started_ms) / 60000.0, 0.1), "alle_leute": Probe.names(s, range(s.people.size()))}, s)
+	Probe.end()
 	var sc := R.score(s)
 	if foto_dir == "":
 		stats.n += 1

@@ -10,6 +10,7 @@ Diese Datei wird überschrieben, nicht verlängert.
   - Fotolauf: `ZIEHTEST gespielt=1`, `KLICKTEST neuankoemmling pending=''`, `ENDETEST tag=2 busy=false`, `OSWINTEST hand 4->4`, `WERKSTATTTEST gefahr 5->1`, `JAHRTEST tag=25 gewonnen=true`, `FOTOS OK`, 87 Bilder. Auswahl in `docs/bilder/`.
   - Frischer Klon: Import ohne Fehlermarke, Tests grün.
   - Messung: kluger Bot 35 % von 300 Jahren, Einzelheiten in `MESSUNG.md`.
+- **Aufzeichnung der Proben (15.12.2026, 12:40):** Auf Wunsch des Auftraggebers schreibt das Spiel jeden Zug, jede Wahl, jeden Abend und die Zeit dazwischen nach `proben/`. Senden mit `./probe_senden.sh`, auswerten mit `game/tools/auswertung.py`. Belege: Klicktest mit Aufzeichnung, 8 Zeilen geschrieben und ausgewertet; `PRUEFUNG BESTANDEN`. Ungeprüft: das Ereignis `ende` (im Test kam kein Laufende vor) und das Senden von seinem Rechner.
 - **Offene Rückmeldung (15.12.2026, 12:02), aufgenommen, noch nicht gebaut (Auftraggeber spielt weiter):**
   - Beobachtung 1: Der einzige Besondere musste als Meister in die Werkstatt, danach blieben nur Einfache. Ursache: Seit der Einheit Laufebene dürfen Einfache nicht Meister werden, die Meisterwahl ist aber Pflicht. Fehler des Umbaus. Behoben, wenn eine Werkstatt nie den letzten Besonderen kostet.
   - Beobachtung 2: Knecht 2 und Tagelöhnerin 1 unterscheiden sich nur darin, dass eine Karte schlechter ist. Ursache: Die Einfachen haben nur eine Zahl und keine eigene Rolle. Behoben, wenn keine Startkarte eine andere in allem unterbietet.

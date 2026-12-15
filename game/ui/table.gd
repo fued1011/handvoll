@@ -10,6 +10,7 @@ const T = preload("res://ui/theme.gd")
 const Hud = preload("res://ui/hud.gd")
 const PersonCard = preload("res://ui/person_card.gd")
 const LageCard = preload("res://ui/lage_card.gd")
+const Probe = preload("res://ui/probe.gd")
 const Flow = preload("res://ui/flow.gd")
 const Side = preload("res://ui/side.gd")
 
@@ -381,7 +382,10 @@ func do_play(id: int, li: int, heal: int) -> void:
 	if not lage.has("who"):
 		lage["who"] = []
 	lage.who.append(id)
+	var probe_vor := Probe.snap(s) if Probe.active() else {}
 	P.play(s, id, li, use, heal)
+	Probe.note("zug", {"wer": Probe.names(s, [id])[0], "auf": lage.k, "vorher": before.left, "nachher": int(lage.left),
+		"werkstatt": use.size(), "gratis": before.free, "geheilt": heal >= 0, "kombo": combo, "davor": probe_vor}, s)
 	for mi in use:
 		masters_on.erase(mi)
 	var done := true
@@ -462,7 +466,11 @@ func end_day() -> void:
 	selected = -1
 	masters_on = []
 	refresh()
+	Probe.note("tag_beendet", {"feuer": Probe.names(s, [fire_choice])[0] if fire_choice >= 0 else "",
+		"nicht_gespielt": Probe.names(s, s.hand.filter(func(i): return i != fire_choice)),
+		"vorschau": Flow.preview_lines(s, fire_choice).get("lines", [])}, s)
 	await Flow.evening(self)
+	Probe.note("abend", {"bericht": s.log.duplicate(true), "gewonnen": s.won, "verloren": s.lost}, s)
 	fire_choice = -1
 	if s.won or s.lost:
 		finished.emit(s)
