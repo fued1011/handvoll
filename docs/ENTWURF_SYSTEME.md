@@ -1,0 +1,87 @@
+# Entwurfsrunde: Bauweisen, Tage, Werkstatt, Wachstum der Leute, Hunger
+
+Stand 15.12.2026, 16:40. Nichts davon ist gebaut. Diese Runde vergleicht Wege; gebaut wird erst nach Zusage des Auftraggebers, in der unten genannten Reihenfolge und mit einer Probe nach jedem Schritt.
+
+Grundlage: zwei aufgezeichnete Proben am neuen Kern (`proben/`), seine Rückmeldungen vom 15.12. (STAND, PARKLISTE) und `ENTWURF_ZWEI_WERTE.md`.
+
+## Berichtigung einer früheren Diagnose
+
+Ich hatte "10 von 10 Zuzügen genommen" als Fehler gelesen (Wachstum kostet nichts) und Essen als Preis hochgedreht. Der Auftraggeber hat die bessere Erklärung: Am Anfang nimmt man jeden, weil sechs Einfache schwach sind und man den Anteil der Besonderen heben will. Ablehnen lohnt erst, wenn man genug Besondere hat und die Hand nicht verwässern will, oder wenn jemand nicht zur Bauweise passt. So ist es in Slay the Spire auch. Folge: Nicht das Nehmen ist das Problem, sondern dass es **keine Bauweisen** gibt. Solange jeder Besondere für sich nützlich ist, ist jeder weitere ein Gewinn, und es gibt nie einen Grund abzulehnen. Essen bleibt Überlebensdruck, ist aber nicht der Preis für Wachstum.
+
+## 1. Bauweisen: Was macht eine Siedlung zu *dieser* Siedlung?
+
+Ziel: Zwei Läufe sollen sich verschieden anfühlen, und ab der Mitte des Jahres soll "passt der zu uns?" eine echte Frage sein.
+
+**Weg 1a: Berufe und Sippen.** Merkmale wie Jäger, Bauer, Handwerker; Karten zählen ihresgleichen ("je Jäger auf dem Tisch +1 Kampf"). Dafür: sofort lesbar, leicht zu erweitern. Dagegen: Das ist die naheliegendste Lösung jedes Kartenspiels und spielt sich oft wie Sammeln statt Entscheiden; es sagt nichts über die Menschen.
+
+**Weg 1b: Fünf Lebensweisen.** Die vorhandenen 16 Leute fallen schon von selbst in fünf Gruppen, nach dem, *wie* sie wirken:
+- **Die Verbissenen** (Wunden als Kraft): Yrsa, Kuno, Gret, Falk. Wer blutet, wird gefährlicher; heilen ist ein Motor, kein Notbehelf.
+- **Die Eingespielten** (Reihenfolge): Hedda, Mila, Berta, Vorarbeiter. Es zählt, wer vor wem spielt.
+- **Die Hungrigen** (Vorrat als Brennstoff): Rik, Bolko, Ilse. Essen ausgeben oder erbeuten für starke Züge.
+- **Die Flinken** (mehr Hand, mehr Handlungen): Oswin, Wenzel, Lene, Ottilie.
+- **Die Vorsorger** (heute für morgen): Ansgar, Runa, Verbissen, das Feuer.
+Jede Lebensweise bekommt Auslöser, Träger und Lohn, und zwei bis drei Karten, die nur in ihr glänzen. Dafür: baut auf dem auf, was er an der ersten Probe mochte (Kombos); jede Gruppe spielt sich anders, nicht nur stärker; Ablehnen bekommt einen Grund. Dagegen: braucht viele gute Karten, schwer abzustimmen, Gefahr, dass eine Lebensweise immer gewinnt.
+
+**Weg 1c: Bindungen zwischen Menschen.** Karten beziehen sich aufeinander: Lehrling und Meister, Geschwister, Streit. "Spielt er am selben Tag wie ein Handwerker: …". Dafür: Das kann nur dieses Spiel, weil nur hier jede Karte ein Mensch ist; es erzählt von selbst Geschichten. Dagegen: Jeder Besondere ist ein Einzelstück, also treffen sich bestimmte Paare selten; Bindungen müssen an Gruppen hängen, nicht an Namen, sonst sind sie Glückssache.
+
+**Vergleich:** 1a ist am billigsten und am blassesten. 1b trägt die Tiefe. 1c gibt den eigenen Ton, trägt aber allein nicht.
+**Empfehlung:** 1b als Rückgrat, 1c als Würze in kleiner Zahl (jede Lebensweise bekommt eine Bindung an die Einfachen, zum Beispiel "ein Einfacher, der direkt nach ihr spielt, …"). Kein 1a.
+
+Regeln für den Inhalt, die daraus folgen: Kein Besonderer kann, was eine Ausbildung auch gibt (Lene heute). Kein Besonderer ist in allem schwächer als ein anderer. Ziel 30 Besondere, sechs je Lebensweise, bevor über mehr nachgedacht wird.
+
+## 2. Der Tag: immer eine Gefahr, eine Arbeit, eine Gelegenheit
+
+**Weg 2a: Tagesarten.** Jeder Tag zieht eine Art aus einem Vorrat: Markttag (zwei Gelegenheiten), Sturm (keine Arbeit, Gefahr wächst), Überfall, Erntetag. Dafür: billig, viel Abwechslung. Dagegen: Der Spieler entscheidet nichts, er bekommt es nur vorgesetzt.
+
+**Weg 2b: Wahl des nächsten Tages.** Am Abend stehen zwei Morgen zur Wahl, jeder ein Bündel mit Namen: "Zum Fluss: Fischgrund, Wölfe, Fremder" gegen "Am Hof bleiben: Acker, Brandgefahr, Wanderhändler". Dafür: Risiko gegen Ertrag als Entscheidung, Vorfreude und Planung über den Tag hinaus (wer bleibt am Feuer, wen brauche ich morgen), nutzt vorhandene Lagen; verlängert den Lauf um eine echte Entscheidung je Tag. Dagegen: Die "KOMMT"-Vorschau muss neu gedacht werden; mehr Text am Abend.
+
+**Weg 2c: Das Jahr als zweites Deck.** Lagen kommen aus einem Stapel, den der Spieler mitformt: Erledigtes fliegt raus, Liegengelassenes kommt stärker zurück, Gelegenheiten mischen Neues hinein. Dafür: Zwei Decks, die gegeneinander laufen, wäre ein eigener Kern. Dagegen: groß, schwer lesbar, verändert alles; nichts für jetzt.
+
+**Weg 2d: Neue Sorten von Lagen.** Not (kostet etwas, statt zu geben: Kranke pflegen, sonst steckt es an), Fest (Essen ausgeben für eine Wirkung auf alle), Handel (tauschen statt senken). Dafür: bricht das Schema "Zahl runterspielen". Dagegen: jedes Stück eigene Regeln, also langsam.
+
+**Empfehlung:** 2b als Gerüst, gefüllt mit Bündeln aus 2a (als Daten). 2d Stück für Stück als Inhalt. 2c geparkt.
+
+## 3. Werkstatt: stark und ohne Preis
+
+Aufzeichnung: 30 Einsätze in 24 Tagen. Sein Urteil: geil, aber komisch, dass es nichts kostet.
+
+- **3a: Einsatz kostet eine Handlung.** Einfach, nimmt aber genau das, was Spaß macht (zwei Dinge in einem Zug).
+- **3b: Der Meister lehrt nur Einfache.** Die Fähigkeit des Meisters gilt nur für Knecht und Tagelöhnerin. Dafür: Einfache werden wertvoll, Ausdünnen bekommt einen Gegengrund, die Werkstatt verdoppelt nicht mehr die stärksten Karten, das Bild stimmt (Meister und Lehrling). Dagegen: schwächt die Werkstatt stark, wenn man viele Einfache verloren hat.
+- **3c: Die Werkstatt muss arbeiten.** Sie ist erst einsetzbar, nachdem heute eine ARBEIT oder ein Bau erledigt wurde. Dafür: verbindet Feld und Handwerk, macht die Reihenfolge des Tages wichtig. Dagegen: an gefährlichen Tagen wertlos.
+- **3d: Die Werkstatt verändert Menschen statt Züge.** Einmal je Jahreszeit gibt der Meister seine Fähigkeit dauerhaft an einen Einfachen weiter. Dafür: beantwortet "Werte und Karten verbessern", macht aus Rohmaterial Besondere. Dagegen: Der tägliche Kombo-Moment entfällt.
+
+**Empfehlung:** 3b, und 3d als späterer Zusatz ("Gesellenstück" am Ende einer Jahreszeit), wenn 3b sich bewährt. Nicht 3a.
+
+## 4. Werte verbessern
+
+- **4a: Ausbildung Kräftig sichtbarer machen.** Gibt es, fiel ihm nicht auf. Löst nichts.
+- **4b: Erfahrung.** Wer eine Lage *erledigt* (den letzten Schlag setzt), bekommt eine Kerbe; drei Kerben sind +1 Kampf oder +1 Arbeit nach Wahl. Dafür: "Wer bekommt den letzten Schlag?" wird eine kleine Entscheidung in jedem Zug; Menschen bekommen eine Geschichte; Lene kann wachsen. Dagegen: Starke werden stärker, wenn man nicht aufpasst; Kerben brauchen Platz auf der Karte.
+- **4c: Narben.** Wer eine Wunde auskuriert, behält +1 Kampf. Dafür: Wunden werden zur Abwägung, passt zu den Verbissenen. Dagegen: allein zu schmal.
+- **4d: Kaufen.** Beim Wanderhändler Essen gegen Werte. Blass.
+
+**Empfehlung:** 4b für alle, 4c als Eigenheit der Verbissenen.
+
+## 5. Hunger als Klippe
+
+Aufzeichnung 15:38: zwei Abende, 11 Wunden, 5 Tote, Lauf vorbei.
+
+- **5a: Deckel** (höchstens n Wunden je Mahlzeit). Wirkt, ist aber eine Regel ohne Bild.
+- **5b: Erst schwach, dann wund.** Wer nichts bekommt, hat am nächsten Tag −1 auf beide Werte; erst wer zweimal hintereinander hungert, wird verwundet.
+- **5c: Die Siedlung entscheidet.** Reicht das Essen nicht, wählt der Spieler: halbe Rationen (alle morgen −1 Arbeit) oder einige gehen leer aus (Wunden, er wählt wen).
+
+**Empfehlung:** 5c. Es macht aus dem schlimmsten Moment eine Entscheidung und lässt Raum, sich zu erholen.
+
+## Reihenfolge, falls zugesagt
+
+1. **Wahl des nächsten Tages** (2b) mit acht bis zehn Bündeln. Größte Wirkung gegen "immer das Gleiche" bei kleinstem Eingriff in vorhandene Karten.
+2. **Lebensweisen** (1b): die 16 vorhandenen durchsehen und schärfen, Lene neu, Werkstatt nach 3b.
+3. **Erfahrung** (4b).
+4. **Hungerwahl** (5c).
+Nach jedem Schritt zwei aufgezeichnete Läufe, vorher kein nächster Schritt.
+
+## Was diese Runde nicht weiß
+
+- Ob fünf Lebensweisen bei 16 bis 30 Karten genug Dichte haben, damit eine Bauweise in einem Lauf zusammenkommt. Vor dem Bauen rechnen (Wahrscheinlichkeit, drei aus einer Gruppe bis zum Sommer angeboten zu bekommen).
+- Ob die Wahl des nächsten Tages den Abend zu lang macht.
+- Die Abstimmung. Es gibt zwei Proben eines Menschen und einen Bot, der nichts mehr aussagt.
+- Diese Runde hat kein unabhängiger Prüfer gesehen.

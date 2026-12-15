@@ -24,6 +24,7 @@ Alles andere nur bei Bedarf. Frühere Spielprojekte des Auftraggebers sind keine
 10. **Darstellungsboden.** Der Auftraggeber bekommt nie einen Stand mit Debug-Text, grauen Kästen, Standardschrift der Engine oder Platzhaltern, die nicht zum Stil passen. Lieber weniger zeigen.
 11. **Nach zwei gescheiterten Korrekturen** an derselben Sache: Kontext leeren und neu ansetzen, oder an den Auftraggeber melden. Nicht weiterflicken.
 12. **Kein "macht Spaß" in Berichten.** Ob etwas Spaß macht, entscheidet nur der spielende Mensch. Agents urteilen höchstens "strukturell tragfähig, noch unbewiesen".
+13. **Erst die Entwurfsrunde, dann der Bau.** Vor jeder Änderung an Regeln oder Systemen steht eine schriftliche Runde in `docs/`: das Problem hinter der Rückmeldung, mindestens drei Wege mit Für und Wider, Vergleich, Empfehlung. Nicht die naheliegendste Lösung nehmen, nur weil sie die einfachste ist. Gebaut wird erst nach Zusage des Auftraggebers. Reine Zahlen dürfen ohne Runde gedreht werden, immer nur eine Stellschraube je Probe.
 
 ## Fertig heißt
 
