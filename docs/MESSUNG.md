@@ -53,3 +53,23 @@ Lesart:
 - Zwei Abschnitte mit kleinen Händen machen den einzelnen Abschnitt offensichtlicher (31 %) und das Spiel so leicht, dass auch der gierige Bot fast immer gewinnt. In dieser Form verworfen.
 - Nachzug hält die Kennzahl (8 %), bringt mehr Züge je Tag und lässt den gierigen Bot noch scheitern. Er ist mit diesen Zahlen leichter als der gebaute Stand und müsste nachgestellt werden. Der rechnende Bot kennt dabei die Reihenfolge des Stapels, seine Zahlen sind also eine Obergrenze.
 - Keine dieser Zahlen beantwortet, ob sich ein Tag für einen Menschen besser anfühlt. Das kann nur eine Vergleichsprobe.
+
+## Nachtrag 15.12.2026: das ganze Jahr
+
+Bot `klug` (ein Zug Vorausschau, Rest gierig), 300 Läufe, zwölf Leute mit Bild, Werte aus `regeln.json` und `lagen.json`, Befehl `sim.gd -- 300 klug 0 "" 0 <zwölf Leute>`:
+
+- Geschafft: 35,0 %. Gescheitert im Frühling 29, Sommer 12, Herbst 59, Winter 95.
+- Gegner erledigt: Räuberhauptmann 67 %, Raubritter 80 %, Belagerung 51 %, Winterheer 29 %.
+- Wunden je Lauf: Plünderer 4,3, Wölfe 2,3, Seuche 1,2, Hunger 1,1, alle anderen unter 1.
+- Züge je Tag 4,2; Tote 2,1; Leute am Ende 9,6; Ausbildungen 2,0; Werkstätten 0,24.
+- Zum Vergleich mit 30 Läufen: `gierig` 0 %, `zufall` 0 %.
+
+Mit den Zahlen des Entwurfs gewann `klug` kein Jahr; die jetzigen Werte sind in rund zwanzig Messläufen zu je 100 bis 150 Jahren eingestellt.
+
+Was das nicht hergibt:
+
+- Der Bot baut fast keine Werkstatt (0,24 je Lauf). Wie stark Werkstätten in Menschenhand sind, ist ungemessen. Ein Mensch, der sie nutzt, gewinnt vermutlich öfter als 35 %.
+- Der Winter ist für den Bot die Wand. Ob das für einen Menschen Spannung oder Frust ist, zeigt nur die Probe.
+- Die Plünderer verursachen fast die Hälfte aller Wunden. Auffällig, noch nicht untersucht.
+- Die Dauer eines Jahres in Menschenhand ist ungemessen. Ziel sind 45 bis 60 Minuten; das Spiel schreibt die Dauer je Lauf nach `user://proben.jsonl`.
+- Die sechs Menschen ohne Bild sind in keiner Messung enthalten.

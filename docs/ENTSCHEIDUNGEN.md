@@ -41,3 +41,15 @@ Stufe 2 baut sechs Tage, etwa zehn Minuten, mit gemalten Karten statt Platzhalte
 ## 14.12.2026: Kein eigener Kampfbildschirm
 
 Keine Karte, keine Figurensteuerung, kein getrennter Kampf. Grund: An Karten, Kamera, Steuerung und Animationen sind die früheren Projekte gescheitert. Die Spannung liegt im Tag am Tisch. Ersetzt: nichts.
+
+## 15.12.2026: Das Jahr wird auf der bisherigen Tagesregel gebaut
+
+Kein Nachziehen. Entscheidung des Auftraggebers ("lass es erstmal so wie es war ohne Nachziehen und bau das komplette Jahr"). Die Frage, ob ein Tag zu schnell klar ist, bleibt offen und wird am ganzen Jahr neu gestellt: mehr Handlungen ab Sommer, Gegner über drei Tage, Werkstätten, Ausbildungen. Ersetzt: die geplante Vergleichsprobe als Bedingung für den Bau. Die Fassung Nachziehen liegt auf dem Branch `fruehling-vergleich` und steht auf der Parkliste.
+
+## 15.12.2026: Das Jahr wurde ohne bestandene Entwurfsprüfung gebaut
+
+Die zweite Fassung von `ENTWURF_JAHR.md` ist ungeprüft; ihre Nachprüfung wurde gestoppt. Gebaut wurde in einer Nacht auf Auftrag ("arbeite die Nacht selbständig weiter"), geprüft über Bot-Läufe und eine Abgabeprüfung. Das ist ein bewusster Verstoß gegen die Reihenfolge der Stufen. Folge: Der gespielte Stand ist die Probe; eine Entwurfsprüfung nach Teil B der Prüfliste steht aus und gehört an das nächste Stufentor.
+
+## 15.12.2026: Abweichungen des gebauten Jahres vom Entwurf
+
+Der Code gilt. Gegenüber `ENTWURF_JAHR.md` (zweite Fassung): Untergrenze 5 spielbare Leute statt 6; Startvorrat 5; Werkstätten kosten 6, 8 und 10; Gegnerstärken 14, 20, 26, 34; Plünderer 6; Runa schwächt ohne Wahl die Gefahr von morgen um 4; mehrere Werkstätten dürfen auf denselben Zug wirken; sechs Menschen (Ansgar, Runa, Berta, Lene, Falk, Ottilie) sind gebaut und getestet, aber ohne Bild nicht im Spiel. Grund für die Zahlen: Mit den Entwurfswerten gewann der kluge Bot kein einziges Jahr.
