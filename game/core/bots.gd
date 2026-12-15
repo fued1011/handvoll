@@ -1,13 +1,17 @@
 extends RefCounted
-## Drei Spielstile für Messläufe. Sie spielen nur über die Regelschicht.
+## Spielstile für Messläufe. Sie spielen nur über die Regelschicht.
+## zufällig, gierig (stärkster Mensch auf die größte Gefahr) und klug (jeder Zug
+## wird mit einem gierig zu Ende gespielten Tag bewertet).
 
 const R = preload("res://core/rules.gd")
+const P = preload("res://core/play.gd")
+const E = preload("res://core/evening.gd")
 
 static func legal(s: Dictionary) -> Array:
 	var out := []
 	for id in s.hand:
 		for li in range(s.lagen.size()):
-			if R.can_play(s, id, li):
+			if P.can_play(s, id, li):
 				out.append([id, li])
 	return out
 
@@ -17,7 +21,7 @@ static func worth(s: Dictionary, id: int) -> int:
 		return 4
 	if k == "yrsa" and s.people[id].w == 0:
 		return -1
-	return R.strength(s, id)
+	return R.strength(s, id) + s.people[id].aus.size()
 
 static func heal_target(s: Dictionary) -> int:
 	var best := -1
@@ -27,24 +31,42 @@ static func heal_target(s: Dictionary) -> int:
 				best = id
 	return best
 
-static func _resolve(s: Dictionary, smart: bool) -> void:
-	if s.pending == "neu":
-		R.choose(s, R.rnd(s, s.offer.size()))
-	elif s.pending == "meister":
-		var c := R.master_candidates(s)
-		var pick: int = c[R.rnd(s, c.size())]
-		if smart:
-			for id in c:
-				if int(R.M[s.people[id].k].st) < int(R.M[s.people[pick].k].st):
-					pick = id
-		R.choose(s, pick)
+## Löst offene Auswahlen: Neuankömmling und Ausbildung zufällig, Meister nach Wert.
+static func resolve(s: Dictionary, smart: bool) -> void:
+	var guard := 0
+	while s.pending != "" and guard < 6:
+		guard += 1
+		match s.pending:
+			"neu", "ausbildung":
+				P.choose(s, R.rnd(s, s.offer.size()))
+			"meister":
+				var c := P.master_candidates(s)
+				var pick: int = c[R.rnd(s, c.size())]
+				if smart:
+					for id in c:
+						if _master_value(s, id) > _master_value(s, pick):
+							pick = id
+				P.choose(s, pick)
+			"aus_wer":
+				var c2 := P.training_candidates(s)
+				var pick2: int = c2[R.rnd(s, c2.size())]
+				if smart:
+					for id in c2:
+						if R.strength(s, id) > R.strength(s, pick2):
+							pick2 = id
+				P.choose(s, pick2)
 
-static func do_move(s: Dictionary, m: Array, smith: bool, smart: bool, counts: Dictionary = {}) -> void:
+static func _master_value(s: Dictionary, id: int) -> float:
+	var k: String = s.people[id].k
+	var good := {"hedda": 5.0, "lene": 4.0, "rik": 3.5, "ottilie": 3.0, "wenzel": 3.0, "falk": 3.0, "ilse": 2.5, "oswin": 2.0, "gret": 2.0, "runa": 2.5, "ansgar": 2.5}
+	return float(good.get(k, 0.5)) - 0.4 * R.strength(s, id) + 0.01 * R.rnd(s, 50)
+
+static func do_move(s: Dictionary, m: Array, use: Array, smart: bool, counts: Dictionary = {}) -> void:
 	if counts.has("_on"):
 		var k: String = s.people[m[0]].k
 		counts[k] = int(counts.get(k, 0)) + 1
-	R.play(s, m[0], m[1], smith, heal_target(s))
-	_resolve(s, smart)
+	P.play(s, m[0], m[1], use, heal_target(s))
+	resolve(s, smart)
 
 static func pick_random(s: Dictionary, cands: Array) -> int:
 	return cands[R.rnd(s, cands.size())]
@@ -64,44 +86,32 @@ static func pick_smart(s: Dictionary, cands: Array) -> int:
 
 static func fire_smart(s: Dictionary) -> int:
 	var best := heal_target(s)
-	if best >= 0:
+	if best >= 0 and not R.has_lage(s, "frost"):
 		return best
+	best = -1
 	for id in s.hand:
 		if s.people[id].w == 0 and (best < 0 or worth(s, id) > worth(s, best)):
 			best = id
 	return best
 
 static func day_random(s: Dictionary, counts: Dictionary) -> void:
-	for ph in range(R.phases()):
-		if ph > 0:
-			R.next_phase(s)
-		while true:
-			var moves := legal(s)
-			if moves.is_empty():
-				break
-			do_move(s, moves[R.rnd(s, moves.size())], R.rnd(s, 2) == 1, false, counts)
-	var fire := -1
-	if not s.hand.is_empty() and R.rnd(s, 2) == 1:
-		fire = s.hand[R.rnd(s, s.hand.size())]
-	R.evening(s, fire, pick_random)
-
-static func greedy_phase(s: Dictionary, counts: Dictionary) -> void:
+	resolve(s, false)
 	while true:
 		var moves := legal(s)
 		if moves.is_empty():
 			break
-		var best: Array = moves[0]
-		for m in moves:
-			if _greedy_key(s, m) > _greedy_key(s, best):
-				best = m
-		do_move(s, best, true, true, counts)
+		do_move(s, moves[R.rnd(s, moves.size())], _all_masters(s) if R.rnd(s, 2) == 1 else [], false, counts)
+	var fire := -1
+	if not s.hand.is_empty() and R.rnd(s, 2) == 1:
+		fire = s.hand[R.rnd(s, s.hand.size())]
+	E.run(s, fire, pick_random)
 
-static func day_greedy(s: Dictionary, counts: Dictionary) -> void:
-	for ph in range(R.phases()):
-		if ph > 0:
-			R.next_phase(s)
-		greedy_phase(s, counts)
-	R.evening(s, fire_smart(s), pick_smart)
+static func _all_masters(s: Dictionary) -> Array:
+	var out := []
+	for mi in range(s.masters.size()):
+		if not (mi in s.masters_used):
+			out.append(mi)
+	return out
 
 static func _greedy_key(s: Dictionary, m: Array) -> int:
 	var lage: Dictionary = s.lagen[m[1]]
@@ -112,72 +122,77 @@ static func _greedy_key(s: Dictionary, m: Array) -> int:
 		art = 1
 	return R.strength(s, m[0]) * 1000 + art * 100 + int(lage.left)
 
+static func greedy_rest(s: Dictionary, counts: Dictionary) -> void:
+	var guard := 0
+	while guard < 20:
+		guard += 1
+		var moves := legal(s)
+		if moves.is_empty():
+			break
+		var best: Array = moves[0]
+		for m in moves:
+			if _greedy_key(s, m) > _greedy_key(s, best):
+				best = m
+		do_move(s, best, [], true, counts)
+
+static func day_greedy(s: Dictionary, counts: Dictionary) -> void:
+	resolve(s, true)
+	greedy_rest(s, counts)
+	E.run(s, fire_smart(s), pick_smart)
+
+## Wert eines Tagesendes: der Abend wird auf einer Kopie gespielt.
 static func leaf_value(s: Dictionary) -> float:
 	var t: Dictionary = s.duplicate(true)
-	R.evening(t, fire_smart(t), pick_smart, false)
+	E.run(t, fire_smart(t), pick_smart, false)
 	if t.lost:
 		return -1000.0 + R.score(t)
 	var alive := R.living(t)
-	var v := 4.0 * R.playable_count(t) + 2.0 * alive.size()
+	var v: float = 4.0 * R.playable_count(t) + 2.0 * alive.size() + 6.0 * t.bosses.size() + 3.0 * t.masters.size()
 	for id in alive:
 		v -= 1.5 * int(t.people[id].w)
+		v += 1.0 * t.people[id].aus.size()
 	var need := alive.size()
-	v += 1.0 * min(t.food, need) + 0.25 * max(t.food - need, 0)
+	var meals_soon := 2.0 if R.days_to_meal(t) <= 1 else 1.0
+	v += meals_soon * min(t.food, need) + 0.3 * min(max(t.food - need, 0), need)
 	for lage in t.lagen:
-		if lage.art == "gefahr":
-			v -= 1.5 * int(R.L[lage.k].wunden) + 0.2 * int(lage.left) + (1.0 if lage.k == "brand" else 0.0)
+		if lage.boss:
+			v += 0.7 * (int(lage.full) - int(lage.left))
+		elif lage.art == "gefahr":
+			v -= 1.5 * int(lage.wunden) + 0.25 * int(lage.left) + (1.0 if lage.k == "brand" else 0.0)
 		else:
-			v += 0.3 * (int(R.L[lage.k].st) - int(lage.left))
-	if t.master >= 0:
-		v += 3.0
+			v += (0.9 if lage.art == "bau" else 0.35) * (int(lage.full) - int(lage.left))
 	return v
 
-## Probiert alle Reihenfolgen und Ziele eines Tagesabschnitts. info sammelt Messwerte:
-## "klar" zählt Abschnitte, in denen der gierige Zug so gut ist wie der beste.
-static func day_search(s: Dictionary, counts: Dictionary, info: Dictionary) -> void:
-	for ph in range(R.phases()):
-		if ph > 0:
-			R.next_phase(s)
-		var best := {"v": -INF, "seq": [], "vals": {}, "memo": {}}
-		_dfs(s, [], best)
-		var g: Dictionary = s.duplicate(true)
-		greedy_phase(g, {})
-		info.punkte = int(info.get("punkte", 0)) + 1
-		if leaf_value(g) >= best.v - 0.5:
-			info.klar = int(info.get("klar", 0)) + 1
-		info.zuege = int(info.get("zuege", 0)) + best.seq.size()
-		if s.day == 1 and ph == 0 and not best.seq.is_empty():
-			var m: Array = best.seq[0]
-			var key: String = s.people[m[0][0]].k + ">" + s.lagen[m[0][1]].k
-			info.open[key] = int(info.open.get(key, 0)) + 1
-		for step in best.seq:
-			do_move(s, step[0], step[1], true, counts)
-	R.evening(s, fire_smart(s), pick_smart)
-
-static func _sig(s: Dictionary) -> String:
-	var h: Array = s.hand.duplicate()
-	h.sort()
-	var w := []
-	for p in s.people:
-		w.append(p.w if p.alive else 9)
-	return str(h, s.lagen, s.actions, s.food, s.double_next, s.locked, s.last, s.yrsa_risk, s.smith_used, s.master, s.seed, w)
-
-static func _dfs(s: Dictionary, seq: Array, best: Dictionary) -> void:
-	var sig := _sig(s)
-	if best.memo.has(sig):
-		return
-	best.memo[sig] = true
-	var moves := legal(s)
-	if moves.is_empty() or seq.size() >= 8:
-		var v := leaf_value(s)
-		best.vals[int(round(v * 100.0))] = true
-		if v > best.v:
-			best.v = v
-			best.seq = seq
-		return
-	for m in moves:
-		var options := [false, true] if R.smith_available(s) else [false]
-		for smith in options:
-			var t: Dictionary = s.duplicate(true)
-			do_move(t, m, smith, true)
-			_dfs(t, seq + [[m, smith]], best)
+## Kluger Bot: probiert jeden Zug (mit und ohne Werkstatt), spielt den Rest gierig
+## zu Ende und nimmt den besten. Hört auf, wenn kein Zug den Tag verbessert.
+static func day_smart(s: Dictionary, counts: Dictionary, info: Dictionary) -> void:
+	resolve(s, true)
+	var guard := 0
+	while guard < 16:
+		guard += 1
+		var moves := legal(s)
+		if moves.is_empty():
+			break
+		var best_v: float = leaf_value(s)
+		var best: Array = []
+		var best_use: Array = []
+		var options: Array = [[]]
+		for mi in _all_masters(s):
+			options.append([mi])
+		for m in moves:
+			for use in options:
+				if not P.can_play(s, m[0], m[1], use):
+					continue
+				var t: Dictionary = s.duplicate(true)
+				do_move(t, m, use, true)
+				greedy_rest(t, {})
+				var v: float = leaf_value(t)
+				if v > best_v + 0.01:
+					best_v = v
+					best = m
+					best_use = use
+		if best.is_empty():
+			break
+		do_move(s, best, best_use, true, counts)
+		info.zuege = int(info.get("zuege", 0)) + 1
+	E.run(s, fire_smart(s), pick_smart)

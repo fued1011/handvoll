@@ -1,1 +1,81 @@
-{"vorrat": 3, "hand": 5, "handlungen": 3, "tage": 6, "esstage": [3, 6], "min_spielbar": 6, "max_lagen": 5, "brand_essen": 3, "rik_betrag": 4, "yrsa_wund": 5}
+{
+ "vorrat": 5,
+ "tage_je_zeit": 6,
+ "esstakt": 3,
+ "min_spielbar": 5,
+ "max_lagen": 6,
+ "brand_essen": 3,
+ "rik_betrag": 4,
+ "falk_betrag": 6,
+ "yrsa_wund": 5,
+ "boss_ab_tag": 4,
+ "werkstatt_bau": [
+  6,
+  8,
+  10
+ ],
+ "zeiten": [
+  {
+   "name": "Frühling",
+   "hand": 5,
+   "handlungen": 3,
+   "stufe": 0,
+   "wunden": 0,
+   "arbeit": 0,
+   "unruhe": 0,
+   "nur_jagd": false,
+   "boss": "hauptmann",
+   "regel": ""
+  },
+  {
+   "name": "Sommer",
+   "hand": 6,
+   "handlungen": 4,
+   "stufe": 1,
+   "wunden": 0,
+   "arbeit": 2,
+   "unruhe": 0,
+   "nur_jagd": false,
+   "boss": "raubritter",
+   "regel": "Lange Tage: 6 Leute auf der Hand, 4 Handlungen. Die Gefahren werden stärker."
+  },
+  {
+   "name": "Herbst",
+   "hand": 6,
+   "handlungen": 4,
+   "stufe": 2,
+   "wunden": 0,
+   "arbeit": 2,
+   "unruhe": 1,
+   "nur_jagd": false,
+   "boss": "belagerung",
+   "regel": "Unruhe: Jede GEFAHR, die über Nacht liegen bleibt, wird um 1 stärker."
+  },
+  {
+   "name": "Winter",
+   "hand": 7,
+   "handlungen": 5,
+   "stufe": 3,
+   "wunden": 0,
+   "arbeit": 0,
+   "unruhe": 0,
+   "nur_jagd": true,
+   "boss": "winterheer",
+   "regel": "Kein Feld: Die einzige ARBEIT ist die Jagd. 7 Leute auf der Hand, 5 Handlungen."
+  }
+ ],
+ "ausbildungen": {
+  "flink": {
+   "name": "Flink",
+   "text": "Kostet keine Handlung, wenn er heute der Erste ist."
+  },
+  "vorarbeiter": {
+   "name": "Vorarbeiter",
+   "text": "Wer direkt nach ihm auf dieselbe Lage gespielt wird, senkt 2 mehr."
+  },
+  "verbissen": {
+   "name": "Verbissen",
+   "text": "Senkt doppelt auf Lagen, die seit gestern liegen."
+  }
+ }
+}

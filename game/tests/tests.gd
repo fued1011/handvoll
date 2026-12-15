@@ -2,6 +2,8 @@ extends SceneTree
 ## Regeltests: godot --headless --path game -s tests/tests.gd
 
 const R = preload("res://core/rules.gd")
+const P = preload("res://core/play.gd")
+const E = preload("res://core/evening.gd")
 
 var passed := 0
 var total := 0
@@ -13,17 +15,24 @@ func check(name: String, cond: bool) -> void:
 	else:
 		print("FEHLGESCHLAGEN: ", name)
 
-## Spiel mit festgelegter Hand und festgelegten Lagen.
-func setup(hand: Array, lagen: Array, food: int = 3) -> Dictionary:
+## Spiel mit festgelegter Hand und festgelegten Lagen. Fehlende Leute kommen dazu.
+func setup(hand: Array, lagen: Array, food: int = 3, day: int = 1) -> Dictionary:
 	var s := R.new_game(1)
-	s.deck = []; s.discard = []; s.hand = []; s.lagen = []; s.food = food
+	s.day = day
+	s.actions = R.actions_per_day(s)
+	s.deck = []; s.discard = []; s.hand = []; s.lagen = []; s.food = food; s.pending = ""
+	for k in hand:
+		if pid(s, k) < 0:
+			R.add_person(s, k, "deck")
+			s.pool.erase(k)
 	for id in range(s.people.size()):
+		s.deck.erase(id)
 		if s.people[id].k in hand:
 			s.hand.append(id)
 		else:
 			s.deck.append(id)
 	for k in lagen:
-		s.lagen.append({"k": k, "art": R.L[k].art, "left": int(R.L[k].st), "absorb": 0})
+		s.lagen.append(R.make_lage(s, k))
 	return s
 
 func pid(s: Dictionary, k: String) -> int:
@@ -32,148 +41,272 @@ func pid(s: Dictionary, k: String) -> int:
 			return id
 	return -1
 
-func add(s: Dictionary, k: String) -> int:
-	s.people.append({"k": k, "w": 0, "alive": true})
-	s.hand.append(s.people.size() - 1)
-	return s.people.size() - 1
-
 func first(_s: Dictionary, c: Array) -> int:
 	return c[0]
 
+func unhurt(t: Dictionary, c: Array) -> int:
+	for id in c:
+		if t.people[id].w == 0:
+			return id
+	return c[0]
+
+## Eine Nacht ohne Schaden: nur der Gegner bleibt liegen, niemand hungert.
+func night(s: Dictionary, keep_boss: bool) -> void:
+	s.lagen = s.lagen.filter(func(l): return l.boss and keep_boss)
+	if not keep_boss:
+		s.lagen = []
+	s.food = 30
+	E.run(s, -1, unhurt, false)
+	s.lost = false
+	R.start_day(s)
+
 func _init() -> void:
 	R.setup()
+	_fruehling()
+	_jahr()
+	_neue_leute()
+	if passed == total:
+		print("TESTS OK %d/%d" % [passed, total])
+	else:
+		print("TESTS FEHLER %d/%d" % [passed, total])
+	quit()
+
+func _fruehling() -> void:
 	var s := setup(["hedda", "oswin", "rik", "tam", "jorn"], ["pluenderer", "acker"])
-	R.play(s, pid(s, "hedda"), 0)
-	check("Hedda senkt um 2", s.lagen[0].left == 5)
-	R.play(s, pid(s, "rik"), 0)
+	P.play(s, pid(s, "hedda"), 0)
+	check("Hedda senkt um 2", s.lagen[0].left == 4)
+	P.play(s, pid(s, "rik"), 0)
 	check("Rik nach Hedda senkt 8 und erledigt, Lohn 3, Kosten 1", s.lagen.size() == 1 and s.food == 5)
 	check("zwei Handlungen verbraucht", s.actions == 1)
 
 	s = setup(["rik", "oswin", "tam", "jorn", "gret"], ["woelfe", "acker"], 0)
-	R.play(s, pid(s, "rik"), 0)
+	P.play(s, pid(s, "rik"), 0)
 	check("Rik ohne Vorrat senkt nur 1", s.lagen[0].left == 4 and s.food == 0)
 
 	s = setup(["tam", "jorn", "oswin", "gret", "rik"], ["acker", "woelfe"])
-	R.play(s, pid(s, "tam"), 0)
-	R.play(s, pid(s, "jorn"), 0)
+	P.play(s, pid(s, "tam"), 0)
+	P.play(s, pid(s, "jorn"), 0)
 	check("zweiter Bruder kostet nichts", s.actions == 2)
 	check("Arbeit zahlt je Punkt", s.food == 7)
-	R.play(s, pid(s, "oswin"), 0)
+	P.play(s, pid(s, "oswin"), 0)
 	check("Oswin erledigt Acker und zieht nach", s.lagen.size() == 1 and s.hand.size() == 3)
-	var s2 := setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker", "woelfe"])
-	R.play(s2, pid(s2, "oswin"), 0)
-	check("Oswin zieht nicht nach, wenn die Arbeit offen bleibt", s2.lagen.size() == 2 and s2.hand.size() == 4)
-	R.play(s2, pid(s2, "tam"), 1)
-	check("auf einer Gefahr zieht niemand nach", s2.hand.size() == 3)
 	check("Überschuss verfällt", s.food == 9)
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker", "woelfe"])
+	P.play(s, pid(s, "oswin"), 0)
+	check("Oswin zieht nicht nach, wenn die Arbeit offen bleibt", s.lagen.size() == 2 and s.hand.size() == 4)
 
 	s = setup(["hedda", "mila", "oswin", "tam", "gret"], ["schmiede", "acker"])
-	R.play(s, pid(s, "hedda"), 0)
-	R.play(s, pid(s, "mila"), 0)
-	check("Mila nach Hedda senkt doppelt", s.lagen[0].left == 4)
-	R.play(s, pid(s, "oswin"), 0)
-	check("Mila gibt die Verdopplung weiter", s.lagen.size() == 1 or s.lagen[0].left == 0)
+	P.play(s, pid(s, "hedda"), 0)
+	P.play(s, pid(s, "mila"), 0)
+	check("Mila nach Hedda senkt doppelt", s.lagen[0].left == 2)
+	P.play(s, pid(s, "oswin"), 0)
+	check("Mila gibt die Verdopplung weiter", s.lagen.size() == 1)
 
 	s = setup(["yrsa", "gret", "oswin", "tam", "rik"], ["woelfe", "acker"])
 	var y := pid(s, "yrsa")
-	R.play(s, y, 0)
+	P.play(s, y, 0)
 	check("Yrsa senkt 2 und ist verwundet", s.lagen[0].left == 3 and s.people[y].w == 1)
 	check("verwundete Yrsa hat Stärke 5 und bleibt spielbar", R.strength(s, y) == 5 and R.playable(s, y))
-	R.evening(s, -1, first, false)
+	E.run(s, -1, first, false)
 	check("offene Gefahr bleibt gesenkt liegen", s.lagen.size() == 1 and s.lagen[0].left == 3)
 
 	s = setup(["yrsa", "gret", "oswin", "tam", "rik"], ["pluenderer", "acker"])
 	y = pid(s, "yrsa")
 	s.people[y].w = 1
-	R.play(s, y, 1)
-	R.evening(s, -1, first, false)
+	P.play(s, y, 1)
+	E.run(s, -1, first, false)
 	check("verwundet gespielte Yrsa stirbt an der ersten Abendwunde", not s.people[y].alive and s.deaths == 1)
 
 	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["acker", "brand"])
 	var o := pid(s, "oswin")
 	s.people[o].w = 1
-	check("Verwundete sind nicht spielbar", not R.can_play(s, o, 0))
-	R.play(s, pid(s, "gret"), 0, false, o)
-	check("Gret heilt, Mensch sofort spielbar", R.can_play(s, o, 0))
+	check("Verwundete sind nicht spielbar", not P.can_play(s, o, 0))
+	P.play(s, pid(s, "gret"), 0, [], o)
+	check("Gret heilt, Mensch sofort spielbar", P.can_play(s, o, 0))
 
 	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["pluenderer", "acker"])
 	o = pid(s, "oswin")
 	s.people[o].w = 1
-	R.evening(s, o, first, false)
+	E.run(s, o, first, false)
 	check("Feuer heilt und schützt", s.people[o].w == 0 and s.hand == [o])
 	var wounded := 0
 	for p in s.people:
 		wounded += int(p.w)
 	check("zwei Wunden verteilt", wounded == 2)
 
-	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["acker"], 5)
-	s.day = 3
-	R.evening(s, -1, first, false)
+	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["acker"], 5, 3)
+	E.run(s, -1, first, false)
 	check("Hunger: 3 fehlende Essen sind 3 Wunden", s.food == 0 and s.deaths == 1)
-	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["acker"], 3)
-	s.day = 3
-	R.evening(s, -1, func(t, c): return c.filter(func(id): return t.people[id].w == 0)[0], false)
+	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["acker"], 3, 3)
+	E.run(s, -1, unhurt, false)
 	check("Niederlage unter fünf Spielbaren", s.lost)
+	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["acker"], 6, 3)
+	E.run(s, -1, unhurt, false)
+	check("mit sechs Spielbaren steht die Siedlung noch", not s.lost)
 
 	s = setup(["gret", "oswin", "tam", "jorn", "rik"], ["brand", "acker"], 2)
-	R.evening(s, -1, first, false)
+	E.run(s, -1, first, false)
 	check("Brand ohne Vorrat gibt eine Wunde", s.food == 2 and R.playable_count(s) == 7)
 
-	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["woelfe", "acker"])
-	var ku := add(s, "kuno")
-	R.play(s, ku, 0)
+	s = setup(["oswin", "tam", "jorn", "rik", "gret", "kuno"], ["woelfe", "acker"])
+	P.play(s, pid(s, "kuno"), 0)
 	check("Kuno kostet nichts und senkt nicht", s.actions == 3 and s.lagen[0].left == 5)
-	R.evening(s, -1, first, false)
+	E.run(s, -1, first, false)
 	check("Kuno fängt die Wunde ab", R.playable_count(s) == 9)
+	check("Abendprotokoll nennt, was liegen bleibt und was verfällt", s.log.any(func(e): return e.art == "bleibt") and s.log.any(func(e): return e.art == "verfallen"))
 
-	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["brand", "acker"], 1)
-	ku = add(s, "kuno")
-	R.play(s, ku, 0)
-	R.evening(s, -1, first, false)
-	check("Kuno fängt auch die Wunde des Brands ab", R.playable_count(s) == 9 and s.food == 1)
-
-	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["woelfe", "acker"])
-	R.evening(s, -1, first, false)
-	check("Abendprotokoll nennt Quelle und was liegen bleibt", s.log.size() == 2 and s.log[0].quelle == "woelfe" and s.log[1].art == "bleibt")
-
-	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["woelfe", "acker"])
-	var bo := add(s, "bolko")
-	R.play(s, bo, 0)
-	check("Bolko erledigt Wölfe, danach gesperrt", s.lagen.size() == 1 and not R.can_play(s, pid(s, "oswin"), 0))
+	s = setup(["oswin", "tam", "jorn", "rik", "gret", "bolko"], ["woelfe", "acker"])
+	P.play(s, pid(s, "bolko"), 0)
+	check("Bolko erledigt Wölfe, danach gesperrt", s.lagen.size() == 1 and not P.can_play(s, pid(s, "oswin"), 0))
 
 	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["hof", "acker"])
-	R.play(s, pid(s, "tam"), 0)
-	R.play(s, pid(s, "jorn"), 0)
+	P.play(s, pid(s, "tam"), 0)
+	P.play(s, pid(s, "jorn"), 0)
 	check("Hof gibt 2 Essen und eine Handlung", s.food == 5 and s.actions == 3)
 
-	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker"])
-	var il := add(s, "wenzel")
+	s = setup(["oswin", "tam", "jorn", "rik", "gret", "wenzel"], ["acker"])
+	s.discard = [s.deck.pop_back()]
 	s.deck = [s.deck[0]]
-	s.discard = [pid(s, "hedda")] if pid(s, "hedda") != s.deck[0] else [pid(s, "mila")]
-	R.play(s, il, 0)
+	P.play(s, pid(s, "wenzel"), 0)
 	check("Nachziehen mischt die Ablage sofort", s.hand.size() == 7)
 
-	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["schmiede"])
-	s.lagen[0].left = 2
-	R.play(s, pid(s, "tam"), 0)
-	check("fertige Schmiede verlangt einen Meister", s.pending == "meister")
-	R.choose(s, pid(s, "gret"))
-	check("Meister verlässt den Stapel und ist nicht spielbar", s.master == pid(s, "gret") and not (s.master in s.deck) and not R.playable(s, s.master))
-	s.lagen.append({"k": "acker", "art": "arbeit", "left": 6, "absorb": 0})
-	R.play(s, pid(s, "oswin"), s.lagen.size() - 1, true)
-	check("Schmiede verdoppelt einmal am Tag", s.smith_used and s.lagen.size() == 0)
-
-	s = R.new_game(42)
+func _jahr() -> void:
+	var s := R.new_game(42)
 	check("Tag 1: fünf auf der Hand, drei Lagen, drei Handlungen", s.hand.size() == 5 and s.lagen.size() == 3 and s.actions == 3)
-	for i in range(6):
-		s.lagen.append({"k": "woelfe", "art": "gefahr", "left": 5, "absorb": 0})
-	R.evening(s, -1, first, false)
+	check("24 Tage, Essen an Tag 3", R.days_total() == 24 and R.is_meal_day(3) and not R.is_meal_day(4))
+	for d in range(3):
+		night(s, false)
+	check("Tag 4: der Gegner liegt auf dem Tisch", s.day == 4 and R.has_lage(s, "hauptmann"))
+	night(s, true)
+	check("an Tag 4 schlägt der Gegner nicht zu", s.log.all(func(e): return e.get("quelle", "") != "hauptmann"))
+	night(s, true)
+	check("Tag 6: Gegner liegt noch", s.day == 6 and R.has_lage(s, "hauptmann"))
+	s.lagen = s.lagen.filter(func(l): return l.boss)
+	s.food = 30
+	E.run(s, -1, unhurt, false)
+	check("am Abend von Tag 6 schlägt er zu und zieht ab", s.log.any(func(e): return e.get("quelle", "") == "hauptmann") and s.log.any(func(e): return e.art == "abzug") and not R.has_lage(s, "hauptmann"))
 	s.lost = false
+	for p in s.people:
+		p.w = 0
 	R.start_day(s)
-	check("neue Gefahr kommt nicht über die Tischgrenze hinaus doppelt", s.lagen.size() >= 5)
+	check("Sommer: sechs auf der Hand, vier Handlungen, Zuzug wartet", s.day == 7 and s.hand.size() == 6 and s.actions == 4 and s.pending == "neu")
+	var n: int = s.people.size()
+	P.choose(s, 0)
+	check("Zuzug kommt auf die Ablage", s.people.size() == n + 1 and s.pending == "" and (n in s.discard))
+	check("Gefahren im Sommer sind stärker", R.make_lage(s, "woelfe").left == 6)
+	check("Kommt zeigt die nächste Gefahr", R.coming(s).size() > 0)
 
-	if passed == total:
-		print("TESTS OK %d/%d" % [passed, total])
-	else:
-		print("TESTS FEHLER %d/%d" % [passed, total])
-	quit()
+	# Werkstatt: eine Regel für alle Meister
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["schmiede", "acker", "pluenderer"])
+	s.lagen[0].left = 2
+	P.play(s, pid(s, "tam"), 0)
+	check("fertige Werkstatt verlangt einen Meister", s.pending == "meister" and s.bau_done == 1)
+	P.choose(s, pid(s, "hedda"))
+	check("Meisterin verlässt Hand und Stapel, ist nicht spielbar", s.masters == [pid(s, "hedda")] and not (pid(s, "hedda") in s.hand) and not R.playable(s, pid(s, "hedda")))
+	P.play(s, pid(s, "oswin"), 1, [0])
+	check("mit Hedda als Meisterin senkt der Nächste doppelt", s.double_next and s.masters_used == [0])
+	P.play(s, pid(s, "jorn"), 1)
+	check("Verdopplung der Werkstatt wirkt auf den nächsten Zug", s.lagen.size() == 1 or s.food >= 8)
+	check("Werkstatt nur einmal am Tag", P.usable(s, [0]).is_empty())
+	check("Meisterin isst mit", R.living(s).has(pid(s, "hedda")))
+
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["pluenderer", "acker"])
+	s.masters = [pid(s, "rik")]
+	s.hand.erase(pid(s, "rik"))
+	P.play(s, pid(s, "tam"), 0, [0])
+	check("mit Rik als Meister senkt ein Mensch eine Gefahr um 4 für 1 Essen", s.lagen[0].left == 2 and s.food == 2)
+
+	# Ausbildungen
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["wanderhaendler", "acker", "woelfe"])
+	s.lagen[0].left = 2
+	P.play(s, pid(s, "tam"), 0)
+	check("Wanderhändler bietet Ausbildungen", s.pending == "ausbildung" and s.offer.size() == 3)
+	P.choose(s, s.offer.find("flink"))
+	P.choose(s, pid(s, "oswin"))
+	check("Ausbildung hängt am Menschen", R.has_aus(s, pid(s, "oswin"), "flink") and s.pending == "")
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
+	s.people[pid(s, "oswin")].aus = ["flink"]
+	P.play(s, pid(s, "oswin"), 0)
+	check("Flink: der Erste des Tages kostet nichts", s.actions == 3)
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
+	s.people[pid(s, "tam")].aus = ["vorarbeiter"]
+	P.play(s, pid(s, "tam"), 1)
+	P.play(s, pid(s, "jorn"), 1)
+	check("Vorarbeiter: der Nächste auf derselben Lage senkt 2 mehr", s.lagen.size() == 1)
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
+	s.people[pid(s, "oswin")].aus = ["verbissen"]
+	s.lagen[1].alt = 1
+	check("Verbissen: doppelt auf Lagen von gestern", P.amount(s, pid(s, "oswin"), 1) == 6 and P.amount(s, pid(s, "oswin"), 0) == 3)
+
+	# Jahreszeiten
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["woelfe"], 20, 13)
+	var left: int = s.lagen[0].left
+	E.run(s, -1, unhurt)
+	s.lost = false
+	check("Herbst: liegengebliebene Gefahr wird stärker", s.lagen[0].k == "woelfe" and s.lagen[0].left == left + 1)
+	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["frost"], 20, 19)
+	var h := pid(s, "hedda")
+	s.people[h].w = 1
+	E.run(s, h, unhurt, false)
+	check("Frost: das Feuer heilt nicht, schützt aber", s.people[h].w == 1)
+	s = R.new_game(5)
+	check("Winter kennt als Arbeit nur die Jagd", s.plan.slice(18, 24).all(func(p): return p.arbeit == "jagd"))
+	s = R.new_game(9, true)
+	var keys: Array = s.people.map(func(p): return p.k)
+	check("Zufallsstart: acht Leute, vier gesetzt, Brüder nur gemeinsam", keys.size() == 8 and "oswin" in keys and "hedda" in keys and "rik" in keys and "gret" in keys and (("tam" in keys) == ("jorn" in keys)))
+	s = R.new_game(9, false, ["oswin", "hedda", "rik", "yrsa", "tam", "jorn", "mila", "gret", "bolko"])
+	check("nur freigegebene Leute im Angebot", s.pool == ["bolko"])
+
+func _neue_leute() -> void:
+	var s := setup(["ansgar", "oswin", "tam", "jorn", "rik"], ["pluenderer", "acker"], 20)
+	P.play(s, pid(s, "ansgar"), 0)
+	E.run(s, -1, unhurt)
+	s.lost = false
+	check("Ansgar: die Lage sinkt am Morgen noch einmal um 2", s.lagen[0].k == "pluenderer" and s.lagen[0].left == 2)
+
+	s = setup(["runa", "oswin", "tam", "jorn", "rik"], ["acker"], 20)
+	var k: String = s.plan[1].gefahr
+	var base: int = R.make_lage(s, k).left
+	P.play(s, pid(s, "runa"), 0)
+	E.run(s, -1, unhurt)
+	s.lost = false
+	var found := -1
+	for lage in s.lagen:
+		if lage.k == k:
+			found = lage.left
+	check("Runa: die Gefahr von morgen kommt um 4 schwächer", found == max(base - 4, 1))
+
+	s = setup(["berta", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
+	P.play(s, pid(s, "oswin"), 1)
+	P.play(s, pid(s, "berta"), 0)
+	check("Berta holt den Vorgänger zurück auf die Hand", pid(s, "oswin") in s.hand and not (pid(s, "oswin") in s.played))
+	P.play(s, pid(s, "oswin"), 1)
+	check("der Zurückgeholte kann noch einmal gespielt werden", s.lagen.size() == 1 or s.lagen[1].left == 0)
+
+	s = setup(["lene", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
+	P.play(s, pid(s, "lene"), 0)
+	check("Lene als Erste kostet nichts", s.actions == 3)
+	s = setup(["lene", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
+	P.play(s, pid(s, "oswin"), 0)
+	P.play(s, pid(s, "lene"), 0)
+	check("Lene als Zweite kostet eine Handlung", s.actions == 1)
+
+	s = setup(["falk", "oswin", "tam", "jorn", "rik"], ["pluenderer", "acker"])
+	check("Falk auf frischer Gefahr senkt 2", P.amount(s, pid(s, "falk"), 0) == 2)
+	P.play(s, pid(s, "tam"), 0)
+	check("Falk auf heute gesenkter Gefahr senkt 6", P.amount(s, pid(s, "falk"), 0) == 6)
+
+	s = setup(["ottilie", "oswin", "tam", "jorn", "rik"], ["fremder", "acker"])
+	s.lagen[0].left = 1
+	P.play(s, pid(s, "ottilie"), 0)
+	check("Ottilie erledigt eine Lage: Handlung zurück", s.actions == 3)
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["seuche"], 20, 13)
+	E.run(s, -1, func(_t, c): return c[c.size() - 1], false)
+	check("Seuche kann jemanden im Stapel treffen", s.log.any(func(e): return e.art == "wunde" and e.quelle == "seuche"))
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["winterheer"], 20, 24)
+	s.lagen[0].left = 3
+	P.play(s, pid(s, "oswin"), 0)
+	E.run(s, -1, unhurt)
+	check("Winterheer erledigt, Tag 24 überstanden: gewonnen", s.won and "winterheer" in s.bosses)
