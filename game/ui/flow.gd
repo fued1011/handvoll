@@ -71,8 +71,6 @@ static func morning(table: Control, first: bool) -> void:
 			var o := Overlay.open(table, str(z.name), "Tag %d von %d" % [s.day, R.days_total()], T.SEASON_LIGHT[zi])
 			o.add_line(str(z.regel), T.PAPER, 30)
 			o.add_line("Gegner dieser Jahreszeit: %s, Stärke %d. Er liegt ab Tag 4 auf dem Tisch." % [R.L[z.boss].name, int(R.L[z.boss].st)], T.RUST.lightened(0.3), 26)
-			if s.pending == "neu":
-				o.add_line("Ein Mensch schließt sich euch an.", T.OLIVE.lightened(0.35), 26)
 			o.add_button("Weiter", 0, T.OLIVE)
 			await _pick(table, o, "jahreszeit_%s" % str(z.name).to_lower())
 	else:
@@ -103,13 +101,16 @@ static func resolve_pending(table: Control) -> void:
 		guard += 1
 		match s.pending:
 			"neu":
-				var o := Overlay.open(table, "Ein Mensch schließt sich an", "Wähle einen. Er kommt auf die Ablage und isst ab jetzt mit.")
+				var erster: bool = s.day == 1
+				var o := Overlay.open(table, "Wer führt euch an?" if erster else "Jemand will sich anschließen", "Sechs einfache Leute und einer, der etwas kann. Wähle ihn." if erster else "Nimm einen auf oder schick sie weiter. Wer bleibt, isst ab jetzt mit.")
 				for i in range(s.offer.size()):
 					var k: String = s.offer[i]
 					o.add_card(PersonCard.make(k, int(R.M[k].st), false), i)
+				if not erster:
+					o.add_button("Weiterschicken", -1, T.STONE)
 				var i: int = await _pick(table, o, "wahl_neu")
 				P.choose(s, i)
-				table.sfx.play("erledigt")
+				table.sfx.play("erledigt" if i >= 0 else "klick")
 			"meister":
 				var cands := P.master_candidates(s)
 				var o := Overlay.open(table, "Die Werkstatt steht", "Wer zieht als Meister ein? Er verlässt den Stapel für immer und isst weiter mit. Dafür bekommt einmal am Tag ein Mensch, den du spielst, zusätzlich seine Handlung.")

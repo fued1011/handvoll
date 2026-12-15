@@ -3,7 +3,7 @@ extends RefCounted
 
 const R = preload("res://core/rules.gd")
 
-const NO_COPY := ["", "yrsa", "bolko", "mila", "berta"]
+const NO_COPY := ["", "yrsa", "bolko", "mila", "berta", "knecht", "tageloehner"]
 
 ## Handlungen, die für diesen Zug gelten: die eigene und die der eingesetzten Meister.
 ## use: Positionen in s.masters, deren Werkstatt bei diesem Zug gelten soll.
@@ -69,6 +69,10 @@ static func amount(s: Dictionary, id: int, li: int, use: Array = []) -> int:
 		a = max(a, int(R.K.falk_betrag))
 	if "yrsa_meister" in hs and danger:
 		a += 3
+	if danger and R.has_aus(s, id, "jaeger"):
+		a += 2
+	if lage.art == "arbeit" and R.has_aus(s, id, "pflueger"):
+		a += 2
 	if s.vor == lage.uid:
 		a += 2
 	if "kuno" in hs and danger:
@@ -170,12 +174,14 @@ static func _offer_training(s: Dictionary) -> void:
 	if s.pending != "":
 		return
 	s.offer = R.K.ausbildungen.keys()
+	R.shuffle(s, s.offer)
+	s.offer = s.offer.slice(0, 3)
 	s.pending = "ausbildung"
 
 static func master_candidates(s: Dictionary) -> Array:
 	var out := []
 	for id in range(s.people.size()):
-		if s.people[id].alive and s.people[id].w == 0 and not R.is_master(s, id):
+		if s.people[id].alive and s.people[id].w == 0 and not R.is_master(s, id) and not R.M[s.people[id].k].get("basis", false):
 			out.append(id)
 	return out
 
@@ -200,10 +206,12 @@ static func _done(s: Dictionary) -> void:
 static func choose(s: Dictionary, value: int) -> void:
 	match s.pending:
 		"neu":
-			var k: String = s.offer[value]
-			s.pool.erase(k)
-			R.add_person(s, k, "discard")
-			s.picked = k
+			s.picked = ""
+			if value >= 0:
+				var k: String = s.offer[value]
+				s.pool.erase(k)
+				R.add_person(s, k, "discard" if s.day > 1 else "hand")
+				s.picked = k
 			s.offer = []
 			_done(s)
 		"meister":

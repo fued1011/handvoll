@@ -20,7 +20,11 @@ func setup(hand: Array, lagen: Array, food: int = 3, day: int = 1) -> Dictionary
 	var s := R.new_game(1)
 	s.day = day
 	s.actions = R.actions_per_day(s)
-	s.deck = []; s.discard = []; s.hand = []; s.lagen = []; s.food = food; s.pending = ""
+	s.deck = []; s.discard = []; s.hand = []; s.lagen = []; s.food = food; s.pending = ""; s.offer = []
+	s.people = []
+	for k in ["oswin", "hedda", "rik", "yrsa", "tam", "jorn", "mila", "gret"]:
+		R.add_person(s, k, "deck")
+		s.pool.erase(k)
 	for k in hand:
 		if pid(s, k) < 0:
 			R.add_person(s, k, "deck")
@@ -188,6 +192,8 @@ func _jahr() -> void:
 	s.lost = false
 	for p in s.people:
 		p.w = 0
+	s.pending = ""
+	s.zuzug_wartet = false
 	R.start_day(s)
 	check("Sommer: sechs auf der Hand, vier Handlungen, Zuzug wartet", s.day == 7 and s.hand.size() == 6 and s.actions == 4 and s.pending == "neu")
 	var n: int = s.people.size()
@@ -221,7 +227,8 @@ func _jahr() -> void:
 	s.lagen[0].left = 2
 	P.play(s, pid(s, "tam"), 0)
 	check("Wanderhändler bietet Ausbildungen", s.pending == "ausbildung" and s.offer.size() == 3)
-	P.choose(s, s.offer.find("flink"))
+	s.offer = ["flink", "kraeftig", "jaeger"]
+	P.choose(s, 0)
 	P.choose(s, pid(s, "oswin"))
 	check("Ausbildung hängt am Menschen", R.has_aus(s, pid(s, "oswin"), "flink") and s.pending == "")
 	s = setup(["hedda", "oswin", "tam", "jorn", "rik"], ["acker", "woelfe"])
@@ -251,11 +258,22 @@ func _jahr() -> void:
 	check("Frost: das Feuer heilt nicht, schützt aber", s.people[h].w == 1)
 	s = R.new_game(5)
 	check("Winter kennt als Arbeit nur die Jagd", s.plan.slice(18, 24).all(func(p): return p.arbeit == "jagd"))
-	s = R.new_game(9, true)
+	s = R.new_game(9)
 	var keys: Array = s.people.map(func(p): return p.k)
-	check("Zufallsstart: acht Leute, vier gesetzt, Brüder nur gemeinsam", keys.size() == 8 and "oswin" in keys and "hedda" in keys and "rik" in keys and "gret" in keys and (("tam" in keys) == ("jorn" in keys)))
-	s = R.new_game(9, false, ["oswin", "hedda", "rik", "yrsa", "tam", "jorn", "mila", "gret", "bolko"])
-	check("nur freigegebene Leute im Angebot", s.pool == ["bolko"])
+	check("Start: sechs einfache Leute, Wahl des Ersten wartet", keys.size() == 6 and keys.count("knecht") == 3 and keys.count("tageloehner") == 3 and s.pending == "neu" and s.offer.size() == 3)
+	P.choose(s, 0)
+	check("Der Gewählte ist am ersten Tag auf der Hand", s.people.size() == 7 and (6 in s.hand) and s.pending == "")
+	s = R.new_game(9, false, ["knecht", "tageloehner", "oswin", "hedda", "tam", "jorn", "bolko"])
+	var pool: Array = s.pool.duplicate(); pool.sort()
+	check("Angebot: nur freigegebene Besondere, keine Einfachen, keine Brüder", pool == ["bolko", "hedda", "oswin"])
+	s = R.new_game(9)
+	P.choose(s, 0)
+	s.day = 3; s.locked = false
+	R.start_day(s)
+	var before: int = s.people.size()
+	check("Zuzug auch an Tag 4", s.day == 4 and s.pending == "neu")
+	P.choose(s, -1)
+	check("Zuzug darf abgelehnt werden", s.people.size() == before and s.pending == "")
 
 func _neue_leute() -> void:
 	var s := setup(["ansgar", "oswin", "tam", "jorn", "rik"], ["pluenderer", "acker"], 20)

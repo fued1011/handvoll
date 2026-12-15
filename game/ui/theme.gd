@@ -147,8 +147,12 @@ static func lage_art(k: String, size: Vector2, bias: float = 0.12) -> TextureRec
 	r.modulate = TINT.get(k, Color.WHITE)
 	return r
 
+static func portrait(k: String) -> String:
+	var R = load("res://core/rules.gd")
+	return "res://art/menschen/%s.jpg" % R.M[k].get("bild", k)
+
 static func has_portrait(k: String) -> bool:
-	return ResourceLoader.exists("res://art/menschen/%s.jpg" % k)
+	return ResourceLoader.exists(portrait(k))
 
 ## Kleine Splitter, die von einem Punkt wegfliegen.
 static func burst(parent: Node, pos: Vector2, color: Color, n: int = 10) -> void:

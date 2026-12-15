@@ -1,8 +1,16 @@
 {
+ "start": {
+  "knecht": 3,
+  "tageloehner": 3
+ },
+ "zuzug_tage": [
+  1,
+  4
+ ],
  "vorrat": 5,
  "tage_je_zeit": 6,
  "esstakt": 3,
- "min_spielbar": 5,
+ "min_spielbar": 4,
  "max_lagen": 6,
  "brand_essen": 3,
  "rik_betrag": 4,
@@ -19,7 +27,7 @@
    "name": "Frühling",
    "hand": 5,
    "handlungen": 3,
-   "stufe": 0,
+   "stufe": -2,
    "wunden": 0,
    "arbeit": 0,
    "unruhe": 0,
@@ -31,7 +39,7 @@
    "name": "Sommer",
    "hand": 6,
    "handlungen": 4,
-   "stufe": 1,
+   "stufe": 0,
    "wunden": 0,
    "arbeit": 2,
    "unruhe": 0,
@@ -43,7 +51,7 @@
    "name": "Herbst",
    "hand": 6,
    "handlungen": 4,
-   "stufe": 2,
+   "stufe": 1,
    "wunden": 0,
    "arbeit": 2,
    "unruhe": 1,
@@ -55,7 +63,7 @@
    "name": "Winter",
    "hand": 7,
    "handlungen": 5,
-   "stufe": 3,
+   "stufe": 2,
    "wunden": 0,
    "arbeit": 0,
    "unruhe": 0,
@@ -72,6 +80,18 @@
   "vorarbeiter": {
    "name": "Vorarbeiter",
    "text": "Wer direkt nach ihm auf dieselbe Lage gespielt wird, senkt 2 mehr."
+  },
+  "kraeftig": {
+   "name": "Kräftig",
+   "text": "Stärke +2."
+  },
+  "jaeger": {
+   "name": "Wehrhaft",
+   "text": "Senkt auf einer GEFAHR 2 mehr."
+  },
+  "pflueger": {
+   "name": "Fleißig",
+   "text": "Senkt auf ARBEIT 2 mehr."
   },
   "verbissen": {
    "name": "Verbissen",

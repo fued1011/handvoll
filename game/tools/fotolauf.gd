@@ -66,6 +66,10 @@ static func _klicktest(main: Control) -> void:
 	main.start_run(7, false)
 	await wait(main, 2.8)
 	var table: Control = main.table
+	await main.shot("00_startwahl")
+	await click(main, Vector2(960, 450))
+	await wait(main, 1.2)
+	print("STARTWAHL pending='%s' leute=%d" % [table.s.pending, table.s.people.size()])
 	print("STARTTEST busy=%s hand=%d" % [table.busy, table.s.hand.size()])
 	var a: Vector2 = Vector2.ZERO
 	var b: Vector2 = Vector2.ZERO

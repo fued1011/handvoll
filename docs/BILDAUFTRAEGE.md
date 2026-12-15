@@ -25,6 +25,17 @@ Stand 15.12.2026. Dreizehn Bilder fehlen: sechs Menschen und sieben Lagen. Die s
 6. `game/art/menschen/ottilie.jpg`
    > [Stilblock] Brustbild einer Predigerin um die fünfundfünfzig, Hochformat 3:4, heller einfarbiger Grund. Hager, strenges Gesicht, dunkles schlichtes Gewand mit hohem Kragen, erhobener Zeigefinger, brennender Blick.
 
+### Einfache Leute (neu, 15.12.2026)
+
+Knecht und Tagelöhner tragen vorerst die Gesichter von Tam und Jorn. Eigene Bilder, gleiche Vorgaben wie die Menschen oben, aber bewusst unauffällig:
+
+14. `game/art/menschen/knecht.jpg`
+    > [Stilblock] Brustbild eines jungen Knechts, Hochformat 3:4, heller einfarbiger Grund. Schlichtes Leinenhemd, Strohhalm im Mundwinkel, müder, gutmütiger Blick. Kein auffälliges Merkmal.
+15. `game/art/menschen/tageloehner.jpg`
+    > [Stilblock] Brustbild einer Tagelöhnerin um die vierzig, Hochformat 3:4, heller einfarbiger Grund. Kopftuch, geflickte Jacke, verschränkte Arme, abwartender Blick. Kein auffälliges Merkmal.
+
+Danach in `game/content/menschen.json` bei `knecht` und `tageloehner` den Eintrag `"bild"` löschen.
+
 ## Lagen (Querformat 3:2, volle Szene ohne Rand)
 
 7. `game/art/lagen/jagd.jpg`

@@ -53,3 +53,7 @@ Die zweite Fassung von `ENTWURF_JAHR.md` ist ungeprüft; ihre Nachprüfung wurde
 ## 15.12.2026: Abweichungen des gebauten Jahres vom Entwurf
 
 Der Code gilt. Gegenüber `ENTWURF_JAHR.md` (zweite Fassung): Untergrenze 5 spielbare Leute statt 6; Startvorrat 5; Werkstätten kosten 6, 8 und 10; Gegnerstärken 14, 20, 26, 34; Plünderer 6; Runa schwächt ohne Wahl die Gefahr von morgen um 4; mehrere Werkstätten dürfen auf denselben Zug wirken; sechs Menschen (Ansgar, Runa, Berta, Lene, Falk, Ottilie) sind gebaut und getestet, aber ohne Bild nicht im Spiel. Grund für die Zahlen: Mit den Entwurfswerten gewann der kluge Bot kein einziges Jahr.
+
+## 15.12.2026: Start mit einfachen Leuten, das Deck entsteht im Lauf
+
+Ersetzt: Start mit acht Besonderen, Zuzug einmal je Jahreszeit. Grund: Rückmeldung nach der Jahresprobe (zu leicht, keine Tiefe, kaum Neues). Das Spiel soll sich wie ein Deckbuilder anfühlen, aber im Ton der Siedlung bleiben (Auftraggeber, 15.12.2026). Jeder Besondere bleibt ein einzelner Mensch ohne Doppelte; Einfache gibt es mehrfach. Die Messlatte für die Schwierigkeit ist nicht mehr "Bot bei einem Drittel", sondern "Bot bei rund einem Zehntel", weil der Auftraggeber deutlich besser spielt als der Bot.

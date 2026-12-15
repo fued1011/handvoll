@@ -11,7 +11,10 @@ static func build(main: Control) -> Control:
 	var back := T.crop("res://art/lagen/wache.jpg", Vector2(1920, 1080), 0.5)
 	back.modulate = Color(0.32, 0.24, 0.2)
 	screen.add_child(back)
-	var keys: Array = main.available()
+	var keys: Array = []
+	for k in main.available():
+		if not R.M[k].get("basis", false) and not R.M[k].get("aus", false):
+			keys.append(k)
 	keys.shuffle()
 	keys = keys.slice(0, 7)
 	var n := keys.size()
@@ -27,7 +30,7 @@ static func build(main: Control) -> Control:
 		var mat := T.panel(T.PAPER, T.INK, 7, 14)
 		mat.size = holder.size
 		holder.add_child(mat)
-		var pic := T.crop("res://art/menschen/%s.jpg" % keys[i], holder.size - Vector2(14, 14), 0.0)
+		var pic := T.crop(T.portrait(keys[i]), holder.size - Vector2(14, 14), 0.0)
 		pic.position = Vector2(7, 7)
 		holder.add_child(pic)
 		holder.modulate.a = 0.0
@@ -61,9 +64,9 @@ static func build(main: Control) -> Control:
 	hb.position = Vector2(810, 892); hb.size = Vector2(300, 60)
 	hb.pressed.connect(func(): main.sfx.play("klick"); how_to(screen))
 	screen.add_child(hb)
-	var info := "Erster Lauf: Ihr beginnt mit den acht bekannten Leuten."
+	var info := "Ihr beginnt mit sechs einfachen Leuten und einem, den ihr wählt."
 	if later:
-		info = "%d Läufe · %d Siege · beste Wertung %d. Vier Leute sind gesetzt, vier kommen zufällig dazu." % [main.stats.n, main.stats.siege, main.stats.beste]
+		info = "%d Läufe · %d Siege · beste Wertung %d. Sechs einfache Leute und einer, den ihr wählt." % [main.stats.n, main.stats.siege, main.stats.beste]
 	var il := T.label(info, 20, T.PAPER_DIM, 600)
 	il.label_settings.outline_size = 8
 	il.label_settings.outline_color = T.INK
@@ -78,7 +81,7 @@ static func build(main: Control) -> Control:
 static func how_to(parent: Control) -> void:
 	var o := Overlay.open(parent, "Wie es geht", "", T.OCHRE)
 	for line in [
-		"Jede Karte ist ein Mensch mit einer Stärke und einer Handlung.",
+		"Jede Karte ist ein Mensch. Ihr beginnt mit einfachen Leuten und holt euch Besondere dazu.",
 		"Zieh Menschen auf Lagen. Sie senken die Lage um ihre Stärke.",
 		"GEFAHREN, die abends noch liegen, verwunden deine Leute.",
 		"Wer verwundet ist, kann nicht gespielt werden. Die zweite Wunde tötet.",

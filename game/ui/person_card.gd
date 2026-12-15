@@ -49,7 +49,7 @@ func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
 	frame = T.panel(T.PAPER, T.INK, 6, 14)
 	frame.size = size
 	add_child(frame)
-	var pic := T.crop("res://art/menschen/%s.jpg" % key, Vector2(W - 12, 168), 0.06)
+	var pic := T.crop(T.portrait(key), Vector2(W - 12, 168), 0.06)
 	pic.position = Vector2(6, 6)
 	add_child(pic)
 	var line := ColorRect.new()
@@ -108,7 +108,7 @@ static func head(key_: String, px: int, border: Color = T.INK) -> Control:
 	var c := Control.new()
 	c.size = Vector2(px, px)
 	c.custom_minimum_size = c.size
-	var pic := T.crop("res://art/menschen/%s.jpg" % key_, Vector2(px - 6, px - 6), 0.1)
+	var pic := T.crop(T.portrait(key_), Vector2(px - 6, px - 6), 0.1)
 	pic.position = Vector2(3, 3)
 	c.add_child(pic)
 	var fr := T.panel(Color(0, 0, 0, 0), border, 4, 6)

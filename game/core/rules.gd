@@ -66,30 +66,11 @@ static func new_game(seed_value: int, random_start: bool = false, available: Arr
 	for k in M:
 		if available.is_empty() or k in available:
 			keys.append(k)
-	var start: Array = []
-	if random_start:
-		start = ["oswin", "hedda", "rik", "gret"]
-		var rest: Array = []
-		for k in keys:
-			if not (k in start) and k != "jorn":
-				rest.append(k)
-		shuffle(s, rest)
-		for k in rest:
-			if start.size() >= 8:
-				break
-			if k == "tam":
-				if start.size() <= 6:
-					start.append("tam"); start.append("jorn")
-			else:
-				start.append(k)
-	else:
-		for k in keys:
-			if M[k].start:
-				start.append(k)
-	for k in start:
-		add_person(s, k, "deck")
+	for k in K.start:
+		for i in range(int(K.start[k])):
+			add_person(s, k, "deck")
 	for k in keys:
-		if not (k in start):
+		if not M[k].get("basis", false) and not M[k].get("aus", false):
 			s.pool.append(k)
 	shuffle(s, s.deck)
 	shuffle(s, s.pool)
@@ -114,9 +95,7 @@ static func _make_plan(s: Dictionary) -> void:
 				gef.append("seuche")
 			if z.nur_jagd:
 				gef.append("frost")
-			var dritt: Array = ["fremder", "hof"]
-			if zi > 0:
-				dritt.append("wanderhaendler")
+			var dritt: Array = ["fremder", "hof", "wanderhaendler", "wanderhaendler"]
 			var e := {"arbeit": "jagd" if z.nur_jagd else ["acker", "fischgrund"][rnd(s, 2)],
 				"gefahr": gef[rnd(s, gef.size())], "dritte": dritt[rnd(s, dritt.size())], "minus": 0}
 			if d == per:
@@ -224,7 +203,7 @@ static func start_day(s: Dictionary) -> void:
 		third = "hof"
 	if not _add_lage(s, third) and p.dritte == "schmiede" and s.day < days_total():
 		s.plan[s.day].dritte = "schmiede"
-	if di == 1 and season_index(s.day) > 0 and not s.pool.is_empty():
+	if K.zuzug_tage.has(float(di)) and not s.pool.is_empty():
 		s.news.append({"art": "zuzug"})
 		if s.pending != "":
 			s.zuzug_wartet = true
@@ -260,9 +239,10 @@ static func draw(s: Dictionary, n: int) -> void:
 
 static func strength(s: Dictionary, id: int) -> int:
 	var p: Dictionary = s.people[id]
+	var bonus: int = 2 if "kraeftig" in p.aus else 0
 	if p.k == "yrsa" and p.w > 0:
-		return int(K.yrsa_wund)
-	return int(M[p.k].st)
+		return int(K.yrsa_wund) + bonus
+	return int(M[p.k].st) + bonus
 
 static func is_master(s: Dictionary, id: int) -> bool:
 	return id in s.masters
