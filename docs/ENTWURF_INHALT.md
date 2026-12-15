@@ -101,6 +101,29 @@ Ursachen: Sie kosten dieselben Handlungen wie Überleben; sie werden mit der Jah
 
 **Empfehlung:** G2 als eigentliche Lösung, G4 als Sofortmaßnahme vorab, weil es ein reiner Zahlenfehler ist. G3 passt zu den Fristen und kann später dazu.
 
+## 6. Womit zahlt sich eine Lebensweise aus?
+
+Abschnitt 3 endet mit der Lücke: Ohne Lohn sind es fünf Stapel ähnlicher Karten. Vier Wege:
+
+- **L1: Lohnkarten.** Je Lebensweise ein oder zwei Besondere, die mit ihresgleichen wachsen ("Kampf +1 je Verbissenem, der heute gespielt wurde"). Dafür: klassisch, der Moment "jetzt habe ich die Karte dazu" ist stark. Dagegen: Ohne die eine Karte gibt es keinen Lohn; bei einem Angebot aus 31 sieht man sie in vielen Läufen nie.
+- **L2: Der Ruf der Siedlung.** Leben drei aus einer Lebensweise in der Siedlung, gilt eine Regel für alle, sichtbar in der Kopfleiste ("Eine verbissene Siedlung"). Mit fünf eine zweite. Dafür: Die Bauweise gehört der Siedlung, nicht einer Karte, und beantwortet wörtlich "wer ist diese Siedlung"; jeder Zuzug zählt sichtbar auf etwas hin; Ablehnen und Tauschen bekommen einen Grund (der Vierte einer anderen Gruppe bringt nichts, der Dritte der eigenen alles). Gerechnet in Abschnitt 1: drei aus einer kommen bis zum Sommer in 74 % der Läufe zusammen, also meist, aber nicht sicher. Dagegen: kann zum Abzählen werden; wer zwei Gruppen mischt, steht ohne Lohn da, wenn die Schwellen zu hoch sind.
+- **L3: Nur Zusammenspiel.** Kein ausdrücklicher Lohn; die Karten einer Gruppe greifen von selbst ineinander, wie im Vorbild. Dafür: am elegantesten, nichts zu zählen. Dagegen: am schwersten zu bauen, und der Spieler merkt lange nicht, dass es Gruppen gibt.
+- **L4: Gebäude als Lohn.** Bestimmte Gebäude wirken nur mit der passenden Lebensweise (Heilhaus mit Verbissenen). Dafür: verbindet beide Schichten. Dagegen: hängt an den Gebäuden, die es noch nicht gibt.
+
+**Empfehlung:** L2 als sichtbares Gerüst mit einer Schwelle bei drei, dazu wenige Lohnkarten (L1) für den großen Moment. L4, sobald es Gebäude gibt. L3 bleibt das Ziel für jede einzelne Karte, ist aber kein Plan.
+
+Vorschlag für den Ruf (eine Regel je Lebensweise, ab drei lebenden Mitgliedern, Meister zählen mit):
+
+| Ruf | Regel |
+|---|---|
+| Verbissen | Verwundete dürfen gespielt werden, zählen aber mit halben Werten. |
+| Eingespielt | Der dritte Mensch, den du an einem Tag spielst, zählt doppelt. |
+| Hungrig | Einmal am Tag: 2 Essen ausgeben für eine Handlung mehr. |
+| Flink | Du ziehst jeden Morgen einen Menschen mehr. |
+| Vorsorglich | Wer am Feuer saß, hat am nächsten Tag +1 Kampf und +1 Arbeit. |
+
+Offen: Zählen Einfache zu einer Lebensweise? Vorschlag: nein, das ist ein weiterer Grund, sie zu ersetzen. Und: Muss die Lebensweise auf der Karte stehen? Ja, als kleines Zeichen oder Farbe am Kartenrand, sonst ist der Ruf nicht planbar.
+
 ## Vorschlag für die Reihenfolge nach der nächsten Probe
 
 1. Die fünfzehn neuen Besonderen als Daten, sobald die Porträts da sind, zusammen mit den Änderungen aus Abschnitt 2 (Rik, Kuno, Falk, Lene, Bolko). Das ist viel Inhalt bei wenig neuen Regeln.
