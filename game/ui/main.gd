@@ -97,6 +97,12 @@ func show_result(s: Dictionary) -> void:
 	var o := Overlay.open(self, "Das Jahr ist geschafft" if s.won else "Die Siedlung ist verloren", "", T.OCHRE if s.won else T.RUST.lightened(0.15))
 	if s.won:
 		o.add_line("24 Tage überstanden.", T.PAPER_DIM, 26)
+		T.flash(self, T.OCHRE, 0.4, 0.8)
+		var fest := o.create_tween()
+		for i in range(14):
+			fest.tween_callback(func() -> void:
+				T.burst(o, Vector2(randf_range(200, 1720), randf_range(120, 520)), [T.OCHRE, T.RUST, T.OLIVE.lightened(0.3), T.PAPER][randi() % 4], 18))
+			fest.tween_interval(0.22)
 	else:
 		o.add_line("%s, Tag %d von %d. Weniger als %d waren noch auf den Beinen." % [z.name, day, R.days_total(), int(R.K.min_spielbar)], T.RUST.lightened(0.3), 26)
 	o.add_line("%d Leute leben, %d sind gestorben." % [R.living(s).size(), s.deaths])

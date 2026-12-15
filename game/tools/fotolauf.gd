@@ -51,6 +51,7 @@ static func run(main: Control) -> void:
 	await _klicktest(main)
 	await _gestellt(main)
 	await _niederlage(main)
+	await _saft(main)
 	await _jahr(main)
 	print("FOTOS OK")
 	main.clear()
@@ -186,6 +187,58 @@ static func _gestellt(main: Control) -> void:
 	await Flow.resolve_pending(table)
 	await wait(main, 0.3)
 	await main.shot("13_nach_ausbildung")
+
+## Wirkungen mitten im Flug: Kombo, besiegter Gegner, Einschlag am Abend.
+static func _saft(main: Control) -> void:
+	main.start_run(7, true)
+	await wait(main, 1.0)
+	var table: Control = main.table
+	var t: Dictionary = table.s
+	var by := deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
+	t.actions = 3
+	table.refresh()
+	var gi := 0
+	for i in range(t.lagen.size()):
+		if t.lagen[i].art == "gefahr":
+			gi = i
+	await table.do_play(by.hedda, gi, -1)
+	table.do_play(by.tam, gi, -1)
+	await wait(main, 0.42)
+	await main.shot("30_saft_doppelt")
+	await wait(main, 1.5)
+	main.start_run(7, true)
+	await wait(main, 1.0)
+	table = main.table
+	t = table.s
+	by = deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
+	t.actions = 3
+	t.lagen[0].boss = true
+	t.lagen[0].left = 1
+	table.refresh()
+	table.do_play(by.oswin, 0, -1)
+	await wait(main, 0.5)
+	await main.shot("31_saft_gegner_besiegt")
+	await wait(main, 2.5)
+	main.start_run(11, true)
+	await wait(main, 1.0)
+	table = main.table
+	table.s.day = 3
+	table.s.food = 2
+	table.refresh()
+	table.end_day()
+	await wait(main, 0.75)
+	await main.shot("32_saft_abend_a")
+	await wait(main, 0.3)
+	var guard := 0
+	var seen := false
+	while is_instance_valid(table) and table.busy and guard < 300:
+		guard += 1
+		await wait(main, 0.07)
+		if not seen and table.has_meta("einschlag"):
+			seen = true
+			await wait(main, 0.1)
+			await main.shot("33_saft_einschlag")
+	await wait(main, 1.0)
 
 static func _niederlage(main: Control) -> void:
 	main.start_run(11, true)

@@ -8,6 +8,7 @@ const W := 286.0
 const H := 404.0
 
 var index := -1
+var key := ""
 var frame: Panel
 var mark: Panel
 var art_color: Color
@@ -21,6 +22,7 @@ static func make(lage: Dictionary, s: Dictionary) -> Control:
 func _build(lage: Dictionary, s: Dictionary) -> void:
 	var d: Dictionary = R.L[lage.k]
 	var boss: bool = lage.boss
+	key = lage.k
 	art_color = T.ART[d.art]
 	edge = T.RUST if boss else T.INK
 	size = Vector2(W, H)
@@ -129,6 +131,10 @@ func stamp() -> void:
 	var tw := create_tween()
 	tw.tween_interval(0.34)
 	tw.tween_property(self, "modulate:a", 0.0, 0.26)
+
+## Zählt die Zahl der Lage vom alten Wert herunter.
+func count_from(old: int, now: int) -> void:
+	T.count(mark.get_node("Zahl"), old, now, 0.3)
 
 func punch() -> void:
 	T.hit(self)

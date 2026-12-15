@@ -193,7 +193,57 @@ static func evening(table: Control) -> void:
 	var queue2 := choices.duplicate()
 	E.run(s, fire, func(_st: Dictionary, cands: Array) -> int:
 		return queue2.pop_front() if not queue2.is_empty() else cands[0])
+	await _impacts(table)
 	await _report(table, day)
+
+## Spielt Wunden, Tode und Heilung des Abends einzeln aus, bevor der Bericht kommt.
+static func _impacts(table: Control) -> void:
+	var s: Dictionary = table.s
+	var n := 0
+	for e in s.log:
+		if not (e.art in ["wunde", "tod", "heil"]) or n >= 8:
+			continue
+		n += 1
+		var bad: bool = e.art != "heil"
+		var dead: bool = e.art == "tod"
+		var k: String = s.people[e.id].k
+		var mid := Vector2(960, 470)
+		var slot := Control.new()
+		slot.position = mid - Vector2(90, 90)
+		slot.size = Vector2(180, 180)
+		slot.pivot_offset = Vector2(90, 90)
+		slot.z_index = 110
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(PersonCard.head(k, 180, T.BLOOD if bad else T.OLIVE))
+		slot.scale = Vector2(0.3, 0.3)
+		table.add_child(slot)
+		var tw := slot.create_tween()
+		tw.tween_property(slot, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await _wait(table, 0.14)
+		table.set_meta("einschlag", n)
+		if bad:
+			for c in table.lage_cards:
+				if is_instance_valid(c) and c.has_method("punch") and c.get("key") == e.quelle:
+					c.punch()
+			T.flash(table, T.BLOOD, 0.45 if dead else 0.3, 0.35)
+			T.shake(table, 30.0 if dead else 18.0, 10 if dead else 6)
+			T.burst(table, mid, T.BLOOD.lightened(0.15), 26 if dead else 14)
+			table.sfx.play("tod" if dead else "wunde")
+			T.callout(table, "%s %s" % [str(R.M[k].name).to_upper(), "STIRBT" if dead else "VERWUNDET"], mid + Vector2(0, 150), T.RUST.lightened(0.3), 60, 0.4)
+			if dead:
+				slot.create_tween().tween_property(slot, "modulate", Color(0.35, 0.3, 0.3), 0.3)
+				slot.create_tween().tween_property(slot, "rotation", 0.22, 0.3)
+			else:
+				T.hit(slot)
+		else:
+			T.burst(table, mid, T.OLIVE.lightened(0.3), 12)
+			table.sfx.play("essen", 1.3)
+			T.callout(table, "%s GEHEILT" % str(R.M[k].name).to_upper(), mid + Vector2(0, 150), T.OLIVE.lightened(0.4), 54, 0.4)
+		await _wait(table, 0.75 if dead else 0.55)
+		var out := slot.create_tween()
+		out.tween_property(slot, "modulate:a", 0.0, 0.15)
+		out.tween_callback(slot.queue_free)
+		await _wait(table, 0.12)
 
 static func _ask_wound(table: Control, ask: Dictionary) -> int:
 	var st: Dictionary = ask.state
@@ -259,12 +309,6 @@ static func _report(table: Control, day: int) -> void:
 		lines.append(["Verfallen: %s." % ", ".join(gone), T.PAPER_DIM])
 	if s.lost:
 		lines.append(["Weniger als %d sind noch auf den Beinen." % int(R.K.min_spielbar), T.RUST.lightened(0.15)])
-	if harm:
-		table.sfx.play("tod" if dead else "wunde")
-		var tw := table.create_tween()
-		for i in range(6):
-			tw.tween_property(table, "position", Vector2(randf_range(-14, 14), randf_range(-10, 10)), 0.04)
-		tw.tween_property(table, "position", Vector2.ZERO, 0.04)
 	var z: Dictionary = R.K.zeiten[R.season_index(day)]
 	var o := Overlay.open(table, "Abend von Tag %d" % ((day - 1) % int(R.K.tage_je_zeit) + 1), "%s · Tag %d von %d" % [z.name, day, R.days_total()], T.OCHRE)
 	for l in lines:

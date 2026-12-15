@@ -359,6 +359,18 @@ func do_play(id: int, li: int, heal: int) -> void:
 	var use := use_now()
 	var before := {"food": s.food, "left": int(lage.left), "count": s.lagen.size(), "hand": s.hand.size(), "w": int(s.people[id].w), "actions": s.actions, "free": P.is_free(s, id, li, use), "uid": lage.uid}
 	var center: Vector2 = target.global_position + target.size / 2
+	var hs_before: Array = P.handlungen(s, id, use)
+	var combo := []
+	if s.double_next:
+		combo.append("DOPPELT!")
+	if s.people[id].k == "mila" and not (s.last in P.NO_COPY):
+		combo.append("WIE %s!" % str(R.M[s.last].name).to_upper())
+	if not use.is_empty():
+		combo.append("WERKSTATT!")
+	if ("tam" in hs_before and R.has_played(s, "jorn")) or ("jorn" in hs_before and R.has_played(s, "tam")):
+		combo.append("BRÜDER!")
+	var was_boss: bool = lage.boss
+	var boss_name: String = R.L[lage.k].name
 	if hand_cards.has(id):
 		var c: Control = hand_cards[id]
 		c.z_index = 40
@@ -378,13 +390,28 @@ func do_play(id: int, li: int, heal: int) -> void:
 			done = false
 	var drop: int = before.left - (0 if done else int(lage.left))
 	sfx.play("treffer", 1.0 + 0.04 * drop)
+	if not combo.is_empty():
+		T.callout(self, " ".join(combo), center + Vector2(0, -180), T.OCHRE.lightened(0.15), 54 if combo.size() == 1 else 44, 0.5)
+		for ci in range(combo.size()):
+			sfx.play("pip", 1.2 + 0.15 * ci, 0.06 * ci)
+	if drop >= 4 or not combo.is_empty():
+		T.shake(self, 6.0 + 2.0 * min(drop, 10), 6)
+	if done and was_boss:
+		T.flash(self, T.PAPER, 0.5, 0.45)
+		T.shake(self, 34.0, 12)
+		T.callout(self, "%s BESIEGT" % boss_name.to_upper(), Vector2(960, 420), T.OCHRE.lightened(0.2), 96, 1.1)
+		sfx.play("sieg", 1.0, 0.15)
+		for bi in range(5):
+			T.burst(self, center + Vector2(randf_range(-160, 160), randf_range(-140, 100)), T.OCHRE if bi % 2 == 0 else T.RUST, 16)
+		await get_tree().create_timer(0.5 if auto else 1.0).timeout
 	if done:
 		sfx.play("erledigt", 1.0, 0.1)
 		if hand_cards.has(id) and is_instance_valid(hand_cards[id]):
 			hand_cards[id].visible = false
 		if is_instance_valid(target):
 			target.stamp()
-			T.burst(self, center + Vector2(0, -60), target.art_color, 14)
+			T.burst(self, center + Vector2(0, -60), target.art_color, 22)
+			T.shake(self, 12.0, 6)
 		await get_tree().create_timer(0.62).timeout
 	refresh()
 	var now: int = s.lagen.find(lage)
@@ -396,18 +423,23 @@ func do_play(id: int, li: int, heal: int) -> void:
 		elif lage.absorb > 0:
 			T.floating(self, "fängt 1 Wunde ab", card.global_position + Vector2(20, 60), T.OLIVE.lightened(0.35), 30)
 		card.punch()
+		if drop > 0:
+			card.count_from(before.left, int(lage.left))
 	if s.food != before.food:
 		var df: int = s.food - before.food
 		T.floating(self, "%+d Essen" % df, Vector2(300, 136), T.OLIVE.lightened(0.35) if df > 0 else T.RUST.lightened(0.2), 40, -30.0)
 		sfx.play("essen", 1.0 if df > 0 else 0.6, 0.12)
 		var vb := hud.get_node_or_null("Vorrat")
 		if vb != null:
+			T.count(T.first_label(vb), before.food, int(s.food), 0.4)
 			var pw := vb.create_tween()
 			pw.tween_property(vb, "scale", Vector2(1.3, 1.3), 0.08)
 			pw.tween_property(vb, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if id < s.people.size() and s.people[id].w > before.w:
 		T.floating(self, "%s blutet" % R.M[s.people[id].k].name, center + Vector2(-110, -120), T.RUST.lightened(0.2), 38)
 		sfx.play("wunde", 1.0, 0.15)
+		T.flash(self, T.BLOOD, 0.3, 0.3)
+		T.shake(self, 14.0, 6)
 	if heal >= 0:
 		T.floating(self, "geheilt", Vector2(900, HAND_Y - 52), T.OLIVE.lightened(0.3), 38, 14.0)
 	if s.hand.size() >= before.hand:

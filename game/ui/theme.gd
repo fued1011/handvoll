@@ -158,7 +158,7 @@ static func burst(parent: Node, pos: Vector2, color: Color, n: int = 10) -> void
 		c.size = Vector2(randf_range(8, 18), randf_range(8, 18))
 		c.position = pos
 		c.rotation = randf_range(0, TAU)
-		c.z_index = 60
+		c.z_index = 115
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		parent.add_child(c)
 		var dir := Vector2.from_angle(randf_range(0, TAU)) * randf_range(70, 190)
@@ -180,7 +180,7 @@ static func hit(c: Control) -> void:
 	sh.tween_property(c, "position", base, 0.035)
 
 ## Breites Band quer über den Bildschirm, das kurz stehen bleibt.
-static func banner(parent: Control, title: String, sub: String, color: Color, hold: float = 1.3) -> void:
+static func banner(parent: Control, title: String, sub: String, color: Color, hold: float = 0.9) -> void:
 	var band := ColorRect.new()
 	band.color = Color(INK, 0.92)
 	band.size = Vector2(1920, 190)
@@ -218,3 +218,66 @@ static func clear(node: Node) -> void:
 	for c in node.get_children():
 		node.remove_child(c)
 		c.queue_free()
+
+## Wackelt einen Knoten um seine Ruhelage. Stärke in Bildpunkten.
+static func shake(c: Control, strength: float, steps: int = 6) -> void:
+	if not c.has_meta("ruhe"):
+		c.set_meta("ruhe", c.position)
+	var base: Vector2 = c.get_meta("ruhe")
+	var tw := c.create_tween()
+	for i in range(steps):
+		var f := 1.0 - float(i) / steps
+		tw.tween_property(c, "position", base + Vector2(randf_range(-1, 1), randf_range(-0.7, 0.7)) * strength * f, 0.035)
+	tw.tween_property(c, "position", base, 0.035)
+
+## Großes Wort, das aufspringt, kurz steht und verschwindet.
+static func callout(parent: Node, text: String, center: Vector2, color: Color, size: int = 64, hold: float = 0.5) -> void:
+	var l := label(text, size, color, 900)
+	l.label_settings.outline_size = 16
+	l.label_settings.outline_color = INK
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(900, size * 1.5)
+	l.position = center - l.size / 2
+	l.pivot_offset = l.size / 2
+	l.rotation = randf_range(-0.07, 0.07)
+	l.scale = Vector2(0.2, 0.2)
+	l.z_index = 120
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "scale", Vector2(1.15, 1.15), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.08)
+	tw.tween_interval(hold)
+	tw.tween_property(l, "modulate:a", 0.0, 0.25)
+	tw.parallel().tween_property(l, "position:y", l.position.y - 40, 0.25)
+	tw.tween_callback(l.queue_free)
+
+## Farbiger Blitz über den ganzen Bildschirm.
+static func flash(parent: Control, color: Color, alpha: float = 0.35, dur: float = 0.3) -> void:
+	var r := ColorRect.new()
+	r.color = Color(color.r, color.g, color.b, alpha)
+	r.size = Vector2(1920, 1080)
+	r.z_index = 112
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(r)
+	var tw := r.create_tween()
+	tw.tween_property(r, "color:a", 0.0, dur)
+	tw.tween_callback(r.queue_free)
+
+## Lässt eine Zahl in einem Label von einem Wert zum anderen zählen.
+static func count(l: Label, from: int, to: int, dur: float = 0.35) -> void:
+	if from == to or not is_instance_valid(l):
+		return
+	l.text = str(from)
+	var tw := l.create_tween()
+	tw.tween_method(func(v: float) -> void: l.text = str(int(round(v))), float(from), float(to), dur)
+
+## Erstes Label unterhalb eines Knotens.
+static func first_label(n: Node) -> Label:
+	for c in n.get_children():
+		if c is Label:
+			return c
+		var deep := first_label(c)
+		if deep != null:
+			return deep
+	return null
