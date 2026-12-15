@@ -1,5 +1,7 @@
 # Gebäude · Was meine Siedlung anders macht
 
+> Nachtrag: Die drei Plätze gelten nur als Vergleich im kleinen Prototyp. Für den langen Lauf gilt der [neue Jahresentwurf](ENTWURF_JAHRESLAUF.md) ohne feste Gebäudegrenze.
+
 Entwurfsrunde 7 · Stufe 3 · [Regelstand 546417e](https://github.com/fued1011/handvoll/tree/546417e02b5bee946a85e087328a37f51a03f6bf) · Vorschlag, kein Bauauftrag
 
 ## 1. Der Moment am Tisch
