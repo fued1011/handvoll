@@ -85,7 +85,7 @@ static func how_to(parent: Control) -> void:
 		"Rot ist Kampf: zählt gegen GEFAHR. Grün ist Arbeit: zählt bei ARBEIT und am Bau.",
 		"GEFAHREN, die abends noch liegen, verwunden zuerst, wer dort stand.",
 		"Wer verwundet ist, kann nicht gespielt werden. Die zweite Wunde tötet.",
-		"Jeden zweiten Tag isst jeder. Jedes fehlende Essen ist eine Wunde.",
+		"Alle drei Tage isst jeder. Jedes fehlende Essen ist eine Wunde.",
 		"Am sechsten Tag jeder Jahreszeit greift ihr Gegner an.",
 		"Verloren ist, wenn weniger als %d Leute spielbar sind." % int(R.K.min_spielbar),
 	]:
