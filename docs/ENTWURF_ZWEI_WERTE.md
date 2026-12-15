@@ -79,6 +79,21 @@ Dagegen und zu lösen:
 
 Wertung: sinnvoll und klein genug, um es zusammen mit Weg B zu bauen. Allein gebaut würde es das Spiel eher leichter machen.
 
+## Wachstum verliert gegen Überleben (Rückmeldung 12:23)
+
+Beobachtung des Auftraggebers: Man kommt selten dazu, Gelegenheiten zu machen und zu bauen. Er vermutet seinen Spielstil, weil er Wunden auch hinnehmen könnte.
+
+Es liegt nicht nur am Spielstil. Messung vom Vormittag (kluger Bot, 300 Jahre): 1,1 Ausbildungen und 0,5 Werkstätten je Lauf. Ursache: Gelegenheit und Bau kosten dieselben drei Handlungen wie Gefahr und Essen. Mit Einfachen der Stärke 1 bis 2 braucht eine Gefahr zwei Handlungen, das Essen die dritte. Wachstum ist das, was übrig bleibt, und es bleibt nichts übrig. In Slay the Spire kommt die neue Karte aus dem gewonnenen Kampf; hier muss man sie sich zusätzlich zum Überleben leisten.
+
+"Wunde hinnehmen, dafür bauen" ist als Abwägung gewollt und gut (Risiko gegen Ertrag). Sie darf aber nicht der einzige Weg zu Wachstum sein, und das Spiel zeigt sie bisher nicht als Möglichkeit.
+
+Wege:
+- Ein Teil des Wachstums hängt am Überleben: Wer eine Gefahr erledigt, bekommt neben Essen einen Schritt Richtung Belohnung (zum Beispiel jede dritte erledigte Gefahr eine Ausbildung zur Wahl).
+- Mehr Handlungen (Weg B) und Fristen: Die Gelegenheit ist morgen noch da.
+- Die Abendvorschau sagt ausdrücklich, was die Wunde kostet, damit "hinnehmen" als Zug erkennbar wird.
+
+Empfehlung: alle drei, der erste ist der wichtigste.
+
 ## Was offen ist
 
 - Ob zwei Zahlen auf der Karte bei 7 Handkarten noch auf einen Blick lesbar sind. Muss als Bild geprüft werden, bevor Regeln gebaut werden.
