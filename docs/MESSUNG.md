@@ -81,3 +81,5 @@ Bis zum Abend rechnete die gierige Reihenfolge des Bots mit dem höheren der zwe
 Repariert, Zahlen vom Abend (Essen alle drei Tage, Stufen 0/1/2/3, Gegner 15/20/27/34, Wölfe und Plünderer geben 1 Essen), 300 Jahre, 16 Besondere: geschafft 30,7 %; gescheitert Frühling 27, Sommer 101, Herbst 55, Winter 25; Gegner erledigt 36/37/24/24 %; Wunden je Lauf vor allem Plünderer 4,7 und Wölfe 3,8, Hunger 0,8; Tote 4,5.
 
 Menschenmaß dagegen (drei Aufzeichnungen in `proben/`): bei schwächeren Gefahren gewonnen ohne Tote; bei den jetzigen Gefahren und altem Lohn gewonnen mit einem Toten und vier Wunden; bei Essen jeden zweiten Tag an Tag 12 verhungert.
+
+Wirkung der einen Stellschraube vom 17:05 (Wölfe und Plünderer geben 1 Essen statt 2 und 3), repariert gemessen, je 300 Jahre: vorher 36,7 % geschafft, nachher 30,7 %; im Sommer scheitern 101 statt 67 Läufe. Eine spürbare, aber keine umstürzende Änderung.
