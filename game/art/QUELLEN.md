@@ -7,3 +7,5 @@ Schrift: Bitter (Variable Font), SIL Open Font License, Lizenztext in `game/font
 Geräusche in `game/sfx/`: am 14.12.2026 per Skript aus Sinus und Rauschen erzeugt, keine fremden Quellen.
 
 `lagen/wache.jpg` dient abgedunkelt als Tischhintergrund.
+
+Am 15.12.2026 vom Auftraggeber über ChatGPT geliefert: `menschen/` ansgar, berta, falk, lene, ottilie, runa; `lagen/` frost, jagd, seuche, wanderhaendler, raubritter, belagerung, winterheer.

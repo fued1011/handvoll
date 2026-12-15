@@ -1,5 +1,7 @@
 # Bildaufträge für ChatGPT
 
+> **Stand 15.12.2026, mittags:** Die Aufträge 1 bis 13 sind geliefert und eingebaut. Offen sind nur noch 14 und 15 (eigene Gesichter für Knecht und Tagelöhner).
+
 Stand 15.12.2026. Dreizehn Bilder fehlen: sechs Menschen und sieben Lagen. Die sechs Menschen sind im Spiel erst wählbar, wenn ihr Bild da ist. Die sieben Lagen leihen sich bis dahin ein vorhandenes Bild.
 
 **Ablegen:** Bild als JPG unter dem genannten Dateinamen speichern, dann `./spielen.sh`. Mehr ist nicht nötig, das Spiel findet die Datei selbst.
