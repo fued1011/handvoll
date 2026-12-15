@@ -68,6 +68,15 @@ func _init() -> void:
 	R.setup()
 	# Die Tests prüfen Regeln, nicht die Abstimmung: feste Zahlen, unabhängig von den Inhaltsdateien.
 	R.K.min_spielbar = 5
+	R.K.start_wahlen = 1
+	for k in R.M:
+		R.M[k].kampf = R.M[k].st
+		R.M[k].arbeit = R.M[k].st
+	var hl := [3, 4, 4, 5]
+	for zi in range(4):
+		R.K.zeiten[zi].handlungen = hl[zi]
+		R.K.zeiten[zi].zweite_gefahr = 0
+	R.K.ausbildungen.erase("kraeftig")
 	for zi in range(4):
 		R.K.zeiten[zi].stufe = zi
 	var fest := {"hauptmann": 14, "raubritter": 20, "belagerung": 26, "winterheer": 34}
@@ -76,6 +85,7 @@ func _init() -> void:
 	_fruehling()
 	_jahr()
 	_neue_leute()
+	_zwei_werte()
 	if passed == total:
 		print("TESTS OK %d/%d" % [passed, total])
 	else:
@@ -346,3 +356,49 @@ func _neue_leute() -> void:
 	P.play(s, pid(s, "oswin"), 0)
 	E.run(s, -1, unhurt)
 	check("Winterheer erledigt, Tag 24 überstanden: gewonnen", s.won and "winterheer" in s.bosses)
+
+func _zwei_werte() -> void:
+	R.M.knecht.kampf = 2
+	R.M.knecht.arbeit = 1
+	var s := setup(["knecht", "oswin", "tam", "jorn", "rik"], ["woelfe", "acker", "fremder"])
+	var kn: int = pid(s, "knecht")
+	check("Knecht: Kampf zählt gegen Gefahr, Arbeit auf dem Acker, der höhere bei Gelegenheit", P.amount(s, kn, 0) == 2 and P.amount(s, kn, 1) == 1 and P.amount(s, kn, 2) == 2)
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["pluenderer", "acker"])
+	s.lagen[0].left = 30
+	P.play(s, pid(s, "tam"), 0)
+	P.play(s, pid(s, "jorn"), 0)
+	E.run(s, -1, first, false)
+	check("Gefahr trifft, wer dort stand", s.people[pid(s, "tam")].w == 1 and s.people[pid(s, "jorn")].w == 1 and s.people[pid(s, "oswin")].w == 0)
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["woelfe", "acker"])
+	E.run(s, -1, first, false)
+	var hurt: Array = s.people.filter(func(p): return p.w > 0)
+	check("Stand niemand dort, trifft es einen von der Hand", hurt.size() == 1 and hurt[0].k in ["oswin", "tam", "jorn", "rik", "gret"])
+
+	R.K.start_wahlen = 2
+	s = R.new_game(9)
+	P.choose(s, 0)
+	check("Start: nach der ersten Wahl kommt die zweite", s.pending == "neu" and s.offer.size() == 3 and s.people.size() == 7)
+	P.choose(s, 0)
+	check("Start: zwei Gewählte, beide auf der Hand", s.pending == "" and s.people.size() == 8 and (6 in s.hand) and (7 in s.hand))
+	R.K.start_wahlen = 1
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker"])
+	s.pending = "meister"
+	s.werkstatt_offen = 1
+	P.choose(s, -1)
+	check("Meisterwahl darf ausbleiben, die Werkstatt steht leer", s.masters.is_empty() and s.werkstatt_offen == 1 and s.pending == "")
+	P.open_master(s)
+	P.choose(s, pid(s, "gret"))
+	check("Leere Werkstatt später besetzen", s.masters.size() == 1 and s.werkstatt_offen == 0)
+
+	s = setup(["oswin", "tam", "jorn", "rik", "gret"], ["acker"])
+	s.pending = "neu"
+	s.offer = ["bolko"]
+	s.day = 4
+	var n: int = R.living(s).size()
+	P.choose(s, -2)
+	check("Statt aufzunehmen: jemanden fortschicken", s.pending == "fort" and P.dismiss_candidates(s).size() == n)
+	P.choose(s, pid(s, "rik"))
+	check("Fortgeschickt zählt nicht als Toter", R.living(s).size() == n - 1 and s.deaths == 0 and s.pending == "" and not (pid(s, "rik") in s.hand))

@@ -14,7 +14,7 @@ var tags := 0
 
 static func make(key_: String, strength: int, wounded: bool, note: String = "", aus: Array = []) -> Control:
 	var c: Control = load("res://ui/person_card.gd").new()
-	c._build(key_, strength, wounded, note)
+	c._build(key_, wounded, note, aus)
 	c._training(aus)
 	return c
 
@@ -40,7 +40,7 @@ func _training(aus: Array) -> void:
 		add_child(p)
 		y -= 28.0
 
-func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
+func _build(key_: String, wounded: bool, note: String, aus: Array) -> void:
 	key = key_
 	var m: Dictionary = R.M[key]
 	size = Vector2(W, H)
@@ -57,7 +57,7 @@ func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
 	line.position = Vector2(6, 174); line.size = Vector2(W - 12, 5)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(line)
-	var nm := T.label(m.name, 25, T.INK, 900)
+	var nm := T.label(m.name, 25 if str(m.name).length() <= 10 else 21, T.INK, 900)
 	nm.position = Vector2(14, 181)
 	add_child(nm)
 	var rl := T.label(m.rolle, 14, T.INK.lightened(0.25), 600)
@@ -66,10 +66,19 @@ func _build(key_: String, strength: int, wounded: bool, note: String) -> void:
 	rl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(rl)
 	add_child(T.text(note if note != "" else m.text, 15, T.INK, 500, Vector2(14, 216), Vector2(W - 28, 96)))
-	var b := T.badge(str(strength), T.RUST if not wounded or key == "yrsa" else T.STONE, 58)
-	b.position = Vector2(-10, -10)
+	# Zwei Marken in den Farben der Lagen: rot Kampf (GEFAHR), grün Arbeit (ARBEIT, Bau).
+	var vals: Array = R.values_of(key, aus, wounded)
+	var out: bool = wounded and key != "yrsa"
+	var b := T.badge(str(vals[0]), T.RUST if not out else T.STONE, 54)
+	b.position = Vector2(-12, -12)
 	b.name = "Marke"
+	b.tooltip_text = "Kampf: zählt gegen GEFAHR und Gegner"
 	add_child(b)
+	var b2 := T.badge(str(vals[1]), T.OLIVE if not out else T.STONE, 54)
+	b2.position = Vector2(-12, 40)
+	b2.name = "Arbeit"
+	b2.tooltip_text = "Arbeit: zählt bei ARBEIT und am Bau"
+	add_child(b2)
 	if wounded:
 		var band := T.panel(T.BLOOD, T.INK, 4, 4)
 		band.name = "Wunde"

@@ -60,6 +60,7 @@ static func new_game(seed_value: int, random_start: bool = false, available: Arr
 		"lagen": [], "plan": [], "pool": [], "masters": [], "masters_used": [], "bau_done": 0,
 		"double_next": false, "locked": false, "last": "", "last_id": -1, "returned": [],
 		"vor": -1, "uid": 0, "yrsa_risk": false, "pending": "", "offer": [], "aus_pick": "",
+		"startwahl": int(K.get("start_wahlen", 1)), "werkstatt_offen": 0,
 		"lost": false, "won": false, "deaths": 0, "bosses": [], "lost_day": 0, "picked": "",
 		"log": [], "ask": {}, "abschnitt": 1, "news": [], "moves": 0}
 	var keys: Array = []
@@ -100,6 +101,8 @@ static func _make_plan(s: Dictionary) -> void:
 				"gefahr": gef[rnd(s, gef.size())], "dritte": dritt[rnd(s, dritt.size())], "minus": 0}
 			if d == per:
 				e.gefahr = ""
+			elif d > 1 and rnd(s, 100) < int(z.get("zweite_gefahr", 0)):
+				e["gefahr2"] = ["woelfe", "brand"][rnd(s, 2)]
 			if d == bau_day:
 				e.dritte = "schmiede"
 			s.plan.append(e)
@@ -197,6 +200,7 @@ static func start_day(s: Dictionary) -> void:
 		_add_lage(s, z.boss)
 		s.news.append({"art": "boss", "k": z.boss})
 	_add_lage(s, p.gefahr, int(p.minus))
+	_add_lage(s, p.get("gefahr2", ""))
 	_add_lage(s, p.arbeit)
 	var third: String = p.dritte
 	if third == "schmiede" and (has_lage(s, "schmiede") or s.bau_done >= K.werkstatt_bau.size()):
@@ -237,12 +241,27 @@ static func draw(s: Dictionary, n: int) -> void:
 
 # ---------- Menschen ----------
 
-static func strength(s: Dictionary, id: int) -> int:
+## Kampf und Arbeit eines Menschen als [kampf, arbeit].
+static func values_of(k: String, aus: Array, wounded: bool) -> Array:
+	var bonus: int = 1 if "kraeftig" in aus else 0
+	var ka: int = int(M[k].kampf)
+	if k == "yrsa" and wounded:
+		ka = int(K.yrsa_wund)
+	return [ka + bonus, int(M[k].arbeit) + bonus]
+
+static func values(s: Dictionary, id: int) -> Array:
 	var p: Dictionary = s.people[id]
-	var bonus: int = 2 if "kraeftig" in p.aus else 0
-	if p.k == "yrsa" and p.w > 0:
-		return int(K.yrsa_wund) + bonus
-	return int(M[p.k].st) + bonus
+	return values_of(p.k, p.aus, p.w > 0)
+
+## Der Wert, der auf dieser Sorte Lage zählt: Kampf gegen GEFAHR, Arbeit bei ARBEIT
+## und Bau, der höhere bei GELEGENHEIT. Ohne Sorte: der höhere.
+static func strength(s: Dictionary, id: int, art: String = "") -> int:
+	var v := values(s, id)
+	if art == "gefahr":
+		return v[0]
+	if art == "arbeit" or art == "bau":
+		return v[1]
+	return max(v[0], v[1])
 
 static func is_master(s: Dictionary, id: int) -> bool:
 	return id in s.masters

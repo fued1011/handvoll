@@ -82,8 +82,8 @@ static func how_to(parent: Control) -> void:
 	var o := Overlay.open(parent, "Wie es geht", "", T.OCHRE)
 	for line in [
 		"Jede Karte ist ein Mensch. Ihr beginnt mit einfachen Leuten und holt euch Besondere dazu.",
-		"Zieh Menschen auf Lagen. Sie senken die Lage um ihre Stärke.",
-		"GEFAHREN, die abends noch liegen, verwunden deine Leute.",
+		"Rot ist Kampf: zählt gegen GEFAHR. Grün ist Arbeit: zählt bei ARBEIT und am Bau.",
+		"GEFAHREN, die abends noch liegen, verwunden zuerst, wer dort stand.",
 		"Wer verwundet ist, kann nicht gespielt werden. Die zweite Wunde tötet.",
 		"Alle drei Tage isst jeder. Jedes fehlende Essen ist eine Wunde.",
 		"Am sechsten Tag jeder Jahreszeit greift ihr Gegner an.",

@@ -25,13 +25,17 @@ static func preview_lines(s: Dictionary, fire: int) -> Dictionary:
 			lines.append("%s: −%d Essen" % [R.L[e.k].name, e.essen])
 			burn += e.essen
 		if e.wunden > 0:
-			lines.append("%s: %d Wunde%s" % [R.L[e.k].name, e.wunden, "" if e.wunden == 1 else "n"])
 			total += e.wunden
 			bad = true
 	var dies := 0
-	if s.yrsa_risk and total > 0:
-		lines.append("Yrsa stirbt daran")
-		dies = 1
+	if total > 0:
+		var sim: Dictionary = s.duplicate(true)
+		E.run(sim, fire, func(_st: Dictionary, c: Array) -> int: return c[0], false)
+		for e in sim.log:
+			if e.art in ["wunde", "tod"] and e.quelle != "hunger":
+				lines.append("%s trifft %s%s" % [source_name(e.quelle), person_name(sim, e.id), ": stirbt" if e.art == "tod" else ""])
+				if e.art == "tod":
+					dies += 1
 	if R.is_meal_day(s.day):
 		var need := R.living(s).size() - dies
 		var food: int = s.food - burn
@@ -104,28 +108,45 @@ static func resolve_pending(table: Control) -> void:
 		match s.pending:
 			"neu":
 				var erster: bool = s.day == 1
-				var o := Overlay.open(table, "Wer führt euch an?" if erster else "Jemand will sich anschließen", "Sechs einfache Leute und einer, der etwas kann. Wähle ihn." if erster else "Nimm einen auf oder schick sie weiter. Wer bleibt, isst ab jetzt mit.")
+				var zweite: bool = erster and int(s.startwahl) < int(R.K.get("start_wahlen", 1))
+				var o := Overlay.open(table, ("Und wer kommt noch mit?" if zweite else "Wer führt euch an?") if erster else "Jemand will sich anschließen", "Sechs einfache Leute und zwei, die etwas können. Wähle." if erster else "Nimm einen auf, schick sie weiter, oder schick stattdessen einen eurer Leute fort. Wer bleibt, isst mit.")
 				for i in range(s.offer.size()):
 					var k: String = s.offer[i]
 					o.add_card(PersonCard.make(k, int(R.M[k].st), false), i)
 				if not erster:
 					o.add_button("Weiterschicken", -1, T.STONE)
+					if not P.dismiss_candidates(s).is_empty():
+						o.add_button("Einen fortschicken", -2, T.RUST)
 				var i: int = await _pick(table, o, "wahl_neu")
-				Probe.note("wahl_zuzug", {"angebot": s.offer.duplicate(), "genommen": s.offer[i] if i >= 0 else ""}, s)
+				Probe.note("wahl_zuzug", {"angebot": s.offer.duplicate(), "genommen": s.offer[i] if i >= 0 else ("" if i == -1 else "fortschicken")}, s)
 				P.choose(s, i)
 				table.sfx.play("erledigt" if i >= 0 else "klick")
+			"fort":
+				var weg := P.dismiss_candidates(s)
+				var o := Overlay.open(table, "Wen schickt ihr fort?", "Er verlässt die Siedlung für immer. Ein Esser weniger, eine Karte weniger im Stapel.", T.RUST.lightened(0.2))
+				var sc: float = Overlay.fit(weg.size())
+				for i in range(weg.size()):
+					var c := PersonCard.of(s, weg[i])
+					c.scale = Vector2(sc, sc)
+					o.add_card(c, i)
+				o.add_button("Doch niemanden", -1, T.STONE)
+				var i: int = await _pick(table, o, "wahl_fort")
+				Probe.note("wahl_fort", {"fort": Probe.names(s, [weg[i]])[0] if i >= 0 else ""}, s)
+				P.choose(s, weg[i] if i >= 0 else -1)
+				table.sfx.play("klick")
 			"meister":
 				var cands := P.master_candidates(s)
-				var o := Overlay.open(table, "Die Werkstatt steht", "Wer zieht als Meister ein? Er verlässt den Stapel für immer und isst weiter mit. Dafür bekommt einmal am Tag ein Mensch, den du spielst, zusätzlich seine Handlung.")
+				var o := Overlay.open(table, "Die Werkstatt steht", "Wer zieht als Meister ein? Er verlässt den Stapel für immer und isst weiter mit. Dafür bekommt einmal am Tag ein Mensch, den du spielst, zusätzlich seine Handlung. Du kannst sie auch leer lassen und später besetzen.")
 				var sc: float = Overlay.fit(cands.size())
 				for i in range(cands.size()):
 					var c := PersonCard.of(s, cands[i])
 					c.scale = Vector2(sc, sc)
 					o.add_card(c, i)
+				o.add_button("Werkstatt leer lassen", -1, T.STONE)
 				var i: int = await _pick(table, o, "wahl_meister")
-				Probe.note("wahl_meister", {"zur_wahl": Probe.names(s, cands), "genommen": Probe.names(s, [cands[i]])[0]}, s)
-				P.choose(s, cands[i])
-				table.sfx.play("meister")
+				Probe.note("wahl_meister", {"zur_wahl": Probe.names(s, cands), "genommen": Probe.names(s, [cands[i]])[0] if i >= 0 else ""}, s)
+				P.choose(s, cands[i] if i >= 0 else -1)
+				table.sfx.play("meister" if i >= 0 else "klick")
 			"ausbildung":
 				var o := Overlay.open(table, "Eine Ausbildung", "Wähle eine. Danach bestimmst du, wer sie bekommt. Sie gilt für den Rest des Jahres.")
 				for i in range(s.offer.size()):

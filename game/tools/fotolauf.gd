@@ -26,6 +26,15 @@ static func by_key(s: Dictionary) -> Dictionary:
 	return d
 
 ## Hand und Stapel für gestellte Fälle festlegen.
+## Wartet, bis Startwahl und Morgen vorbei sind und der Tisch Eingaben annimmt.
+static func bereit(main: Control) -> void:
+	await wait(main, 0.6)
+	var guard := 0
+	while guard < 100 and is_instance_valid(main.table) and (main.table.busy or main.table.s.pending != ""):
+		guard += 1
+		await wait(main, 0.2)
+	await wait(main, 0.3)
+
 static func deal(table: Control, hand: Array) -> Dictionary:
 	var t: Dictionary = table.s
 	for k in hand:
@@ -67,6 +76,9 @@ static func _klicktest(main: Control) -> void:
 	await wait(main, 2.8)
 	var table: Control = main.table
 	await main.shot("00_startwahl")
+	await click(main, Vector2(960, 450))
+	await wait(main, 1.2)
+	await main.shot("00_startwahl_2")
 	await click(main, Vector2(960, 450))
 	await wait(main, 1.2)
 	print("STARTWAHL pending='%s' leute=%d" % [table.s.pending, table.s.people.size()])
@@ -117,7 +129,7 @@ static func _klicktest(main: Control) -> void:
 
 static func _gestellt(main: Control) -> void:
 	main.start_run(7, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	var table: Control = main.table
 	var t: Dictionary = table.s
 	# Neuaufbau mitten in der Zuganimation darf nicht einfrieren
@@ -129,7 +141,7 @@ static func _gestellt(main: Control) -> void:
 	print("NACHTEST busy=%s" % table.busy)
 	# Verwundeter wird abgelehnt, Gret heilt
 	main.start_run(7, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	table = main.table
 	t = table.s
 	var by := deal(table, ["gret", "oswin", "hedda", "mila", "tam"])
@@ -160,7 +172,7 @@ static func _gestellt(main: Control) -> void:
 	await main.shot("09_merker_nach_hedda")
 	# Werkstatt: Meisterwahl, Umschalten, Einsatz
 	main.start_run(7, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	table = main.table
 	t = table.s
 	by = deal(table, ["rik", "oswin", "hedda", "tam", "jorn"])
@@ -195,7 +207,7 @@ static func _gestellt(main: Control) -> void:
 ## Wirkungen mitten im Flug: Kombo, besiegter Gegner, Einschlag am Abend.
 static func _saft(main: Control) -> void:
 	main.start_run(7, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	var table: Control = main.table
 	var t: Dictionary = table.s
 	var by := deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
@@ -211,7 +223,7 @@ static func _saft(main: Control) -> void:
 	await main.shot("30_saft_doppelt")
 	await wait(main, 1.5)
 	main.start_run(7, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	table = main.table
 	t = table.s
 	by = deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
@@ -224,7 +236,7 @@ static func _saft(main: Control) -> void:
 	await main.shot("31_saft_gegner_besiegt")
 	await wait(main, 2.5)
 	main.start_run(11, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	table = main.table
 	table.s.day = 3
 	table.s.food = 2
@@ -246,7 +258,7 @@ static func _saft(main: Control) -> void:
 
 static func _niederlage(main: Control) -> void:
 	main.start_run(11, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	var table: Control = main.table
 	table.s.day = 3
 	table.s.food = 2
@@ -258,7 +270,7 @@ static func _niederlage(main: Control) -> void:
 ## Ein ganzes Jahr mit dem klugen Bot über die Bedienfunktionen des Tischs.
 static func _jahr(main: Control) -> void:
 	main.start_run(21, true)
-	await wait(main, 1.0)
+	await bereit(main)
 	var table: Control = main.table
 	await main.shot("20_tag1")
 	var shots := [1, 4, 6, 7, 10, 13, 16, 19, 22, 24]

@@ -62,7 +62,7 @@ static func run(s: Dictionary, fire_id: int, chooser: Callable, advance: bool = 
 					break
 		if w > 0:
 			first = false
-		_deal(s, w, chooser, lage.k == "seuche", lage.k)
+		_deal(s, w, chooser, lage.k == "seuche", lage.k, lage.get("who", []))
 	var frost := R.has_lage(s, "frost")
 	if s.fire >= 0 and s.people[s.fire].w > 0:
 		if frost:
@@ -111,7 +111,10 @@ static func _hit(s: Dictionary, id: int, source: String) -> void:
 	R.wound(s, id)
 	s.log.append({"art": "wunde" if s.people[id].alive else "tod", "id": id, "quelle": source})
 
-static func _deal(s: Dictionary, n: int, chooser: Callable, everyone: bool, source: String) -> void:
+## Gefahren treffen zuerst, wer heute auf sie gespielt wurde, sonst zufällig jemanden
+## von Hand und Gespielten. Nur beim Hunger wählt der Spieler.
+static func _deal(s: Dictionary, n: int, chooser: Callable, everyone: bool, source: String, who: Array = []) -> void:
+	var taken := []
 	for i in range(n):
 		var cands := []
 		var src: Array = R.living(s) if everyone else (s.hand + s.played)
@@ -120,5 +123,19 @@ static func _deal(s: Dictionary, n: int, chooser: Callable, everyone: bool, sour
 				cands.append(id)
 		if cands.is_empty():
 			return
-		s.ask = {"quelle": source, "nr": i + 1, "von": n}
-		_hit(s, chooser.call(s, cands), source)
+		if source == "hunger":
+			s.ask = {"quelle": source, "nr": i + 1, "von": n}
+			_hit(s, chooser.call(s, cands), source)
+			continue
+		var pick: int = -1
+		for id in who:
+			if id in cands and not (id in taken):
+				pick = id
+				break
+		if pick < 0:
+			var rest: Array = cands.filter(func(c): return not (c in taken))
+			if rest.is_empty():
+				rest = cands
+			pick = rest[R.rnd(s, rest.size())]
+		taken.append(pick)
+		_hit(s, pick, source)

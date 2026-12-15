@@ -196,7 +196,7 @@ func _set_hint() -> void:
 	elif s.double_next and s.actions > 0:
 		t = "Der Nächste, den du spielst, senkt doppelt."
 	elif s.day == 1 and s.moves == 0:
-		t = "Zieh einen Menschen auf eine Lage. Du hast drei Handlungen am Tag."
+		t = "Zieh einen Menschen auf eine Lage. Rot zählt gegen GEFAHR, Grün bei ARBEIT und Bau."
 	elif s.day == 1 and s.moves == 1:
 		t = "Die Reihenfolge zählt: Manche verändern, was der Nächste kann."
 	elif s.actions <= 0:
@@ -312,6 +312,15 @@ func set_fire(id: int, toggle: bool = true) -> void:
 		sfx.play("karte", 0.8)
 	refresh()
 
+func fill_workshop() -> void:
+	if busy:
+		return
+	busy = true
+	P.open_master(s)
+	await Flow.resolve_pending(self)
+	busy = false
+	refresh()
+
 func toggle_master(mi: int) -> void:
 	if busy or mi in s.masters_used:
 		return
@@ -379,9 +388,6 @@ func do_play(id: int, li: int, heal: int) -> void:
 		tw.tween_property(c, "global_position", center - c.size / 2, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(c, "scale", Vector2(0.45, 0.45), 0.15)
 		await get_tree().create_timer(0.17).timeout
-	if not lage.has("who"):
-		lage["who"] = []
-	lage.who.append(id)
 	var probe_vor := Probe.snap(s) if Probe.active() else {}
 	P.play(s, id, li, use, heal)
 	Probe.note("zug", {"wer": Probe.names(s, [id])[0], "auf": lage.k, "vorher": before.left, "nachher": int(lage.left),

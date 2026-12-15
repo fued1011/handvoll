@@ -10,6 +10,15 @@ Diese Datei wird überschrieben, nicht verlängert.
   - Fotolauf: `ZIEHTEST gespielt=1`, `KLICKTEST neuankoemmling pending=''`, `ENDETEST tag=2 busy=false`, `OSWINTEST hand 4->4`, `WERKSTATTTEST gefahr 5->1`, `JAHRTEST tag=25 gewonnen=true`, `FOTOS OK`, 87 Bilder. Auswahl in `docs/bilder/`.
   - Frischer Klon: Import ohne Fehlermarke, Tests grün.
   - Messung: kluger Bot 35 % von 300 Jahren, Einzelheiten in `MESSUNG.md`.
+- **Einheit Neuer Kern, Schritt 1 (15.12.2026, 13:15):** Auf "mach" des Auftraggebers gebaut nach `ENTWURF_ZWEI_WERTE.md`, Bausteine 1, 4 und 5.
+  - Zwei Werte: Jeder Mensch hat Kampf (rot, gegen GEFAHR und Gegner) und Arbeit (grün, ARBEIT und Bau); bei GELEGENHEIT zählt der höhere. Knecht 2/1, Tagelöhnerin 1/2, Profile der Besonderen in `menschen.json`.
+  - Fast alle packen an: Handlungen 4/5/5/6 bei Hand 5/6/6/7. Ab Sommer an 40 bis 60 % der Tage eine zweite Gefahr.
+  - Wunden: Eine GEFAHR trifft zuerst, wer heute auf sie gespielt wurde (jeden höchstens einmal je Gefahr), sonst zufällig jemanden von Hand und Gespielten. Die Abendvorschau nennt die Namen. Nur beim Hunger wählt der Spieler.
+  - Start: zwei Wahlen aus je drei Besonderen, beide in der ersten Hand. Meisterwahl freiwillig, leere Werkstatt später besetzbar. Beim Zuzug kann man stattdessen jemanden fortschicken.
+  - Zahlen: Frühling Stufe −1, Räuberhauptmann 13. Kluger Bot: 7,7 % von 300 Jahren, 7,6 Tote je Lauf (er rechnet nicht damit, dass getroffen wird, wer dort stand).
+  - Belege: `TESTS OK 81/81`, `PRUEFUNG BESTANDEN`, `FOTOS OK` mit Startwahl per zwei echten Klicks; angesehen `20_tag1`, `tag10_vor_abend`, `wahl_neu`.
+  - Ungeprüft: kein Prüfer; die Dialoge "Einen fortschicken", "Werkstatt leer lassen" und "Leere Werkstatt besetzen" wurden nie geklickt, nur ihre Regeln sind getestet; Texte der Fähigkeiten sagen noch nicht überall, welcher Wert gemeint ist; Abstimmung nur am Bot.
+  - Noch nicht gebaut (Schritt 2): Fristen für Lagen, Wachstum hängt am Überleben.
 - **Aufzeichnung der Proben (15.12.2026, 12:40):** Auf Wunsch des Auftraggebers schreibt das Spiel jeden Zug, jede Wahl, jeden Abend und die Zeit dazwischen nach `proben/`. Senden mit `./probe_senden.sh`, auswerten mit `game/tools/auswertung.py`. Belege: Klicktest mit Aufzeichnung, 8 Zeilen geschrieben und ausgewertet; `PRUEFUNG BESTANDEN`. Ungeprüft: das Ereignis `ende` (im Test kam kein Laufende vor) und das Senden von seinem Rechner.
 - **Offene Rückmeldung (15.12.2026, 12:02), aufgenommen, noch nicht gebaut (Auftraggeber spielt weiter):**
   - Beobachtung 1: Der einzige Besondere musste als Meister in die Werkstatt, danach blieben nur Einfache. Ursache: Seit der Einheit Laufebene dürfen Einfache nicht Meister werden, die Meisterwahl ist aber Pflicht. Fehler des Umbaus. Behoben, wenn eine Werkstatt nie den letzten Besonderen kostet.

@@ -42,12 +42,18 @@ static func _workshops(table: Control, side: Control) -> void:
 	var wl := T.label("WERKSTATT %d von %d" % [s.masters.size(), planned], 16, T.PAPER_DIM, 900)
 	wl.position = Vector2(40, 578)
 	side.add_child(wl)
-	if s.masters.is_empty():
+	if s.masters.is_empty() and int(s.werkstatt_offen) == 0:
 		var none := T.label("Bau eine Werkstatt, dann zieht ein Meister ein.", 16, T.PAPER_DIM, 600)
 		none.position = Vector2(40, 602)
 		side.add_child(none)
 		return
 	var x := 40.0
+	if int(s.werkstatt_offen) > 0:
+		var fb := T.button("Leere Werkstatt besetzen", 17, T.OCHRE, T.INK)
+		fb.position = Vector2(40.0 + 330.0 * s.masters.size(), 602); fb.size = Vector2(300, 62)
+		fb.disabled = table.busy or P.master_candidates(s).is_empty()
+		fb.pressed.connect(table.fill_workshop)
+		side.add_child(fb)
 	for mi in range(s.masters.size()):
 		var k: String = s.people[s.masters[mi]].k
 		var used: bool = mi in s.masters_used

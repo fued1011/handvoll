@@ -26,50 +26,54 @@
   {
    "name": "Frühling",
    "hand": 5,
-   "handlungen": 3,
-   "stufe": -2,
+   "handlungen": 4,
+   "stufe": -1,
    "wunden": 0,
    "arbeit": 0,
    "unruhe": 0,
    "nur_jagd": false,
    "boss": "hauptmann",
-   "regel": ""
+   "regel": "",
+   "zweite_gefahr": 0
   },
   {
    "name": "Sommer",
    "hand": 6,
-   "handlungen": 4,
+   "handlungen": 5,
    "stufe": 0,
    "wunden": 0,
    "arbeit": 2,
    "unruhe": 0,
    "nur_jagd": false,
    "boss": "raubritter",
-   "regel": "Lange Tage: 6 Leute auf der Hand, 4 Handlungen. Die Gefahren werden stärker."
+   "regel": "Lange Tage: 6 Leute auf der Hand, 5 Handlungen. Oft drohen zwei Gefahren zugleich.",
+   "zweite_gefahr": 40
   },
   {
    "name": "Herbst",
    "hand": 6,
-   "handlungen": 4,
+   "handlungen": 5,
    "stufe": 1,
    "wunden": 0,
    "arbeit": 2,
    "unruhe": 1,
    "nur_jagd": false,
    "boss": "belagerung",
-   "regel": "Unruhe: Jede GEFAHR, die über Nacht liegen bleibt, wird um 1 stärker. Der Gegner nicht."
+   "regel": "Unruhe: Jede GEFAHR, die über Nacht liegen bleibt, wird um 1 stärker. Der Gegner nicht.",
+   "zweite_gefahr": 60
   },
   {
    "name": "Winter",
    "hand": 7,
-   "handlungen": 5,
+   "handlungen": 6,
    "stufe": 2,
    "wunden": 0,
    "arbeit": 0,
    "unruhe": 0,
    "nur_jagd": true,
    "boss": "winterheer",
-   "regel": "Kein Feld: Die einzige ARBEIT ist die Jagd. 7 Leute auf der Hand, 5 Handlungen."
+   "regel": "Kein Feld: Die einzige ARBEIT ist die Jagd. 7 Leute auf der Hand, 6 Handlungen.",
+   "zweite_gefahr": 60
   }
  ],
  "ausbildungen": {
@@ -83,7 +87,7 @@
   },
   "kraeftig": {
    "name": "Kräftig",
-   "text": "Stärke +2."
+   "text": "Kampf +1 und Arbeit +1."
   },
   "jaeger": {
    "name": "Wehrhaft",
@@ -97,5 +101,6 @@
    "name": "Verbissen",
    "text": "Senkt doppelt auf Lagen, die seit gestern liegen."
   }
- }
+ },
+ "start_wahlen": 2
 }

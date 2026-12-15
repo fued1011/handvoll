@@ -57,3 +57,7 @@ Der Code gilt. Gegenüber `ENTWURF_JAHR.md` (zweite Fassung): Untergrenze 5 spie
 ## 15.12.2026: Start mit einfachen Leuten, das Deck entsteht im Lauf
 
 Ersetzt: Start mit acht Besonderen, Zuzug einmal je Jahreszeit. Grund: Rückmeldung nach der Jahresprobe (zu leicht, keine Tiefe, kaum Neues). Das Spiel soll sich wie ein Deckbuilder anfühlen, aber im Ton der Siedlung bleiben (Auftraggeber, 15.12.2026). Jeder Besondere bleibt ein einzelner Mensch ohne Doppelte; Einfache gibt es mehrfach. Die Messlatte für die Schwierigkeit ist nicht mehr "Bot bei einem Drittel", sondern "Bot bei rund einem Zehntel", weil der Auftraggeber deutlich besser spielt als der Bot.
+
+## 15.12.2026: Neuer Kern mit zwei Werten
+
+Ersetzt: eine Stärke je Mensch, drei Handlungen aus fünf Karten, freie Wahl bei jeder Wunde, Start mit einem Besonderen, Pflicht-Meister. Grund: Probe des Auftraggebers am 15.12. (Einfache nur besser oder schlechter, Wunden immer auf die Tagelöhnerin, der einzige Besondere ging an die Werkstatt verloren) und das Rechenmodell in `ENTWURF_ZWEI_WERTE.md`: Zwei Werte allein ändern nichts, solange man drei von fünf Karten spielt. Gebaut ohne Entwurfsprüfung nach Teil B, auf ausdrückliches "mach". Schritt 2 (Fristen, Wachstum am Überleben) erst nach seiner Probe.

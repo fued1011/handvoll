@@ -61,7 +61,7 @@ static func can_play(s: Dictionary, id: int, li: int, use: Array = []) -> bool:
 static func amount(s: Dictionary, id: int, li: int, use: Array = []) -> int:
 	var hs := handlungen(s, id, use)
 	var lage: Dictionary = s.lagen[li]
-	var a := R.strength(s, id)
+	var a := R.strength(s, id, s.lagen[li].art)
 	var danger: bool = lage.art == "gefahr"
 	if "rik" in hs and danger and s.food >= 1:
 		a = max(a, int(R.K.rik_betrag))
@@ -104,6 +104,9 @@ static func play(s: Dictionary, id: int, li: int, use: Array = [], heal: int = -
 			p.w = 1
 	elif "yrsa_meister" in hs and danger:
 		p.w += 1
+	if not lage.has("who"):
+		lage["who"] = []
+	lage.who.append(id)
 	var delta: int = min(a, lage.left)
 	lage.left -= delta
 	if delta > 0:
@@ -167,6 +170,7 @@ static func finish(s: Dictionary, li: int, hs: Array, _id: int) -> void:
 			_offer_training(s)
 		"schmiede":
 			s.bau_done += 1
+			s.werkstatt_offen += 1
 			if not master_candidates(s).is_empty():
 				s.pending = "meister"
 
@@ -192,6 +196,21 @@ static func training_candidates(s: Dictionary) -> Array:
 			out.append(id)
 	return out
 
+## Wer fortgeschickt werden darf: alle Lebenden außer Meistern, solange genug bleiben.
+static func dismiss_candidates(s: Dictionary) -> Array:
+	var out := []
+	if R.living(s).size() <= int(R.K.min_spielbar) + 1:
+		return out
+	for id in R.living(s):
+		if not R.is_master(s, id):
+			out.append(id)
+	return out
+
+## Eine leer stehende Werkstatt nachträglich besetzen.
+static func open_master(s: Dictionary) -> void:
+	if s.pending == "" and s.werkstatt_offen > 0 and not master_candidates(s).is_empty():
+		s.pending = "meister"
+
 ## Schließt eine Auswahl ab und öffnet den Zuzug, falls er warten musste.
 static func _done(s: Dictionary) -> void:
 	s.pending = ""
@@ -211,12 +230,32 @@ static func choose(s: Dictionary, value: int) -> void:
 				var k: String = s.offer[value]
 				s.pool.erase(k)
 				R.add_person(s, k, "discard" if s.day > 1 else "hand")
+				if s.day <= 1 and s.hand.size() > R.hand_size(s):
+					# Die Gewählten gehören zur ersten Hand; dafür geht ein Einfacher zurück auf den Stapel.
+					s.deck.push_front(s.hand.pop_front())
 				s.picked = k
 			s.offer = []
+			if value == -2:
+				s.pending = "fort"
+				return
+			if s.day <= 1:
+				s.startwahl -= 1
+				if s.startwahl > 0 and not s.pool.is_empty():
+					R.shuffle(s, s.pool)
+					s.offer = s.pool.slice(0, 3)
+					return
+			_done(s)
+		"fort":
+			if value >= 0:
+				R.remove_everywhere(s, value)
+				s.people[value].alive = false
+				s.people[value]["fort"] = true
 			_done(s)
 		"meister":
-			R.remove_everywhere(s, value)
-			s.masters.append(value)
+			if value >= 0:
+				R.remove_everywhere(s, value)
+				s.masters.append(value)
+				s.werkstatt_offen = max(0, s.werkstatt_offen - 1)
 			_done(s)
 		"ausbildung":
 			s.aus_pick = s.offer[value]
