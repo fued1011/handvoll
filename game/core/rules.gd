@@ -6,11 +6,13 @@ extends RefCounted
 static var M: Dictionary = {}   # Menschen
 static var L: Dictionary = {}   # Lagen
 static var K: Dictionary = {}   # Regelwerte
+static var W: Array = []
 
 static func setup() -> void:
 	M = _json("res://content/menschen.json")
 	L = _json("res://content/lagen.json")
 	K = _json("res://content/regeln.json")
+	W = _json("res://content/tage.json").tage
 
 static func _json(path: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -202,6 +204,9 @@ static func start_day(s: Dictionary) -> void:
 	_add_lage(s, p.gefahr, int(p.minus))
 	_add_lage(s, p.get("gefahr2", ""))
 	_add_lage(s, p.arbeit)
+	_add_lage(s, p.get("arbeit2", ""))
+	_add_lage(s, p.get("dritte2", ""))
+	_offer_ways(s)
 	var third: String = p.dritte
 	if third == "schmiede" and (has_lage(s, "schmiede") or s.bau_done >= K.werkstatt_bau.size()):
 		third = "hof"
@@ -215,6 +220,63 @@ static func start_day(s: Dictionary) -> void:
 			shuffle(s, s.pool)
 			s.offer = s.pool.slice(0, 3)
 			s.pending = "neu"
+
+# ---------- Wahl des nächsten Tages ----------
+
+## Legt zwei Möglichkeiten für morgen aus: eine ruhige, eine riskante. Wird keine gewählt,
+## gilt der Plan des Jahres. Die Auswahl verbraucht keinen Zufall des Laufs.
+static func _offer_ways(s: Dictionary) -> void:
+	s.wege = []
+	s.weg = -1
+	if s.day >= days_total():
+		return
+	# Vor dem Angriffstag gibt es nichts zu wählen: Der Gegner bestimmt den Tag.
+	if (s.day % int(K.tage_je_zeit)) + 1 == int(K.tage_je_zeit):
+		return
+	var zi := season_index(s.day + 1)
+	for art in ["ruhig", "riskant"]:
+		var pool := []
+		for w in W:
+			if w.art == art and int(w.ab) <= zi:
+				pool.append(w)
+		if pool.is_empty():
+			return
+		s.wege.append(way_entry(s, pool[(s.day * 7 + s.uid + (3 if art == "riskant" else 0)) % pool.size()]))
+
+## Macht aus einem Tagesbündel den Plan für morgen. Bau, Runas Falle und der Angriffstag bleiben erhalten.
+static func way_entry(s: Dictionary, w: Dictionary) -> Dictionary:
+	var old: Dictionary = s.plan[s.day]
+	var z: Dictionary = K.zeiten[season_index(s.day + 1)]
+	var e := {"name": w.name, "art": w.art, "minus": int(old.minus)}
+	for key in ["arbeit", "arbeit2", "gefahr", "gefahr2", "dritte", "dritte2"]:
+		var k: String = w.get(key, "")
+		if z.nur_jagd and (k == "acker" or k == "fischgrund"):
+			k = "jagd" if key == "arbeit" else ""
+		e[key] = k
+	if (s.day % int(K.tage_je_zeit)) + 1 == int(K.tage_je_zeit):
+		e.gefahr = ""
+		e.gefahr2 = ""
+	if old.dritte == "schmiede":
+		if e.dritte2 == "":
+			e.dritte2 = e.dritte
+		e.dritte = "schmiede"
+	return e
+
+static func choose_way(s: Dictionary, i: int) -> void:
+	if i < 0 or i >= s.get("wege", []).size() or s.day >= days_total():
+		return
+	var e: Dictionary = s.wege[i].duplicate()
+	e.minus = int(s.plan[s.day].minus)
+	s.plan[s.day] = e
+	s.weg = i
+
+## Namen der Lagen eines Weges, für Anzeige und Aufzeichnung.
+static func way_lagen(e: Dictionary) -> Array:
+	var out := []
+	for key in ["gefahr", "gefahr2", "arbeit", "arbeit2", "dritte", "dritte2"]:
+		if e.get(key, "") != "":
+			out.append(e[key])
+	return out
 
 ## Versuchsregel für Messläufe: mehrere Abschnitte je Tag.
 static func phases() -> int:

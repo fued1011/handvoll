@@ -80,13 +80,25 @@ func add_card(card: Control, index: int, caption: String = "", caption_color: Co
 static func fit(n: int) -> float:
 	return 1.0 if n <= 6 else 0.86
 
+var _plate: Panel = null
+var _text_h := 0.0
+
+## Die Tafel wächst mit ihrem Inhalt, damit nichts unten herausragt.
+func _grow(extra: float) -> void:
+	_text_h += extra
+	if _plate != null:
+		_plate.size.y = max(380.0, _text_h + 70.0)
+		buttons.position.y = max(700.0, _plate.position.y + _plate.size.y + 36.0)
+
 func add_line(text: String, color: Color = T.PAPER, size_px: int = 30) -> void:
 	if lines_box.get_child_count() == 0:
-		var plate := T.panel(T.TABLE_LIGHT, T.INK, 6, 16)
-		plate.position = Vector2(400, 270); plate.size = Vector2(1120, 380)
+		_plate = T.panel(T.TABLE_LIGHT, T.INK, 6, 16)
+		_plate.position = Vector2(400, 270); _plate.size = Vector2(1120, 380)
 		buttons.position.y = 700
-		add_child(plate)
-		move_child(plate, 1)
+		add_child(_plate)
+		move_child(_plate, 1)
+	var rows: int = int(ceil(text.length() * size_px * 0.54 / 1000.0))
+	_grow(max(rows, 1) * size_px * 1.32 + 6.0)
 	var l := T.text(text, size_px, color, 700, Vector2.ZERO, Vector2(1000, 0))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lines_box.add_child(l)
@@ -99,6 +111,8 @@ func add_heads(s: Dictionary) -> void:
 	for alive in [true, false]:
 		for p in s.people:
 			if p.alive != alive:
+				continue
+			if p.get("fort", false):
 				continue
 			var slot := Control.new()
 			slot.custom_minimum_size = Vector2(58, 58)
@@ -114,6 +128,7 @@ func add_heads(s: Dictionary) -> void:
 			tw.tween_interval(0.25 + 0.07 * box.get_child_count())
 			tw.tween_property(slot, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	lines_box.add_child(box)
+	_grow(70.0)
 
 func add_button(text: String, index: int, color: Color = T.RUST) -> void:
 	var b := T.button(text, 32, color)

@@ -1,0 +1,107 @@
+{
+ "tage": [
+  {
+   "k": "feld",
+   "name": "Auf dem Feld",
+   "art": "ruhig",
+   "ab": 0,
+   "arbeit": "acker",
+   "gefahr": "woelfe",
+   "dritte": "hof"
+  },
+  {
+   "k": "fluss",
+   "name": "Am Fluss",
+   "art": "ruhig",
+   "ab": 0,
+   "arbeit": "fischgrund",
+   "gefahr": "woelfe",
+   "dritte": "fremder"
+  },
+  {
+   "k": "ernte",
+   "name": "Erntetag",
+   "art": "ruhig",
+   "ab": 0,
+   "arbeit": "acker",
+   "arbeit2": "fischgrund",
+   "gefahr": "brand",
+   "dritte": ""
+  },
+  {
+   "k": "hof",
+   "name": "Am Hof",
+   "art": "ruhig",
+   "ab": 0,
+   "arbeit": "fischgrund",
+   "gefahr": "brand",
+   "dritte": "hof"
+  },
+  {
+   "k": "markt",
+   "name": "Markttag",
+   "art": "riskant",
+   "ab": 0,
+   "arbeit": "",
+   "gefahr": "pluenderer",
+   "dritte": "wanderhaendler",
+   "dritte2": "fremder"
+  },
+  {
+   "k": "wald",
+   "name": "Im Wald",
+   "art": "riskant",
+   "ab": 1,
+   "arbeit": "jagd",
+   "gefahr": "woelfe",
+   "gefahr2": "woelfe",
+   "dritte": ""
+  },
+  {
+   "k": "nacht",
+   "name": "Unruhige Nacht",
+   "art": "riskant",
+   "ab": 1,
+   "arbeit": "acker",
+   "gefahr": "pluenderer",
+   "gefahr2": "brand",
+   "dritte": "hof"
+  },
+  {
+   "k": "haendler",
+   "name": "Zug der Händler",
+   "art": "riskant",
+   "ab": 0,
+   "arbeit": "fischgrund",
+   "gefahr": "pluenderer",
+   "dritte": "wanderhaendler"
+  },
+  {
+   "k": "siechen",
+   "name": "Krankes Dorf",
+   "art": "riskant",
+   "ab": 2,
+   "arbeit": "acker",
+   "gefahr": "seuche",
+   "dritte": "wanderhaendler"
+  },
+  {
+   "k": "klirren",
+   "name": "Klirrende Nacht",
+   "art": "riskant",
+   "ab": 3,
+   "arbeit": "jagd",
+   "gefahr": "frost",
+   "dritte": "fremder"
+  },
+  {
+   "k": "jagdzug",
+   "name": "Auf der Jagd",
+   "art": "riskant",
+   "ab": 0,
+   "arbeit": "jagd",
+   "gefahr": "woelfe",
+   "dritte": "fremder"
+  }
+ ]
+}

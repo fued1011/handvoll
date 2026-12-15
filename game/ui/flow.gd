@@ -223,9 +223,57 @@ static func _training_card(a: Dictionary) -> Control:
 
 ## Fragt nacheinander ab, wen die Wunden treffen, und führt dann den Abend aus.
 ## Dazu wird der Abend auf einer Kopie gerechnet, bis eine Antwort fehlt.
+## Vor dem Abend: Wohin morgen? Zwei Tafeln, eine ruhige und eine riskante.
+static func _ask_way(table: Control) -> void:
+	var s: Dictionary = table.s
+	if s.get("wege", []).size() < 2:
+		return
+	var o := Overlay.open(table, "Wohin morgen?", "Der Tag geht zu Ende. Entscheide, was die Siedlung morgen angeht. Mehr Lagen heißt mehr Lohn und mehr Gefahr.", T.OCHRE)
+	for i in range(s.wege.size()):
+		o.add_card(_way_plate(s.wege[i]), i)
+	var i: int = await _pick(table, o, "wahl_weg")
+	R.choose_way(s, i)
+	Probe.note("wahl_weg", {"gewählt": s.wege[i].name, "andere": s.wege[1 - i].name, "lagen": R.way_lagen(s.wege[i])}, s)
+	table.sfx.play("klick")
+
+static func _way_plate(e: Dictionary) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(470, 400)
+	c.size = c.custom_minimum_size
+	var riskant: bool = e.art == "riskant"
+	var bg := T.panel(T.PAPER, T.RUST if riskant else T.OLIVE, 7, 16)
+	bg.size = c.size
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(bg)
+	c.add_child(T.text(e.name, 34, T.INK, 900, Vector2(24, 16), Vector2(422, 44)))
+	c.add_child(T.text("RISKANT" if riskant else "RUHIG", 17, T.RUST if riskant else T.OLIVE.darkened(0.2), 900, Vector2(24, 60), Vector2(422, 24)))
+	var y := 96.0
+	var ks: Array = R.way_lagen(e)
+	if ks.is_empty():
+		c.add_child(T.text("Nichts Neues. Was liegt, bleibt liegen.", 20, T.INK, 600, Vector2(24, y), Vector2(422, 60)))
+	for k in ks:
+		var d: Dictionary = R.L[k]
+		var art := T.lage_art(k, Vector2(96, 64))
+		art.position = Vector2(24, y)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(art)
+		var band := ColorRect.new()
+		band.color = T.ART[d.art]
+		band.position = Vector2(128, y); band.size = Vector2(8, 64)
+		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(band)
+		c.add_child(T.text(d.name, 22, T.INK, 900, Vector2(146, y + 2), Vector2(300, 30)))
+		c.add_child(T.text(str(T.ART_NAME[d.art]).to_upper(), 15, T.INK, 700, Vector2(146, y + 34), Vector2(300, 22)))
+		y += 74
+	for ch in c.get_children():
+		if ch is Control:
+			ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
 static func evening(table: Control) -> void:
 	var s: Dictionary = table.s
 	var fire: int = table.fire_choice
+	await _ask_way(table)
 	var choices: Array = []
 	table.sfx.play("abend")
 	table.create_tween().tween_property(table.night, "color:a", 0.55, 0.6)

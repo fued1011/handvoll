@@ -230,4 +230,9 @@ static func day_smart(s: Dictionary, counts: Dictionary, info: Dictionary) -> vo
 			break
 		do_move(s, mv[0], mv[1], true, counts)
 		info.zuege = int(info.get("zuege", 0)) + 1
+	# Wahl des nächsten Tages: riskant, solange die Siedlung gesund und satt ist.
+	var wund := 0
+	for id in R.living(s):
+		wund += int(s.people[id].w)
+	R.choose_way(s, 1 if wund <= 1 and s.food >= R.living(s).size() / 2 else 0)
 	E.run(s, fire_smart(s), pick_smart)

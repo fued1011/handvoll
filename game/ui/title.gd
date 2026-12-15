@@ -87,8 +87,9 @@ static func how_to(parent: Control) -> void:
 		"Wer verwundet ist, kann nicht gespielt werden. Die zweite Wunde tötet.",
 		"Alle %d Tage isst jeder. Jedes fehlende Essen ist eine Wunde." % int(R.K.esstakt),
 		"Am sechsten Tag jeder Jahreszeit greift ihr Gegner an.",
+		"Abends wählst du, was morgen ansteht: ein ruhiger Tag oder ein riskanter mit mehr Lohn.",
 		"Wer eine Lage erledigt, bekommt eine Kerbe. %d Kerben machen ihn stärker." % int(R.K.kerben),
 		"Verloren ist, wenn weniger als %d Leute spielbar sind." % int(R.K.min_spielbar),
 	]:
-		o.add_line(line, T.PAPER, 26)
+		o.add_line(line, T.PAPER, 24)
 	o.add_button("Verstanden", 0, T.OLIVE)

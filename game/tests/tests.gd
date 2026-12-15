@@ -461,3 +461,33 @@ func _zwei_werte() -> void:
 	P.choose(s, 0)
 	P.choose(s, -1)
 	check("Ohne Tausch: einfach aufgenommen", R.living(s).size() == n3 + 1 and s.pending == "")
+
+	# Wahl des nächsten Tages
+	s = R.new_game(5)
+	P.choose(s, 0)
+	check("Zwei Wege für morgen: ein ruhiger, ein riskanter", s.wege.size() == 2 and s.wege[0].art == "ruhig" and s.wege[1].art == "riskant" and s.weg == -1)
+	var plan_alt: Dictionary = s.plan[1].duplicate()
+	night(s, false)
+	var ks: Array = s.lagen.map(func(l): return l.k)
+	check("Ohne Wahl gilt der Plan des Jahres", plan_alt.arbeit in ks)
+	s = R.new_game(5)
+	P.choose(s, 0)
+	var w1: Dictionary = s.wege[1]
+	R.choose_way(s, 1)
+	night(s, false)
+	ks = s.lagen.map(func(l): return l.k)
+	var alle := true
+	for k in R.way_lagen(w1):
+		if not (k in ks):
+			alle = false
+	check("Gewählter Weg bestimmt die Lagen von morgen", alle and s.weg == -1 and s.wege.size() == 2)
+	s = R.new_game(5)
+	P.choose(s, 0)
+	s.day = 20
+	R._offer_ways(s)
+	var winter_ok := true
+	for e in s.wege:
+		for k in R.way_lagen(e):
+			if k == "acker" or k == "fischgrund":
+				winter_ok = false
+	check("Im Winter gibt es auf keinem Weg Feld oder Fischgrund", winter_ok)
