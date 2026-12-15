@@ -1,6 +1,6 @@
 {
- "knecht":  {"name": "Knecht",  "rolle": "", "st": 2, "start": false, "basis": true, "bild": "tam",  "text": "Keine Handlung. Kann ausgebildet werden."},
- "tageloehner": {"name": "Tagelöhner", "rolle": "", "st": 1, "start": false, "basis": true, "bild": "jorn", "text": "Keine Handlung. Kann ausgebildet werden."},
+ "knecht":  {"name": "Knecht",  "rolle": "", "st": 2, "start": false, "basis": true,  "text": "Keine Handlung. Kann ausgebildet werden."},
+ "tageloehner": {"name": "Tagelöhnerin", "rolle": "", "st": 1, "start": false, "basis": true, "text": "Keine Handlung. Kann ausgebildet werden."},
  "oswin":   {"name": "Oswin",   "rolle": "Bauer",          "st": 3, "start": true,  "text": "Erledigt er eine ARBEIT: zieh 1 Menschen nach."},
  "hedda":   {"name": "Hedda",   "rolle": "Schmiedin",      "st": 2, "start": true,  "text": "Der Nächste, den du heute spielst, senkt doppelt."},
  "rik":     {"name": "Rik",     "rolle": "Dieb",           "st": 1, "start": true,  "text": "Auf einer GEFAHR senkt er 4. Das kostet 1 Essen. Ohne Essen senkt er nur 1."},
