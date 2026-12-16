@@ -1,6 +1,6 @@
 # Handvoll · Vom ersten Karren bis zum Winterpass
 
-Zwei spielbare Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026 · **Regelstand nach der [Entwurfsrunde Druck](ENTWURF_DRUCK.md), vom Auftraggeber zugesagt am 16.12.2026.** Geändert gegenüber dem ersten Blatt (8aa4f57): drei Handlungen im Frühling, zwölf Menschen im Winter, Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt, Ilse zwei Essen, Ottilie Arbeit 2. Belege im [Versuchsbericht](VERSUCH_KAPITEL.md). **Zweite Zusage am selben Tag** nach [VERSUCH_SOMMER_HERBST.md](VERSUCH_SOMMER_HERBST.md): das Lager gibt zwei Essen, Senta schiebt drei Punkte, die Küche gibt nur die Person zurück, die Gerberei macht aus Überschuss Felle für morgen. **Dritte Zusage** nach [ENTWURF_ZUZUG.md](ENTWURF_ZUZUG.md): kein Ersetzen beim Zuzug, Unterhalt ab dem vierten Besonderen. **Vierte Zusage** nach [ENTWURF_BAUTEN.md](ENTWURF_BAUTEN.md), ausgeführt in [ENTWURF_HAEUSER.md](ENTWURF_HAEUSER.md): Markt an jedem Kapitelwechsel, Deichmühle eine Portion, Lehrfeuer und Heilhaus neu gefasst, neun neue Häuser. Im Winter sind die Gefahren ein Fünftel größer als im ersten Blatt (Tabelle unten ist angepasst). Im Jahr hat das Dorf im Winter, was es mitbringt. Die feste Liste aus zwölf Menschen gilt nur für die einzelne Winterprobe.
+Zwei spielbare Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026 · **Regelstand nach der [Entwurfsrunde Druck](ENTWURF_DRUCK.md), vom Auftraggeber zugesagt am 16.12.2026.** Geändert gegenüber dem ersten Blatt (8aa4f57): drei Handlungen im Frühling, zwölf Menschen im Winter, Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt, Ilse zwei Essen, Ottilie Arbeit 2. Belege im [Versuchsbericht](VERSUCH_KAPITEL.md). **Zweite Zusage am selben Tag** nach [VERSUCH_SOMMER_HERBST.md](VERSUCH_SOMMER_HERBST.md): das Lager gibt zwei Essen, Senta schiebt drei Punkte, die Küche gibt nur die Person zurück, die Gerberei macht aus Überschuss Felle für morgen. **Dritte Zusage** nach [ENTWURF_ZUZUG.md](ENTWURF_ZUZUG.md): kein Ersetzen beim Zuzug, Unterhalt ab dem vierten Besonderen. **Vierte Zusage** nach [ENTWURF_BAUTEN.md](ENTWURF_BAUTEN.md), ausgeführt in [ENTWURF_HAEUSER.md](ENTWURF_HAEUSER.md): Markt an jedem Kapitelwechsel, Deichmühle eine Portion, Lehrfeuer und Heilhaus neu gefasst, neun neue Häuser. **Gründungsrunde** ([ENTWURF_GRUENDUNG.md](ENTWURF_GRUENDUNG.md)): Ilse 2/1, Kuno 2/1, Ottilie 2/2, die Scheune ist ein zweiter Feuerplatz. Im Winter sind die Gefahren drei Zehntel größer als im ersten Blatt (Tabelle unten ist angepasst). Im Jahr hat das Dorf im Winter, was es mitbringt. Die feste Liste aus zwölf Menschen gilt nur für die einzelne Winterprobe.
 
 Zwei getrennte Spielstände, je sechs Begegnungen über acht Hände und zwei kurze Halte. Der Winter ist ein vorbereitetes spätes Dorf. Die Belohnungen aus dem Frühling stehen für einen späteren vollständigen Lauf. Für den direkten Vergleich beginnt der Winter immer mit der angegebenen Ausstattung.
 
@@ -13,9 +13,9 @@ Papier, Stift und pro Bewohner einen Zettel nehmen. Bei mehrfachen Namen kleine 
 | K | Knecht | 2 / 1 | Einfacher Mensch |
 | T | Tagelöhnerin | 1 / 2 | Einfacher Mensch |
 | H | Hedda | 2 / 2 | Der nächste persönliche Einsatz heute zählt doppelt. |
-| I | Ilse | 3 / 1 | Beim Abschluss einer Gefahr zwei Essen zusätzlich. |
-| O | Ottilie | 1 / 2 | Ein persönlicher Abschluss erstattet eine Handlung. |
-| U | Kuno | 1 / 1 | Auf Gefahr kostenlos. Fängt dort abends eine Wunde ab. |
+| I | Ilse | 2 / 1 | Beim Abschluss einer Gefahr zwei Essen zusätzlich. |
+| O | Ottilie | 2 / 2 | Ein persönlicher Abschluss erstattet eine Handlung. |
+| U | Kuno | 2 / 1 | Auf Gefahr kostenlos. Fängt dort abends eine Wunde ab. |
 | F | Falk | 3 / 0 | Kampf doppelt, wenn heute schon jemand auf dieser Gefahr war. Mit Hedda vierfach. |
 | S | Senta | 1 / 1 | Direkt nach ihrem Einsatz einmal heute drei Punkte von einem offenen Ziel auf ein anderes offenes Ziel schieben. Hat das erste weniger als drei, wandert alles und es gilt als geschlossen. Ziele, Helfer, Fristen und Löhne behalten ihre Plätze. |
 
@@ -31,7 +31,7 @@ Papier, Stift und pro Bewohner einen Zettel nehmen. Bei mehrfachen Namen kleine 
 
 ## Frühling · Die Leute am Fluss
 
-**Erster Halt, Gründung.** Ein Essen und sechs Einfache. Für den Vergleich Hedda und Ilse dazunehmen. Reihenfolge **K T H K T K T I**. Für ein anderes Jahr H durch O oder F und I durch U oder S ersetzbar. Wähle einen Hof. Der Speicher gibt jetzt zwei Essen. Der Brunnen heilt einmal am Abend zusätzlich einen Verwundeten. Die Scheune lässt einmal einen ungespielten Einfachen zusätzlich zum Feuer für morgen zurücklegen, er zählt zu den fünf. Überlebt den Hauptmann an Tag 8. Er fordert acht Punkte, eine Mischung aus Essen und Gegenwehr ist erlaubt.
+**Erster Halt, Gründung.** Ein Essen und sechs Einfache. Für den Vergleich Hedda und Ilse dazunehmen. Reihenfolge **K T H K T K T I**. Für ein anderes Jahr H durch O oder F und I durch U oder S ersetzbar. Wähle einen Hof. Der Speicher gibt jetzt zwei Essen und steht ab dem Sommer als Haus im Dorf. Der Brunnen heilt einmal am Abend zusätzlich einen Verwundeten. Die Scheune ist ein zweiter Feuerplatz: Einmal im Kapitel darf abends eine zweite ungespielte Handkarte zurückbleiben, geschützt und geheilt wie am Feuer, und morgen wieder auf der Hand. Überlebt den Hauptmann an Tag 8. Er fordert acht Punkte, eine Mischung aus Essen und Gegenwehr ist erlaubt.
 
 | Tag | Begegnung | G | A | B | Z | Was auf dem Spiel steht |
 |---|---|---:|---:|---:|---:|---|
@@ -50,7 +50,7 @@ Das Rad, die Saat und andere Gebäudehilfen kosten keine Handlung, können schli
 
 **Fährhaus** · Ab dem nächsten Morgen nach Erwerb darf einmal pro Tag beim ersten persönlichen Arbeitsabschluss dessen Helfer seinen unverdoppelten Arbeitswert auf eine andere offene Arbeit geben. A zahlt dafür normales Essen. Keine weitere Fähigkeit. Das Haus bleibt im anschließenden Sommer bestehen.
 
-**Ausklang** · Wer den Hauptmann losgeworden ist, darf für den Sommer die Gerberei oder den Gemeinschaftstopf wählen. Wer den Karren gerettet hat, darf zusätzlich einen gesunden Bewohner für die erste Sommerhand sichern. Wer beides versäumt hat, spielt bei ausreichender Gesundheit trotzdem weiter. Festhalten, mit welchem Plan man in den Sommer gehen würde.
+**Ausklang** · Wer den Hauptmann losgeworden ist, darf für den Sommer den Speicher oder das Lehrfeuer wählen (wer den Speicher schon als Hof hat, bekommt das Lehrfeuer). Der gerettete Karren legt den wertvollsten gesunden Menschen oben auf den Stapel. Wer den Karren gerettet hat, darf zusätzlich einen gesunden Bewohner für die erste Sommerhand sichern. Wer beides versäumt hat, spielt bei ausreichender Gesundheit trotzdem weiter. Festhalten, mit welchem Plan man in den Sommer gehen würde.
 
 ## Winter · Der Pass schließt sich
 
@@ -77,16 +77,16 @@ Alle sind verfügbar. Im Alltag reicht der Blick auf die Häuser, deren Bedingun
 
 | Tag | Begegnung | G | A | B | Z | Was auf dem Spiel steht |
 |---|---|---:|---:|---:|---:|---|
-| 1 | Geschlossener Fluss | 8 | 0 | 4 | 1 | B öffnet das Eis. Ohne Übergang steigt morgen B um 2. Z rettet einen Boten. Seine Nachricht darf einmal eine gegnerische Zweizugfrist um einen Einsatz verschieben. |
-| 2 | Der Markt · Zugang | 7 | 0 | 2 | 2 | B hält den Markt offen. Bei offenem B entfällt am zweiten Halt der Tausch. Z verdient einen Gutschein über zwei Essen für einen Einkauf am zweiten Halt. |
-| 3 | Der Markt · Jagd | 8 | 4 | 0 | 0 | Die Treiber nehmen nach zwei Einsätzen den offenen Fang mit, außer G ist erledigt oder beide Einsätze gingen auf G. Bereits geerntetes Essen bleibt. |
-| 4 | Eingeschlossene am Hang | 6 | 0 | 3 | 2 | B öffnet den Heimweg. Sonst vor der Mahlzeit zwei Essen verlieren. Z rettet die Heilerin, die einmal nach einer Mahlzeit eine Wunde heilt. Erste Mahlzeit. |
-| 5 | Die Heimkehr | 6 | 0 | 3 | 1 | B macht den Hof bereit. Z bringt die Nachbarn. Beides zusammen schenkt eine einmalige zusätzliche Handlung an Tag 6 oder 7. |
-| 6 | Am Pass · Die Vorhut | 16 | 4 | 0 | 4 | Bei offener G zwei Wunden. Z sichert den Umweg. Alternativ den Waldweg vom zweiten Halt nehmen. |
+| 1 | Geschlossener Fluss | 9 | 0 | 4 | 1 | B öffnet das Eis. Ohne Übergang steigt morgen B um 2. Z rettet einen Boten. Seine Nachricht darf einmal eine gegnerische Zweizugfrist um einen Einsatz verschieben. |
+| 2 | Der Markt · Zugang | 8 | 0 | 2 | 2 | B hält den Markt offen. Bei offenem B entfällt am zweiten Halt der Tausch. Z verdient einen Gutschein über zwei Essen für einen Einkauf am zweiten Halt. |
+| 3 | Der Markt · Jagd | 9 | 4 | 0 | 0 | Die Treiber nehmen nach zwei Einsätzen den offenen Fang mit, außer G ist erledigt oder beide Einsätze gingen auf G. Bereits geerntetes Essen bleibt. |
+| 4 | Eingeschlossene am Hang | 7 | 0 | 3 | 2 | B öffnet den Heimweg. Sonst vor der Mahlzeit zwei Essen verlieren. Z rettet die Heilerin, die einmal nach einer Mahlzeit eine Wunde heilt. Erste Mahlzeit. |
+| 5 | Die Heimkehr | 7 | 0 | 3 | 1 | B macht den Hof bereit. Z bringt die Nachbarn. Beides zusammen schenkt eine einmalige zusätzliche Handlung an Tag 6 oder 7. |
+| 6 | Am Pass · Die Vorhut | 17 | 4 | 0 | 4 | Bei offener G zwei Wunden. Z sichert den Umweg. Alternativ den Waldweg vom zweiten Halt nehmen. |
 | 7 | Am Pass · Die letzte Brücke | 4 | 0 | 4 | 1 | Ohne Umweg kostet B zwei mehr. Bei offener B erhöht sich das Winterheer um 3. Z rettet die Glocke, die einmal im Finale den Einsatz eines Einfachen kostenlos macht. Zweite Mahlzeit. |
-| 8 | Winterheer | 16 | 4 | 8 | 3 | Offene G drei Wunden, offene B zwei weitere. A versorgt das Dorf. Z rettet die Reisenden. Nach allen Folgen entscheidet die Gesundheit des Dorfes. |
+| 8 | Winterheer | 17 | 4 | 8 | 3 | Offene G drei Wunden, offene B zwei weitere. A versorgt das Dorf. Z rettet die Reisenden. Nach allen Folgen entscheidet die Gesundheit des Dorfes. |
 
-**Zweiter Halt nach Tag 4.** Wenn der Markt offen ist, wahlweise für zwei Essen einen verbrauchten Brunnen auffüllen oder für denselben Preis einen Knecht durch eine Tagelöhnerin am selben Stapelplatz ersetzen. Gutschein statt Essen einlösbar. Ablehnen erlaubt. Unabhängig vom Markt jetzt den Weg für Tag 6 wählen. Auf dem Waldweg G 8, A 2, B 5, kein Z. Offene G kostet eine Wunde. B sichert den Umweg. Das Fährhaus kann A und B miteinander verbinden. Der steile Weg in der Tabelle bietet mehr Essen und belohnt Überschuss.
+**Zweiter Halt nach Tag 4.** Wenn der Markt offen ist, für zwei Essen einen verbrauchten Brunnen auffüllen. Gutschein statt Essen einlösbar. Den früheren Tausch eines Knechts gegen eine Tagelöhnerin gibt es nicht mehr, seit Ersetzen gestrichen ist. Ablehnen erlaubt. Unabhängig vom Markt jetzt den Weg für Tag 6 wählen. Auf dem Waldweg G 8, A 2, B 5, kein Z. Offene G kostet eine Wunde. B sichert den Umweg. Das Fährhaus kann A und B miteinander verbinden. Der steile Weg in der Tabelle bietet mehr Essen und belohnt Überschuss.
 
 **Finale** · Der letzte kostenlose Einsatz bleibt möglich, auch wenn das Heer bereits vertrieben ist. Wer die Folgen tragen kann, darf jederzeit abschließen. Für das Schlussbild getrennt festhalten, ob das Dorf überlebt, das Heer vertrieben, der Steg fertig und die Reisenden gerettet sind. Ein freiwilliger Zusatz für starke Dörfer ist eine vollständig versorgte Heimkehr mit wenigstens vier Essen aus dem letzten A. Kein zusätzlicher Gegner.
 

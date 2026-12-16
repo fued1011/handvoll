@@ -1,10 +1,12 @@
 #!/bin/sh
 # Rechnet die Runde Häuser neu (ENTWURF_HAEUSER.md). Aufruf: sh haeuser.sh [ordner]   Dauer auf zwei Kernen rund 75 Minuten.
 set -e
+# ACHTUNG: Nach diesem Bericht wurden im Modell Fehler behoben (ENTWURF_GRUENDUNG.md, Abschnitt 2). Die Zahlen des Berichts
+# erhält man genau nur mit dem Modell seines Commits: git checkout 629ce98 -- docs/kapitelsim  (danach wieder zurück).
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/haeuser}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 181/181" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 189/189" || { echo "Tests nicht bestanden"; exit 1; }
 # Teil 1: Hauswerte. Stand davor: Markt an, aber noch keine neuen Häuser im Angebot, Lehrfeuer und Heilhaus in alter Fassung, Gefahren wie im Spielblatt.
 # Teil 2: Gegenseite mit dem fertigen Angebot.
 lauf() {

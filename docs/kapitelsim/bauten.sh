@@ -2,12 +2,14 @@
 # Rechnet die Entwurfsrunde Bauten neu (ENTWURF_BAUTEN.md). Aufruf: sh bauten.sh [ordner]   Dauer auf zwei Kernen rund 45 Minuten.
 # Grundstellung: kein Ersetzen, Unterhalt ab dem vierten Besonderen.
 set -e
+# ACHTUNG: Nach diesem Bericht wurden im Modell Fehler behoben (ENTWURF_GRUENDUNG.md, Abschnitt 2). Die Zahlen des Berichts
+# erhält man genau nur mit dem Modell seines Commits: git checkout 230d8af -- docs/kapitelsim  (danach wieder zurück).
 # Stand dieses Berichts: Deichmühle zwei Portionen, noch kein Markt am Kapitelwechsel.
 export HV_MUEHLE=2 HV_LEHR=0 HV_HEIL=1 HV_GMUL=100 HV_NEU=0 HV_OHNEMARKT=1
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/bauten}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 181/181" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 189/189" || { echo "Tests nicht bestanden"; exit 1; }
 lauf() {
   i=0
   while IFS='|' read name envs; do

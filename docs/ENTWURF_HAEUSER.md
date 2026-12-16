@@ -2,6 +2,8 @@
 
 16.12.2026 · Führt die Zusage zu [ENTWURF_BAUTEN.md](ENTWURF_BAUTEN.md) aus · Tabellen in [kapitelsim/ergebnisse/haeuser.md](kapitelsim/ergebnisse/haeuser.md)
 
+**Nachtrag:** Die Prüfung des Modells hat danach Fehler gefunden, die diese Zahlen berühren, siehe [ENTWURF_GRUENDUNG.md](ENTWURF_GRUENDUNG.md) Abschnitt 2. Der heutige Stand steht dort.
+
 Ganze Jahre im Modell, je Reihe 500 gezogene Dörfer mit drei Plänen, gepaart. `TESTS OK 181/181`. Kein Godot-Code, keine menschliche Probe, keine Abnahme.
 
 ## 1 · Stand
@@ -52,7 +54,7 @@ Jahreswert: Unterschied im Jahreserfolg, wenn ein Dorf das Haus ab dem Sommer ge
 | Speicher | einmal im Kapitel vor einer Mahlzeit 2 Essen | +5 | ja |
 | Glockenturm | einmal im Kapitel eine zusätzliche Handlung | +5 | ja |
 | Badehaus | wer am Feuer saß, kostet morgen keine Handlung | +5 | ja |
-| Fährhaus | beim ersten Arbeitsabschluss hilft die Person einer zweiten Arbeit | +2, untermessen | Ortsbau im Frühling |
+| Fährhaus | beim ersten Arbeitsabschluss hilft die Person einer zweiten Arbeit | +2, untermessen | ja, dazu Ortsbau im Frühling |
 | Deichmühle | jede Mahlzeit kostet 1 Essen weniger (vorher 2, das waren +24) | nicht neu gemessen | Ortsbau im Herbst |
 | Heilhaus **neu** | verwundete Einfache können weiter eingesetzt werden | etwa +2 bis +5 | Ortsbau im Herbst |
 | **Räucherkammer** | jede persönlich abgeschlossene Gefahr bringt 1 Essen mehr | **+20** | **nein, zu stark** |

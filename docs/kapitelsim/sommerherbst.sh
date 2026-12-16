@@ -2,6 +2,8 @@
 # Rechnet Sommer, Herbst und die Zahlenproben aus VERSUCH_SOMMER_HERBST.md neu. Aufruf: sh sommerherbst.sh [ordner]
 # Dauer auf zwei Kernen rund 30 Minuten. Grundstellung des Modells ist der zugesagte Regelstand.
 set -e
+# ACHTUNG: Nach diesem Bericht wurden im Modell Fehler behoben (ENTWURF_GRUENDUNG.md, Abschnitt 2). Die Zahlen des Berichts
+# erhält man genau nur mit dem Modell seines Commits: git checkout d4ac6a9 -- docs/kapitelsim  (danach wieder zurück).
 # Stand dieses Berichts: Deichmühle zwei Portionen.
 export HV_MUEHLE=2 HV_LEHR=0 HV_HEIL=1
 # Diese Reihen gehören zum Regelstand vor der zweiten Zusage (Lager ohne Lohn, Senta schiebt 2, Küche mit Handlung, Gerberei auf die Gelegenheit).
@@ -9,7 +11,7 @@ export HV_LAGER=0 HV_SCHIEB=2 HV_KUECHE=0 HV_GERB=0
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/sommerherbst}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 181/181" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 189/189" || { echo "Tests nicht bestanden"; exit 1; }
 lauf() {
   i=0
   while IFS='|' read name envs modus; do

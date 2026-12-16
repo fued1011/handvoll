@@ -1,4 +1,4 @@
-/* Handvoll · Kapitelsimulation Frühling und Winter (Papierregeln aus docs/KAPITEL.md).
+/* Handvoll · Kapitelsimulation aller vier Kapitel und des verbundenen Jahres (Papierregeln aus docs/KAPITEL.md und docs/KAPITEL_SOMMER_HERBST.md).
  * Eigenständiges, deterministisches Modell. Kein Godot-Code.
  * Bauen: gcc -O3 -march=native -o sim sim.c     Aufrufe: siehe main() und LIESMICH.md
  * Auslegungen unklarer Regeln stehen in docs/VERSUCH_KAPITEL.md, Abschnitt "Auslegungen". */
@@ -47,10 +47,13 @@ static int HV_BESESSEN = 2, HV_ZAEH = 0, HV_HAUSKNECHT = 0, HV_BESAB = 3;
 static int HV_BESMAHL = 0, HV_GABE = 0, HV_MARKT = 0, MAHLTAG = 0;
 /* Zugesagt am 16.12.2026 (ENTWURF_BAUTEN.md): Markt an jedem Kapitelwechsel (Haus oder Mensch), Deichmühle eine Portion.
    HV_HEIL: 1 Heilhaus heilt an Mahlzeitabenden, 2 jeden Abend eine verwundete ungespielte Handkarte. HV_LEHR: 0 Ilses Lohn, 1 doppelter erster Einsatz. */
+/* Gründungsproben: Ilses und Kunos Kampf, Ottilies Kampf, Scheune hält jede Karte (1). SCHEUNE_NUR_FRUEHLING=1 stellt einen Fehler wieder her, der bis 629ce98 im Jahr steckte. */
+/* Grundstellung seit der Gründungsrunde (Zahlen, 16.12.2026): Ilse 2/1, Kuno 2/1, Ottilie 2/2, Scheune als zweiter Feuerplatz (2) */
+static int HV_ILSEK = 2, HV_KUNOK = 2, HV_OTTIK = 2, HV_SCHEUNE = 2, SCHEUNE_NUR_FRUEHLING = 0;
 static int HV_MUEHLE = 1, HV_HEIL = 3, HV_LEHR = 1, HV_GABE2 = 0, HV_NEU = 1, MARKTAN = 0;   /* HV_HEIL 3: mit Heilhaus arbeiten verwundete Einfache weiter */
 enum { N_WACHT, N_BACK, N_SCHMIEDE, N_WEB, N_TURM, N_BAD, N_RAEUCHER, N_HERBERGE, N_KAPELLE, N_STALL, NNEU };
 static const char *NN[NNEU] = {"Wachturm", "Backhaus", "Schmiede", "Webstube", "Glockenturm", "Badehaus", "Raeucherkammer", "Herberge", "Kapelle", "Stall"};   /* HV_BESAB: so viele Besondere essen normal, erst weitere essen mehr */   /* HV_ERSATZ: Essen, das ein ersetzter Einfacher mitnimmt */
-static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; HV_LAGER = 0; HV_KUECHE = 0; HV_GERB = 0; HV_BESESSEN = 1; HV_LEHR = 0; HV_HEIL = 1; HV_MUEHLE = 2; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
+static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; HV_LAGER = 0; HV_KUECHE = 0; HV_GERB = 0; HV_BESESSEN = 1; HV_LEHR = 0; HV_HEIL = 1; HV_MUEHLE = 2; HV_ILSEK = 3; HV_KUNOK = 1; HV_OTTIK = 1; HV_SCHEUNE = 0; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
 
 typedef struct {
     double wound, dead, hunger, inc, food, foodend, gainmul, fire, optfest;
@@ -120,8 +123,8 @@ static void row(const Chap *c, int day, int8_t r[4]) {
     static const int8_t SO[8][4] = {{5,3,0,2},{4,0,6,0},{0,2,7,2},{3,8,0,0},{7,0,0,4},{4,0,5,4},{5,3,4,0},{10,0,0,6}};
     static const int8_t HE[8][4] = {{4,4,0,0},{0,0,5,3},{0,3,4,3},{6,3,0,2},{5,0,5,0},{4,0,5,3},{0,4,3,0},{14,0,8,3}};
     memcpy(r, (c->ch == 0 ? SP : c->ch == 1 ? WI : c->ch == 2 ? SO : HE)[day - 1], 4);
-    /* Im verbundenen Jahr sind die Gefahren ab dem Sommer um ein Fünftel größer (Zahl vom 16.12.2026, ENTWURF_HAEUSER.md). HV_GMUL setzt einen festen Wert für alle Kapitel, HV_GFRUEH=0 nimmt den Frühling aus. */
-    { int mul = GMULFEST ? ((c->ch == 0 && GFRUEH == 0) ? 100 : HV_GMUL) : (JAHRREGEL && c->ch != 0 ? 120 : 100); r[G] = (r[G] * mul + 50) / 100; }
+    /* Im verbundenen Jahr sind die Gefahren ab dem Sommer um drei Zehntel größer (Zahl vom 16.12.2026, ENTWURF_GRUENDUNG.md; davor ein Fünftel). HV_GMUL setzt einen festen Wert für alle Kapitel, HV_GFRUEH=0 nimmt den Frühling aus. */
+    { int mul = GMULFEST ? ((c->ch == 0 && GFRUEH == 0) ? 100 : HV_GMUL) : (JAHRREGEL && c->ch != 0 ? 130 : 100); r[G] = (r[G] * mul + 50) / 100; }
     if (c->ch == 0) {
         if (day == 3 && !(c->got & FL(F_LEINE))) r[B] += 2;
         if (day == 4 && c->way) { r[G] = 4; r[A] = 5; }
@@ -215,14 +218,14 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
         if (!d->lastS || d->swap || a.s1 == a.s2 || d->rest[a.s1] <= 0 || d->rest[a.s2] <= 0) return 0;
         if (HV_SENTA == 1 && (a.s1 == G || a.s2 == G)) return 0;                       /* Gefahr ist vom Tausch ausgenommen */
         if (HV_SENTA == 3 && abs(d->rest[a.s1] - d->rest[a.s2]) > 3) return 0;          /* nur ähnlich große Reste */
-        if (HV_SENTA == 2) { int m = d->rest[a.s1] < HV_SCHIEB ? d->rest[a.s1] : HV_SCHIEB; d->rest[a.s1] -= m; d->rest[a.s2] += m; d->swap = 1; d->lastS = 0; return 1; }   /* zwei Punkte von s1 nach s2 schieben */
+        if (HV_SENTA == 2) { int m = d->rest[a.s1] < HV_SCHIEB ? d->rest[a.s1] : HV_SCHIEB; d->rest[a.s1] -= m; d->rest[a.s2] += m; d->swap = 1; d->lastS = 0; return 1; }   /* HV_SCHIEB Punkte von s1 nach s2 schieben */
         { int8_t t = d->rest[a.s1]; d->rest[a.s1] = d->rest[a.s2]; d->rest[a.s2] = t; d->swap = 1; d->lastS = 0; } return 1;
     }
     int i = a.hi, t = a.tgt;
     if (i >= d->nh || !d->inhand[i]) return 0;
     int p = d->hand[i], ty = c->type[p];
     if ((c->wound[p] && !((HV_ZAEH || (HV_HEIL == 3 && (d->have & FL(F_HEILHAUS)))) && basic(ty))) || d->rest[t] <= 0) return 0;
-    int ka = ty == F ? HV_FALK : KA[ty], ar = ty == O ? HV_OTTI : AR[ty];
+    int ka = ty == F ? HV_FALK : ty == I ? HV_ILSEK : ty == U ? HV_KUNOK : ty == O ? HV_OTTIK : KA[ty], ar = ty == O ? HV_OTTI : AR[ty];
     if (basic(ty)) { ka += (c->neu >> N_SCHMIEDE) & 1; ar += (c->neu >> N_WEB) & 1; }
     int k = art(c, t);
     int v = k == G ? ka : k == Z ? (ka > ar ? ka : ar) : ar;
@@ -241,12 +244,12 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     d->hedda = 0;
     if (HV_LEHR == 1 && d->lehrab[i]) v *= 2;
     if (ty == F && k == G && d->nhelp[t]) v *= 2;
-    if (k == B && (d->have & FL(F_SAEGE)) && !d->saege) { v += 2; d->saege = 1; }          /* Sägewerk: erster Einsatz auf Arbeit zählt zwei mehr */
+    if ((k == A || k == B) && (d->have & FL(F_SAEGE)) && !d->saege) { v += 2; d->saege = 1; }          /* Sägewerk: erster Einsatz auf Arbeit zählt zwei mehr */
     int before = d->rest[t], exact = v == before, done = v < before ? v : before;
     d->rest[t] -= done;
     if (t == A) feed(d, done);
     if (t == B) d->bdone += done;
-    int wundziel = k == G || (t == B && c->ch == 1 && c->day == 8);
+    int wundziel = k == G || (t == B && c->ch == 1 && c->day == 8) || (t == Z && c->ch == 3 && c->day == 2);
     if (wundziel) { int da = 0; for (int k = 0; k < d->nhelp[t]; k++) da |= d->help[t][k] == i; if (!da) d->help[t][d->nhelp[t]++] = i; }
     int closed = d->rest[t] == 0;
     if (k == G && closed) { d->food += 1 + ((c->neu >> N_RAEUCHER) & 1); if (ty == I || (d->lehrab[i] && !HV_LEHR)) d->food += HV_ILSE; }
@@ -266,9 +269,9 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     if (arbeit && closed && !d->ferry && (c->houses & HB(H_FAEHR))) {
         d->ferry = 1; int o = -1;
         for (int z = 1; z < 4; z++) if (z != t && d->rest[z] > 0 && (art(c, z) == A || art(c, z) == B)) { o = z; break; }
-        if (o >= 0 && AR[ty] > 0) {
+        if (o >= 0 && ar > 0) {
             av |= AV_FERRY; SPOSS[H_FAEHR] = 1;
-            if (a.ferry) { int w = AR[ty] < d->rest[o] ? AR[ty] : d->rest[o]; d->rest[o] -= w; if (o == A) feed(d, w); else d->bdone += w; }
+            if (a.ferry) { int w = ar < d->rest[o] ? ar : d->rest[o]; d->rest[o] -= w; if (o == A) feed(d, w); else d->bdone += w; }
         } else if (a.ferry) return 0;
     } else if (a.ferry) return 0;
     if (arbeit && closed && !d->kit && (c->houses & HB(H_KUECHE))) {
@@ -316,6 +319,7 @@ static int pick(const Chap *c, const uint8_t *elig) {
     }
     return best;
 }
+static int SCHUTZ2 = -1;   /* zweiter geschützter Platz (Scheune als zweiter Feuerplatz) */
 static void wounds_at(Chap *c, const Day *d, int t, int cnt, int fire, Stat *st) {
     uint8_t hit[12] = {0}, elig[12];
     for (int k = 0; k < d->nhelp[t] && cnt; k++) {           /* Kuno fängt eine Wunde ab */
@@ -324,15 +328,15 @@ static void wounds_at(Chap *c, const Day *d, int t, int cnt, int fire, Stat *st)
     }
     for (int k = 0; k < d->nhelp[t] && cnt; k++) {
         int p = d->hand[d->help[t][k]];
-        if (p == fire || hit[p] || !alive(c, p)) continue;
+        if (p == fire || p == SCHUTZ2 || hit[p] || !alive(c, p)) continue;
         hurt(c, p, st, 0); hit[p] = 1; cnt--;
     }
     while (cnt) {
         int any = 0;
         memset(elig, 0, sizeof elig);
-        for (int i = 0; i < d->nh; i++) { int p = d->hand[i]; if (p != fire && !hit[p] && alive(c, p)) elig[p] = 1, any = 1; }
+        for (int i = 0; i < d->nh; i++) { int p = d->hand[i]; if (p != fire && p != SCHUTZ2 && !hit[p] && alive(c, p)) elig[p] = 1, any = 1; }
         if (!any) {
-            int rest = 0; for (int i = 0; i < d->nh; i++) { int p = d->hand[i]; if (p != fire && alive(c, p)) rest = 1; }
+            int rest = 0; for (int i = 0; i < d->nh; i++) { int p = d->hand[i]; if (p != fire && p != SCHUTZ2 && alive(c, p)) rest = 1; }
             if (!rest) return;
             for (int i = 0; i < d->nh; i++) hit[(int)d->hand[i]] = 0;
             continue;
@@ -360,13 +364,16 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
     }
     c->turm = d->turm;
     if (held >= 0) c->have &= ~FL(F_SCHEUNE);
+    if (held >= 0 && HV_SCHEUNE == 2 && !(c->ch == 3 && day == 4)) c->wound[held] = 0;
     if (HV_HEIL == 2 && (c->have & FL(F_HEILHAUS))) {                            /* Heilhaus neu: jeden Abend heilt eine ungespielte Handkarte */
         int best = -1; for (int i = 0; i < d->nh; i++) { int p = d->hand[i]; if (p != fire && d->inhand[i] && !d->played[i] && c->wound[p] == 1 && (best < 0 || KEEP[c->type[p]] > KEEP[c->type[best]])) best = p; }
         if (best >= 0) c->wound[best] = 0;
     }
     uint8_t alt[12]; for (int p = 0; p < c->n; p++) alt[p] = c->wound[p] == 1;
+    SCHUTZ2 = (HV_SCHEUNE == 2 && held >= 0) ? held : -1;
     int wG = open_t(d, G) ? 1 : 0, wB = 0, lose = 0;
     int wZ = 0;
+    if (d->frist == FR_PLUEND && !d->fristdone && d->rest[G] > 0) c->food -= c->food < 2 ? c->food : 2;   /* vorzeitiges Ende löst die Frist aus */
     if (c->ch == 0) switch (day) {
         case 1: if (done_t(d, B)) gain(c, F_RAD); break;
         case 2: if (done_t(d, Z)) gain(c, F_LEINE); break;
@@ -432,7 +439,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
     }
     if (meal) {
         MAHLTAG = day; int need = portionen(c); MAHLTAG = 0;
-        if (c->got & FL(F_DEICHMUEHLE)) need = need > HV_MUEHLE ? need - HV_MUEHLE : 0;     /* Deichmühle: jede Mahlzeit kostet zwei Essen weniger */
+        if (c->got & FL(F_DEICHMUEHLE)) need = need > HV_MUEHLE ? need - HV_MUEHLE : 0;     /* Deichmühle: jede Mahlzeit kostet HV_MUEHLE Essen weniger */
         if ((c->have & FL(F_LINIE)) && day == 7) { c->food += 2; c->have &= ~FL(F_LINIE); }
         if (!c->noauto) {
             if ((c->have & FL(F_FAEHRFRAU)) && (c->food < need || day == 7)) { c->food += 2; c->have &= ~FL(F_FAEHRFRAU); }
@@ -446,8 +453,8 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
         uint8_t hit[12] = {0}, elig[12];
         while (miss) {
             int any = 0; memset(elig, 0, sizeof elig);
-            for (int p = 0; p < c->n; p++) if (alive(c, p) && p != fire && !hit[p]) elig[p] = 1, any = 1;
-            if (!any) { int rest = 0; for (int p = 0; p < c->n; p++) rest |= alive(c, p) && p != fire; if (!rest) break; memset(hit, 0, sizeof hit); continue; }
+            for (int p = 0; p < c->n; p++) if (alive(c, p) && p != fire && p != SCHUTZ2 && !hit[p]) elig[p] = 1, any = 1;
+            if (!any) { int rest = 0; for (int p = 0; p < c->n; p++) rest |= alive(c, p) && p != fire && p != SCHUTZ2; if (!rest) break; memset(hit, 0, sizeof hit); continue; }
             int p = pick(c, elig); hurt(c, p, st, 1); hit[p] = 1; miss--;
         }
         if (st) st->foodmeal[day == 7] = c->food;
@@ -539,14 +546,14 @@ static void finish(const Day *d, int depth) {
         for (int k = 1; k < no; k++) { int q = d->hand[opt[k]]; if (SC->type[q] == SC->type[p] && SC->wound[q] == SC->wound[p] && d->lehrab[opt[k]] == d->lehrab[i]) dup = 1; }
         if (!dup) opt[no++] = i;
     }
-    int sch = !SC->ch && (d->have & FL(F_SCHEUNE));
+    int sch = (SCHEUNE_NUR_FRUEHLING ? !SC->ch : 1) && (d->have & FL(F_SCHEUNE));
     for (int a = 0; a < no; a++) for (int b = 0; b < (sch ? no : 1); b++) {
         int he = b ? opt[b] : -1;
-        if (he >= 0 && (he == opt[a] || !basic(SC->type[(int)d->hand[he]]))) continue;
+        if (he >= 0 && (he == opt[a] || (!HV_SCHEUNE && !basic(SC->type[(int)d->hand[he]])))) continue;
         Chap c = *SC;
         int ok = evening(&c, d, opt[a], he, SP_, NULL);
         double s = score(&c, ok, SP_) - 0.01 * depth;
-        if (he >= 0) s += 2;
+        if (he >= 0) { if (HV_SCHEUNE == 2 && SC->day < 8) { int8_t r_[4]; row(&c, SC->day + 1, r_); s += SP_->fire * fireuse(&c, c.type[(int)d->hand[he]], r_) - 3; } else s += 2; }
         if (s > SR->best) { SR->best = s; SR->np = depth; memcpy(SR->path, STK, depth * sizeof(Act)); SR->fire = opt[a]; SR->held = he; }
     }
 }
@@ -766,6 +773,10 @@ static void weiter(Chap *c, int ch, const Jahr *j) {
         if ((c->got & FL(F_BELAGERUNG)) && (c->got & FL(F_TOR))) c->houses |= HB(H_SCHUPPEN);
     }
     if (HV_GABE && c->ch == 0) { if (HV_GABE <= NHAUS) c->houses |= HB(HV_GABE - 1); else c->have |= FL(HV_GABE == 11 ? F_SAEGE : HV_GABE == 12 ? F_HEILHAUS : F_DEICHMUEHLE), c->got |= FL(HV_GABE == 11 ? F_SAEGE : HV_GABE == 12 ? F_HEILHAUS : F_DEICHMUEHLE); }
+    if (c->ch == 0 && (c->got & FL(F_KARREN)) && c->nd > 1) {              /* Karren: ein gesunder Bewohner ist für die erste Sommerhand gesichert */
+        int best = -1; for (int q = 0; q < c->nd; q++) { int p = c->deck[q]; if (c->wound[p] == 0 && (best < 0 || KEEP[c->type[p]] > KEEP[c->type[(int)c->deck[best]]])) best = q; }
+        if (best > 0) { int8_t p = c->deck[best]; memmove(c->deck + 1, c->deck, best); c->deck[0] = p; }
+    }
     if (HV_GABE2 && c->ch == 0) c->neu |= HB(HV_GABE2 - 1);
     if (MARKTAN) {                                                         /* Markt: ein Mensch aus dem Zuzug oder ein Haus aus zweien */
         int wer = naechster(c, j);
@@ -802,7 +813,7 @@ static int jahr(const Jahr *j, Chap *c, Stat *st, int *essen, int *gesund, int *
     JAHR = 1; JAHRREGEL = 1;
     for (int k = 0; k < 4; k++) {
         if (k) weiter(c, FOLGE[k], j);
-        g.ch = FOLGE[k]; g.way = j->way[k];
+        g.ch = FOLGE[k]; g.way = j->way[k]; g.markt = FOLGE[k] == 1 ? 2 : 0;   /* Winterhalt: verbrauchten Brunnen auffüllen */
         if (MARKTAN) { g.zu = (k < 3 && besondere(c) < j->ziel) ? naechster(c, j) : -1; g.zumode = 0; }
         else g.zu = ((j->pol == 1 || j->pol == 2) && k < 3) || ((j->pol == 3 || j->pol == 4) && k == 0) || (j->pol == 5 && k < 2) ? j->zu[k] : -1;   /* 5: zweimal dazu */
         if (!MARKTAN) g.zumode = (j->pol == 2 || j->pol == 4) ? 1 : 0;
@@ -988,7 +999,7 @@ static void regeltests(void) {
 
 static void neue_regeln(void) {
     Chap c; Day d; const Plan *pl = &PLAENE[1];
-    HV_MIN = 0; HV_SKAL = 4; HV_SENTA = 2; HV_ILSE = 2; HV_OTTI = 2; HV_LAGER = 2; HV_SCHIEB = 3; HV_KUECHE = 2; HV_GERB = 2; HV_BESESSEN = 2; HV_BESAB = 3; HV_LEHR = 1; HV_HEIL = 3; HV_MUEHLE = 1;
+    HV_MIN = 0; HV_SKAL = 4; HV_SENTA = 2; HV_ILSE = 2; HV_OTTI = 2; HV_LAGER = 2; HV_SCHIEB = 3; HV_KUECHE = 2; HV_GERB = 2; HV_BESESSEN = 2; HV_BESAB = 3; HV_LEHR = 1; HV_HEIL = 3; HV_MUEHLE = 1; HV_ILSEK = 2; HV_KUNOK = 2; HV_OTTIK = 2; HV_SCHEUNE = 2;
     /* Hälfte: 9 Menschen brauchen 5 Gesunde, Tote zählen in die Grundmenge */
     mk(&c, 1, 1, "KTKTKTKTH", 0, 9); c.wound[0] = c.wound[1] = c.wound[2] = c.wound[3] = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0);
     CHECK(evening(&c, &d, -1, -1, pl, NULL) == 1, "fuenf von neun gesund muss reichen");
@@ -1004,7 +1015,7 @@ static void neue_regeln(void) {
     mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
     CHECK(script(&c, &d, "SG <BG>") && d.rest[G] == 11 && d.rest[B] == 0, "Schieben Richtung");
     /* Ilse 2 Essen, Ottilie Arbeit 2 */
-    mk(&c, 1, 1, "IOKTT", 0, 0); morning(&c, &d); tisch(&d, 3, 0, 2, 0);
+    mk(&c, 1, 1, "IOKTT", 0, 0); morning(&c, &d); tisch(&d, 2, 0, 2, 0);
     CHECK(script(&c, &d, "IG OB") && d.food == 3 && d.rest[B] == 0 && d.act == 3, "Ilse 2 oder Ottilie 2");
     /* Küche: nur die Person kommt zurück, keine Handlung */
     mk(&c, 1, 1, "TTKKH", HB(H_KUECHE), 0); morning(&c, &d); tisch(&d, 0, 2, 2, 0);
@@ -1027,6 +1038,10 @@ static void neue_regeln(void) {
     mk(&c, 1, 1, "KTKTKTKTH", 0, 9); c.neu = HB(N_KAPELLE); c.wound[0] = c.wound[1] = c.wound[2] = c.wound[3] = c.wound[4] = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0);
     CHECK(evening(&c, &d, -1, -1, pl, NULL) == 1, "Kapelle senkt die Schwelle nicht");
     mk(&c, 0, 4, "KTKTHIFO", 0, 8); c.way = 1; c.neu = HB(N_HERBERGE); morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 0 && wounded(&c) == 0, "Herberge");
+    /* Gründungsrunde: Ilse, Kuno und Ottilie haben Kampf 2; die Scheune ist ein zweiter Feuerplatz für jede Karte */
+    mk(&c, 1, 1, "IUOKT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 0, 0); CHECK(script(&c, &d, "IG UG OG") && d.rest[G] == 3 && d.act == 2, "Kampfwerte der Gruendung");
+    mk(&c, 0, 1, "HKTKTKTI", 0, 5); c.have |= FL(F_SCHEUNE); c.wound[0] = 1; morning(&c, &d); tisch(&d, 9, 0, 0, 0); evening(&c, &d, 1, 0, pl, NULL);
+    CHECK(c.wound[0] == 0 && c.held == 0 && c.fire == 1 && wounded(&c) == 3 && !(c.have & FL(F_SCHEUNE)), "Scheune als zweiter Feuerplatz");
     /* Unterhalt: der vierte Besondere isst für zwei */
     mk(&c, 0, 4, "KTKTHIFO", 0, 9); c.way = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 0 && wounded(&c) == 0, "Unterhalt vierter Besonderer");
     mk(&c, 0, 4, "KTKTKHIF", 0, 8); c.way = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 0 && wounded(&c) == 0, "drei Besondere essen normal");
@@ -1049,6 +1064,16 @@ static void sommer_herbst(void) {
     evening(&c, &d, -1, -1, pl, NULL); CHECK(!(c.got & FL(F_SBRUECKE)), "halbe Bruecke zaehlt");
     /* Sägewerk: erster Einsatz auf Arbeit zwei mehr, einmal am Tag */
     mk(&c, 3, 2, "TTKKH", 0, 5); c.have |= FL(F_SAEGE); morning(&c, &d); tisch(&d, 0, 0, 9, 0); CHECK(script(&c, &d, "TB TB") && d.rest[B] == 9 - 4 - 2, "Saegewerk");
+    /* Befunde des Prüfers vom 16.12.2026: Sägewerk gilt für A und B und nur für den ersten Arbeitseinsatz des Tages */
+    mk(&c, 3, 2, "TTKKH", 0, 0); c.have |= FL(F_SAEGE); morning(&c, &d); tisch(&d, 0, 8, 9, 0);
+    CHECK(script(&c, &d, "TA TB") && d.rest[A] == 4 && d.rest[B] == 7, "Saegewerk auf Versorgung");
+    /* Fährhaus gibt den Arbeitswert der Person weiter, Ottilie also 2 */
+    mk(&c, 1, 1, "OTKKH", HB(H_FAEHR), 0); morning(&c, &d); tisch(&d, 0, 2, 5, 0);
+    CHECK(script(&c, &d, "OA~") && d.rest[B] == 3, "Faehrhaus mit Ottilie");
+    /* Plünderer nehmen auch bei vorzeitigem Tagesende */
+    mk(&c, 2, 1, "KTTKH", 0, 5); morning(&c, &d); CHECK(script(&c, &d, "TA") && d.food == 7, "p1"); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 5, "Pluenderer bei fruehem Ende");
+    /* Seuche trifft zuerst, wer am offenen Ziel half */
+    mk(&c, 3, 2, "KTKTKTHI", 0, 5); morning(&c, &d); CHECK(script(&c, &d, "TZ"), "s"); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.wound[1] == 1 && wounded(&c) == 1, "Seuche trifft Helfer");
     /* Leihgabe: sechs Karten, einmal */
     mk(&c, 2, 2, "KTKTKTHI", 0, 5); c.have |= FL(F_ZOLL); morning(&c, &d); CHECK(d.nh == 6 && !(c.have & FL(F_ZOLL)), "Leihgabe");
     /* erster Frost: das Feuer heilt nicht, schützt aber */
@@ -1082,8 +1107,8 @@ int main(int argc, char **argv) {
     if (getenv("HV_ERSATZ")) HV_ERSATZ = atoi(getenv("HV_ERSATZ"));
     if (getenv("HV_BESESSEN")) HV_BESESSEN = atoi(getenv("HV_BESESSEN"));
     if (getenv("HV_BESAB")) HV_BESAB = atoi(getenv("HV_BESAB"));
-    { static const char *nm[] = {"HV_MUEHLE", "HV_HEIL", "HV_LEHR", "HV_GABE2", "HV_NEU"}; int *pv[] = {&HV_MUEHLE, &HV_HEIL, &HV_LEHR, &HV_GABE2, &HV_NEU};
-      for (int k = 0; k < 5; k++) if (getenv(nm[k])) *pv[k] = atoi(getenv(nm[k])); }
+    { static const char *nm[] = {"HV_MUEHLE", "HV_HEIL", "HV_LEHR", "HV_GABE2", "HV_NEU", "HV_ILSEK", "HV_KUNOK", "HV_OTTIK", "HV_SCHEUNE", "SCHEUNE_NUR_FRUEHLING"}; int *pv[] = {&HV_MUEHLE, &HV_HEIL, &HV_LEHR, &HV_GABE2, &HV_NEU, &HV_ILSEK, &HV_KUNOK, &HV_OTTIK, &HV_SCHEUNE, &SCHEUNE_NUR_FRUEHLING};
+      for (int k = 0; k < 10; k++) if (getenv(nm[k])) *pv[k] = atoi(getenv(nm[k])); }
     if (getenv("HV_BESMAHL")) HV_BESMAHL = atoi(getenv("HV_BESMAHL"));
     if (getenv("HV_GABE")) HV_GABE = atoi(getenv("HV_GABE"));
     if (getenv("HV_MARKT")) HV_MARKT = atoi(getenv("HV_MARKT"));
@@ -1171,7 +1196,7 @@ int main(int argc, char **argv) {
               for (int k = nr_ - 1; k > 0; k--) { int q = rnd(&z) % (k + 1); int t = rest[k]; rest[k] = rest[q]; rest[q] = t; }
               for (int k = 0; k < 4; k++) j.zu[k] = rest[k]; }
             MARKTAN = !(getenv("HV_POLSATZ") || getenv("HV_POL") || getenv("HV_OHNEMARKT"));
-            { uint64_t w2 = z ^ 0x5151; j.ziel = 3 + rnd(&w2) % 3; j.mwahl = rnd(&w2) % 2; }      /* eigener Strom, damit ältere Reihen gleich bleiben */
+            { uint64_t w2 = z ^ 0x5151; j.ziel = 3 + rnd(&w2) % 3; j.mwahl = 0; (void)rnd(&w2); }   /* Markt nur mit Häusern (Zusage 16.12.2026); HV_MWAHL=1 stellt die Menschenwahl wieder her */      /* eigener Strom, damit ältere Reihen gleich bleiben */
             if (getenv("HV_ZIEL")) j.ziel = atoi(getenv("HV_ZIEL"));
             if (getenv("HV_MWAHL")) j.mwahl = atoi(getenv("HV_MWAHL"));
             if (MARKTAN) j.pol = j.ziel * 10 + j.mwahl;

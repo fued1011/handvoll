@@ -8,6 +8,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `auswertung.py` | Tabellen aus den CSV-Zeilen |
 | `gegenprobe.py` | Tabellen der Gegenproben |
 | `lauf.sh` | baut, prüft und rechnet den Versuchsbericht neu (rund eine Stunde auf zwei Kernen) |
+| `gruendung.py`, `gruendung.sh` | Gründungsrunde aus [ENTWURF_GRUENDUNG.md](../ENTWURF_GRUENDUNG.md) (rund 50 Minuten). Das ist der heutige Stand |
 | `haeuser.sh` | Runde Häuser aus [ENTWURF_HAEUSER.md](../ENTWURF_HAEUSER.md) (rund 75 Minuten) |
 | `bauten.sh` | Entwurfsrunde Bauten aus [ENTWURF_BAUTEN.md](../ENTWURF_BAUTEN.md) (rund 45 Minuten) |
 | `zuzug.py`, `zuzug.sh` | Entwurfsrunde Zuzug aus [ENTWURF_ZUZUG.md](../ENTWURF_ZUZUG.md) (rund 100 Minuten) |
@@ -16,7 +17,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
 
 ```bash
-./sim test                 # erwartet: TESTS OK 181/181 (Referenzwege 82, Regeln 99)
+./sim test                 # erwartet: TESTS OK 189/189 (Referenzwege 82, Regeln 107)
 ./sim test v               # zeigt zusätzlich die beiden Referenzwege Tag für Tag
 ./sim show 1 0 H S - 0 0 0 0 1 2 1023 3   # ein Winter zum Nachlesen
 ./sim winter 60 0 1 > w.csv               # alle Winterreihen, 60 Startwerte
@@ -39,7 +40,9 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 
 Zugschreibweise wie in der Auflösung: `KG` Knecht auf Gefahr, `!` Küche, `*` Topf, `^` Gerberei, `~` Fährhaus, `@` Glocke, `<GA>` Sentas Tausch, `$` ein Essen an den Hauptmann.
 
-**Grundstellung des Modells ist seit dem 16.12.2026 der zugesagte Regelstand** aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md): Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt drei Punkte, Ilse 2 Essen, Ottilie Arbeit 2, Lager 2 Essen, Küche nur Rückkehr, Gerberei als Felle, kein Ersetzen beim Zuzug, Unterhalt ab dem vierten Besonderen (`HV_BESESSEN=2 HV_BESAB=3`), Deichmühle eine Portion, Lehrfeuer und Heilhaus neu. Im Jahr zusätzlich: Markt an jedem Kapitelwechsel, sechzehn Häuser im Marktangebot, Gefahren ab dem Sommer ×1,2. `./sim zeilen` druckt die Tischzeilen des Jahres. Das erste Spielblatt erhält man mit `export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 HV_LAGER=0 HV_KUECHE=0 HV_GERB=0`. `lauf.sh` und `strecke.sh` setzen das selbst. Die neue Teststrecke ist `HV_ACT=3` im Frühling und `HV_MEHR=3` im Winter. Ergebnisse dazu in `ergebnisse/neue_strecke.md`.
+**Achtung bei einzelnen Kapiteln:** Die Regeln der Grundstellung sind der zugesagte Stand, aber die Modi `fruehling`, `winter`, `sommer`, `herbst` und `show` spielen ohne weitere Schalter mit vier Handlungen im Frühling, neun Menschen im Winter und den Gefahren vor der Anhebung. Das Spielblatt entspricht `HV_ACT=3` (Frühling), `HV_MEHR=3` (Winter) und `HV_GMUL=130` (Sommer, Herbst, Winter). Nur der Modus `jahr` setzt das alles selbst.
+
+**Grundstellung des Modells ist seit dem 16.12.2026 der zugesagte Regelstand** aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md): Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt drei Punkte, Ilse 2 Essen, Ottilie Arbeit 2, Lager 2 Essen, Küche nur Rückkehr, Gerberei als Felle, kein Ersetzen beim Zuzug, Unterhalt ab dem vierten Besonderen (`HV_BESESSEN=2 HV_BESAB=3`), Deichmühle eine Portion, Lehrfeuer und Heilhaus neu. Ilse 2/1, Kuno 2/1, Ottilie 2/2, Scheune als zweiter Feuerplatz. Im Jahr zusätzlich: Markt an jedem Kapitelwechsel (nur Häuser), sechzehn Häuser im Marktangebot, Gefahren ab dem Sommer ×1,3. Die Skripte älterer Berichte nennen den Commit, mit dessen Modell sie genau nachrechenbar sind, weil seither Fehler behoben wurden. `./sim zeilen` druckt die Tischzeilen des Jahres. Das erste Spielblatt erhält man mit `export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 HV_LAGER=0 HV_KUECHE=0 HV_GERB=0`. `lauf.sh` und `strecke.sh` setzen das selbst. Die neue Teststrecke ist `HV_ACT=3` im Frühling und `HV_MEHR=3` im Winter. Ergebnisse dazu in `ergebnisse/neue_strecke.md`.
 
 Gegenproben über Umgebungsvariablen: `HV_ACT=3` (Handlungen je Tag), `HV_GMUL=150` (Gefahrenwerte in Prozent), `HV_OHNEFEUER=1` (niemand darf ans Feuer), `HV_MEHR=3` (drei zusätzliche Einfache im Winter).
 
