@@ -24,9 +24,9 @@ Vier Kapitel hintereinander: Frühling (drei Handlungen), Sommer, Herbst, Winter
 
 | Plan | Jahr geschafft | verloren im Frühling | im Winter | Tote | Wunden | davon Hunger | Bauten am Ende |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Versorgung zuerst | 82 % | 0 % | 18 % | 0,9 | 9,0 | 1,4 | 4,5 |
-| Baugewinn zuerst | 79 % | 3 % | 17 % | 1,0 | 10,6 | 2,6 | 4,8 |
-| Schonung für morgen | 74 % | 2 % | 24 % | 1,1 | 10,4 | 2,7 | 4,2 |
+| Versorgung zuerst | 82 % | 0 % | 18 % | 0,9 | 9,0 | 1,4 | 4,4 |
+| Baugewinn zuerst | 79 % | 3 % | 17 % | 1,0 | 10,6 | 2,6 | 5,1 |
+| Schonung für morgen | 74 % | 2 % | 24 % | 1,1 | 10,4 | 2,7 | 4,1 |
 
 Sommer und Herbst gehen im Modell nie verloren. Sie entscheiden, in welchem Zustand das Dorf den Winter erreicht: im Mittel mit 9,6 Menschen, 1,2 Verwundeten und 3,6 Essen.
 
