@@ -6,7 +6,7 @@ Ganze Jahre im Modell, je Reihe 500 gezogene Dörfer mit drei Plänen, gepaart. 
 
 ## 1 · Stand
 
-**Das Jahr hat jetzt einen Markt an jedem Kapitelwechsel, zwanzig Bauten, von denen siebzehn tragen, und eine Gegenseite, bei der 70 % der Jahre gelingen.** Ein Dorf hat am Ende rund sieben Bauten. Versorgung zuerst schafft 80 %, Baugewinn 67 %, Schonung 62 %. 28 von 30 Punkten Niederlage fallen im Winter.
+**Das Jahr hat jetzt einen Markt an jedem Kapitelwechsel, einundzwanzig entworfene Bauten, von denen neunzehn im Spiel sind, und eine Gegenseite, bei der 70 % der Jahre gelingen.** Ein Dorf hat am Ende rund sieben Bauten. Versorgung zuerst schafft 80 %, Baugewinn 67 %, Schonung 62 %. 28 von 30 Punkten Niederlage fallen im Winter.
 
 Zwei Dinge sind anders gekommen als geplant, und zwei tragen noch nicht:
 
@@ -30,7 +30,7 @@ Im Modell hat jedes Dorf eine Zielgröße (drei, vier oder fünf Besondere) und 
 
 Die beste Dorfgröße liegt bei drei Besonderen, also einem Zuzug. Ohne Zuzug ist es schlechter, mit mehr auch. Mit Unterhalt erst ab dem fünften Besonderen wird die Kurve flach (75 / 77 / 77 %), deshalb bleibt es beim vierten.
 
-## 3 · Zwanzig Bauten
+## 3 · Einundzwanzig Bauten
 
 Jahreswert: Unterschied im Jahreserfolg, wenn ein Dorf das Haus ab dem Sommer geschenkt bekommt, 1 500 Paare. Die alten Häuser sind in der Runde Bauten gemessen (Grundstellung 63 %), die neuen hier mit Markt (Grundstellung 78 %). Die Zahlen sind deshalb nur grob vergleichbar.
 
@@ -91,7 +91,7 @@ Die 70 % gelten für den Bot. Er schaut einen Tag voraus und wählt am Markt nac
 | Räucherkammer, Stall | nicht ins Spiel nehmen | Inhalt |
 | Die fünf Zahlenbauten (Webstube, Schmiede, Backhaus, Wachturm, Kapelle) | behalten, aber vor dem Bau auf den Wert der Entscheidungsbauten herunterstellen | Zahl, später |
 
-Schon Grundstellung, weil zugesagt oder reine Zahl: Markt, Deichmühle eine Portion, Lehrfeuer und Heilhaus neu, Angebot aus siebzehn Bauten, Gefahren ab dem Sommer ×1,2.
+Schon Grundstellung, weil zugesagt oder reine Zahl: Markt, Deichmühle eine Portion, Lehrfeuer und Heilhaus neu, sechzehn Häuser im Marktangebot und drei reine Ortsbauten, Gefahren ab dem Sommer ×1,2.
 
 ## 6 · Grenzen
 
