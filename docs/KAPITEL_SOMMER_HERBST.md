@@ -4,7 +4,7 @@ Zwei weitere Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026 �
 
 **Zweite Fassung.** Die erste hatte in beiden Kapiteln einen Weg, der immer schlechter war, und einen Herbst ohne jeden Druck. Geändert: Schlucht 9/5 auf 7/4, im Herbst weniger Versorgung, stärkerer Frost und stärkere Belagerung, Deich 6 auf 5. Entwurf zum Rechnen und Nachspielen. Nichts davon ist im Godot-Spiel gebaut, keine menschliche Probe, keine Abnahme.
 
-Alle Grundregeln stehen im [ersten Spielblatt](KAPITEL.md): fünf ziehen, Feuer, Wunden, Mahlzeiten an Abend 4 und 7, Niederlage unter der Hälfte, offene Gefahr eine Wunde und eine weitere je volle vier Punkte Rest. **Vier Handlungen** in beiden Kapiteln. Beide beginnen als vorbereitete Dörfer, der Sommer mit drei Essen, der Herbst mit zwei. Was ein Kapitel dem nächsten mitgibt, steht jeweils am Ende.
+Zuzug heißt dazunehmen oder weiterziehen lassen, und ab dem vierten Besonderen isst jeder weitere für zwei (Zusage vom 16.12.2026). Alle Grundregeln stehen im [ersten Spielblatt](KAPITEL.md): fünf ziehen, Feuer, Wunden, Mahlzeiten an Abend 4 und 7, Niederlage unter der Hälfte, offene Gefahr eine Wunde und eine weitere je volle vier Punkte Rest. **Vier Handlungen** in beiden Kapiteln. Beide beginnen als vorbereitete Dörfer, der Sommer mit drei Essen, der Herbst mit zwei. Was ein Kapitel dem nächsten mitgibt, steht jeweils am Ende.
 
 Die vier Spalten sind wie gewohnt G Gefahr (Kampf), A Versorgung (Arbeit, ein Essen je Punkt), B Arbeit, Z Gelegenheit (höherer Wert). Zwei Tage im Sommer weichen davon ab und sagen es dazu.
 

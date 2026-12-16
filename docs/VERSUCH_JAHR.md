@@ -2,6 +2,8 @@
 
 16.12.2026 · Spielblätter: [Frühling und Winter](KAPITEL.md), [Sommer und Herbst](KAPITEL_SOMMER_HERBST.md) · Tabellen in [kapitelsim/ergebnisse/jahr.md](kapitelsim/ergebnisse/jahr.md)
 
+**Stand vor der Zusage zum Zuzug:** Hier war das Ersetzen noch erlaubt und es gab keinen Unterhalt. Mit der heutigen Grundstellung gelingen 63 % der Jahre, siehe [ENTWURF_BAUTEN.md](ENTWURF_BAUTEN.md). `jahr.sh` rechnet diesen Bericht weiter mit dem alten Stand nach.
+
 Nur Rechenmodell, derselbe Sucher mit drei Plänen. `./sim test` meldet `TESTS OK 172/172`. Kein Godot-Code, keine menschliche Probe, keine Abnahme. Eine Quote des Bots sagt nicht, wie schwer das Jahr für einen Menschen ist.
 
 ## 1 · Urteil

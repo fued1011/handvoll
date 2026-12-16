@@ -41,8 +41,11 @@ static int HV_MIN = 0, HV_SKAL = 4, HV_FAUL = 0, HV_SENTA = 2, HV_ILSE = 2, HV_F
    Erstes Spielblatt: HV_LAGER=0 HV_KUECHE=0 HV_GERB=0 */
 static int HV_SCHIEB = 3, HV_KUECHE = 2, HV_GERB = 2, JAHR = 0, HV_ERSATZ = 0;
 /* Entwurfsrunde Zuzug: Besondere essen mehr, verwundete Einfache arbeiten weiter, jedes Haus braucht einen Einfachen */
-static int HV_BESESSEN = 1, HV_ZAEH = 0, HV_HAUSKNECHT = 0, HV_BESAB = 0;   /* HV_BESAB: so viele Besondere essen normal, erst weitere essen mehr */   /* HV_ERSATZ: Essen, das ein ersetzter Einfacher mitnimmt */
-static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; HV_LAGER = 0; HV_KUECHE = 0; HV_GERB = 0; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
+/* Zugesagt am 16.12.2026 (ENTWURF_ZUZUG.md): kein Ersetzen beim Zuzug, Unterhalt: die ersten drei Besonderen essen normal, jeder weitere für zwei */
+static int HV_BESESSEN = 2, HV_ZAEH = 0, HV_HAUSKNECHT = 0, HV_BESAB = 3;
+/* Runde Bauten: Unterhalt nur an einer Mahlzeit (7), geschenktes Haus nach dem Frühling, zufällige Bauten an jedem Kapitelwechsel */
+static int HV_BESMAHL = 0, HV_GABE = 0, HV_MARKT = 0, MAHLTAG = 0;   /* HV_BESAB: so viele Besondere essen normal, erst weitere essen mehr */   /* HV_ERSATZ: Essen, das ein ersetzter Einfacher mitnimmt */
+static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; HV_LAGER = 0; HV_KUECHE = 0; HV_GERB = 0; HV_BESESSEN = 1; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
 
 typedef struct {
     double wound, dead, hunger, inc, food, foodend, gainmul, fire, optfest;
@@ -101,7 +104,10 @@ static int alive(const Chap *c, int p) { return c->wound[p] < 2; }
 static int living(const Chap *c) { int k = 0; for (int p = 0; p < c->n; p++) k += alive(c, p); return k; }
 static int healthy(const Chap *c) { int k = 0; for (int p = 0; p < c->n; p++) k += c->wound[p] == 0; return k; }
 static int basic(int ty) { return ty == K || ty == T; }
-static int portionen(const Chap *c) { int k = 0, b = 0; for (int p = 0; p < c->n; p++) if (alive(c, p)) k += basic(c->type[p]) ? 1 : (++b > HV_BESAB ? HV_BESESSEN : 1); return k; }
+static int portionen(const Chap *c) { int k = 0, b = 0, mehr = HV_BESMAHL && MAHLTAG && MAHLTAG != HV_BESMAHL ? 1 : HV_BESESSEN;
+    for (int p = 0; p < c->n; p++) if (alive(c, p)) k += basic(c->type[p]) ? 1 : (++b > HV_BESAB ? mehr : 1);
+    return k;
+}
 
 static void row(const Chap *c, int day, int8_t r[4]) {
     static const int8_t SP[8][4] = {{4,0,4,0},{5,2,0,2},{0,0,6,2},{6,3,0,0},{4,0,4,0},{5,0,0,4},{3,0,4,0},{8,0,0,2}};
@@ -406,7 +412,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
         if (wounded(c) && c->food + 2 * !!(c->have & FL(F_FAEHRFRAU)) >= portionen(c)) heal_one(c, -1); else c->food += 3;
     }
     if (meal) {
-        int need = portionen(c);
+        MAHLTAG = day; int need = portionen(c); MAHLTAG = 0;
         if (c->got & FL(F_DEICHMUEHLE)) need = need > 2 ? need - 2 : 0;     /* Deichmühle: jede Mahlzeit kostet zwei Essen weniger */
         if ((c->have & FL(F_LINIE)) && day == 7) { c->food += 2; c->have &= ~FL(F_LINIE); }
         if (!c->noauto) {
@@ -470,7 +476,7 @@ static double score(const Chap *c, int ok, const Plan *pl) {
     for (int p = 0; p < c->n; p++) { if (c->wound[p] == 1) s -= pl->wound + (HV_FAUL && day < 7 ? 0.6 * pl->dead : 0); else if (c->wound[p] == 2) s -= pl->dead; }
     s += 3.0 * healthy(c);
     for (int f = 0; f < NFLAG; f++) if (c->got & FL(f)) s += GAINV[f] * pl->gainmul;
-    int m = day < 4 ? 4 : day < 7 ? 7 : 0, need = portionen(c);
+    int m = day < 4 ? 4 : day < 7 ? 7 : 0; MAHLTAG = m; int need = portionen(c); MAHLTAG = 0;
     if (m) {
         double proj = c->food + pl->inc * (m - day), sh = need - proj;
         if (c->have & FL(F_FAEHRFRAU)) sh -= 2;
@@ -733,6 +739,12 @@ static void weiter(Chap *c, int ch, const Jahr *j) {
         if ((c->got & FL(F_NACHBARN2)) && c->n < 12) { int p = c->n++; c->type[p] = K; c->wound[p] = 0; c->deck[c->nd++] = p; }
         if ((c->got & FL(F_BELAGERUNG)) && (c->got & FL(F_TOR))) c->houses |= HB(H_SCHUPPEN);
     }
+    if (HV_GABE && c->ch == 0) { if (HV_GABE <= NHAUS) c->houses |= HB(HV_GABE - 1); else c->have |= FL(HV_GABE == 11 ? F_SAEGE : HV_GABE == 12 ? F_HEILHAUS : F_DEICHMUEHLE), c->got |= FL(HV_GABE == 11 ? F_SAEGE : HV_GABE == 12 ? F_HEILHAUS : F_DEICHMUEHLE); }
+    for (int k = 0; k < HV_MARKT; k++) {                                   /* Markt am Kapitelwechsel: ein zufälliges Haus, das noch fehlt */
+        static const int POOL[8] = {H_KUECHE, H_GERB, H_FAEHR, H_LEHR, H_SPEICHER, H_BRUNNEN, H_SCHUPPEN, H_TANZ};
+        int frei[8], nf = 0; for (int q = 0; q < 8; q++) if (!(c->houses & HB(POOL[q]))) frei[nf++] = POOL[q];
+        if (nf) { uint64_t z = j->seed * 1000003ull + c->ch * 31 + k * 7 + 99; c->houses |= HB(frei[rnd(&z) % nf]); }
+    }
     c->ch = ch; c->day = 0; c->muehle = 0;
     c->have &= ~(FL(F_BRUNNEN_LEER) | FL(F_SPEICHER_LEER) | FL(F_MUEHLE_LEER) | FL(F_SCHUPPEN_LEER) | FL(F_FEST_LEER) | FL(F_EXTRA) | FL(F_ZOLL) | FL(F_LINIE) | FL(F_BOTE) | FL(F_GLOCKE) | FL(F_HAENDLER));
     if (j->hof == 2) c->have |= FL(F_SCHEUNE);
@@ -929,7 +941,7 @@ static void regeltests(void) {
 
 static void neue_regeln(void) {
     Chap c; Day d; const Plan *pl = &PLAENE[1];
-    HV_MIN = 0; HV_SKAL = 4; HV_SENTA = 2; HV_ILSE = 2; HV_OTTI = 2; HV_LAGER = 2; HV_SCHIEB = 3; HV_KUECHE = 2; HV_GERB = 2;
+    HV_MIN = 0; HV_SKAL = 4; HV_SENTA = 2; HV_ILSE = 2; HV_OTTI = 2; HV_LAGER = 2; HV_SCHIEB = 3; HV_KUECHE = 2; HV_GERB = 2; HV_BESESSEN = 2; HV_BESAB = 3;
     /* Hälfte: 9 Menschen brauchen 5 Gesunde, Tote zählen in die Grundmenge */
     mk(&c, 1, 1, "KTKTKTKTH", 0, 9); c.wound[0] = c.wound[1] = c.wound[2] = c.wound[3] = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0);
     CHECK(evening(&c, &d, -1, -1, pl, NULL) == 1, "fuenf von neun gesund muss reichen");
@@ -956,6 +968,9 @@ static void neue_regeln(void) {
     mk(&c, 1, 1, "FHKTT", HB(H_GERB), 0); morning(&c, &d); tisch(&d, 3, 0, 0, 0);
     CHECK(script(&c, &d, "KG FG^") && d.fell == 3, "Felle hoechstens drei"); evening(&c, &d, -1, -1, pl, NULL);
     c.day = 2; morning(&c, &d); CHECK(d.rest[G] == 6 - 3 && c.fell == 0, "Felle wirken nicht");
+    /* Unterhalt: der vierte Besondere isst für zwei */
+    mk(&c, 0, 4, "KTKTHIFO", 0, 9); c.way = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 0 && wounded(&c) == 0, "Unterhalt vierter Besonderer");
+    mk(&c, 0, 4, "KTKTKHIF", 0, 8); c.way = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 0 && wounded(&c) == 0, "drei Besondere essen normal");
     /* Lager gibt zwei Essen */
     mk(&c, 0, 7, "TTKKH", 0, 20); morning(&c, &d); CHECK(script(&c, &d, "TB TB"), "l1"); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 20 + 2 - 5, "Lager");
 }
@@ -1007,6 +1022,9 @@ int main(int argc, char **argv) {
     if (getenv("HV_ERSATZ")) HV_ERSATZ = atoi(getenv("HV_ERSATZ"));
     if (getenv("HV_BESESSEN")) HV_BESESSEN = atoi(getenv("HV_BESESSEN"));
     if (getenv("HV_BESAB")) HV_BESAB = atoi(getenv("HV_BESAB"));
+    if (getenv("HV_BESMAHL")) HV_BESMAHL = atoi(getenv("HV_BESMAHL"));
+    if (getenv("HV_GABE")) HV_GABE = atoi(getenv("HV_GABE"));
+    if (getenv("HV_MARKT")) HV_MARKT = atoi(getenv("HV_MARKT"));
     if (getenv("HV_ZAEH")) HV_ZAEH = atoi(getenv("HV_ZAEH"));
     if (getenv("HV_HAUSKNECHT")) HV_HAUSKNECHT = atoi(getenv("HV_HAUSKNECHT"));
     if (getenv("HV_MEHR")) HV_MEHR = atoi(getenv("HV_MEHR"));
@@ -1082,7 +1100,8 @@ int main(int argc, char **argv) {
             if (i % von != teil) continue;
             uint64_t z = 0xABCDEFull + (uint64_t)i * 7919;
             Jahr j; memset(&j, 0, sizeof j);
-            j.hof = rnd(&z) % 3; j.p1 = P1[rnd(&z) % 3]; j.p2 = P2[rnd(&z) % 3]; j.pol = rnd(&z) % 5;   /* 0 niemand, 1 immer dazu, 2 immer ersetzen, 3 einmal dazu, 4 einmal ersetzen */
+            j.hof = rnd(&z) % 3; j.p1 = P1[rnd(&z) % 3]; { static const int POL_[4] = {0, 3, 5, 1}; int ps = getenv("HV_POLSATZ") ? atoi(getenv("HV_POLSATZ")) : 4;   /* 3 und 5: frühere Regelsätze mit Ersetzen, für alte Berichte */
+              j.p2 = P2[rnd(&z) % 3]; uint64_t w = rnd(&z); j.pol = ps == 4 ? POL_[w % 4] : (int)(w % ps); }   /* 0 niemand, 3 einmal, 5 zweimal, 1 dreimal dazunehmen; 2 und 4 (ersetzen) nur noch über HV_POL */
             for (int k = 0; k < 4; k++) j.way[k] = rnd(&z) % 2;
             j.bau1 = rnd(&z) % 2; j.bau2 = rnd(&z) % 2; j.seed = i + 1;
             { int rest[6], nr_ = 0; static const int SP_[6] = {H, I, O, U, F, S};
