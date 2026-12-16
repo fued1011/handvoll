@@ -1,0 +1,45 @@
+# Kapitelsimulation · Frühling und Winter
+
+Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Godot-Code, keine Abnahme. Bericht: [VERSUCH_KAPITEL.md](../VERSUCH_KAPITEL.md).
+
+| Datei | Zweck |
+|---|---|
+| `sim.c` | Regeln, Tagessuche, drei Pläne, Regeltests. `gcc -O3 -march=native -o sim sim.c` |
+| `auswertung.py` | Tabellen aus den CSV-Zeilen |
+| `gegenprobe.py` | Tabellen der Gegenproben |
+| `lauf.sh` | baut, prüft und rechnet alles neu (rund eine Stunde auf zwei Kernen) |
+
+```bash
+./sim test                 # erwartet: TESTS OK 142/142 (Referenzwege 82, Regeln 60)
+./sim test v               # zeigt zusätzlich die beiden Referenzwege Tag für Tag
+./sim show 1 0 H S - 0 0 0 0 1 2 1023 3   # ein Winter zum Nachlesen
+./sim winter 60 0 1 > w.csv               # alle Winterreihen, 60 Startwerte
+./sim fruehling 40 0 1 > f.csv
+```
+
+`show ch hof p1 p2 zu zumode way kt markt plan ziehen haeuser startwert`
+
+- `ch` 0 Frühling, 1 Winter. `hof` 0 Speicher, 1 Brunnen, 2 Scheune (nur Frühling).
+- `p1 p2` Startwahlen im Frühling (H O F und I U S). Im Winter ersetzt `p2` Senta (S ist der Entwurf, T die Gegenprobe).
+- `zu` Zuzug O F U oder `-`, `zumode` 0 dazunehmen, 1 ersetzt Knecht, 2 ersetzt Tagelöhnerin.
+- `way` Frühling 0 Waldrand, 1 Fischwehr. Winter 0 steile Vorhut, 1 Waldweg.
+- `kt` 1 tauscht im Winterlager einen Knecht. `markt` 0 nichts, 1 Knecht tauschen, 2 Brunnen füllen.
+- `plan` 0 Versorgung, 1 Baugewinn, 2 Schonung.
+- `ziehen` 0 offene Folge aus dem Spielblatt, 1 Start fest und Ablage gemischt, 2 Start gemischt.
+- `haeuser` Bitmaske: 1 Küche, 2 Topf, 4 Gerberei, 8 Fährhaus, 16 Mühle, 32 Lehrfeuer, 64 Speicher, 128 Brunnen, 256 Fährschuppen, 512 Tanzboden. 1023 sind alle.
+
+Zugschreibweise wie in der Auflösung: `KG` Knecht auf Gefahr, `!` Küche, `*` Topf, `^` Gerberei, `~` Fährhaus, `@` Glocke, `<GA>` Sentas Tausch, `$` ein Essen an den Hauptmann.
+
+Gegenproben über Umgebungsvariablen: `HV_ACT=3` (Handlungen je Tag), `HV_GMUL=150` (Gefahrenwerte in Prozent), `HV_OHNEFEUER=1` (niemand darf ans Feuer), `HV_MEHR=3` (drei zusätzliche Einfache im Winter).
+
+## Die vier Verläufe aus dem Bericht
+
+```bash
+./sim show 1 0 H S - 0 0 0 0 1 2 1023 3    # A mit Küche, Tag 1   ·   B Baugewinn, Tag 4
+./sim show 1 0 H S - 0 0 0 0 1 2 1022 3    # A ohne Küche, Tag 1
+./sim show 1 0 H S - 0 0 0 0 0 2 1023 3    # B Versorgung, Tag 4
+./sim show 1 0 H S - 0 0 0 0 2 2 1023 3    # B Schonung, Tag 4
+./sim show 1 0 H S - 0 0 0 0 1 2 1023 4    # C mit Tanzboden, Tag 8
+./sim show 1 0 H S - 0 0 0 0 1 2 511 4     # C ohne Tanzboden, Tag 8
+./sim show 0 2 H S - 0 0 0 0 1 2 0 5       # D Senta und der Hauptmann, Tag 8
+```
