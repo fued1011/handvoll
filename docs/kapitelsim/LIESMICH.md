@@ -7,7 +7,8 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `sim.c` | Regeln, Tagessuche, drei Pläne, Regeltests. `gcc -O3 -march=native -o sim sim.c` |
 | `auswertung.py` | Tabellen aus den CSV-Zeilen |
 | `gegenprobe.py` | Tabellen der Gegenproben |
-| `lauf.sh` | baut, prüft und rechnet alles neu (rund eine Stunde auf zwei Kernen) |
+| `lauf.sh` | baut, prüft und rechnet den Versuchsbericht neu (rund eine Stunde auf zwei Kernen) |
+| `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
 
 ```bash
 ./sim test                 # erwartet: TESTS OK 142/142 (Referenzwege 82, Regeln 60)
@@ -31,6 +32,8 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 Zugschreibweise wie in der Auflösung: `KG` Knecht auf Gefahr, `!` Küche, `*` Topf, `^` Gerberei, `~` Fährhaus, `@` Glocke, `<GA>` Sentas Tausch, `$` ein Essen an den Hauptmann.
 
 Gegenproben über Umgebungsvariablen: `HV_ACT=3` (Handlungen je Tag), `HV_GMUL=150` (Gefahrenwerte in Prozent), `HV_OHNEFEUER=1` (niemand darf ans Feuer), `HV_MEHR=3` (drei zusätzliche Einfache im Winter).
+
+Entwurfsvarianten: `HV_MIN=6` (Niederlage unter sechs Gesunden, `0` heißt unter der Hälfte aller Dorfbewohner), `HV_SKAL=4` (je vier Restpunkte einer offenen Gefahr eine Wunde mehr), `HV_FAUL=1` (alte Wunden töten am Mahlzeitabend), `HV_SENTA=1|2|3` (Gefahr ausgenommen, zwei Punkte schieben, nur Reste mit höchstens drei Unterschied), `HV_ILSE=2` (Ilses Essen), `HV_FALK=2` (Falks Kampf), `HV_OTTI=2` (Ottilies Arbeit), `HV_LAGER=3` (Essen für das gesicherte Lager).
 
 ## Die vier Verläufe aus dem Bericht
 

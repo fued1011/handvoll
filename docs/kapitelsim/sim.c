@@ -28,7 +28,9 @@ static const char *FN[NFLAG] = {"Rad", "Leine", "Faehrhaus", "Faehrfrau", "Saat"
     "Eis", "Bote", "Markt", "Gutschein", "Heimweg", "Heilerin", "Hof", "Nachbarn", "Zusatzhandlung", "Umweg",
     "Bruecke", "Glocke", "Heer", "Steg", "Reisende", "Heimkehr", "", "", "", "", "", ""};
 
-static int HV_ACT = 4, HV_GMUL = 100, HV_OHNEFEUER = 0, HV_MEHR = 0;   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
+static int HV_ACT = 4, HV_GMUL = 100, HV_OHNEFEUER = 0, HV_MEHR = 0;
+/* Entwurfsvarianten: Niederlagenschwelle, wachsende Wunden, schwärende Wunden, Sentas Griff, Ilses Lohn, Falks Kampf */
+static int HV_MIN = 4, HV_SKAL = 0, HV_FAUL = 0, HV_SENTA = 0, HV_ILSE = 3, HV_FALK = 3, HV_LAGER = 0, HV_OTTI = 1;   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
 
 typedef struct {
     double wound, dead, hunger, inc, food, foodend, gainmul, fire, optfest;
@@ -155,13 +157,17 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
         d->act = 1; d->have &= ~FL(F_EXTRA); return 1;
     case A_SWAP:
         if (!d->lastS || d->swap || a.s1 == a.s2 || d->rest[a.s1] <= 0 || d->rest[a.s2] <= 0) return 0;
+        if (HV_SENTA == 1 && (a.s1 == G || a.s2 == G)) return 0;                       /* Gefahr ist vom Tausch ausgenommen */
+        if (HV_SENTA == 3 && abs(d->rest[a.s1] - d->rest[a.s2]) > 3) return 0;          /* nur ähnlich große Reste */
+        if (HV_SENTA == 2) { int m = d->rest[a.s1] < 2 ? d->rest[a.s1] : 2; d->rest[a.s1] -= m; d->rest[a.s2] += m; d->swap = 1; d->lastS = 0; return 1; }   /* zwei Punkte von s1 nach s2 schieben */
         { int8_t t = d->rest[a.s1]; d->rest[a.s1] = d->rest[a.s2]; d->rest[a.s2] = t; d->swap = 1; d->lastS = 0; } return 1;
     }
     int i = a.hi, t = a.tgt;
     if (i >= d->nh || !d->inhand[i]) return 0;
     int p = d->hand[i], ty = c->type[p];
     if (c->wound[p] || d->rest[t] <= 0) return 0;
-    int v = t == G ? KA[ty] : t == Z ? (KA[ty] > AR[ty] ? KA[ty] : AR[ty]) : AR[ty];
+    int ka = ty == F ? HV_FALK : KA[ty], ar = ty == O ? HV_OTTI : AR[ty];
+    int v = t == G ? ka : t == Z ? (ka > ar ? ka : ar) : ar;
     if (!v) return 0;
     int frei = d->band[i] || (ty == U && t == G);
     if (frei) { if (a.pay) return 0; d->band[i] = 0; }
@@ -183,7 +189,7 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     int wundziel = t == G || (t == B && c->ch && c->day == 8), gbesucht = d->nhelp[G] > 0; (void)gbesucht;
     if (wundziel) { int da = 0; for (int k = 0; k < d->nhelp[t]; k++) da |= d->help[t][k] == i; if (!da) d->help[t][d->nhelp[t]++] = i; }
     int closed = d->rest[t] == 0;
-    if (t == G && closed) { d->food += 1; if (ty == I || d->lehrab[i]) d->food += 3; }
+    if (t == G && closed) { d->food += 1; if (ty == I || d->lehrab[i]) d->food += HV_ILSE; }
     if (ty == O && closed) d->act++;
     if (ty == H) d->hedda = 1;
     if (ty == I) d->ilse = 1;
@@ -238,7 +244,7 @@ static int pick(const Chap *c, const uint8_t *elig) {
     int best = -1, bv = 1 << 30, hl = healthy(c);
     for (int p = 0; p < c->n; p++) if (elig[p] && alive(c, p)) {
         int v = KEEP[c->type[p]] * 4 + p % 4;
-        if (c->wound[p] == 0) v += hl >= 6 ? 0 : 200; else v += 100;
+        if (c->wound[p] == 0) v += hl >= (HV_MIN ? HV_MIN : (c->n + 1) / 2) + 2 ? 0 : 200; else v += 100;
         if (v < bv) { bv = v; best = p; }
     }
     return best;
@@ -285,6 +291,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
         if ((c->houses & HB(H_LEHR)) && d->ilse && basic(c->type[fire]) && !warwund) { c->lehr = fire; if (st) st->hused[H_LEHR]++; }
     }
     if (held >= 0) c->have &= ~FL(F_SCHEUNE);
+    uint8_t alt[12]; for (int p = 0; p < c->n; p++) alt[p] = c->wound[p] == 1;
     int wG = open_t(d, G) ? 1 : 0, wB = 0, lose = 0;
     if (!c->ch) switch (day) {
         case 1: if (done_t(d, B)) gain(c, F_RAD); break;
@@ -293,7 +300,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
         case 4: if (!c->way && open_t(d, G)) lose = 2; break;
         case 5: if (done_t(d, B)) { if (pl->saat_behalten && !c->noauto ? 1 : c->noauto) gain(c, F_SAAT); else c->food += 3; } break;
         case 6: if (done_t(d, Z)) gain(c, F_HAENDLER); break;
-        case 7: if (done_t(d, B)) gain(c, F_LAGER); break;
+        case 7: if (done_t(d, B)) { gain(c, F_LAGER); c->food += HV_LAGER; } break;
         case 8: if (open_t(d, G)) wG = 3; else gain(c, F_HAUPTMANN); if (done_t(d, Z)) gain(c, F_KARREN); break;
     } else switch (day) {
         case 1: if (done_t(d, B)) gain(c, F_EIS); if (done_t(d, Z)) gain(c, F_BOTE); break;
@@ -310,6 +317,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
                 if (d->afood >= 4) gain(c, F_HEIMKEHR);
                 break;
     }
+    if (wG && HV_SKAL) wG += d->rest[G] / HV_SKAL;
     if (wG) wounds_at(c, d, G, wG, fire, st);
     if (wB) wounds_at(c, d, B, wB, fire, st);
     if (!c->ch && day == 3 && (c->got & FL(F_FAEHRHAUS))) c->houses |= HB(H_FAEHR);
@@ -342,6 +350,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
         }
         if (st) st->foodmeal[day == 7] = c->food;
         if ((c->have & FL(F_HEILERIN)) && wounded(c) && !c->noauto) { heal_one(c, -1); c->have &= ~FL(F_HEILERIN); }
+        if (HV_FAUL) for (int p = 0; p < c->n; p++) if (c->wound[p] == 1 && alt[p] && p != fire) { c->wound[p] = 2; if (st) st->deaths++; }
     }
     if (st && c->food < st->minfood) st->minfood = c->food;
     if ((c->houses & HB(H_MUEHLE)) && !(c->have & FL(F_MUEHLE_LEER)) && open_t(d, B) && d->bdone >= 1 && day < 8 && !c->noauto) {
@@ -359,7 +368,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
     { int k = 0; for (int j = 0; j < c->nd; j++) if (alive(c, c->deck[j])) c->deck[k++] = c->deck[j]; c->nd = k;
       k = 0; for (int j = 0; j < c->nx; j++) if (alive(c, c->disc[j])) c->disc[k++] = c->disc[j]; c->nx = k; }
     if (c->lehr >= 0 && !alive(c, c->lehr)) c->lehr = -1;
-    return healthy(c) >= 4;
+    return healthy(c) >= (HV_MIN ? HV_MIN : (c->n + 1) / 2);
 }
 
 /* ---------- Bewertung eines Abends je Plan ---------- */
@@ -381,7 +390,7 @@ static double score(const Chap *c, int ok, const Plan *pl) {
     double s = 0;
     int day = c->day;
     if (!ok) s -= 1e6;
-    for (int p = 0; p < c->n; p++) { if (c->wound[p] == 1) s -= pl->wound; else if (c->wound[p] == 2) s -= pl->dead; }
+    for (int p = 0; p < c->n; p++) { if (c->wound[p] == 1) s -= pl->wound + (HV_FAUL && day < 7 ? 0.6 * pl->dead : 0); else if (c->wound[p] == 2) s -= pl->dead; }
     s += 3.0 * healthy(c);
     for (int f = 0; f < F_BRUNNEN_LEER; f++) if (c->got & FL(f)) s += GAINV[f] * pl->gainmul;
     int m = day < 4 ? 4 : day < 7 ? 7 : 0, need = living(c);
@@ -445,7 +454,7 @@ static void dfs(const Day *d, int depth) {
     Day n; Act a; memset(&a, 0, sizeof a);
     static const uint8_t K_[] = {A_RAD, A_SAAT, A_PAY, A_EXTRA};
     for (int k = 0; k < 4; k++) { a.kind = K_[k]; n = *d; if (apply(SC, &n, a, NULL)) { STK[depth] = a; dfs(&n, depth + 1); } }
-    if (d->lastS && !d->swap) for (int x = 0; x < 4; x++) for (int y = x + 1; y < 4; y++) {
+    if (d->lastS && !d->swap) for (int x = 0; x < 4; x++) for (int y = HV_SENTA == 2 ? 0 : x + 1; y < 4; y++) {
         a.kind = A_SWAP; a.s1 = x; a.s2 = y; n = *d;
         if (apply(SC, &n, a, NULL)) { STK[depth] = a; dfs(&n, depth + 1); }
     }
@@ -787,6 +796,8 @@ int main(int argc, char **argv) {
     HT = malloc(HSZ * sizeof *HT); HG = calloc(HSZ, sizeof *HG);
     if (getenv("HV_ACT")) HV_ACT = atoi(getenv("HV_ACT"));
     if (getenv("HV_GMUL")) HV_GMUL = atoi(getenv("HV_GMUL"));
+    { static const char *nm[] = {"HV_MIN", "HV_SKAL", "HV_FAUL", "HV_SENTA", "HV_ILSE", "HV_FALK", "HV_LAGER", "HV_OTTI"}; int *pv[] = {&HV_MIN, &HV_SKAL, &HV_FAUL, &HV_SENTA, &HV_ILSE, &HV_FALK, &HV_LAGER, &HV_OTTI};
+      for (int k = 0; k < 8; k++) if (getenv(nm[k])) *pv[k] = atoi(getenv(nm[k])); }
     if (getenv("HV_MEHR")) HV_MEHR = atoi(getenv("HV_MEHR"));
     if (getenv("HV_OHNEFEUER")) HV_OHNEFEUER = atoi(getenv("HV_OHNEFEUER"));
     const char *m = argc > 1 ? argv[1] : "test";
