@@ -2,10 +2,12 @@
 # Rechnet die neue Teststrecke und alle Entwurfsvarianten aus ENTWURF_DRUCK.md neu. Aufruf: sh strecke.sh [ordner]
 # Dauer auf zwei Kernen rund 40 Minuten.
 set -e
+# Diese Reihen gehören zum ursprünglichen Spielblatt. Die Grundstellung des Modells ist seit der Zusage vom 16.12.2026 die neue Regel.
+export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/strecke}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 142/142" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 150/150" || { echo "Tests nicht bestanden"; exit 1; }
 lauf() { # $1 = Teil
   i=0
   while IFS='|' read name envs modus; do

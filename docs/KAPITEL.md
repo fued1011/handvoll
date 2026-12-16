@@ -1,6 +1,6 @@
 # Handvoll · Vom ersten Karren bis zum Winterpass
 
-Zwei spielbare Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026
+Zwei spielbare Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026 · **Regelstand nach der [Entwurfsrunde Druck](ENTWURF_DRUCK.md), vom Auftraggeber zugesagt am 16.12.2026.** Geändert gegenüber dem ersten Blatt (8aa4f57): drei Handlungen im Frühling, zwölf Menschen im Winter, Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt, Ilse zwei Essen, Ottilie Arbeit 2. Belege im [Versuchsbericht](VERSUCH_KAPITEL.md).
 
 Zwei getrennte Spielstände, je sechs Begegnungen über acht Hände und zwei kurze Halte. Der Winter ist ein vorbereitetes spätes Dorf. Die Belohnungen aus dem Frühling stehen für einen späteren vollständigen Lauf. Für den direkten Vergleich beginnt der Winter immer mit der angegebenen Ausstattung.
 
@@ -13,19 +13,19 @@ Papier, Stift und pro Bewohner einen Zettel nehmen. Bei mehrfachen Namen kleine 
 | K | Knecht | 2 / 1 | Einfacher Mensch |
 | T | Tagelöhnerin | 1 / 2 | Einfacher Mensch |
 | H | Hedda | 2 / 2 | Der nächste persönliche Einsatz heute zählt doppelt. |
-| I | Ilse | 3 / 1 | Beim Abschluss einer Gefahr drei Essen zusätzlich. |
-| O | Ottilie | 1 / 1 | Ein persönlicher Abschluss erstattet eine Handlung. |
+| I | Ilse | 3 / 1 | Beim Abschluss einer Gefahr zwei Essen zusätzlich. |
+| O | Ottilie | 1 / 2 | Ein persönlicher Abschluss erstattet eine Handlung. |
 | U | Kuno | 1 / 1 | Auf Gefahr kostenlos. Fängt dort abends eine Wunde ab. |
 | F | Falk | 3 / 0 | Kampf doppelt, wenn heute schon jemand auf dieser Gefahr war. Mit Hedda vierfach. |
-| S | Senta | 1 / 1 | Nach ihrem Einsatz einmal heute zwei offene Restwerte tauschen. Ziele, Helfer, Fristen und Löhne behalten ihre Plätze. |
+| S | Senta | 1 / 1 | Direkt nach ihrem Einsatz einmal heute zwei Punkte von einem offenen Ziel auf ein anderes offenes Ziel schieben. Hat das erste weniger als zwei, wandert alles und es gilt als geschlossen. Ziele, Helfer, Fristen und Löhne behalten ihre Plätze. |
 
-**Jeden Morgen** von links auf fünf ziehen. Vier Handlungen. Ein Mensch kostet eine Handlung und liegt danach bei seinem Ziel. Grundsätzlich einmal einsetzen, außer eine Fähigkeit holt ihn zurück. Wer noch einen kostenlosen Zug hat, darf ihn auch bei null Handlungen nutzen. Vor einer Erstattung muss der Einsatz bezahlbar sein. Ein zurückgekehrter Mensch hat wieder seine Fähigkeit. Bei Rückkehr bleibt der frühere Beitrag auf der Lage vermerkt.
+**Jeden Morgen** von links auf fünf ziehen. Im Frühling drei Handlungen, im Winter vier. Ein Mensch kostet eine Handlung und liegt danach bei seinem Ziel. Grundsätzlich einmal einsetzen, außer eine Fähigkeit holt ihn zurück. Wer noch einen kostenlosen Zug hat, darf ihn auch bei null Handlungen nutzen. Vor einer Erstattung muss der Einsatz bezahlbar sein. Ein zurückgekehrter Mensch hat wieder seine Fähigkeit. Bei Rückkehr bleibt der frühere Beitrag auf der Lage vermerkt.
 
-**Die vier Spalten** sind Restwerte. Null bedeutet, dass es dieses Ziel nicht gibt. G ist Gefahr und nutzt Kampf. A ist Versorgung und B ist sonstige Arbeit, beide nutzen Arbeit. Z ist eine Gelegenheit und nutzt den höheren Grundwert. Jede Person wählt genau ein offenes Ziel. Überschuss verfällt, außer ein Haus nutzt ihn. Geschlossene Ziele bleiben geschlossen. Ein persönlicher Abschluss von G gibt ein Essen. Jeder tatsächlich geleistete Punkt auf A gibt ein Essen, insgesamt höchstens den gedruckten Anfangswert. Ein Tausch selbst zahlt nichts. B und Z geben nur den genannten Gewinn. Vollständiges Abräumen ist freiwillig.
+**Die vier Spalten** sind Restwerte. Null bedeutet, dass es dieses Ziel nicht gibt. G ist Gefahr und nutzt Kampf. A ist Versorgung und B ist sonstige Arbeit, beide nutzen Arbeit. Z ist eine Gelegenheit und nutzt den höheren Grundwert. Jede Person wählt genau ein offenes Ziel. Überschuss verfällt, außer ein Haus nutzt ihn. Geschlossene Ziele bleiben geschlossen. Ein persönlicher Abschluss von G gibt ein Essen. Jeder tatsächlich geleistete Punkt auf A gibt ein Essen, insgesamt höchstens den gedruckten Anfangswert. Sentas Schieben selbst zahlt nichts. B und Z geben nur den genannten Gewinn. Vollständiges Abräumen ist freiwillig.
 
-**Abends** zuerst eine ungespielte Handkarte ans Feuer legen oder verzichten. Sie ist geschützt, heilt eine Wunde und nimmt morgen einen der fünf Plätze ein. Dann alle offenen Folgen in der Reihenfolge G, A, B, Z ausführen. Eine offene G verursacht eine Wunde, sofern die Zeile keine andere Folge nennt. Offene A, B und Z verfallen ohne Lohn, sofern nichts anderes steht. Bei Nahrungsverlust nur vorhandenes Essen abziehen. Keine Restwerte mitnehmen, außer ausdrücklich angegeben.
+**Abends** zuerst eine ungespielte Handkarte ans Feuer legen oder verzichten. Sie ist geschützt, heilt eine Wunde und nimmt morgen einen der fünf Plätze ein. Dann alle offenen Folgen in der Reihenfolge G, A, B, Z ausführen. Eine offene G verursacht eine Wunde, sofern die Zeile keine andere Zahl nennt, und dazu eine weitere je volle vier Punkte Rest. Offene A, B und Z verfallen ohne Lohn, sofern nichts anderes steht. Bei Nahrungsverlust nur vorhandenes Essen abziehen. Keine Restwerte mitnehmen, außer ausdrücklich angegeben.
 
-**Wunden** treffen zuerst ungeschützte Helfer am betroffenen Ziel in Einsatzfolge. Danach frei unter den übrigen Leuten des Tages verteilen, jeden einmal vor der nächsten Runde. Bei Hunger unter allen lebenden Menschen außer dem Feuerplatz wählen. Eine Wunde verhindert Einsätze, die zweite entfernt die Karte. Auch Verwundete werden gezogen. An Abend 4 und 7 eine Portion je lebendem Menschen bezahlen. Pro fehlender Portion eine Wunde. Unter vier gesunden Menschen nach dem Abend ist der Lauf verloren. Wer Abend 8 überlebt, gewinnt. Bei der letzten Prüfung erst die angekündigten Folgen abwickeln.
+**Wunden** treffen zuerst ungeschützte Helfer am betroffenen Ziel in Einsatzfolge. Danach frei unter den übrigen Leuten des Tages verteilen, jeden einmal vor der nächsten Runde. Bei Hunger unter allen lebenden Menschen außer dem Feuerplatz wählen. Eine Wunde verhindert Einsätze, die zweite entfernt die Karte. Auch Verwundete werden gezogen. An Abend 4 und 7 eine Portion je lebendem Menschen bezahlen. Pro fehlender Portion eine Wunde. Ist nach dem Abend weniger als die Hälfte aller Dorfbewohner gesund, ist der Lauf verloren. Tote zählen in die Grundmenge, es wird aufgerundet: bei 8 Menschen braucht es 4 Gesunde, bei 9 fünf, bei 12 sechs. Wer Abend 8 überlebt, gewinnt. Bei der letzten Prüfung erst die angekündigten Folgen abwickeln.
 
 **Stapel für die Vergleichspartie** · Die heutigen Karten in ursprünglicher Handreihenfolge rechts unter den verbliebenen Stapel legen, auch nach Mehrfacheinsatz jeweils nur einmal. Feuerkarte und Tote auslassen. Die Feuerkarte ist morgen die erste Handkarte. Neuankömmlinge links vor den Zugstapel legen. Diese offene Reihenfolge macht Planung reproduzierbar. Beim zweiten Versuch mit echtem Nachziehstapel und gemischter Ablage spielen. Jeder einmalige Bonus wird beim Einsatz abgestrichen. Kein Essen und keine Handlung unter null.
 
@@ -54,7 +54,7 @@ Das Rad, die Saat und andere Gebäudehilfen kosten keine Handlung, können schli
 
 ## Winter · Der Pass schließt sich
 
-**Erster Halt, Winterlager.** Ein Essen. Neun Menschen in der Reihenfolge **H U F S T I O K K**. Der erste Knecht kann vor dem ersten Ziehen gegen eine Tagelöhnerin getauscht werden. Das Heer erscheint an Tag 8. Wer vor dem Winter eine Wette auf die Rettung abgeben möchte, markiert die Reisenden. Daraus entsteht keine Strafe.
+**Erster Halt, Winterlager.** Ein Essen. Zwölf Menschen in der Reihenfolge **H U F S T I O K K K T K**. Der erste Knecht kann vor dem ersten Ziehen gegen eine Tagelöhnerin getauscht werden. Das Heer erscheint an Tag 8. Wer vor dem Winter eine Wette auf die Rettung abgeben möchte, markiert die Reisenden. Daraus entsteht keine Strafe.
 
 ### Am Dorfrand stehen zehn Gebäude
 
@@ -73,7 +73,7 @@ Alle sind verfügbar. Im Alltag reicht der Blick auf die Häuser, deren Bedingun
 | Fährschuppen | Einmal im Kapitel vor dem Ziehen die obersten zwei Karten gegen die untersten zwei tauschen. Zuerst ansehen. Bei weniger als vier Stapelkarten nicht möglich. |
 | Tanzboden | Einmal im Kapitel vor dem ersten Einsatz ein Fest ausrufen. Heute kehrt jeder, der genau trifft, mit einem kostenlosen nächsten Einsatz zurück. |
 
-**Beim Fest** immer den vollen Wert vor dem Abziehen mit dem Rest vergleichen. Das Band gilt für den nächsten Einsatz dieser Person, auch wenn dieser ohnehin kostenlos wäre. Ein weiterer genauer Abschluss erneuert das Band. Keine Doppelkarte bei gleichzeitiger Küche. Die Erstattung der Küche bleibt. Automatische Hilfen lösen keinen Tanz aus. Erst den persönlichen Abschluss, dann Gerberei oder Fährhaus, danach Rückkehr auswerten. Senta darf nur einmal pro Tag tauschen, auch wenn sie zurückkommt.
+**Beim Fest** immer den vollen Wert vor dem Abziehen mit dem Rest vergleichen. Das Band gilt für den nächsten Einsatz dieser Person, auch wenn dieser ohnehin kostenlos wäre. Ein weiterer genauer Abschluss erneuert das Band. Keine Doppelkarte bei gleichzeitiger Küche. Die Erstattung der Küche bleibt. Automatische Hilfen lösen keinen Tanz aus. Erst den persönlichen Abschluss, dann Gerberei oder Fährhaus, danach Rückkehr auswerten. Senta darf nur einmal pro Tag schieben, auch wenn sie zurückkommt.
 
 | Tag | Begegnung | G | A | B | Z | Was auf dem Spiel steht |
 |---|---|---:|---:|---:|---:|---|

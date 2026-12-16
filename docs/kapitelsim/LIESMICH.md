@@ -11,7 +11,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
 
 ```bash
-./sim test                 # erwartet: TESTS OK 142/142 (Referenzwege 82, Regeln 60)
+./sim test                 # erwartet: TESTS OK 150/150 (Referenzwege 82, Regeln 68)
 ./sim test v               # zeigt zusätzlich die beiden Referenzwege Tag für Tag
 ./sim show 1 0 H S - 0 0 0 0 1 2 1023 3   # ein Winter zum Nachlesen
 ./sim winter 60 0 1 > w.csv               # alle Winterreihen, 60 Startwerte
@@ -31,6 +31,8 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 
 Zugschreibweise wie in der Auflösung: `KG` Knecht auf Gefahr, `!` Küche, `*` Topf, `^` Gerberei, `~` Fährhaus, `@` Glocke, `<GA>` Sentas Tausch, `$` ein Essen an den Hauptmann.
 
+**Grundstellung des Modells ist seit dem 16.12.2026 der zugesagte Regelstand** aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md): Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt, Ilse 2 Essen, Ottilie Arbeit 2. Das erste Spielblatt erhält man mit `export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1`. `lauf.sh` und `strecke.sh` setzen das selbst. Die neue Teststrecke ist `HV_ACT=3` im Frühling und `HV_MEHR=3` im Winter. Ergebnisse dazu in `ergebnisse/neue_strecke.md`.
+
 Gegenproben über Umgebungsvariablen: `HV_ACT=3` (Handlungen je Tag), `HV_GMUL=150` (Gefahrenwerte in Prozent), `HV_OHNEFEUER=1` (niemand darf ans Feuer), `HV_MEHR=3` (drei zusätzliche Einfache im Winter).
 
 Entwurfsvarianten: `HV_MIN=6` (Niederlage unter sechs Gesunden, `0` heißt unter der Hälfte aller Dorfbewohner), `HV_SKAL=4` (je vier Restpunkte einer offenen Gefahr eine Wunde mehr), `HV_FAUL=1` (alte Wunden töten am Mahlzeitabend), `HV_SENTA=1|2|3` (Gefahr ausgenommen, zwei Punkte schieben, nur Reste mit höchstens drei Unterschied), `HV_ILSE=2` (Ilses Essen), `HV_FALK=2` (Falks Kampf), `HV_OTTI=2` (Ottilies Arbeit), `HV_LAGER=3` (Essen für das gesicherte Lager).
@@ -38,6 +40,7 @@ Entwurfsvarianten: `HV_MIN=6` (Niederlage unter sechs Gesunden, `0` heißt unter
 ## Die vier Verläufe aus dem Bericht
 
 ```bash
+export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1   # erstes Spielblatt
 ./sim show 1 0 H S - 0 0 0 0 1 2 1023 3    # A mit Küche, Tag 1   ·   B Baugewinn, Tag 4
 ./sim show 1 0 H S - 0 0 0 0 1 2 1022 3    # A ohne Küche, Tag 1
 ./sim show 1 0 H S - 0 0 0 0 0 2 1023 3    # B Versorgung, Tag 4

@@ -30,7 +30,10 @@ static const char *FN[NFLAG] = {"Rad", "Leine", "Faehrhaus", "Faehrfrau", "Saat"
 
 static int HV_ACT = 4, HV_GMUL = 100, HV_OHNEFEUER = 0, HV_MEHR = 0;
 /* Entwurfsvarianten: Niederlagenschwelle, wachsende Wunden, schwärende Wunden, Sentas Griff, Ilses Lohn, Falks Kampf */
-static int HV_MIN = 4, HV_SKAL = 0, HV_FAUL = 0, HV_SENTA = 0, HV_ILSE = 3, HV_FALK = 3, HV_LAGER = 0, HV_OTTI = 1;   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
+/* Grundstellung seit 16.12.2026 (Zusage zu ENTWURF_DRUCK.md): Hälfte-Regel, wachsende Wunden, Senta schiebt, Ilse 2, Ottilie 2.
+   Der ursprüngliche Entwurf aus KAPITEL.md: HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 */
+static int HV_MIN = 0, HV_SKAL = 4, HV_FAUL = 0, HV_SENTA = 2, HV_ILSE = 2, HV_FALK = 3, HV_LAGER = 0, HV_OTTI = 2;
+static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
 
 typedef struct {
     double wound, dead, hunger, inc, food, foodend, gainmul, fire, optfest;
@@ -782,6 +785,28 @@ static void regeltests(void) {
     CHECK(script(&c, &d, "HZ") && d.act == 3, "Band nach zweitem Treffer");
 }
 
+static void neue_regeln(void) {
+    Chap c; Day d; const Plan *pl = &PLAENE[1];
+    HV_MIN = 0; HV_SKAL = 4; HV_SENTA = 2; HV_ILSE = 2; HV_OTTI = 2;
+    /* Hälfte: 9 Menschen brauchen 5 Gesunde, Tote zählen in die Grundmenge */
+    mk(&c, 1, 1, "KTKTKTKTH", 0, 9); c.wound[0] = c.wound[1] = c.wound[2] = c.wound[3] = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0);
+    CHECK(evening(&c, &d, -1, -1, pl, NULL) == 1, "fuenf von neun gesund muss reichen");
+    mk(&c, 1, 1, "KTKTKTKTH", 0, 9); c.wound[0] = c.wound[1] = c.wound[2] = c.wound[3] = 1; c.wound[8] = 2; c.nd = 8; morning(&c, &d); tisch(&d, 0, 0, 0, 0);
+    CHECK(evening(&c, &d, -1, -1, pl, NULL) == 0, "Tote senken die Schwelle");
+    /* wachsende Wunden: Rest 9 sind 1 + 2 Wunden, Rest 3 ist eine */
+    mk(&c, 1, 1, "KTKTKTKTH", 0, 9); morning(&c, &d); tisch(&d, 9, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(wounded(&c) == 3, "Rest 9 sind drei Wunden");
+    mk(&c, 1, 1, "KTKTKTKTH", 0, 9); morning(&c, &d); tisch(&d, 3, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(wounded(&c) == 1, "Rest 3 ist eine Wunde");
+    /* Senta schiebt zwei Punkte, einmal, nur direkt nach ihrem Einsatz, in beide Richtungen */
+    mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
+    CHECK(script(&c, &d, "SB <GB>") && d.rest[G] == 7 && d.rest[B] == 4, "Senta schiebt nicht");
+    CHECK(!script(&c, &d, "<GB>"), "Senta schiebt zweimal");
+    mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
+    CHECK(script(&c, &d, "SG <BG>") && d.rest[G] == 10 && d.rest[B] == 1, "Schieben Richtung");
+    /* Ilse 2 Essen, Ottilie Arbeit 2 */
+    mk(&c, 1, 1, "IOKTT", 0, 0); morning(&c, &d); tisch(&d, 3, 0, 2, 0);
+    CHECK(script(&c, &d, "IG OB") && d.food == 3 && d.rest[B] == 0 && d.act == 3, "Ilse 2 oder Ottilie 2");
+}
+
 static void line(const Cfg *g, int ok, const Chap *c, const Stat *s) {
     printf("%d,%d,%c,%c,%c,%d,%d,%d,%d,%s,%d,%u,%llu,", g->ch, g->hof, TL[g->p1], TL[g->p2], g->zu < 0 ? '-' : TL[g->zu], g->zumode, g->way, g->kt, g->markt, PLAENE[g->plan].name, g->drawmode, g->houses, (unsigned long long)g->seed);
     printf("%d,%d,%llu,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,", ok, s->lostday, (unsigned long long)c->got, s->wd, s->wh, s->deaths, c->food, s->foodmeal[0], s->foodmeal[1], s->minfood, s->fires, s->fire_wund, s->fire_bes, s->fire_einf, s->plays, s->maxkette, s->festtag, healthy(c));
@@ -803,7 +828,9 @@ int main(int argc, char **argv) {
     const char *m = argc > 1 ? argv[1] : "test";
     if (!strcmp(m, "test")) {
         VERB = argc > 2;
+        alter_entwurf();              /* Referenzwege und Regeltests prüfen das ursprüngliche Spielblatt */
         regression(); int r = CHECKS; regeltests();
+        neue_regeln();
         printf("%s %d/%d (Referenzwege %d, Regeln %d)\n", FAILS ? "TESTS FEHLGESCHLAGEN" : "TESTS OK", CHECKS - FAILS, CHECKS, r, CHECKS - r);
         return FAILS != 0;
     }

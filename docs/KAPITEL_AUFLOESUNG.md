@@ -1,5 +1,7 @@
 # Auflösung · Zwei mögliche Wege
 
+**Gilt für das erste Spielblatt (8aa4f57).** Mit dem Regelstand vom 16.12.2026 (drei Handlungen im Frühling, Senta schiebt, Ilse zwei Essen) sind beide Wege so nicht mehr spielbar. Sie bleiben als Regressionsprüfung des Modells erhalten: `./sim test` spielt sie mit den alten Regeln nach.
+
 [Zurück zu den Spielblättern](KAPITEL.md) · [Prüfskript](kapitel.py) · `python3 docs/kapitel.py`
 
 Keine Musterstrategie. Beide Wege zeigen den Fall, dass ein hervorragend vorbereitetes Dorf alle Aufgaben löst. Ohne Feuer, ohne Heilung und ohne Zufall beim Nachziehen. Die Hand ist in Ziehreihenfolge angegeben. Erst der Mensch, dann das Ziel. KG bedeutet Knecht auf Gefahr. Das Sternchen bezahlt über den Topf, das Ausrufezeichen nutzt die Küche, <> tauscht B und Z. Gleiche Buchstaben können verschiedene Bewohner bezeichnen.

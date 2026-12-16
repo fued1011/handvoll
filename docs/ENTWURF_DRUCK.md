@@ -99,6 +99,41 @@ Nichts davon ist im Godot-Spiel. Es sind Regeln für die Papierstrecke und das M
 - "Schieben" ist im Frühling nur im Paket gerechnet, nicht einzeln.
 - Hausproben mit der neuen Niederlagenregel fehlen noch. Die Einordnung der zehn Häuser aus dem Versuchsbericht gilt für die alte Regel.
 
-## 8 · Nächster Schritt
+## 8 · Nach der Zusage: Grundstellung und Hausproben
 
-Nach Zusage: die empfohlenen Regeln als neue Grundstellung ins Modell und ins Spielblatt übernehmen, die zehn Häuser auf der neuen Strecke noch einmal einzeln prüfen und dann Sommer und Herbst in derselben Tiefe aufs Papier bringen. Danach ist die erste zusammenhängende Godot-Fassung planbar.
+Der Auftraggeber hat Abschnitt 6 am 16.12.2026 zugesagt. Die Regeln stehen jetzt im [Spielblatt](KAPITEL.md) und sind Grundstellung des Modells (`TESTS OK 150/150`, acht neue Prüfungen für die neuen Regeln). **Hälfte** heißt: die Hälfte aller Menschen, die zum Dorf gehören, Tote mitgezählt, aufgerundet. Tabellen: [neue_strecke.md](kapitelsim/ergebnisse/neue_strecke.md).
+
+**Winter mit zwölf Menschen, alle Regeln zusammen** (überlebt in Prozent je Plan):
+
+| Dorf | mit Feuerplatz | ohne Feuerplatz | freiwillige Erfolge mit / ohne |
+|---|---:|---:|---:|
+| alle zehn Häuser, mit Senta | 100 / 100 / 100 | 100 / 100 / 100 | 2,48 / 2,20 |
+| drei Häuser, mit Senta | 97 / 97 / 95 | 73 / 75 / 73 | 1,86 / 1,23 |
+| drei Häuser, ohne Senta | 97 / 90 / 90 | 58 / 57 / 58 | 1,71 / 1,27 |
+| keine Häuser, mit Senta | 77 / 63 / 77 | 43 / 43 / 40 | 0,86 / 0,52 |
+| keine Häuser, ohne Senta | 58 / 60 / 60 | 38 / 38 / 38 | 0,71 / 0,40 |
+
+Das ist härter als die Einzelproben aus Abschnitt 3 erwarten ließen. Grund: Ilses zwei statt drei Essen fehlen bei zwölf Essern spürbar. Das Gefälle stimmt jetzt: Das voll ausgebaute Dorf marschiert durch, das mittlere ist gefährdet, das Dorf ohne Häuser verliert oft. Das Feuer entscheidet im mittleren Dorf über rund 25 Prozentpunkte.
+
+**Frühling mit drei Handlungen:** überlebt 100 / 86 / 93 %, Ortsgewinne 3,8 / 3,6 / 3,4 von 5. Startwahlen: Ilse 100 % überlebt bei 3,88 Ortsgewinnen, Kuno 92 % bei 3,80, Senta 87 % bei 3,16. Ilse ist noch die sicherste Wahl, aber nicht mehr die mit Abstand ertragreichste. **Senta ist im Frühling jetzt zu schwach.** Nächste Zahlenprobe: drei Punkte schieben oder Arbeit 2.
+
+**Die zehn Häuser auf der neuen Strecke** (240 gepaarte Läufe):
+
+| Haus | Tage genutzt | Erfolge verloren ohne | Wunden mehr ohne | Urteil jetzt |
+|---|---:|---:|---:|---|
+| Küche | 4,8 | +0,87 ± 0,09 | +1,2 | trägt am stärksten. Prüfen, ob sie zu stark ist |
+| Tanzboden | 0,9 | +0,58 ± 0,05 | +0,4 | behalten |
+| Fährschuppen | 0,8 | +0,24 ± 0,09 | +0,8 | behalten, im großen Dorf wirksam |
+| Fährhaus | 0,7 | +0,16 ± 0,04 | +0,3 | behalten |
+| Lehrfeuer | 0,9 | 0,00 | +0,9 | **neu bewertet: behalten.** Seit Essen knapp ist, zählt Ilses Lohn in fremder Hand |
+| Speicher | 0,9 | 0,00 | +0,7 | **neu bewertet: behalten.** Erspart im Winter fast eine Wunde |
+| Gerberei | 3,2 | 0,00 | +0,1 | **neu bewertet: trägt nicht mehr.** Oft genutzt, ohne messbares Ergebnis. Braucht eine Wirkung, die nur sie kann |
+| Brunnen | 0,9 | 0,00 | 0,0 | weiter ohne Wirkung, streichen oder neu fassen |
+| Topf | 0,0 | 0,00 | −0,1 | wird nicht genutzt, streichen |
+| Mühle | 0,0 | 0,00 | 0,0 | Bedingung tritt nicht ein, streichen |
+
+Damit ändert sich die Einordnung aus dem Versuchsbericht an drei Stellen: Speicher und Lehrfeuer verdienen ihren Platz, die Gerberei verliert ihn in der heutigen Fassung.
+
+## 9 · Nächster Schritt
+
+Sommer und Herbst in derselben Tiefe aufs Papier bringen und im Modell rechnen, mit diesem Regelstand als Grundlage. Dabei die Lücke im Frühling schließen (keine Versorgungsarbeit zwischen den Mahlzeiten, Lager ohne Lohn) und drei Zahlen prüfen, je eine pro Probe: Senta im Frühling, Küche im Winter, eine neue Wirkung für die Gerberei. Danach ist die erste zusammenhängende Godot-Fassung planbar.
