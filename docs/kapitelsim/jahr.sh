@@ -1,0 +1,11 @@
+#!/bin/sh
+# Rechnet das verbundene Jahr aus VERSUCH_JAHR.md neu. Aufruf: sh jahr.sh [ordner]   Dauer auf zwei Kernen rund 35 Minuten.
+set -e
+cd "$(dirname "$0")"
+OUT="${1:-/tmp/jahr}"; mkdir -p "$OUT"
+gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
+"$OUT/sim" test | grep -q "^TESTS OK 172/172" || { echo "Tests nicht bestanden"; exit 1; }
+for t in 0 1; do ( "$OUT/sim" jahr 6000 $t 2 > "$OUT/j$t.csv"; HV_OHNEFEUER=1 "$OUT/sim" jahr 2000 $t 2 > "$OUT/of$t.csv" ) & done; wait
+( HV_ERSATZ=2 "$OUT/sim" jahr 1500 > "$OUT/ers2.csv" ) & ( HV_ERSATZ=4 "$OUT/sim" jahr 1500 > "$OUT/ers4.csv" ) ; wait
+python3 jahr.py "$OUT/j0.csv" "$OUT/j1.csv" -- "$OUT/of0.csv" "$OUT/of1.csv" > "$OUT/jahr.md"
+echo "Fertig: $OUT/jahr.md"

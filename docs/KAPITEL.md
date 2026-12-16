@@ -1,6 +1,6 @@
 # Handvoll · Vom ersten Karren bis zum Winterpass
 
-Zwei spielbare Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026 · **Regelstand nach der [Entwurfsrunde Druck](ENTWURF_DRUCK.md), vom Auftraggeber zugesagt am 16.12.2026.** Geändert gegenüber dem ersten Blatt (8aa4f57): drei Handlungen im Frühling, zwölf Menschen im Winter, Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt, Ilse zwei Essen, Ottilie Arbeit 2. Belege im [Versuchsbericht](VERSUCH_KAPITEL.md).
+Zwei spielbare Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026 · **Regelstand nach der [Entwurfsrunde Druck](ENTWURF_DRUCK.md), vom Auftraggeber zugesagt am 16.12.2026.** Geändert gegenüber dem ersten Blatt (8aa4f57): drei Handlungen im Frühling, zwölf Menschen im Winter, Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt, Ilse zwei Essen, Ottilie Arbeit 2. Belege im [Versuchsbericht](VERSUCH_KAPITEL.md). **Zweite Zusage am selben Tag** nach [VERSUCH_SOMMER_HERBST.md](VERSUCH_SOMMER_HERBST.md): das Lager gibt zwei Essen, Senta schiebt drei Punkte, die Küche gibt nur die Person zurück, die Gerberei macht aus Überschuss Felle für morgen.
 
 Zwei getrennte Spielstände, je sechs Begegnungen über acht Hände und zwei kurze Halte. Der Winter ist ein vorbereitetes spätes Dorf. Die Belohnungen aus dem Frühling stehen für einen späteren vollständigen Lauf. Für den direkten Vergleich beginnt der Winter immer mit der angegebenen Ausstattung.
 
@@ -17,7 +17,7 @@ Papier, Stift und pro Bewohner einen Zettel nehmen. Bei mehrfachen Namen kleine 
 | O | Ottilie | 1 / 2 | Ein persönlicher Abschluss erstattet eine Handlung. |
 | U | Kuno | 1 / 1 | Auf Gefahr kostenlos. Fängt dort abends eine Wunde ab. |
 | F | Falk | 3 / 0 | Kampf doppelt, wenn heute schon jemand auf dieser Gefahr war. Mit Hedda vierfach. |
-| S | Senta | 1 / 1 | Direkt nach ihrem Einsatz einmal heute zwei Punkte von einem offenen Ziel auf ein anderes offenes Ziel schieben. Hat das erste weniger als zwei, wandert alles und es gilt als geschlossen. Ziele, Helfer, Fristen und Löhne behalten ihre Plätze. |
+| S | Senta | 1 / 1 | Direkt nach ihrem Einsatz einmal heute drei Punkte von einem offenen Ziel auf ein anderes offenes Ziel schieben. Hat das erste weniger als drei, wandert alles und es gilt als geschlossen. Ziele, Helfer, Fristen und Löhne behalten ihre Plätze. |
 
 **Jeden Morgen** von links auf fünf ziehen. Im Frühling drei Handlungen, im Winter vier. Ein Mensch kostet eine Handlung und liegt danach bei seinem Ziel. Grundsätzlich einmal einsetzen, außer eine Fähigkeit holt ihn zurück. Wer noch einen kostenlosen Zug hat, darf ihn auch bei null Handlungen nutzen. Vor einer Erstattung muss der Einsatz bezahlbar sein. Ein zurückgekehrter Mensch hat wieder seine Fähigkeit. Bei Rückkehr bleibt der frühere Beitrag auf der Lage vermerkt.
 
@@ -41,7 +41,7 @@ Papier, Stift und pro Bewohner einen Zettel nehmen. Bei mehrfachen Namen kleine 
 | 4 | Am Waldrand | 6 | 3 | 0 | 0 | Jagd oder Schutz vor dem Rudel. Bei offener G verliert ihr zusätzlich zwei Essen. Danach erste Mahlzeit. |
 | 5 | Die Aussaat | 4 | 0 | 4 | 0 | Bei B Saat behalten oder sofort gegen drei Essen tauschen. Behaltene Saat kann an Tag 7 für zwei Arbeit auf B oder später für eine zweite Herbsternte eingesetzt werden. |
 | 6 | Händler · Der Überfall | 5 | 0 | 0 | 4 | Steht G nach dem zweiten persönlichen Einsatz noch und ist Z offen, reist der Händler ab. Nur geschlossenes Z rettet ihn. |
-| 7 | Händler · Das Lager | 3 | 0 | 4 | 0 | B sichert das Lager. Mit gerettetem Händler zusätzlich zwischen drei Essen und einer kostenlosen Heilung wählen. Zweite Mahlzeit. |
+| 7 | Händler · Das Lager | 3 | 0 | 4 | 0 | B sichert das Lager und bringt zwei Essen. Mit gerettetem Händler zusätzlich zwischen drei Essen und einer kostenlosen Heilung wählen. Zweite Mahlzeit. |
 | 8 | Räuberhauptmann | 8 | 0 | 0 | 2 | Vor jedem Einsatz beliebig viele Essen für je einen Punkt auf G abgeben. Bei offener G drei Wunden statt einer. Z rettet den Karren der Nachbarn. |
 
 Das Rad, die Saat und andere Gebäudehilfen kosten keine Handlung, können schließen und lösen keine persönlichen Fähigkeiten aus. Der letzte mit Essen bezahlte Punkt zählt als Abzug des Hauptmanns ohne Jagdlohn. Im Händlerüberfall die Frist auch bei frühem Ende prüfen.
@@ -62,9 +62,9 @@ Alle sind verfügbar. Im Alltag reicht der Blick auf die Häuser, deren Bedingun
 
 | Bau | Wann er hilft |
 |---|---|
-| Gemeinschaftsküche | Beim ersten persönlichen Abschluss von A oder B die Person zurücknehmen und eine Handlung erstatten. Ottilies Erstattung zählt zusätzlich. Bei Verzicht verfällt das Angebot heute. |
+| Gemeinschaftsküche | Beim ersten persönlichen Abschluss von A oder B die Person zurück auf die Hand nehmen. Ihr zweiter Einsatz kostet wie üblich eine Handlung. Bei Verzicht verfällt das Angebot heute. |
 | Gemeinschaftstopf | Vor dem ersten Einsatz eines Einfachen zwei Essen statt einer Handlung zahlen. |
-| Gerberei | Überschuss beim persönlichen Abschluss von G auf das offene Z übertragen. |
+| Gerberei | Überschuss beim persönlichen Abschluss von G wird zu Fellen, höchstens drei. Die Gefahr von morgen beginnt um so viele Punkte kleiner, aber nie unter eins. |
 | Fährhaus | Wie im Frühling. Zuerst die zweite Arbeit, dann die Küche auswerten. |
 | Mühle | Einmal im Kapitel bis zu zwei bereits geleistete B-Punkte eines gescheiterten Auftrags auf die nächste B übertragen. Die alte Folge bleibt bestehen. |
 | Lehrfeuer | Ein Einfacher am Feuer darf morgen beim ersten Einsatz die Fähigkeit der heute persönlich gespielten Ilse nutzen. Nur wenn er heute keine Heilung brauchte. |
@@ -73,7 +73,7 @@ Alle sind verfügbar. Im Alltag reicht der Blick auf die Häuser, deren Bedingun
 | Fährschuppen | Einmal im Kapitel vor dem Ziehen die obersten zwei Karten gegen die untersten zwei tauschen. Zuerst ansehen. Bei weniger als vier Stapelkarten nicht möglich. |
 | Tanzboden | Einmal im Kapitel vor dem ersten Einsatz ein Fest ausrufen. Heute kehrt jeder, der genau trifft, mit einem kostenlosen nächsten Einsatz zurück. |
 
-**Beim Fest** immer den vollen Wert vor dem Abziehen mit dem Rest vergleichen. Das Band gilt für den nächsten Einsatz dieser Person, auch wenn dieser ohnehin kostenlos wäre. Ein weiterer genauer Abschluss erneuert das Band. Keine Doppelkarte bei gleichzeitiger Küche. Die Erstattung der Küche bleibt. Automatische Hilfen lösen keinen Tanz aus. Erst den persönlichen Abschluss, dann Gerberei oder Fährhaus, danach Rückkehr auswerten. Senta darf nur einmal pro Tag schieben, auch wenn sie zurückkommt.
+**Beim Fest** immer den vollen Wert vor dem Abziehen mit dem Rest vergleichen. Das Band gilt für den nächsten Einsatz dieser Person, auch wenn dieser ohnehin kostenlos wäre. Ein weiterer genauer Abschluss erneuert das Band. Keine Doppelkarte bei gleichzeitiger Küche: Die Person kommt einmal zurück, und zwar mit dem Band. Automatische Hilfen lösen keinen Tanz aus. Erst den persönlichen Abschluss, dann Gerberei oder Fährhaus, danach Rückkehr auswerten. Senta darf nur einmal pro Tag schieben, auch wenn sie zurückkommt.
 
 | Tag | Begegnung | G | A | B | Z | Was auf dem Spiel steht |
 |---|---|---:|---:|---:|---:|---|

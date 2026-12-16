@@ -36,9 +36,11 @@ static int HV_ACT = 4, HV_GMUL = 100, HV_OHNEFEUER = 0, HV_MEHR = 0;
 /* Entwurfsvarianten: Niederlagenschwelle, wachsende Wunden, schwärende Wunden, Sentas Griff, Ilses Lohn, Falks Kampf */
 /* Grundstellung seit 16.12.2026 (Zusage zu ENTWURF_DRUCK.md): Hälfte-Regel, wachsende Wunden, Senta schiebt, Ilse 2, Ottilie 2.
    Der ursprüngliche Entwurf aus KAPITEL.md: HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 */
-static int HV_MIN = 0, HV_SKAL = 4, HV_FAUL = 0, HV_SENTA = 2, HV_ILSE = 2, HV_FALK = 3, HV_LAGER = 0, HV_OTTI = 2;
-static int HV_SCHIEB = 2, HV_KUECHE = 0, HV_GERB = 0;   /* Zahlenproben: Sentas Punkte, Küche (1 nur Handlung, 2 nur Rückkehr), Gerberei (1 Essen, 2 Felle für morgen) */
-static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
+static int HV_MIN = 0, HV_SKAL = 4, HV_FAUL = 0, HV_SENTA = 2, HV_ILSE = 2, HV_FALK = 3, HV_LAGER = 2, HV_OTTI = 2;
+/* Zugesagt am 16.12.2026 (VERSUCH_SOMMER_HERBST.md): Lager 2 Essen, Senta schiebt 3, Küche nur Rückkehr (2), Gerberei als Felle für morgen (2).
+   Erstes Spielblatt: HV_LAGER=0 HV_KUECHE=0 HV_GERB=0 */
+static int HV_SCHIEB = 3, HV_KUECHE = 2, HV_GERB = 2, JAHR = 0, HV_ERSATZ = 0;   /* HV_ERSATZ: Essen, das ein ersetzter Einfacher mitnimmt */
+static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; HV_LAGER = 0; HV_KUECHE = 0; HV_GERB = 0; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
 
 typedef struct {
     double wound, dead, hunger, inc, food, foodend, gainmul, fire, optfest;
@@ -145,7 +147,7 @@ static void morning(Chap *c, Day *d) {
     c->fell = 0;
     memcpy(d->init, d->rest, 4);
     row(c, c->day, d->init); /* gedruckter Anfangswert für die Essensgrenze auf A */
-    d->act = HV_ACT; d->food = c->food; d->have = c->have;
+    d->act = (JAHR && c->ch == 0) ? 3 : HV_ACT; d->food = c->food; d->have = c->have;
     if (c->fire >= 0 && alive(c, c->fire)) d->hand[d->nh++] = c->fire;
     if (c->held >= 0 && alive(c, c->held)) d->hand[d->nh++] = c->held;
     int voll = 5;
@@ -624,7 +626,7 @@ static void halt(Chap *c, const Cfg *g) {
         int da = 0; for (int p = 0; p < c->n; p++) da |= c->type[p] == g->zu && alive(c, p);
         if (g->zu >= 0 && !da && c->n < 12) {
             if (g->zumode == 0) { int p = c->n++; c->type[p] = g->zu; memmove(c->deck + 1, c->deck, c->nd++); c->deck[0] = p; }
-            else replace_basic(c, g->zumode == 1 ? K : T, g->zu);
+            else { replace_basic(c, g->zumode == 1 ? K : T, g->zu); c->food -= c->food < HV_ERSATZ ? c->food : HV_ERSATZ; }
         }
         c->way = g->way;
     }
@@ -644,9 +646,8 @@ static int same_multiset(const Chap *c, const int8_t *a, const int8_t *b, int n)
     return !memcmp(ca, cb, sizeof ca);
 }
 /* liefert 1 bei überstandenem Kapitel */
-static int run(const Cfg *g, Chap *c, Stat *st) {
+static int kapitel(const Cfg *g, Chap *c, Stat *st) {
     const Plan *pl = &PLAENE[g->plan];
-    setup(c, g); memset(st, 0, sizeof *st); st->minfood = 99; st->loghash = 1469598103934665603ull;
     for (c->day = 1; c->day <= 8; c->day++) {
         Day d; Res r;
         memset(SPOSS, 0, sizeof SPOSS);
@@ -693,6 +694,46 @@ static int run(const Cfg *g, Chap *c, Stat *st) {
     }
     c->day = 8;
     return 1;
+}
+static int run(const Cfg *g, Chap *c, Stat *st) {
+    setup(c, g); memset(st, 0, sizeof *st); st->minfood = 99; st->loghash = 1469598103934665603ull;
+    return kapitel(g, c, st);
+}
+
+/* ---------- das verbundene Jahr ---------- */
+typedef struct { int hof, p1, p2, pol, way[4], bau1, bau2, plan, zu[3]; uint64_t seed; } Jahr;
+static const char *KN[4] = {"Fruehling", "Sommer", "Herbst", "Winter"};
+static void weiter(Chap *c, int ch, const Jahr *j) {
+    if (c->ch == 0) {
+        if (j->hof == 0) c->houses |= HB(H_SPEICHER);                       /* der Hof bleibt als Haus */
+        if (c->got & FL(F_HAUPTMANN)) c->houses |= ((c->houses & HB(H_SPEICHER)) || j->bau1) ? HB(H_LEHR) : HB(H_SPEICHER);
+    }
+    if (c->ch == 2 && (c->got & FL(F_RITTER1)) && (c->got & FL(F_RITTER2))) c->houses |= j->bau2 ? HB(H_GERB) : HB(H_KUECHE);
+    if (c->ch == 3) {
+        if ((c->got & FL(F_NACHBARN2)) && c->n < 12) { int p = c->n++; c->type[p] = K; c->wound[p] = 0; c->deck[c->nd++] = p; }
+        if ((c->got & FL(F_BELAGERUNG)) && (c->got & FL(F_TOR))) c->houses |= HB(H_SCHUPPEN);
+    }
+    c->ch = ch; c->day = 0; c->muehle = 0;
+    c->have &= ~(FL(F_BRUNNEN_LEER) | FL(F_SPEICHER_LEER) | FL(F_MUEHLE_LEER) | FL(F_SCHUPPEN_LEER) | FL(F_FEST_LEER) | FL(F_EXTRA) | FL(F_ZOLL) | FL(F_LINIE) | FL(F_BOTE) | FL(F_GLOCKE) | FL(F_HAENDLER));
+    if (j->hof == 2) c->have |= FL(F_SCHEUNE);
+}
+/* liefert das Kapitel der Niederlage (0..3) oder 4 bei geschafftem Jahr */
+static int jahr(const Jahr *j, Chap *c, Stat *st, int *essen, int *gesund, int *leute, uint64_t *got4) {
+    static const int FOLGE[4] = {0, 2, 3, 1};
+    Cfg g = {0, j->hof, j->p1, j->p2, j->pol ? j->zu[0] : -1, j->pol == 2 ? 1 : 0, j->way[0], 0, 0, j->plan, 2, 0, j->seed};
+    setup(c, &g); memset(st, 0, sizeof *st); st->minfood = 99; st->loghash = 1469598103934665603ull;
+    JAHR = 1;
+    for (int k = 0; k < 4; k++) {
+        if (k) weiter(c, FOLGE[k], j);
+        g.ch = FOLGE[k]; g.way = j->way[k];
+        g.zu = (j->pol && k < 3) ? j->zu[k] : -1; g.zumode = j->pol == 2 ? 1 : 0;
+        if (VERB) printf("--- %s  Menschen %d  Essen %d  Haeuser %u\n", KN[k], living(c), c->food, c->houses);
+        int ok = kapitel(&g, c, st);
+        essen[k] = c->food; gesund[k] = healthy(c); leute[k] = living(c); got4[k] = c->got;
+        if (!ok) { JAHR = 0; return k; }
+    }
+    JAHR = 0;
+    return 4;
 }
 
 /* ---------- Nachspielen fester Zugfolgen (Regression und Regeltests) ---------- */
@@ -868,7 +909,7 @@ static void regeltests(void) {
 
 static void neue_regeln(void) {
     Chap c; Day d; const Plan *pl = &PLAENE[1];
-    HV_MIN = 0; HV_SKAL = 4; HV_SENTA = 2; HV_ILSE = 2; HV_OTTI = 2;
+    HV_MIN = 0; HV_SKAL = 4; HV_SENTA = 2; HV_ILSE = 2; HV_OTTI = 2; HV_LAGER = 2; HV_SCHIEB = 3; HV_KUECHE = 2; HV_GERB = 2;
     /* Hälfte: 9 Menschen brauchen 5 Gesunde, Tote zählen in die Grundmenge */
     mk(&c, 1, 1, "KTKTKTKTH", 0, 9); c.wound[0] = c.wound[1] = c.wound[2] = c.wound[3] = 1; morning(&c, &d); tisch(&d, 0, 0, 0, 0);
     CHECK(evening(&c, &d, -1, -1, pl, NULL) == 1, "fuenf von neun gesund muss reichen");
@@ -879,13 +920,24 @@ static void neue_regeln(void) {
     mk(&c, 1, 1, "KTKTKTKTH", 0, 9); morning(&c, &d); tisch(&d, 3, 0, 0, 0); evening(&c, &d, -1, -1, pl, NULL); CHECK(wounded(&c) == 1, "Rest 3 ist eine Wunde");
     /* Senta schiebt zwei Punkte, einmal, nur direkt nach ihrem Einsatz, in beide Richtungen */
     mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
-    CHECK(script(&c, &d, "SB <GB>") && d.rest[G] == 7 && d.rest[B] == 4, "Senta schiebt nicht");
+    CHECK(script(&c, &d, "SB <GB>") && d.rest[G] == 6 && d.rest[B] == 5, "Senta schiebt nicht");
     CHECK(!script(&c, &d, "<GB>"), "Senta schiebt zweimal");
     mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
-    CHECK(script(&c, &d, "SG <BG>") && d.rest[G] == 10 && d.rest[B] == 1, "Schieben Richtung");
+    CHECK(script(&c, &d, "SG <BG>") && d.rest[G] == 11 && d.rest[B] == 0, "Schieben Richtung");
     /* Ilse 2 Essen, Ottilie Arbeit 2 */
     mk(&c, 1, 1, "IOKTT", 0, 0); morning(&c, &d); tisch(&d, 3, 0, 2, 0);
     CHECK(script(&c, &d, "IG OB") && d.food == 3 && d.rest[B] == 0 && d.act == 3, "Ilse 2 oder Ottilie 2");
+    /* Küche: nur die Person kommt zurück, keine Handlung */
+    mk(&c, 1, 1, "TTKKH", HB(H_KUECHE), 0); morning(&c, &d); tisch(&d, 0, 2, 2, 0);
+    CHECK(script(&c, &d, "TA!") && d.act == 3 && d.inhand[0] == 1, "Kueche nur Rueckkehr");
+    /* Gerberei: Überschuss wird Felle, die Gefahr von morgen beginnt kleiner, höchstens 3, nie unter 1 */
+    mk(&c, 1, 1, "FHKTT", HB(H_GERB), 0); morning(&c, &d); tisch(&d, 2, 0, 0, 0);
+    CHECK(script(&c, &d, "HG FG^") == 0, "Felle ohne Abschluss"); 
+    mk(&c, 1, 1, "FHKTT", HB(H_GERB), 0); morning(&c, &d); tisch(&d, 3, 0, 0, 0);
+    CHECK(script(&c, &d, "KG FG^") && d.fell == 3, "Felle hoechstens drei"); evening(&c, &d, -1, -1, pl, NULL);
+    c.day = 2; morning(&c, &d); CHECK(d.rest[G] == 6 - 3 && c.fell == 0, "Felle wirken nicht");
+    /* Lager gibt zwei Essen */
+    mk(&c, 0, 7, "TTKKH", 0, 20); morning(&c, &d); CHECK(script(&c, &d, "TB TB"), "l1"); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 20 + 2 - 5, "Lager");
 }
 
 static void sommer_herbst(void) {
@@ -932,6 +984,7 @@ int main(int argc, char **argv) {
     if (getenv("HV_GMUL")) HV_GMUL = atoi(getenv("HV_GMUL"));
     { static const char *nm[] = {"HV_MIN", "HV_SKAL", "HV_FAUL", "HV_SENTA", "HV_ILSE", "HV_FALK", "HV_LAGER", "HV_OTTI", "HV_SCHIEB", "HV_KUECHE", "HV_GERB"}; int *pv[] = {&HV_MIN, &HV_SKAL, &HV_FAUL, &HV_SENTA, &HV_ILSE, &HV_FALK, &HV_LAGER, &HV_OTTI, &HV_SCHIEB, &HV_KUECHE, &HV_GERB};
       for (int k = 0; k < 11; k++) if (getenv(nm[k])) *pv[k] = atoi(getenv(nm[k])); }
+    if (getenv("HV_ERSATZ")) HV_ERSATZ = atoi(getenv("HV_ERSATZ"));
     if (getenv("HV_MEHR")) HV_MEHR = atoi(getenv("HV_MEHR"));
     if (getenv("HV_OHNEFEUER")) HV_OHNEFEUER = atoi(getenv("HV_OHNEFEUER"));
     const char *m = argc > 1 ? argv[1] : "test";
@@ -957,7 +1010,7 @@ int main(int argc, char **argv) {
         return 0;
     }
     /* grid <fruehling|winter|haeuser> N teil von  -> CSV auf stdout */
-    int N = argc > 2 ? atoi(argv[2]) : 20, teil = argc > 3 ? atoi(argv[3]) : 0, von = argc > 4 ? atoi(argv[4]) : 1;
+    int N = argc > 2 ? atoi(argv[2]) : 20, teil = argc > 3 ? atoi(argv[3]) : 0, von = argc > 4 ? atoi(argv[4]) : 1, teil0 = teil;
     long nr = 0;
 #define LAUF(g) do { for (int dm = 0; dm < 3; dm++) for (int sd = 0; sd < (dm ? N : 1); sd++) { g.drawmode = dm; g.seed = sd + 1; runline(&g); } } while (0)
     if (!strcmp(m, "fruehling")) {
@@ -996,6 +1049,32 @@ int main(int argc, char **argv) {
             if (nr++ % von != teil) continue;
             Cfg g = {1, 0, H, S, -1, 0, way, 0, 0, pl, 2, si == -2 ? all : si == -1 ? 0 : all & ~HB(si), 0};
             for (int sd = 0; sd < N; sd++) { g.seed = sd + 1; runline(&g); }
+        }
+    } else if (!strcmp(m, "jahr") || !strcmp(m, "jahrzeig")) {
+        /* jahr N teil von: zufällig gezogene Dörfer, Wege und Bauwahlen, je Startwert drei Pläne (gepaart). Zwei getrennte Zufallsströme. */
+        static const int P1[3] = {H, O, F}, P2[3] = {I, U, S};
+        int zeig = m[4] == 'z'; if (zeig) { VERB = 1; von = 1; teil = 0; }
+        for (int i = zeig ? N : 0; i < (zeig ? N + 1 : N); i++) {
+            if (i % von != teil) continue;
+            uint64_t z = 0xABCDEFull + (uint64_t)i * 7919;
+            Jahr j; memset(&j, 0, sizeof j);
+            j.hof = rnd(&z) % 3; j.p1 = P1[rnd(&z) % 3]; j.p2 = P2[rnd(&z) % 3]; j.pol = rnd(&z) % 3;
+            for (int k = 0; k < 4; k++) j.way[k] = rnd(&z) % 2;
+            j.bau1 = rnd(&z) % 2; j.bau2 = rnd(&z) % 2; j.seed = i + 1;
+            { int rest[6], nr_ = 0; static const int SP_[6] = {H, I, O, U, F, S};
+              for (int k = 0; k < 6; k++) if (SP_[k] != j.p1 && SP_[k] != j.p2) rest[nr_++] = SP_[k];
+              for (int k = nr_ - 1; k > 0; k--) { int q = rnd(&z) % (k + 1); int t = rest[k]; rest[k] = rest[q]; rest[q] = t; }
+              for (int k = 0; k < 3; k++) j.zu[k] = rest[k]; }
+            for (int pl = (zeig ? teil0 : 0); pl < (zeig ? teil0 + 1 : NPLAN); pl++) {
+                j.plan = pl;
+                Chap c; Stat st; int essen[4] = {0}, gesund[4] = {0}, leute[4] = {0}; uint64_t got4[4] = {0};
+                int e = jahr(&j, &c, &st, essen, gesund, leute, got4);
+                if (zeig) { printf("%s nach %s\n", e == 4 ? "JAHR GESCHAFFT" : "VERLOREN im", e == 4 ? "dem Winter" : KN[e]); continue; }
+                printf("J,%d,%s,%d,%c,%c,%d,%d,%d,%d,%d,%d,%d,%c%c%c,%d,%d,%d,%d,%d,%d,%d,%d,%u,%llu", i, PLAENE[pl].name, j.hof, TL[j.p1], TL[j.p2], j.pol, j.way[0], j.way[1], j.way[2], j.way[3], j.bau1, j.bau2,
+                       TL[j.zu[0]], TL[j.zu[1]], TL[j.zu[2]], e, st.lostday, c.n, living(&c), healthy(&c), st.deaths, st.wd, st.wh, c.houses, (unsigned long long)c.got);
+                for (int k = 0; k < 4; k++) printf(",%d,%d,%d", essen[k], gesund[k], leute[k]);
+                printf(",%d,%d,%d,%d\n", st.fires, st.fire_wund, st.maxkette, st.limit);
+            }
         }
     } else if (!strcmp(m, "einhaus")) {                /* einhaus <haus> N: alle Häuser gegen alle ohne dieses eine, Winter, Start gemischt */
         uint32_t all = (1u << NHAUS) - 1; int h = N; N = teil ? teil : 40;
