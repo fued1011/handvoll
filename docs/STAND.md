@@ -2,6 +2,7 @@
 
 Diese Datei wird überschrieben, nicht verlängert.
 
+- **Übergabe an Claude** · [Hier starten](UEBERGABE_CLAUDE.md). Nächste Einheit ist die vergleichende Simulation der beiden Kapitel mit unterschiedlichen Decks, Gebäuden und Ziehfolgen.
 - **Kapitelprobe, 16.12.2026** · [Frühling und Winter](KAPITEL.md), [Auflösung](KAPITEL_AUFLOESUNG.md). Je acht Hände. Zwei vollständige Wege rechnerisch geprüft. Der vorbereitete Winter nutzt nur drei von zehn Bauten. Als Nächstes andere Wege und gemischte Ablage mit den Referenzwegen vergleichen. Keine Änderung an Godot, keine menschliche Abnahme.
 - **Gesamtentwurf, 16.12.2026** · [Hier beginnen](GESAMTKONZEPT.md) und [Zweitagesprobe](PROBE_ZWEI_TAGE.md). Die Einzelrunden belohnen häufig nur vollständige Lösungen. Künftig Überleben, Ortsgewinn und freiwillige Rettung getrennt prüfen. Handgröße und Einsatzkosten verändern den Wert von Häusern. Im verbundenen Modell fehlen nach dem Erwerb häufig die passenden Helfer. Feuerregel vorerst lassen, Haus über mehrere Orte beobachten. Hauptzweig 546417e separat gelesen, keine Übernahme von Code oder Änderung der Stufen. Kein Godot-Bau und keine Abnahme.
 - **Wiederspielwert, 16.12.2026** · [Das nächste Jahr](ENTWURF_NEUSTART.md). In 76,5 % der simulierten zehnten Jahre kein neuer Name bei zwölf Angeboten. Zwei Ortsgewinne vor dem Zuzug zeigen. Sechs von 20 Eröffnungen mit Senta erlauben im ersten Tal die Vollrettung, im zweiten keine. Freiwilliges Nachspiel und echten Neustart separat testen. Keine Spieländerung oder Abnahme.
