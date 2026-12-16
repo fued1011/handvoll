@@ -8,10 +8,11 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `auswertung.py` | Tabellen aus den CSV-Zeilen |
 | `gegenprobe.py` | Tabellen der Gegenproben |
 | `lauf.sh` | baut, prüft und rechnet den Versuchsbericht neu (rund eine Stunde auf zwei Kernen) |
+| `sommerherbst.py`, `sommerherbst.sh` | Sommer, Herbst und Zahlenproben aus [VERSUCH_SOMMER_HERBST.md](../VERSUCH_SOMMER_HERBST.md) (rund 30 Minuten) |
 | `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
 
 ```bash
-./sim test                 # erwartet: TESTS OK 150/150 (Referenzwege 82, Regeln 68)
+./sim test                 # erwartet: TESTS OK 166/166 (Referenzwege 82, Regeln 84)
 ./sim test v               # zeigt zusätzlich die beiden Referenzwege Tag für Tag
 ./sim show 1 0 H S - 0 0 0 0 1 2 1023 3   # ein Winter zum Nachlesen
 ./sim winter 60 0 1 > w.csv               # alle Winterreihen, 60 Startwerte
@@ -20,7 +21,8 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 
 `show ch hof p1 p2 zu zumode way kt markt plan ziehen haeuser startwert`
 
-- `ch` 0 Frühling, 1 Winter. `hof` 0 Speicher, 1 Brunnen, 2 Scheune (nur Frühling).
+- `ch` 0 Frühling, 1 Winter, 2 Sommer, 3 Herbst. In Sommer und Herbst bedeuten die Felder: `hof` dritte Person als Nummer (2 H, 3 I, 4 O, 5 U, 6 F, 7 S, -1 niemand), `kt` Bit 1 Saat und Bit 2 Sägewerk, `markt` vierte Person im Herbst. Beispiel: `./sim show 2 6 H I S 0 0 0 0 1 2 72 3`.
+- Für Frühling und Winter: `hof` 0 Speicher, 1 Brunnen, 2 Scheune (nur Frühling).
 - `p1 p2` Startwahlen im Frühling (H O F und I U S). Im Winter ersetzt `p2` Senta (S ist der Entwurf, T die Gegenprobe).
 - `zu` Zuzug O F U oder `-`, `zumode` 0 dazunehmen, 1 ersetzt Knecht, 2 ersetzt Tagelöhnerin.
 - `way` Frühling 0 Waldrand, 1 Fischwehr. Winter 0 steile Vorhut, 1 Waldweg.
@@ -35,7 +37,7 @@ Zugschreibweise wie in der Auflösung: `KG` Knecht auf Gefahr, `!` Küche, `*` T
 
 Gegenproben über Umgebungsvariablen: `HV_ACT=3` (Handlungen je Tag), `HV_GMUL=150` (Gefahrenwerte in Prozent), `HV_OHNEFEUER=1` (niemand darf ans Feuer), `HV_MEHR=3` (drei zusätzliche Einfache im Winter).
 
-Entwurfsvarianten: `HV_MIN=6` (Niederlage unter sechs Gesunden, `0` heißt unter der Hälfte aller Dorfbewohner), `HV_SKAL=4` (je vier Restpunkte einer offenen Gefahr eine Wunde mehr), `HV_FAUL=1` (alte Wunden töten am Mahlzeitabend), `HV_SENTA=1|2|3` (Gefahr ausgenommen, zwei Punkte schieben, nur Reste mit höchstens drei Unterschied), `HV_ILSE=2` (Ilses Essen), `HV_FALK=2` (Falks Kampf), `HV_OTTI=2` (Ottilies Arbeit), `HV_LAGER=3` (Essen für das gesicherte Lager).
+Entwurfsvarianten: `HV_MIN=6` (Niederlage unter sechs Gesunden, `0` heißt unter der Hälfte aller Dorfbewohner), `HV_SKAL=4` (je vier Restpunkte einer offenen Gefahr eine Wunde mehr), `HV_FAUL=1` (alte Wunden töten am Mahlzeitabend), `HV_SENTA=1|2|3` (Gefahr ausgenommen, zwei Punkte schieben, nur Reste mit höchstens drei Unterschied), `HV_ILSE=2` (Ilses Essen), `HV_FALK=2` (Falks Kampf), `HV_OTTI=2` (Ottilies Arbeit), `HV_LAGER=3` (Essen für das gesicherte Lager), `HV_SCHIEB=3` (Sentas Punkte), `HV_KUECHE=1|2` (nur Handlung, nur Rückkehr), `HV_GERB=1|2` (Überschuss wird Essen, wird Felle für morgen).
 
 ## Die vier Verläufe aus dem Bericht
 

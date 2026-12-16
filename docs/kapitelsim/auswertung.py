@@ -7,6 +7,8 @@ HN = ["Küche", "Topf", "Gerberei", "Fährhaus", "Mühle", "Lehrfeuer", "Speiche
 FLAG = ["Rad", "Leine", "Fährhaus", "Fährfrau", "Saat", "Händler", "Lager", "Hauptmann", "Karren", "Eis", "Bote", "Markt",
         "Gutschein", "Heimweg", "Heilerin", "Hof", "Nachbarn", "Zusatz", "Umweg", "Brücke", "Glocke", "Heer", "Steg",
         "Reisende", "Heimkehr"]
+FLAG += ["_b", "_s", "_m", "_f", "_t", "_sch", "Zollfrau", "Sägedach", "Sägewerk", "Linie", "Karawane", "SBrücke", "Treck", "Ritter1", "Ritter2",
+         "Saaternte", "Dorfbrunnen", "Heilhaus", "Kräuterfrau", "Gestrandete", "Deich1", "Deichmühle", "Stadt", "Belagerung", "Tor", "Nachbarn2"]
 FI = {n: i for i, n in enumerate(FLAG)}
 ZIEHEN = {0: "offene Folge", 1: "Start fest, Ablage gemischt", 2: "Start gemischt"}
 ALL = 1023

@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 OUT="${1:-/tmp/kapitelsim}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
 "$OUT/sim" test | tee "$OUT/test.txt"
-grep -q "^TESTS OK 150/150" "$OUT/test.txt" || { echo "Tests nicht bestanden"; exit 1; }
+grep -q "^TESTS OK 166/166" "$OUT/test.txt" || { echo "Tests nicht bestanden"; exit 1; }
 for t in 0 1; do ( "$OUT/sim" winter 60 $t 2 > "$OUT/w$t.csv"; "$OUT/sim" fruehling 40 $t 2 > "$OUT/f$t.csv" ) & done; wait
 python3 auswertung.py "$OUT"/w?.csv "$OUT"/f?.csv > "$OUT/tabellen.md"
 # Gegenproben: weniger Handlungen, stärkere Gefahren
