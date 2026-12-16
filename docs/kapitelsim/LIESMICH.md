@@ -8,6 +8,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `auswertung.py` | Tabellen aus den CSV-Zeilen |
 | `gegenprobe.py` | Tabellen der Gegenproben |
 | `lauf.sh` | baut, prüft und rechnet den Versuchsbericht neu (rund eine Stunde auf zwei Kernen) |
+| `zuzug.py`, `zuzug.sh` | Entwurfsrunde Zuzug aus [ENTWURF_ZUZUG.md](../ENTWURF_ZUZUG.md) (rund 100 Minuten) |
 | `jahr.py`, `jahr.sh` | das verbundene Jahr aus [VERSUCH_JAHR.md](../VERSUCH_JAHR.md) (rund 35 Minuten) |
 | `sommerherbst.py`, `sommerherbst.sh` | Sommer, Herbst und Zahlenproben aus [VERSUCH_SOMMER_HERBST.md](../VERSUCH_SOMMER_HERBST.md) (rund 30 Minuten) |
 | `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
@@ -41,6 +42,8 @@ Zugschreibweise wie in der Auflösung: `KG` Knecht auf Gefahr, `!` Küche, `*` T
 Gegenproben über Umgebungsvariablen: `HV_ACT=3` (Handlungen je Tag), `HV_GMUL=150` (Gefahrenwerte in Prozent), `HV_OHNEFEUER=1` (niemand darf ans Feuer), `HV_MEHR=3` (drei zusätzliche Einfache im Winter).
 
 Entwurfsvarianten: `HV_MIN=6` (Niederlage unter sechs Gesunden, `0` heißt unter der Hälfte aller Dorfbewohner), `HV_SKAL=4` (je vier Restpunkte einer offenen Gefahr eine Wunde mehr), `HV_FAUL=1` (alte Wunden töten am Mahlzeitabend), `HV_SENTA=1|2|3` (Gefahr ausgenommen, zwei Punkte schieben, nur Reste mit höchstens drei Unterschied), `HV_ILSE=2` (Ilses Essen), `HV_FALK=2` (Falks Kampf), `HV_OTTI=2` (Ottilies Arbeit), `HV_LAGER=3` (Essen für das gesicherte Lager), `HV_SCHIEB=3` (Sentas Punkte), `HV_KUECHE=1|2` (nur Handlung, nur Rückkehr), `HV_GERB=1|2` (Überschuss wird Essen, wird Felle für morgen), `HV_ERSATZ=2` (Essen, das ein ersetzter Einfacher mitnimmt).
+
+Nur im Jahr: `HV_POL=0..5` legt die Zuzugsregel für alle Dörfer fest (niemand, immer dazu, immer ersetzen, einmal dazu, einmal ersetzen, zweimal dazu), `HV_AUSB=1` macht nach dem Hauptmann einen Knecht zum Besonderen statt ein Haus zu geben, `HV_BESESSEN=2` mit `HV_BESAB=3` lässt Besondere ab dem vierten doppelt essen, `HV_ZAEH=1` lässt verwundete Einfache arbeiten, `HV_HAUSKNECHT=1` verlangt je Haus einen Einfachen.
 
 ## Die vier Verläufe aus dem Bericht
 
