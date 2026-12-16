@@ -8,6 +8,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `auswertung.py` | Tabellen aus den CSV-Zeilen |
 | `gegenprobe.py` | Tabellen der Gegenproben |
 | `lauf.sh` | baut, prüft und rechnet den Versuchsbericht neu (rund eine Stunde auf zwei Kernen) |
+| `haeuser.sh` | Runde Häuser aus [ENTWURF_HAEUSER.md](../ENTWURF_HAEUSER.md) (rund 75 Minuten) |
 | `bauten.sh` | Entwurfsrunde Bauten aus [ENTWURF_BAUTEN.md](../ENTWURF_BAUTEN.md) (rund 45 Minuten) |
 | `zuzug.py`, `zuzug.sh` | Entwurfsrunde Zuzug aus [ENTWURF_ZUZUG.md](../ENTWURF_ZUZUG.md) (rund 100 Minuten) |
 | `jahr.py`, `jahr.sh` | das verbundene Jahr aus [VERSUCH_JAHR.md](../VERSUCH_JAHR.md) (rund 35 Minuten) |
@@ -15,7 +16,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
 
 ```bash
-./sim test                 # erwartet: TESTS OK 174/174 (Referenzwege 82, Regeln 92)
+./sim test                 # erwartet: TESTS OK 181/181 (Referenzwege 82, Regeln 99)
 ./sim test v               # zeigt zusätzlich die beiden Referenzwege Tag für Tag
 ./sim show 1 0 H S - 0 0 0 0 1 2 1023 3   # ein Winter zum Nachlesen
 ./sim winter 60 0 1 > w.csv               # alle Winterreihen, 60 Startwerte
@@ -38,13 +39,13 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 
 Zugschreibweise wie in der Auflösung: `KG` Knecht auf Gefahr, `!` Küche, `*` Topf, `^` Gerberei, `~` Fährhaus, `@` Glocke, `<GA>` Sentas Tausch, `$` ein Essen an den Hauptmann.
 
-**Grundstellung des Modells ist seit dem 16.12.2026 der zugesagte Regelstand** aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md): Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt drei Punkte, Ilse 2 Essen, Ottilie Arbeit 2, Lager 2 Essen, Küche nur Rückkehr, Gerberei als Felle, kein Ersetzen beim Zuzug, Unterhalt ab dem vierten Besonderen (`HV_BESESSEN=2 HV_BESAB=3`). Das erste Spielblatt erhält man mit `export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 HV_LAGER=0 HV_KUECHE=0 HV_GERB=0`. `lauf.sh` und `strecke.sh` setzen das selbst. Die neue Teststrecke ist `HV_ACT=3` im Frühling und `HV_MEHR=3` im Winter. Ergebnisse dazu in `ergebnisse/neue_strecke.md`.
+**Grundstellung des Modells ist seit dem 16.12.2026 der zugesagte Regelstand** aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md): Niederlage unter der Hälfte, wachsende Wunden, Senta schiebt drei Punkte, Ilse 2 Essen, Ottilie Arbeit 2, Lager 2 Essen, Küche nur Rückkehr, Gerberei als Felle, kein Ersetzen beim Zuzug, Unterhalt ab dem vierten Besonderen (`HV_BESESSEN=2 HV_BESAB=3`), Deichmühle eine Portion, Lehrfeuer und Heilhaus neu. Im Jahr zusätzlich: Markt an jedem Kapitelwechsel, Angebot aus siebzehn Bauten, Gefahren ab dem Sommer ×1,2. `./sim zeilen` druckt die Tischzeilen des Jahres. Das erste Spielblatt erhält man mit `export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 HV_LAGER=0 HV_KUECHE=0 HV_GERB=0`. `lauf.sh` und `strecke.sh` setzen das selbst. Die neue Teststrecke ist `HV_ACT=3` im Frühling und `HV_MEHR=3` im Winter. Ergebnisse dazu in `ergebnisse/neue_strecke.md`.
 
 Gegenproben über Umgebungsvariablen: `HV_ACT=3` (Handlungen je Tag), `HV_GMUL=150` (Gefahrenwerte in Prozent), `HV_OHNEFEUER=1` (niemand darf ans Feuer), `HV_MEHR=3` (drei zusätzliche Einfache im Winter).
 
 Entwurfsvarianten: `HV_MIN=6` (Niederlage unter sechs Gesunden, `0` heißt unter der Hälfte aller Dorfbewohner), `HV_SKAL=4` (je vier Restpunkte einer offenen Gefahr eine Wunde mehr), `HV_FAUL=1` (alte Wunden töten am Mahlzeitabend), `HV_SENTA=1|2|3` (Gefahr ausgenommen, zwei Punkte schieben, nur Reste mit höchstens drei Unterschied), `HV_ILSE=2` (Ilses Essen), `HV_FALK=2` (Falks Kampf), `HV_OTTI=2` (Ottilies Arbeit), `HV_LAGER=3` (Essen für das gesicherte Lager), `HV_SCHIEB=3` (Sentas Punkte), `HV_KUECHE=1|2` (nur Handlung, nur Rückkehr), `HV_GERB=1|2` (Überschuss wird Essen, wird Felle für morgen), `HV_ERSATZ=2` (Essen, das ein ersetzter Einfacher mitnimmt).
 
-Nur im Jahr: `HV_POL=0..5` legt die Zuzugsregel für alle Dörfer fest (niemand, immer dazu, immer ersetzen, einmal dazu, einmal ersetzen, zweimal dazu), `HV_AUSB=1` macht nach dem Hauptmann einen Knecht zum Besonderen statt ein Haus zu geben, `HV_BESESSEN=2` mit `HV_BESAB=3` lässt Besondere ab dem vierten doppelt essen, `HV_ZAEH=1` lässt verwundete Einfache arbeiten, `HV_HAUSKNECHT=1` verlangt je Haus einen Einfachen, `HV_GABE=1..13` schenkt nach dem Frühling ein Haus (Nummer wie in der Bitmaske, 11 Sägewerk, 12 Heilhaus, 13 Deichmühle), `HV_MARKT=2` gibt an jedem Kapitelwechsel zwei zufällige Häuser, `HV_POLSATZ=3|5` stellt die früheren Zuzugsregeln mit Ersetzen wieder her (nur für `jahr.sh` und `zuzug.sh`).
+Nur im Jahr: `HV_POL=0..5` legt die Zuzugsregel für alle Dörfer fest (niemand, immer dazu, immer ersetzen, einmal dazu, einmal ersetzen, zweimal dazu), `HV_AUSB=1` macht nach dem Hauptmann einen Knecht zum Besonderen statt ein Haus zu geben, `HV_BESESSEN=2` mit `HV_BESAB=3` lässt Besondere ab dem vierten doppelt essen, `HV_ZAEH=1` lässt verwundete Einfache arbeiten, `HV_HAUSKNECHT=1` verlangt je Haus einen Einfachen, `HV_GABE=1..13` schenkt nach dem Frühling ein Haus (Nummer wie in der Bitmaske, 11 Sägewerk, 12 Heilhaus, 13 Deichmühle), `HV_MARKT=2` gibt an jedem Kapitelwechsel zwei zufällige Häuser, `HV_POLSATZ=3|5` stellt die früheren Zuzugsregeln mit Ersetzen wieder her (nur für `jahr.sh` und `zuzug.sh`), `HV_OHNEMARKT=1` schaltet den Markt ab, `HV_ZIEL=3..5` und `HV_MWAHL=0|1` legen Zielgröße und Marktwahl fest, `HV_NEU=0` nimmt die neuen Häuser aus dem Angebot, `HV_GABE2=1..10` schenkt ein neues Haus (Wachturm, Backhaus, Schmiede, Webstube, Glockenturm, Badehaus, Räucherkammer, Herberge, Kapelle, Stall), `HV_LEHR=0|1`, `HV_HEIL=0..3`, `HV_MUEHLE=1|2`, `HV_GFRUEH=0` nimmt den Frühling von `HV_GMUL` aus.
 
 ## Die vier Verläufe aus dem Bericht
 

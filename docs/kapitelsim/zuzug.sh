@@ -1,12 +1,14 @@
 #!/bin/sh
 # Rechnet die Entwurfsrunde Zuzug neu (ENTWURF_ZUZUG.md). Aufruf: sh zuzug.sh [ordner]   Dauer auf zwei Kernen rund 100 Minuten.
 set -e
+# Stand dieses Berichts: Deichmühle zwei Portionen.
+export HV_MUEHLE=2 HV_LEHR=0 HV_HEIL=1 HV_GMUL=100 HV_NEU=0
 # Regelstand dieses Berichts: Ersetzen beim Zuzug noch erlaubt, kein Unterhalt.
 export HV_BESESSEN=1 HV_POLSATZ=5
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/zuzug}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 174/174" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 181/181" || { echo "Tests nicht bestanden"; exit 1; }
 lauf() {
   i=0
   while IFS='|' read name n envs; do

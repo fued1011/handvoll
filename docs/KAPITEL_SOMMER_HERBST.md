@@ -2,7 +2,7 @@
 
 Zwei weitere Papierkapitel zum [Gesamtentwurf](GESAMTKONZEPT.md) · 16.12.2026 · Vorlage: [Jahreslauf](ENTWURF_JAHRESLAUF.md) · Regelstand wie im [Spielblatt für Frühling und Winter](KAPITEL.md) · Ergebnisse der Rechnung in [VERSUCH_SOMMER_HERBST.md](VERSUCH_SOMMER_HERBST.md)
 
-**Zweite Fassung.** Die erste hatte in beiden Kapiteln einen Weg, der immer schlechter war, und einen Herbst ohne jeden Druck. Geändert: Schlucht 9/5 auf 7/4, im Herbst weniger Versorgung, stärkerer Frost und stärkere Belagerung, Deich 6 auf 5. Entwurf zum Rechnen und Nachspielen. Nichts davon ist im Godot-Spiel gebaut, keine menschliche Probe, keine Abnahme.
+**Dritte Fassung** nach [ENTWURF_HAEUSER.md](ENTWURF_HAEUSER.md): Alle Gefahren der Tabellen sind ein Fünftel größer, Heilhaus und Deichmühle sind neu gefasst, an jedem Kapitelwechsel gibt es einen Markt. Die Ergebnisse in [VERSUCH_SOMMER_HERBST.md](VERSUCH_SOMMER_HERBST.md) gehören zur zweiten Fassung. **Zweite Fassung.** Die erste hatte in beiden Kapiteln einen Weg, der immer schlechter war, und einen Herbst ohne jeden Druck. Geändert: Schlucht 9/5 auf 7/4, im Herbst weniger Versorgung, stärkerer Frost und stärkere Belagerung, Deich 6 auf 5. Entwurf zum Rechnen und Nachspielen. Nichts davon ist im Godot-Spiel gebaut, keine menschliche Probe, keine Abnahme.
 
 Zuzug heißt dazunehmen oder weiterziehen lassen, und ab dem vierten Besonderen isst jeder weitere für zwei (Zusage vom 16.12.2026). Alle Grundregeln stehen im [ersten Spielblatt](KAPITEL.md): fünf ziehen, Feuer, Wunden, Mahlzeiten an Abend 4 und 7, Niederlage unter der Hälfte, offene Gefahr eine Wunde und eine weitere je volle vier Punkte Rest. **Vier Handlungen** in beiden Kapiteln. Beide beginnen als vorbereitete Dörfer, der Sommer mit drei Essen, der Herbst mit zwei. Was ein Kapitel dem nächsten mitgibt, steht jeweils am Ende.
 
@@ -16,16 +16,16 @@ Die vier Spalten sind wie gewohnt G Gefahr (Kampf), A Versorgung (Arbeit, ein Es
 
 | Tag | Begegnung | G | A | B | Z | Was auf dem Spiel steht |
 |---|---|---:|---:|---:|---:|---|
-| 1 | Markt am Fluss · Plünderer | 5 | 3 | 0 | 2 | Steht G nach dem zweiten persönlichen Einsatz noch, nehmen die Plünderer sofort zwei Essen. Z gewinnt die Zollfrau: Morgen ziehst du sechs statt fünf. |
-| 2 | Das verlassene Sägewerk · Dach | 4 | 0 | 6 | 0 | B deckt das Dach und gibt einen Balken (später einmal 2 Fortschritt auf B, ohne Handlung). Bleibt B offen, kostet die Säge morgen zwei mehr. |
+| 1 | Markt am Fluss · Plünderer | 6 | 3 | 0 | 2 | Steht G nach dem zweiten persönlichen Einsatz noch, nehmen die Plünderer sofort zwei Essen. Z gewinnt die Zollfrau: Morgen ziehst du sechs statt fünf. |
+| 2 | Das verlassene Sägewerk · Dach | 5 | 0 | 6 | 0 | B deckt das Dach und gibt einen Balken (später einmal 2 Fortschritt auf B, ohne Handlung). Bleibt B offen, kostet die Säge morgen zwei mehr. |
 | 3 | Das Sägewerk · Säge | 0 | 2 | 7 | 2 | B verdient das **Sägewerk**. Z rettet den Sägemüller: einmal im Kapitel eine zusätzliche Handlung. |
-| 4 | Heumahd | 3 | 8 | 0 | 0 | Der große Erntetag. Erste Mahlzeit. |
-| 5 | Schlucht · Die Karawane | 7 | 0 | 0 | 4 | Offene G zwei Wunden statt einer. Z bringt die Karawane durch und mit ihr den **Tanzboden**. Oder der Talweg vom Halt. |
-| 6 | Die Brücke | 4 | 0 | 5 | 4 | **Z ist heute die andere Seite und zählt Arbeit.** Nur beide Seiten zusammen ergeben die Brücke. Sie nimmt den Raubrittern am Weg drei Punkte. |
-| 7 | Der Treck | 5 | 3 | 4 | 0 | B belädt die Wagen. Dann rauben die Ritter am Speicher nur zwei statt vier Essen. Zweite Mahlzeit. |
-| 8 | Raubritter | 10 | 0 | 0 | 6 | **Zwei Gruppen. Z ist heute die Gruppe am Speicher und zählt Kampf**, Kuno und Falk wirken dort wie an einer Gefahr, je Gruppe getrennt. Offene G: zwei Wunden. Offene Gruppe am Speicher: vier Essen weg. |
+| 4 | Heumahd | 4 | 8 | 0 | 0 | Der große Erntetag. Erste Mahlzeit. |
+| 5 | Schlucht · Die Karawane | 8 | 0 | 0 | 4 | Offene G zwei Wunden statt einer. Z bringt die Karawane durch und mit ihr den **Tanzboden**. Oder der Talweg vom Halt. |
+| 6 | Die Brücke | 5 | 0 | 5 | 4 | **Z ist heute die andere Seite und zählt Arbeit.** Nur beide Seiten zusammen ergeben die Brücke. Sie nimmt den Raubrittern am Weg drei Punkte. |
+| 7 | Der Treck | 6 | 3 | 4 | 0 | B belädt die Wagen. Dann rauben die Ritter am Speicher nur zwei statt vier Essen. Zweite Mahlzeit. |
+| 8 | Raubritter | 12 | 0 | 0 | 6 | **Zwei Gruppen. Z ist heute die Gruppe am Speicher und zählt Kampf**, Kuno und Falk wirken dort wie an einer Gefahr, je Gruppe getrennt. Offene G: zwei Wunden. Offene Gruppe am Speicher: vier Essen weg. |
 
-**Halt nach Tag 3.** Beide Wege zeigen, dann anwerben, dann Weg wählen. In der Schlucht gilt die Tabelle. Auf dem **Talweg** liegt G 4, A 4, B 3: B legt eine Versorgungslinie an, die vor der zweiten Mahlzeit zwei Essen bringt. Kein Tanzboden.
+**Halt nach Tag 3.** Beide Wege zeigen, dann anwerben, dann Weg wählen. In der Schlucht gilt die Tabelle. Auf dem **Talweg** liegt G 4, A 4, B 3 (der sichere Weg bleibt bei den alten Zahlen): B legt eine Versorgungslinie an, die vor der zweiten Mahlzeit zwei Essen bringt. Kein Tanzboden.
 
 **Sägewerk** · Ab dem nächsten Morgen zählt jeden Tag der erste persönliche Einsatz auf eine Arbeit zwei mehr. Bleibt für den Rest des Jahres.
 
@@ -41,18 +41,18 @@ Die vier Spalten sind wie gewohnt G Gefahr (Kampf), A Versorgung (Arbeit, ein Es
 
 | Tag | Begegnung | G | A | B | Z | Was auf dem Spiel steht |
 |---|---|---:|---:|---:|---:|---|
-| 1 | Frühe Ernte | 4 | 4 | 0 | 0 | Mit behaltener Saat bringt die abgeschlossene Ernte drei Essen zusätzlich. |
+| 1 | Frühe Ernte | 5 | 4 | 0 | 0 | Mit behaltener Saat bringt die abgeschlossene Ernte drei Essen zusätzlich. |
 | 2 | Das kranke Dorf · Ankunft | 0 | 0 | 5 | 3 | B reinigt den Brunnen. Bleibt B offen, kostet das Heilhaus morgen zwei mehr. Bleibt Z offen, reist die Seuche mit: eine Wunde. |
 | 3 | Das kranke Dorf · Fieber | 0 | 3 | 4 | 3 | B verdient das **Heilhaus**. Z gewinnt die Kräuterfrau, die einmal nach einer Mahlzeit eine Wunde heilt. |
-| 4 | Der erste Frost | 6 | 3 | 0 | 2 | **Das Feuer heilt heute nicht.** Z rettet eine Gestrandete: eine Tagelöhnerin kommt ins Dorf, vorn in den Stapel, und isst heute schon mit. Erste Mahlzeit. |
-| 5 | Nacht am Deich · Erste Nacht | 5 | 0 | 5 | 0 | B hält den Deich. Bleibt B offen, braucht die zweite Nacht drei mehr. Oder der Speicherweg vom Halt. |
-| 6 | Nacht am Deich · Zweite Nacht | 4 | 0 | 5 | 3 | B verdient die **Deichmühle**. Z rettet die Fischer und bringt drei Essen. |
+| 4 | Der erste Frost | 7 | 3 | 0 | 2 | **Das Feuer heilt heute nicht.** Z rettet eine Gestrandete: eine Tagelöhnerin kommt ins Dorf, vorn in den Stapel, und isst heute schon mit. Erste Mahlzeit. |
+| 5 | Nacht am Deich · Erste Nacht | 6 | 0 | 5 | 0 | B hält den Deich. Bleibt B offen, braucht die zweite Nacht drei mehr. Oder der Speicherweg vom Halt. |
+| 6 | Nacht am Deich · Zweite Nacht | 5 | 0 | 5 | 3 | B verdient die **Deichmühle**. Z rettet die Fischer und bringt drei Essen. |
 | 7 | Erntedank | 0 | 4 | 3 | 0 | Keine Gefahr. B richtet das Fest aus: Alle Verwundeten sind heute Abend geheilt. Zweite Mahlzeit. |
-| 8 | Belagerung | 14 | 0 | 8 | 3 | Offene G: zwei Wunden. Offenes B (Tor und Mauer): sechs Essen weg. Z holt die Nachbarn herein, die im Winter mithelfen. |
+| 8 | Belagerung | 17 | 0 | 8 | 3 | Offene G: zwei Wunden. Offenes B (Tor und Mauer): sechs Essen weg. Z holt die Nachbarn herein, die im Winter mithelfen. |
 
-**Halt nach Tag 3.** Anwerben und Weg wählen. Am Deich gelten die Tabellenzeilen 5 und 6. Auf dem **Speicherweg** liegt an Tag 5 G 4 und A 4, an Tag 6 G 4, B 5, Z 3: B gewinnt die Stadt als Freund, das nimmt der Belagerung drei Punkte. Z bringt auch dort drei Essen.
+**Halt nach Tag 3.** Anwerben und Weg wählen. Am Deich gelten die Tabellenzeilen 5 und 6. Auf dem **Speicherweg** liegt an Tag 5 G 4 und A 4, an Tag 6 G 5, B 5, Z 3: B gewinnt die Stadt als Freund, das nimmt der Belagerung drei Punkte. Z bringt auch dort drei Essen.
 
-**Heilhaus** · An jedem Mahlzeitabend heilt es eine Wunde. **Deichmühle** · Jede Mahlzeit kostet zwei Essen weniger. Beide bleiben für den Winter.
+**Heilhaus** · Verwundete Einfache können weiter eingesetzt werden. Eine zweite Wunde bleibt tödlich. **Deichmühle** · Jede Mahlzeit kostet ein Essen weniger. Beide bleiben für den Winter.
 
 **Ausklang** · Wer die Belagerung abgewehrt hat, geht mit vollem Vorrat in den Winter. Wer das Tor gehalten hat, auch. Beides zusammen ist möglich und teuer.
 
