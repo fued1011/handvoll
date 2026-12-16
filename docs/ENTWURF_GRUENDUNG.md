@@ -14,7 +14,7 @@ Der Markt bietet seit der Zusage nur noch Häuser an.
 
 ## 2 · Was der Prüfer gefunden hat
 
-Ein Prüfer in frischem Kontext, ohne Schreibrecht, hat das Modell Zeile für Zeile gegen beide Spielblätter gelesen und eigene Läufe gemacht. Alle Tischzeilen aller vier Kapitel stimmten. 22 Befunde, davon haben sechs Ergebnisse verfälscht:
+Ein Prüfer in frischem Kontext, ohne Schreibrecht, hat das Modell Zeile für Zeile gegen beide Spielblätter gelesen und eigene Läufe gemacht. Alle Tischzeilen aller vier Kapitel stimmten. 22 Befunde, davon haben sieben Ergebnisse verfälscht:
 
 | Befund | Wirkung | Behoben |
 |---|---|---|
