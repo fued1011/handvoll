@@ -49,6 +49,14 @@ static int HV_BESMAHL = 0, HV_GABE = 0, HV_MARKT = 0, MAHLTAG = 0;
    HV_HEIL: 1 Heilhaus heilt an Mahlzeitabenden, 2 jeden Abend eine verwundete ungespielte Handkarte. HV_LEHR: 0 Ilses Lohn, 1 doppelter erster Einsatz. */
 /* Gründungsproben: Ilses und Kunos Kampf, Ottilies Kampf, Scheune hält jede Karte (1). SCHEUNE_NUR_FRUEHLING=1 stellt einen Fehler wieder her, der bis 629ce98 im Jahr steckte. */
 /* Grundstellung seit der Gründungsrunde (Zahlen, 16.12.2026): Ilse 2/1, Kuno 2/1, Ottilie 2/2, Scheune als zweiter Feuerplatz (2) */
+/* Proben vom 17.12.2026 (ENTWURF_FUENF_PUNKTE.md). Alle 0 oder Grundwert = heutiger Stand.
+   HV_WALD: Gefahr auf dem Waldweg (Winter Tag 6). HV_SLEER 1: Senta muss einen Punkt stehen lassen, 2: ein leergeschobenes Ziel gibt keinen Lohn.
+   HV_SGEF 1: Gefahr ist vom Schieben ausgenommen. HV_SEIGEN 1: sie schiebt nur von dem Ziel weg, an dem sie gerade war.
+   HV_OTTIF 1: auch der naechste Abschluss nach ihr erstattet, 2: kostenlos an einem Ziel, an dem heute schon jemand war, 3: kostenlos auf Arbeit.
+   HV_SCHN: so oft je Kapitel haelt die Scheune eine Karte. HV_WEBK, HV_SCHMT: Webstube nur fuer Knechte, Schmiede nur fuer Tageloehnerinnen.
+   HV_BACKEX: Backhaus nur bei genauem Abschluss. HV_WACHTAB: Wachturm wirkt erst ab dieser Gefahr. */
+/* HV_SCHMT 2: Schmiede nur für Knechte. HV_SCHMT 3: Schmiede gibt dem ersten Einsatz des Tages auf eine Gefahr zwei mehr (jeder Mensch), 4: einen mehr. HV_BACKEX 2: Backhaus nur, wenn die Gefahr schon geschlossen ist, 3: nur beim ersten Einsatz des Tages. HV_KAP 1: Kapelle wirkt nur, solange niemand gestorben ist. */
+static int HV_KAP = 0, HV_VORHUT = 0, HV_WALD = 8, HV_SLEER = 0, HV_SGEF = 0, HV_SEIGEN = 0, HV_OTTIF = 0, HV_SCHN = 1, HV_WEBK = 0, HV_SCHMT = 0, HV_BACKEX = 0, HV_WACHTAB = 0;
 static int HV_ILSEK = 2, HV_KUNOK = 2, HV_OTTIK = 2, HV_SCHEUNE = 2, SCHEUNE_NUR_FRUEHLING = 0;
 static int HV_MUEHLE = 1, HV_HEIL = 3, HV_LEHR = 1, HV_GABE2 = 0, HV_NEU = 1, MARKTAN = 0;   /* HV_HEIL 3: mit Heilhaus arbeiten verwundete Einfache weiter */
 enum { N_WACHT, N_BACK, N_SCHMIEDE, N_WEB, N_TURM, N_BAD, N_RAEUCHER, N_HERBERGE, N_KAPELLE, N_STALL, NNEU };
@@ -75,7 +83,7 @@ typedef struct {
     int ch, day, food, n, way, drawmode, noauto;
     int8_t type[12], wound[12];           /* wound 2 = tot */
     int8_t deck[12], nd, disc[12], nx, fire, held, lehr, muehle, fell;
-    uint32_t besitz, neu; int8_t bad, turm;
+    uint32_t besitz, neu; int8_t bad, turm, schn;
     uint32_t houses;
     uint64_t got, have;
     uint64_t rng;
@@ -94,7 +102,7 @@ typedef struct {
     int8_t hand[6];
     uint8_t inhand[6], band[6], played[6], lehrab[6];
     int8_t help[4][6], nhelp[4];
-    uint8_t hedda, kit, pot, ferry, gerb, swap, fest, plays, gplays, fristdone, lastS, ilse, byfood, frist, limit, started, saege, fell, turm;
+    uint8_t hedda, kit, pot, ferry, gerb, swap, fest, plays, gplays, fristdone, lastS, ilse, byfood, frist, limit, started, saege, fell, turm, lastT, vor, bes[4], schm;
     uint64_t have;
 } Day;
 
@@ -130,7 +138,8 @@ static void row(const Chap *c, int day, int8_t r[4]) {
         if (day == 4 && c->way) { r[G] = 4; r[A] = 5; }
     } else if (c->ch == 1) {
         if (day == 2 && !(c->got & FL(F_EIS))) r[B] += 2;
-        if (day == 6 && c->way) { r[G] = 8; r[A] = 2; r[B] = 5; r[Z] = 0; }
+        if (day == 6 && !c->way && HV_VORHUT) r[G] = HV_VORHUT;           /* Probe: fester Wert für die steile Vorhut */
+        if (day == 6 && c->way) { r[G] = HV_WALD; r[A] = 2; r[B] = 5; r[Z] = 0; }
         if (day == 7 && !(c->got & FL(F_UMWEG))) r[B] += 2;
         if (day == 8 && !(c->got & FL(F_BRUECKE))) r[G] += 3;
     } else if (c->ch == 2) {
@@ -162,7 +171,7 @@ static void morning(Chap *c, Day *d) {
     memset(d, 0, sizeof *d);
     row(c, c->day, d->rest);
     if (c->muehle && d->rest[B] > 0) { int m = c->muehle < d->rest[B] ? c->muehle : d->rest[B]; d->rest[B] -= m; c->muehle = 0; }
-    if ((c->neu & HB(N_WACHT)) && d->rest[G] > 1) d->rest[G]--;                 /* Wachturm */
+    if ((c->neu & HB(N_WACHT)) && d->rest[G] > 1 && d->rest[G] >= HV_WACHTAB) d->rest[G]--;                 /* Wachturm */
     if (c->fell && d->rest[G] > 1) { int m = c->fell < d->rest[G] - 1 ? c->fell : d->rest[G] - 1; d->rest[G] -= m; }   /* Felle von gestern: die Gefahr beginnt kleiner */
     c->fell = 0;
     memcpy(d->init, d->rest, 4);
@@ -196,7 +205,7 @@ static int8_t SPOSS[NHAUS];
 #define AV_KIT 4
 static int apply(const Chap *c, Day *d, Act a, int *avail) {
     int av = 0;
-    if (a.kind != A_SWAP) d->lastS = 0;
+    if (a.kind != A_SWAP) d->lastS = d->lastT = 0;
     switch (a.kind) {
     case A_FEST:
         if (!(c->houses & HB(H_TANZ)) || (d->have & FL(F_FEST_LEER)) || d->started || d->fest) return 0;
@@ -218,7 +227,13 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
         if (!d->lastS || d->swap || a.s1 == a.s2 || d->rest[a.s1] <= 0 || d->rest[a.s2] <= 0) return 0;
         if (HV_SENTA == 1 && (a.s1 == G || a.s2 == G)) return 0;                       /* Gefahr ist vom Tausch ausgenommen */
         if (HV_SENTA == 3 && abs(d->rest[a.s1] - d->rest[a.s2]) > 3) return 0;          /* nur ähnlich große Reste */
-        if (HV_SENTA == 2) { int m = d->rest[a.s1] < HV_SCHIEB ? d->rest[a.s1] : HV_SCHIEB; d->rest[a.s1] -= m; d->rest[a.s2] += m; d->swap = 1; d->lastS = 0; return 1; }   /* HV_SCHIEB Punkte von s1 nach s2 schieben */
+        if (HV_SENTA == 2) {
+            if (HV_SGEF && (art(c, a.s1) == G || art(c, a.s2) == G)) return 0;
+            if (HV_SEIGEN && a.s1 != d->lastT) return 0;
+            int cap = d->rest[a.s1] - (HV_SLEER == 1), m = cap < HV_SCHIEB ? cap : HV_SCHIEB; if (m <= 0) return 0;
+            d->rest[a.s1] -= m; d->rest[a.s2] += m; d->swap = 1; d->lastS = d->lastT = 0;
+            if (HV_SLEER == 2 && d->rest[a.s1] == 0) d->spoiled[a.s1] = 1;
+            return 1; }   /* HV_SCHIEB Punkte von s1 nach s2 schieben */
         { int8_t t = d->rest[a.s1]; d->rest[a.s1] = d->rest[a.s2]; d->rest[a.s2] = t; d->swap = 1; d->lastS = 0; } return 1;
     }
     int i = a.hi, t = a.tgt;
@@ -226,11 +241,11 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     int p = d->hand[i], ty = c->type[p];
     if ((c->wound[p] && !((HV_ZAEH || (HV_HEIL == 3 && (d->have & FL(F_HEILHAUS)))) && basic(ty))) || d->rest[t] <= 0) return 0;
     int ka = ty == F ? HV_FALK : ty == I ? HV_ILSEK : ty == U ? HV_KUNOK : ty == O ? HV_OTTIK : KA[ty], ar = ty == O ? HV_OTTI : AR[ty];
-    if (basic(ty)) { ka += (c->neu >> N_SCHMIEDE) & 1; ar += (c->neu >> N_WEB) & 1; }
+    if (basic(ty)) { if (!HV_SCHMT || (HV_SCHMT < 3 && ty == (HV_SCHMT == 2 ? K : T))) ka += (c->neu >> N_SCHMIEDE) & 1; if (!HV_WEBK || ty == K) ar += (c->neu >> N_WEB) & 1; }
     int k = art(c, t);
     int v = k == G ? ka : k == Z ? (ka > ar ? ka : ar) : ar;
     if (!v) return 0;
-    int frei = d->band[i] || (ty == U && k == G);
+    int frei = d->band[i] || (ty == U && k == G) || (ty == O && HV_OTTIF == 2 && d->bes[t]) || (ty == O && HV_OTTIF == 3 && (k == A || k == B));
     if (frei) { if (a.pay) return 0; d->band[i] = 0; }
     else if (a.pay == 1) {
         if (!(c->houses & HB(H_TOPF)) || d->pot || !basic(ty) || d->played[i] || d->food < 2) return 0;
@@ -245,6 +260,7 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     if (HV_LEHR == 1 && d->lehrab[i]) v *= 2;
     if (ty == F && k == G && d->nhelp[t]) v *= 2;
     if ((k == A || k == B) && (d->have & FL(F_SAEGE)) && !d->saege) { v += 2; d->saege = 1; }          /* Sägewerk: erster Einsatz auf Arbeit zählt zwei mehr */
+    if (HV_SCHMT >= 3 && k == G && (c->neu & HB(N_SCHMIEDE)) && !d->schm) { v += HV_SCHMT == 3 ? 2 : 1; d->schm = 1; }   /* Probe: Schmiede wie das Sägewerk, erster Einsatz auf eine Gefahr zählt zwei mehr */
     int before = d->rest[t], exact = v == before, done = v < before ? v : before;
     d->rest[t] -= done;
     if (t == A) feed(d, done);
@@ -253,8 +269,10 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     if (wundziel) { int da = 0; for (int k = 0; k < d->nhelp[t]; k++) da |= d->help[t][k] == i; if (!da) d->help[t][d->nhelp[t]++] = i; }
     int closed = d->rest[t] == 0;
     if (k == G && closed) { d->food += 1 + ((c->neu >> N_RAEUCHER) & 1); if (ty == I || (d->lehrab[i] && !HV_LEHR)) d->food += HV_ILSE; }
-    if (t == A && closed && (c->neu & HB(N_BACK))) d->food += 1;              /* Backhaus */
-    if (ty == O && closed) d->act++;
+    if (t == A && closed && (c->neu & HB(N_BACK)) && (!HV_BACKEX || (HV_BACKEX == 1 && exact) || (HV_BACKEX == 2 && d->rest[G] == 0) || (HV_BACKEX == 3 && !d->started))) d->food += 1;              /* Backhaus */
+    if (ty == O && closed && HV_OTTIF < 2) d->act++;
+    if (HV_OTTIF == 1) { if (d->vor && closed && ty != O) d->act++; d->vor = (ty == O && !closed); }
+    if (HV_OTTIF == 2) d->bes[t] = 1;
     if (ty == H) d->hedda = 1;
     if (ty == I) d->ilse = 1;
     if ((c->houses & HB(H_GERB)) && t == G && closed && v > before && !d->gerb && (HV_GERB || (d->rest[Z] > 0 && art(c, Z) == Z))) {
@@ -282,7 +300,7 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     d->inhand[i] = ret; d->played[i] = 1; d->lehrab[i] = 0;
     d->started = 1;
     if (d->frist && !d->fristdone) { d->plays++; if (t == G) d->gplays++; }
-    d->lastS = (ty == S && !d->swap);
+    d->lastS = (ty == S && !d->swap); d->lastT = d->lastS ? t : 0;
     if (d->frist && !d->fristdone && d->plays == d->limit) {
         d->fristdone = 1;
         if (d->frist == FR_WEHR && d->rest[G] > 0 && d->rest[A] > 0) { d->rest[A] = 0; d->spoiled[A] = 1; }
@@ -297,6 +315,7 @@ static int apply(const Chap *c, Day *d, Act a, int *avail) {
     if (d->rest[A] == 0 && !(c->ch == 1 && c->day == 8)) d->afood = 0;
     if (!(c->houses & HB(H_LEHR))) d->ilse = 0;
     if (d->fristdone) d->plays = d->gplays = 0;
+    for (int z = 0; z < 4; z++) if (d->rest[z] == 0) d->bes[z] = 0;
     return 1;
 }
 
@@ -363,7 +382,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
         if (c->neu & HB(N_BAD)) c->bad = fire;                                  /* Badehaus: wer am Feuer saß, ist morgen kostenlos */
     }
     c->turm = d->turm;
-    if (held >= 0) c->have &= ~FL(F_SCHEUNE);
+    if (held >= 0 && --c->schn <= 0) c->have &= ~FL(F_SCHEUNE);
     if (held >= 0 && HV_SCHEUNE == 2 && !(c->ch == 3 && day == 4)) c->wound[held] = 0;
     if (HV_HEIL == 2 && (c->have & FL(F_HEILHAUS))) {                            /* Heilhaus neu: jeden Abend heilt eine ungespielte Handkarte */
         int best = -1; for (int i = 0; i < d->nh; i++) { int p = d->hand[i]; if (p != fire && d->inhand[i] && !d->played[i] && c->wound[p] == 1 && (best < 0 || KEEP[c->type[p]] > KEEP[c->type[best]])) best = p; }
@@ -477,7 +496,7 @@ static int evening(Chap *c, const Day *d, int fi, int he, const Plan *pl, Stat *
     { int k = 0; for (int j = 0; j < c->nd; j++) if (alive(c, c->deck[j])) c->deck[k++] = c->deck[j]; c->nd = k;
       k = 0; for (int j = 0; j < c->nx; j++) if (alive(c, c->disc[j])) c->disc[k++] = c->disc[j]; c->nx = k; }
     if (c->lehr >= 0 && !alive(c, c->lehr)) c->lehr = -1;
-    return healthy(c) >= (HV_MIN ? HV_MIN : (c->n + 1) / 2) - (int)((c->neu >> N_KAPELLE) & 1);
+    return healthy(c) >= (HV_MIN ? HV_MIN : (c->n + 1) / 2) - (int)(((c->neu >> N_KAPELLE) & 1) && (!HV_KAP || living(c) == c->n));
 }
 
 /* ---------- Bewertung eines Abends je Plan ---------- */
@@ -634,7 +653,7 @@ static void setup(Chap *c, const Cfg *g) {
         c->n = 8; memcpy(c->type, s, 8);
         if (g->hof == 0) c->food += 2;
         if (g->hof == 1) c->houses |= HB(H_BRUNNEN);
-        if (g->hof == 2) c->have |= FL(F_SCHEUNE);
+        if (g->hof == 2) { c->have |= FL(F_SCHEUNE); c->schn = HV_SCHN; }
     } else if (g->ch >= 2) {
         /* Sommer und Herbst: vorbereitetes Dorf. p1, p2 Startwahlen, hof dritte Person, markt vierte Person (-1 = niemand),
            kt Bit 1 behaltene Saat, Bit 2 Sägewerk aus dem Sommer. Herbst bekommt einen Einfachen mehr. */
@@ -801,7 +820,7 @@ static void weiter(Chap *c, int ch, const Jahr *j) {
     }
     c->ch = ch; c->day = 0; c->muehle = 0;
     c->have &= ~(FL(F_BRUNNEN_LEER) | FL(F_SPEICHER_LEER) | FL(F_MUEHLE_LEER) | FL(F_SCHUPPEN_LEER) | FL(F_FEST_LEER) | FL(F_EXTRA) | FL(F_ZOLL) | FL(F_LINIE) | FL(F_BOTE) | FL(F_GLOCKE) | FL(F_HAENDLER));
-    if (j->hof == 2) c->have |= FL(F_SCHEUNE);
+    if (j->hof == 2) { c->have |= FL(F_SCHEUNE); c->schn = HV_SCHN; }
     c->turm = (c->neu >> N_TURM) & 1;
 }
 /* liefert das Kapitel der Niederlage (0..3) oder 4 bei geschafftem Jahr */
@@ -1049,6 +1068,61 @@ static void neue_regeln(void) {
     mk(&c, 0, 7, "TTKKH", 0, 20); morning(&c, &d); CHECK(script(&c, &d, "TB TB"), "l1"); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 20 + 2 - 5, "Lager");
 }
 
+/* Proben vom 17.12.2026: die Schalter für Senta, Ottilie, Bauten und Waldweg (jeweils Probe, danach zurück auf den Grundwert) */
+static void proben_fuenf(void) {
+    Chap c; Day d;
+    /* Senta: einen Punkt stehen lassen */
+    HV_SLEER = 1; mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
+    CHECK(script(&c, &d, "SG <BG>") && d.rest[B] == 1 && d.rest[G] == 10, "Senta laesst einen Punkt stehen");
+    mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 1, 0);
+    CHECK(script(&c, &d, "SG") && !script(&c, &d, "<BG>"), "Senta schiebt den letzten Punkt"); HV_SLEER = 0;
+    /* Senta: leergeschobenes Ziel gibt keinen Lohn */
+    HV_SLEER = 2; mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
+    CHECK(script(&c, &d, "SG <BG>") && d.rest[B] == 0 && !done_t(&d, B), "leergeschoben gibt Lohn"); HV_SLEER = 0;
+    mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
+    CHECK(script(&c, &d, "SG <BG>") && done_t(&d, B), "Grundstellung: leergeschoben zaehlt");
+    /* Senta: Gefahr ausgenommen; nur vom eigenen Ziel weg */
+    HV_SGEF = 1; mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 4, 3, 0);
+    CHECK(script(&c, &d, "SB") && !script(&c, &d, "<GB>") && !script(&c, &d, "<BG>") && script(&c, &d, "<AB>") && d.rest[A] == 1 && d.rest[B] == 5, "Gefahr ausgenommen"); HV_SGEF = 0;
+    HV_SEIGEN = 1; mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 4, 3, 0);
+    CHECK(script(&c, &d, "SG") && !script(&c, &d, "<AB>") && script(&c, &d, "<GA>") && d.rest[G] == 5 && d.rest[A] == 7, "nur vom eigenen Ziel"); HV_SEIGEN = 0;
+    /* Ottilie: der nächste Abschluss nach ihr erstattet */
+    HV_OTTIF = 1; mk(&c, 1, 1, "OHKTT", 0, 0); morning(&c, &d); tisch(&d, 4, 0, 6, 0); d.act = 3;
+    CHECK(script(&c, &d, "OG") && d.act == 2 && script(&c, &d, "KG") && d.act == 2, "Vorarbeit erstattet nicht");
+    CHECK(script(&c, &d, "TB") && d.act == 1, "Vorarbeit gilt nur fuer den naechsten Einsatz");
+    /* Ottilie: kostenlos, wo heute schon jemand war */
+    HV_OTTIF = 2; mk(&c, 1, 1, "OHKTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 2, 0); d.act = 1;
+    CHECK(script(&c, &d, "KG") && d.act == 0 && !script(&c, &d, "OB") && script(&c, &d, "OG") && d.rest[G] == 5, "Ottilie hilft nicht kostenlos");
+    mk(&c, 1, 1, "OHKTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 2, 0); d.act = 2;
+    CHECK(script(&c, &d, "OB") && d.act == 1, "Ottilie erstattet trotz Probe 2");
+    /* Ottilie: kostenlos auf Arbeit */
+    HV_OTTIF = 3; mk(&c, 1, 1, "OHKTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 6, 0); d.act = 0;
+    CHECK(script(&c, &d, "OB") && d.rest[B] == 4, "Ottilie auf Arbeit nicht kostenlos");
+    mk(&c, 1, 1, "OHKTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 6, 0); d.act = 0; CHECK(!script(&c, &d, "OG"), "Ottilie auf Gefahr kostenlos"); HV_OTTIF = 0;
+    /* Webstube nur Knechte, Schmiede nur Tagelöhnerinnen, Backhaus nur genau, Wachturm ab 6 */
+    HV_WEBK = HV_SCHMT = 1; mk(&c, 1, 1, "KKTTH", 0, 0); c.neu = HB(N_SCHMIEDE) | HB(N_WEB); morning(&c, &d); tisch(&d, 9, 9, 0, 0); d.act = 4;
+    CHECK(script(&c, &d, "KG TA KA TG") && d.rest[G] == 5 && d.rest[A] == 5, "Webstube oder Schmiede eingeschraenkt"); HV_WEBK = HV_SCHMT = 0;
+    HV_BACKEX = 1; mk(&c, 1, 1, "KTTHF", 0, 0); c.neu = HB(N_BACK); morning(&c, &d); tisch(&d, 0, 1, 0, 0); CHECK(script(&c, &d, "TA") && d.food == 1, "Backhaus ungenau");
+    mk(&c, 1, 1, "KTTHF", 0, 0); c.neu = HB(N_BACK); morning(&c, &d); tisch(&d, 0, 2, 0, 0); CHECK(script(&c, &d, "TA") && d.food == 3, "Backhaus genau"); HV_BACKEX = 0;
+    HV_WACHTAB = 6; mk(&c, 0, 1, "KTTHF", 0, 0); c.neu = HB(N_WACHT); morning(&c, &d); CHECK(d.rest[G] == 4, "Wachturm unter 6");
+    mk(&c, 0, 8, "KTTHF", 0, 0); c.neu = HB(N_WACHT); morning(&c, &d); CHECK(d.rest[G] == 7, "Wachturm ab 6"); HV_WACHTAB = 0;
+    HV_SCHMT = 2; mk(&c, 1, 1, "KKTTH", 0, 0); c.neu = HB(N_SCHMIEDE); morning(&c, &d); tisch(&d, 9, 0, 0, 0); d.act = 4;
+    CHECK(script(&c, &d, "KG TG") && d.rest[G] == 5, "Schmiede nur Knechte"); HV_SCHMT = 0;
+    HV_SCHMT = 3; mk(&c, 1, 1, "KKTTH", 0, 0); c.neu = HB(N_SCHMIEDE); morning(&c, &d); tisch(&d, 9, 0, 0, 0); d.act = 4;
+    CHECK(script(&c, &d, "HG KG") && d.rest[G] == 1, "Schmiede erster Einsatz"); HV_SCHMT = 0;
+    HV_BACKEX = 2; mk(&c, 1, 1, "KTTHF", 0, 0); c.neu = HB(N_BACK); morning(&c, &d); tisch(&d, 2, 2, 0, 0); CHECK(script(&c, &d, "TA") && d.food == 2, "Backhaus bei offener Gefahr");
+    mk(&c, 1, 1, "KTTHF", 0, 0); c.neu = HB(N_BACK); morning(&c, &d); tisch(&d, 2, 2, 0, 0); CHECK(script(&c, &d, "KG TA") && d.food == 4, "Backhaus nach der Gefahr");
+    HV_BACKEX = 3; mk(&c, 1, 1, "KTTHF", 0, 0); c.neu = HB(N_BACK); morning(&c, &d); tisch(&d, 2, 2, 0, 0); CHECK(script(&c, &d, "KG TA") && d.food == 3, "Backhaus nicht beim ersten Einsatz");
+    mk(&c, 1, 1, "KTTHF", 0, 0); c.neu = HB(N_BACK); morning(&c, &d); tisch(&d, 2, 2, 0, 0); CHECK(script(&c, &d, "TA") && d.food == 3, "Backhaus beim ersten Einsatz"); HV_BACKEX = 0;
+    { const Plan *pl = &PLAENE[0]; HV_KAP = 1; mk(&c, 1, 1, "KTKTKTKTH", 0, 9); c.neu = HB(N_KAPELLE); c.wound[0] = c.wound[1] = c.wound[2] = c.wound[3] = 1; c.wound[4] = 2; morning(&c, &d); tisch(&d, 0, 0, 0, 0);
+      CHECK(evening(&c, &d, -1, -1, pl, NULL) == 0, "Kapelle wirkt trotz eines Toten"); HV_KAP = 0; }
+    /* Waldweg */
+    { int8_t r[4]; mk(&c, 1, 6, "KTTHF", 0, 0); c.way = 1; row(&c, 6, r); CHECK(r[G] == 8, "Waldweg 8"); HV_WALD = 10; row(&c, 6, r); CHECK(r[G] == 10, "Waldweg 10"); HV_WALD = 8; }
+    /* Scheune zweimal je Kapitel */
+    { const Plan *pl = &PLAENE[0]; mk(&c, 0, 1, "HKTKTKTI", 0, 5); c.have |= FL(F_SCHEUNE); c.schn = 2; morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, 1, 0, pl, NULL);
+      CHECK((c.have & FL(F_SCHEUNE)) && c.schn == 1, "Scheune zweimal: nach dem ersten Mal weg"); }
+}
+
 static void sommer_herbst(void) {
     Chap c; Day d; const Plan *pl = &PLAENE[1];
     /* zweite Rittergruppe: Z zählt Kampf, Kuno ist dort kostenlos, Falk verdoppelt je Gruppe getrennt */
@@ -1116,6 +1190,9 @@ int main(int argc, char **argv) {
     if (getenv("HV_HAUSKNECHT")) HV_HAUSKNECHT = atoi(getenv("HV_HAUSKNECHT"));
     if (getenv("HV_MEHR")) HV_MEHR = atoi(getenv("HV_MEHR"));
     if (getenv("HV_OHNEFEUER")) HV_OHNEFEUER = atoi(getenv("HV_OHNEFEUER"));
+    if (getenv("HV_KAP")) HV_KAP = atoi(getenv("HV_KAP"));
+    { static const char *nm[] = {"HV_VORHUT", "HV_SLEER", "HV_SGEF", "HV_SEIGEN", "HV_OTTIF", "HV_SCHN", "HV_WEBK", "HV_SCHMT", "HV_BACKEX", "HV_WACHTAB", "HV_WALD"}; int *pv[] = {&HV_VORHUT, &HV_SLEER, &HV_SGEF, &HV_SEIGEN, &HV_OTTIF, &HV_SCHN, &HV_WEBK, &HV_SCHMT, &HV_BACKEX, &HV_WACHTAB, &HV_WALD};
+      for (int k = 0; k < 11; k++) if (getenv(nm[k])) *pv[k] = atoi(getenv(nm[k])); }
     const char *m = argc > 1 ? argv[1] : "test";
     if (!strcmp(m, "test")) {
         VERB = argc > 2;
@@ -1123,6 +1200,7 @@ int main(int argc, char **argv) {
         regression(); int r = CHECKS; regeltests();
         neue_regeln();
         sommer_herbst();
+        proben_fuenf();
         printf("%s %d/%d (Referenzwege %d, Regeln %d)\n", FAILS ? "TESTS FEHLGESCHLAGEN" : "TESTS OK", CHECKS - FAILS, CHECKS, r, CHECKS - r);
         return FAILS != 0;
     }
@@ -1189,6 +1267,10 @@ int main(int argc, char **argv) {
             Jahr j; memset(&j, 0, sizeof j);
             j.hof = rnd(&z) % 3; j.p1 = P1[rnd(&z) % 3]; { static const int POL_[4] = {0, 3, 5, 1}; int ps = getenv("HV_POLSATZ") ? atoi(getenv("HV_POLSATZ")) : 4;   /* 3 und 5: frühere Regelsätze mit Ersetzen, für alte Berichte */
               j.p2 = P2[rnd(&z) % 3]; uint64_t w = rnd(&z); j.pol = ps == 4 ? POL_[w % 4] : (int)(w % ps); }   /* 0 niemand, 3 einmal, 5 zweimal, 1 dreimal dazunehmen; 2 und 4 (ersetzen) nur noch über HV_POL */
+            { const char *e;   /* HV_P1, HV_P2, HV_HOF legen die Gründung fest (für Proben an einem Menschen oder Hof) */
+              if ((e = getenv("HV_P1")) && strchr(TL, e[0])) j.p1 = (int)(strchr(TL, e[0]) - TL);
+              if ((e = getenv("HV_P2")) && strchr(TL, e[0])) j.p2 = (int)(strchr(TL, e[0]) - TL);
+              if ((e = getenv("HV_HOF"))) j.hof = atoi(e); }
             for (int k = 0; k < 4; k++) j.way[k] = rnd(&z) % 2;
             j.bau1 = rnd(&z) % 2; j.bau2 = rnd(&z) % 2; j.seed = i + 1;
             { int rest[6], nr_ = 0; static const int SP_[6] = {H, I, O, U, F, S};
