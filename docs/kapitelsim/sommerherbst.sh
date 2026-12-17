@@ -11,7 +11,7 @@ export HV_LAGER=0 HV_SCHIEB=2 HV_KUECHE=0 HV_GERB=0
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/sommerherbst}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 189/189" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 229/229" || { echo "Tests nicht bestanden"; exit 1; }
 lauf() {
   i=0
   while IFS='|' read name envs modus; do

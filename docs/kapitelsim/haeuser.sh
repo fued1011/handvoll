@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/haeuser}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 189/189" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 229/229" || { echo "Tests nicht bestanden"; exit 1; }
 # Teil 1: Hauswerte. Stand davor: Markt an, aber noch keine neuen Häuser im Angebot, Lehrfeuer und Heilhaus in alter Fassung, Gefahren wie im Spielblatt.
 # Teil 2: Gegenseite mit dem fertigen Angebot.
 lauf() {

@@ -9,7 +9,7 @@ export HV_MUEHLE=2 HV_LEHR=0 HV_HEIL=1 HV_GMUL=100 HV_NEU=0 HV_OHNEMARKT=1
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/bauten}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 189/189" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 229/229" || { echo "Tests nicht bestanden"; exit 1; }
 lauf() {
   i=0
   while IFS='|' read name envs; do

@@ -10,7 +10,7 @@ export HV_BESESSEN=1 HV_POLSATZ=5
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/zuzug}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 189/189" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 229/229" || { echo "Tests nicht bestanden"; exit 1; }
 lauf() {
   i=0
   while IFS='|' read name n envs; do

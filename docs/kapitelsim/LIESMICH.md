@@ -17,7 +17,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
 
 ```bash
-./sim test                 # erwartet: TESTS OK 189/189 (Referenzwege 82, Regeln 107)
+./sim test                 # erwartet: TESTS OK 229/229 (Referenzwege 82, Regeln 107)
 ./sim test v               # zeigt zusätzlich die beiden Referenzwege Tag für Tag
 ./sim show 1 0 H S - 0 0 0 0 1 2 1023 3   # ein Winter zum Nachlesen
 ./sim winter 60 0 1 > w.csv               # alle Winterreihen, 60 Startwerte
@@ -62,3 +62,27 @@ export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 HV_LAGER=0 HV_KUECHE=0 
 ./sim show 1 0 H S - 0 0 0 0 1 2 511 4     # C ohne Tanzboden, Tag 8
 ./sim show 0 2 H S - 0 0 0 0 1 2 0 5       # D Senta und der Hauptmann, Tag 8
 ```
+
+## Proben zu den fünf offenen Punkten (17.12.2026)
+
+`sh fuenf.sh [ordner]` rechnet [ENTWURF_FUENF_PUNKTE.md](../ENTWURF_FUENF_PUNKTE.md) nach, `fuenf.py` wertet aus. Alle Schalter stehen ohne Angabe auf dem zugesagten Stand.
+
+| Schalter | Bedeutung |
+|---|---|
+| `HV_P1`, `HV_P2`, `HV_HOF` | legen im Modus `jahr` die erste und zweite Startwahl (Buchstabe aus `KTHIOUFS`) und den Hof (0 Speicher, 1 Brunnen, 2 Scheune) fest |
+| `HV_WALD`, `HV_VORHUT` | Gefahr auf dem Waldweg (Grundwert 8) und fester Wert für die steile Vorhut (0 = wächst mit den Gefahren) |
+| `HV_SLEER` | Senta: 1 ein Punkt bleibt stehen, 2 leergeschobenes Ziel gibt keinen Lohn |
+| `HV_SGEF`, `HV_SEIGEN` | Senta: Gefahr ausgenommen; nur von dem Ziel weg, an dem sie gerade war |
+| `HV_OTTIF` | Ottilie: 1 auch der nächste Abschluss nach ihr erstattet, 2 kostenlos an einem besuchten Ziel (ohne Erstattung), 3 kostenlos auf Arbeit |
+| `HV_SCHN` | so oft je Kapitel hält die Scheune eine Karte (99 = jeden Abend) |
+| `HV_WEBK` | Webstube nur für Knechte |
+| `HV_SCHMT` | Schmiede: 1 nur Tagelöhnerinnen, 2 nur Knechte, 3 erster Einsatz auf eine Gefahr +2, 4 dasselbe mit +1 |
+| `HV_BACKEX` | Backhaus: 1 nur bei genauem Abschluss, 2 nur bei geschlossener Gefahr, 3 nur beim ersten Einsatz des Tages |
+| `HV_WACHTAB` | Wachturm wirkt erst ab dieser Gefahr |
+| `HV_KAP` | Kapelle wirkt nur, solange niemand gestorben ist |
+
+**Seit der Zusage vom 17.12.2026** sind die Vorschläge der Runde Grundstellung. `HV_STAND=1612` stellt für jeden Modus den Stand davor wieder her (so rechnet auch `fuenf.sh`). Ältere Skripte nennen weiter den Commit, dessen Modell ihre Zahlen genau liefert.
+
+## Vergleichsläufe für den Godot-Kern
+
+`./sim gold N` schreibt N Frühlingskapitel des Jahres als JSON-Zeilen: eine Kopfzeile je Lauf (Gründung, Startstapel), dann je Tag Hand, Tisch, die Züge des Bots, Feuer, Scheune und den Zustand nach dem Abend. Züge: `p<Handplatz><Ziel>` (mit `~` für das Fährhaus), `s<von><nach>` für Sentas Schieben, `rad`, `saat`, `zahl`. `misch` ist die Reihenfolge, in der die Ablage an diesem Morgen unter den Stapel kam.
