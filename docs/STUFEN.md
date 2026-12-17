@@ -32,9 +32,19 @@ Die Zahlen in dieser Datei sind Startwerte ohne Beleg. Sie werden am eigenen Pro
 
 **Beweist:** Ein Jahr erzeugt wechselnde Probleme und den Wunsch nach einem weiteren.
 
+Am Stufentor vom 17.12.2026 neu gefasst (neuer Entwurf, siehe `LEITBLATT.md` und `PLAN_GODOT.md`). Die Stufe hat zwei Schritte.
+
+**3a · Früher Blick: der Frühling.** Acht Tage nach dem neuen Regelwerk in ordentlichem Aussehen, etwa 10 bis 15 Minuten.
+
 | Automatisch und Prüfer | Auftraggeber | Abbruch |
 |---|---|---|
-| Vollständiges Jahr mit vier Jahreszeiten, Auswahl, steigender Gefahr, Ende und Neustart in unter fünf Sekunden. Höchstens 40 Inhalte als Daten. Bot-Serien: keine immer beste Eröffnung, mindestens drei verschiedene siegreiche Bauweisen (zum Beispiel wenige Veteranen, große Horde, Wunden), kein einzelner Tag, an dem die meisten Läufe enden. Ein Agent ohne Vorwissen findet die erste Handlung ohne Hilfe | Zwei bis drei Sitzungen von 30 bis 40 Minuten. Aufzeichnung von Dauer, Abbruchstelle, Neustarts. Drei Fragen | Kein freiwilliger zweiter Lauf nach zwei Runden: Kern neu prüfen, keine Inhalte nachlegen |
+| Regelkern trifft die Vergleichsläufe des Rechenmodells Tag für Tag. Tests und Protokollprüfung grün. Ein schlichter Bot spielt 200 Frühlinge ohne Hänger. Durchlauf mit echten Klicks, Bilder angesehen. Darstellungsboden eingehalten. Prüfer in frischem Kontext nach `PRUEFLISTE.md` | Spielt den Frühling ein- oder zweimal. Das Spiel zeichnet auf. Urteil: Ist der Tag eine echte Entscheidung, ist der Tisch lesbar? | Tag nach zwei Überarbeitungen offensichtlich oder mühsam: Tag neu prüfen, Jahr nicht bauen |
+
+**3b · Das Jahr.**
+
+| Automatisch und Prüfer | Auftraggeber | Abbruch |
+|---|---|---|
+| Vollständiges Jahr mit vier Kapiteln zu acht Tagen, Halten, Wegwahl, Märkten, Ende und Neustart in unter fünf Sekunden. 59 Inhalte als Daten (8 Menschentypen, 32 Tage, 19 Bauten), bis zur Abnahme kommt nichts dazu. Regelkern trifft die Vergleichsläufe ganzer Jahre. Aus dem Rechenmodell: keine immer beste Gründung, mindestens drei Pläne gewinnen, kein einzelner Tag, an dem die meisten Läufe enden. Ein Agent ohne Vorwissen findet die erste Handlung ohne Hilfe | Zwei bis drei Sitzungen. Ein Lauf dauert für Anfänger etwa 90 Minuten. Aufzeichnung von Dauer, Abbruchstelle, Niederlagen. Sagt, ob er freiwillig einen weiteren Lauf will | Kein Wunsch nach einem zweiten Lauf nach zwei Überarbeitungen: Kern neu prüfen, keine Inhalte nachlegen |
 
 ## Stufe 4: Ein Ausschnitt in Zielqualität
 

@@ -1,22 +1,23 @@
 # Handvoll: Leitblatt
 
-Stand: 14.12.2026. Dieses Blatt ist der Filter für alles, was ins Spiel kommt. Es wird nur an einem Stufentor geändert. "Handvoll" ist ein Arbeitstitel.
+Stand: 17.12.2026, neu gefasst am Stufentor vor Stufe 3. Dieses Blatt ist der Filter für alles, was ins Spiel kommt. Es wird nur an einem Stufentor geändert. "Handvoll" ist ein Arbeitstitel.
 
-> **Hinweis vom 15.12.2026:** Dieses Blatt ist an mehreren Stellen überholt (zwei Werte statt einer Stärke, Start, Handlungen, Umfang). Es wird nur an einem Stufentor geändert; die Abweichungen und die anstehenden Entscheidungen stehen in `TOR_STUFE3.md`. Bis dahin gilt bei Widerspruch der Code.
+> **Zur Bestätigung:** Der Auftraggeber hat am 17.12.2026 den Regelstand zugesagt und mit "Mach einfach weiter bis wieder ne testbare Version vorliegt" auf eine Einzelbestätigung dieses Blatts verzichtet. Es fasst nur zusammen, was er in den Entwurfsrunden vom 16. und 17.12. zugesagt hat. Er kann es jederzeit zurückweisen. Die Fassung vom 14.12. (24 Tage, Lagen, Werkstatt) steht in der Git-Geschichte, das zugehörige Spiel unter der Marke `altes-spiel-24-tage`.
 
 ## Kernsatz
 
-**Deine Siedlung ist ein Stapel Menschen, und jeden Tag entscheidest du, wen du wofür riskierst.**
+**Dein Dorf ist ein Stapel Menschen. Jeden Tag liegen vier Dinge auf dem Tisch, und deine Hand reicht nicht für alle.**
 
-Handvoll ist ein Karten-Roguelite über eine kleine Siedlung. Jede Karte ist ein Mensch. Jeden Tag liegen Lagen auf dem Tisch: Gefahren, Arbeit, Gelegenheiten. Der Spieler zieht fünf Leute und spielt drei davon aus. Jeder Mensch hat eine eigene Handlung, und die Reihenfolge zählt. Ein Lauf ist ein Jahr. Wer den Winter übersteht, gewinnt.
+Handvoll ist ein Karten-Roguelite über ein Dorf. Jede Karte ist ein Mensch mit zwei Werten, Kampf und Arbeit. Jeden Tag zeigt der Tisch bis zu vier Ziele: eine Gefahr, Versorgung, eine Arbeit und eine Gelegenheit. Der Spieler zieht fünf Menschen und hat drei oder vier Handlungen. Ein Lauf ist ein Jahr aus vier Kapiteln zu je acht Tagen. Wer den Winter übersteht, gewinnt.
 
 ## Zielerlebnis
 
-- Am Tag: eine knappe Hand und zu viele Lagen. Man sucht die Reihenfolge, in der drei Leute mehr schaffen als drei Leute, und entscheidet, welche Lage man liegen lässt.
-- Im Lauf: das Gefühl, dass aus einem Haufen Leute eine eingespielte Truppe geworden ist, die man selbst geformt hat.
-- Nach dem Scheitern: "Noch ein Lauf", weil man weiß, wen man nicht hätte durchfüttern oder nicht hätte opfern sollen.
+- **Am Tag:** ein kleines Rätsel mit sichtbaren Zahlen. Wen schicke ich wohin, in welcher Reihenfolge, und was lasse ich heute liegen? Wen halte ich am Feuer für morgen zurück?
+- **Im Kapitel:** eine Begegnung über mehrere Tage, deren Ausgang ein Haus, einen Vorrat oder eine Last für später bringt. Zwei Mahlzeiten, die angekündigt sind.
+- **Im Jahr:** Aus sechs Einfachen und zwei Besonderen wird ein Dorf mit sieben bis acht Häusern, das zu einer Spielweise passt. Jeder weitere Besondere ist Kraft und Hunger zugleich.
+- **Nach dem Scheitern:** "Noch ein Lauf", weil man weiß, welchen Tag man anders gespielt hätte.
 
-Die erste Probe (Stufe 2) spielt nur den Frühling: sechs Tage, etwa zehn Minuten. Der ganze Lauf (Stufe 3) ist ein Jahr mit vier Jahreszeiten zu je sechs Tagen, Zielwert 45 bis 60 Minuten (Vorgabe des Auftraggebers vom 15.12.2026). Die endgültige Länge wird am Tor nach Stufe 3 entschieden.
+Ein Lauf dauert für Anfänger etwa 90 Minuten, für Geübte etwa eine Stunde (Vorgabe des Auftraggebers vom 16.12.2026).
 
 ## Säulen
 
@@ -25,81 +26,67 @@ Jede Säule ist eine Frage, mit der eine Idee abgelehnt wird.
 | Säule | Ablehnungsfrage |
 |---|---|
 | **Jeder Mensch ist Kraft und Hunger zugleich.** | Macht die Idee einen Menschen zum reinen Gewinn, oder die Frage "wen füttere ich durch" leichter oder egal? Dann raus. |
-| **Menschen handeln, sie zählen nicht nur.** | Löst die Idee beim Ausspielen etwas Sichtbares aus und verändert sie, was der Nächste kann? Eine bloß höhere Zahl oder ein Bonus bei Glück kommt nicht hinein. |
-| **Gefahr ist angekündigt.** | Sieht der Spieler die Folge, bevor er entscheidet? Verliert er durch eine Entscheidung und nicht durch die gezogene Hand? Wenn nicht, raus oder ankündigen. |
+| **Menschen handeln, sie zählen nicht nur.** | Verändert die Idee, wer wohin geht oder in welcher Reihenfolge? Eine bloß höhere Zahl ohne Bedingung kommt nicht hinein. |
+| **Alles ist angekündigt.** | Sieht der Spieler Wert, Folge und den morgigen Tisch, bevor er entscheidet? Verliert er durch eine Entscheidung und nicht durch die gezogene Hand? Wenn nicht, raus oder ankündigen. |
 
 Dazu gilt für jeden Bildschirm: Alles Wichtige ist am Tisch ablesbar, ohne Textwand und ohne Extra-Fenster.
 
 ## Bezugskern
 
-- **Bewährt übernommen:** das Gerüst der Deckbuilder (Stapel, Hand, Ablage, neu mischen, Auswahl eins aus drei), Karten mit eigener Wirkung, deren Reihenfolge Kombinationen ergibt, und Gegner auf dem Tisch, die ihre Absicht vorab zeigen.
-- **Die eine eigene Abwandlung:** Die Karten sind Menschen. Sie essen, werden verwundet und sterben. Alle drei Tage will jeder im Stapel Essen. Ein großer Stapel ist also stark und teuer zugleich. Verkleinert wird er nicht durch Wegwerfen, sondern indem ein Mensch als Meister für immer in ein Gebäude zieht oder weggeschickt wird.
+- **Bewährt übernommen:** das Gerüst der Deckbuilder (Stapel, Hand, Ablage, neu mischen), Karten mit eigener Wirkung, deren Reihenfolge zählt, und Gegner, die ihre Absicht vorab zeigen.
+- **Die eine eigene Abwandlung:** Die Karten sind Menschen. Sie essen, werden verwundet und sterben. Der Stapel wird nicht ausgedünnt, sondern muss ernährt und geschont werden. Stärker wird das Dorf vor allem durch Häuser, nicht durch bessere Karten.
 
-Mehr als diese eine Abwandlung kommt in die erste Fassung nicht hinein.
+## Regeln
 
-## Regeln der ersten Fassung
+Der Regelstand steht in `KAPITEL.md` (Grundregeln, Frühling, Winter) und `KAPITEL_SOMMER_HERBST.md` (Sommer, Herbst, das verbundene Jahr). Maßgeblich für Zahlen ist `game/content/`. Das Rechenmodell in `docs/kapitelsim/` rechnet denselben Stand und ist die Messlatte für den Regelkern.
 
-Startwerte, die in Stufe 1 und 2 geprüft und nachgestellt werden. Einzelheiten und Zahlen stehen in `ENTWURF.md`.
+In Kürze: fünf ziehen, drei Handlungen im Frühling und vier danach. Offene Gefahr verwundet am Abend, die zweite Wunde tötet. Eine ungespielte Karte darf ans Feuer: geschützt, geheilt, morgen wieder auf der Hand. Mahlzeiten an Abend 4 und 7. Verloren ist, wenn nach einem Abend weniger als die Hälfte aller Dorfbewohner gesund ist.
 
-- **Menschen:** eine Stärke und eine Handlung, die beim Ausspielen auslöst. Start mit acht Leuten.
-- **Lagen:** Jeden Tag liegen drei auf dem Tisch. Gefahr (richtet abends Schaden an), Arbeit (bringt Essen oder Baufortschritt), Gelegenheit (bringt eine Belohnung, verfällt abends). Jede Lage hat eine Stärke und sagt an, was abends passiert.
-- **Tag:** fünf Leute auf der Hand, drei Handlungen. Ein Mensch wird auf eine Lage gespielt: seine Handlung löst aus, dann senkt er die Lage um seine Stärke. Fällt eine Lage auf null, ist sie erledigt.
-- **Reihenfolge:** Handlungen verändern, was der Nächste kann. Daraus entstehen Kombinationen.
-- **Abend:** Offene Gefahren verwunden Leute und bleiben liegen. Wer verwundet ist, kann nicht gespielt werden. Die zweite Wunde ist der Tod.
-- **Feuer:** Ein nicht gespielter Mensch darf ans Feuer. Er ist geschützt, heilt und bleibt für morgen auf der Hand.
-- **Hunger:** Jeden dritten Tag isst jeder lebende Mensch. Jedes fehlende Essen ist eine Wunde.
-- **Wachstum:** Erledigte Gefahren und Gelegenheiten geben eins aus drei: Neuankömmling, Ausbildung (neue Handlung), Gebäude. Ein Gebäude braucht einen Meister, der den Stapel für immer verlässt, weiter mitisst und dafür jeden Tag wirkt.
-- **Jahreszeiten:** Jede hat eigene Lagen und ändert eine Regel.
+## Umfang der ersten zusammenhängenden Fassung
 
-## Umfang der ersten Fassung
+Festgelegt am 17.12.2026. Bis zur Abnahme von Stufe 3 kommt nichts dazu.
 
 | Was | Budget |
 |---|---|
-| Systeme | 4: Tag (drei Handlungen auf Lagen spielen), Lagen mit Ansage, Hunger alle drei Tage, Wachstum (eins aus drei, Meister ins Gebäude) |
-| Bildschirme | 4: Titel, Tisch, Belohnung, Ergebnis mit schnellem Neustart |
-| Inhalte bis Stufe 3 | höchstens 40 Datenzeilen: etwa 12 Menschen mit Handlung, 14 Lagen, 4 Gebäude, 6 Ausbildungen, 4 Jahreszeiten |
-| Eigene Grafik | 1 Tischbild, 12 Porträts, 14 Lagenbilder, 2 Kartenrahmen, wenige Symbole. Gemalt wird außerhalb des Repos, die Bilder liefert der Auftraggeber |
-| Ton | 1 Musikschleife, etwa 15 Geräusche mit Tonhöhenvarianten |
+| Systeme | 5: Tag am Tisch, Abend mit Wunden und Feuer, Mahlzeit und Unterhalt, Häuser, Kapitelwechsel mit Zuzug und Markt |
+| Bildschirme | 4: Titel mit Gründung, Tisch, Halt (Zuzug, Weg, Markt), Ergebnis mit schnellem Neustart |
+| Inhalte | 59 Datenzeilen: 8 Menschentypen, 32 Tage, 19 Bauten |
+| Grafik | Tischbild, Porträts für 8 Menschentypen, ein Bild je Ort (mehrtägige Begegnungen teilen sich eines), Bauten als gezeichnete Zeichen. Gemalte Bilder liefert der Auftraggeber |
+| Ton | vorhandene Geräusche, keine Musik vor Stufe 4 |
+
+**Zuerst gebaut wird der Frühling** (8 Tage, etwa 10 bis 15 Minuten) als früher Blick des Auftraggebers auf den neuen Tag am Tisch. Zugesagt am 17.12.2026.
 
 ## Nicht-Ziele
 
-Das kommt in der ersten Fassung nicht vor, egal wie gut die Idee klingt:
-
 - Eine Karte, Wegfindung, Figuren, die herumlaufen, Kamera. Das Spiel findet an einem Tisch statt.
-- Figurensteuerung und ein eigener Kampfbildschirm. Der Tag am Tisch ist der Kampf; der Abend zeigt nur, was offen blieb.
-- Freies Bauen. Gebäude sind Karten mit Meister, kein Grundriss.
+- Ein eigener Kampfbildschirm. Der Tag am Tisch ist der Kampf.
+- Freies Bauen. Häuser sind Zeichen am Dorfrand, kein Grundriss.
 - Animierte Figuren. Leben kommt aus Bewegung der Karten, Effekten und Ton.
-- Geschichte in Texten, Dialoge, Zwischensequenzen. Die Erzählung entsteht aus den Leuten und Entscheidungen.
+- Geschichte in Texten, Dialoge, Zwischensequenzen.
 - Dauerhafter Fortschritt zwischen Läufen. Frühestens in Stufe 5.
 - Mehrspieler, Mobilfassung, Steam-Seite.
 
 ## Aussehen
 
-Bildstil bestätigt an drei Porträts vom 14.12.2026: gemalt, dicke unregelmäßige schwarze Tuschekontur, flache erdige Farbflächen, kantig, heller Papiergrund. Menschen und Lagen sind große gemalte Karten; sie tragen das Bild, Schrift gibt es fast nur als Zahlen und eine Zeile Handlung.
+Bildstil bestätigt am 14.12.2026: gemalt, dicke unregelmäßige schwarze Tuschekontur, flache erdige Farbflächen, kantig, heller Papiergrund. Menschen und Orte sind große gemalte Karten. Schrift gibt es fast nur als Zahlen und eine Zeile je Karte.
 
-Die erste Aussehensprobe (drei Tische aus Textkästen) fiel durch: "langweilig". Ursache: Kästen und Schrift statt Bilder, Menschen ohne Handlung. Die zweite und letzte Runde ist der spielbare Frühling selbst.
+## Was bewiesen ist und was nicht
 
-## Was schon bewiesen ist und was nicht
-
-Bewiesen ist nichts. Es gibt keinen Code und keine Spielprobe. Der Auftraggeber hat die Idee anhand eines beschriebenen Beispiel-Laufs gewählt (14.12.2026). Hinweise aus seinen früheren Projekten stehen in `ERKENNTNISSE.md`.
-
-Die Frage von Stufe 2: Ist ein Tag aus drei Handlungen eine echte Entscheidung, und sieht man, was sie auslöst? Die Frage von Stufe 3: Erzeugt ein ganzes Jahr wechselnde Probleme und den Wunsch nach einem zweiten Lauf?
+- **Gerechnet, nicht gespielt:** Der Regelstand wurde in einem eigenen Rechenmodell mit einem Bot geprüft (rund 69 % geschaffte Jahre, Niederlagen fast nur im Winter, Höfe und Startwahlen in einer Spanne von zehn Punkten, das Feuer zählt). Ein unabhängiger Prüfer hat das Modell gegen die Spielblätter gelesen.
+- **Nicht bewiesen:** dass sich der Tag für einen Menschen gut anfühlt. Kein Mensch hat das neue Regelwerk gespielt. Die Fassung vom 14.12. war nach Bot-Zahlen in Ordnung und am Tisch zu leicht und eintönig.
 
 ## Größte Risiken und der billigste Versuch dazu
 
 | Risiko | Versuch |
 |---|---|
-| Der Tag ist offensichtlich: jeden Tag dieselbe beste Reihenfolge | Stufe 2: Bots mit festen Regeln; gewinnt eine einfache Regel fast immer, ist die Entscheidung tot |
-| Handlungen sind zu viel Text und werden nicht gelesen | Höchstens eine Zeile je Karte; in Stufe 2 fragt die Probe, welche Handlung unklar war |
-| Ziehpech entscheidet: am Angriffstag ist kein Kämpfer auf der Hand | Stufe 2: Bots messen, wie viele Niederlagen trotz bester Entscheidung unvermeidbar waren; Vorwarnung und Wachfeuer danach einstellen |
-| Hunger wird Buchhaltung statt Spannung | Stufe 2: zwei Essenstage in der Probe; der Auftraggeber sagt, ob er sie gespürt oder nur abgenickt hat |
-| Porträts werden zum Fass ohne Boden | Aussehensprobe vor dem Bau, danach Kosten je Porträt messen; Budget oben gilt |
+| Der Tag fühlt sich am Tisch nicht gut an | früher Blick auf den Frühling, bevor das Jahr gebaut wird |
+| Vier Ziele, Folgen, Fristen und Häuser sind nicht ablesbar | stehendes Bild vom Tisch vor dem Bau, ein Agent ohne Vorwissen muss die erste Handlung finden |
+| Der Tag ist ein Rechenrätsel mit einer besten Lösung | Aufzeichnung der Läufe: Wie oft weicht der Mensch vom Bot ab und fährt damit nicht schlechter? |
+| Der Bot ist nicht der Spieler, die Schwierigkeit liegt daneben | Zahlen nach den ersten Aufzeichnungen stellen, eine Schraube je Probe |
+| 90 Minuten ohne neue Reize | am Tor nach Stufe 3 prüfen, vorher keine Inhalte nachlegen |
 
 ## Abbruchregeln
 
-Vorab festgelegt, damit sie im Moment nicht verhandelt werden:
-
-- Fühlt sich der Tag nach zwei Überarbeitungen in Stufe 2 noch offensichtlich an, werden Handlungen gestrichen und geschärft, bevor irgendetwas anderes dazukommt.
+- Fühlt sich der Tag nach zwei Überarbeitungen des Frühlings noch offensichtlich oder mühsam an, wird der Tag neu geprüft, bevor das Jahr gebaut wird.
 - Will der Auftraggeber nach zwei Überarbeitungsrunden in Stufe 3 keinen zweiten Lauf freiwillig spielen, wird der Kern neu geprüft. Es werden dann keine Inhalte nachgelegt.
 - Kostet eine Grafik in Zielqualität mehr als einen halben Arbeitstag, wird die Bildsprache vereinfacht.
-- Die Idee bleibt gesetzt, bis der Auftraggeber eine Stunde gespielt hat. Ein Neustart des Projekts ist keine Option innerhalb dieses Rahmens. Wer neu anfangen will, legt das Projekt weg und beginnt ein kleineres.

@@ -1,3 +1,5 @@
+> **Erledigt am 17.12.2026:** Dieses Tor ist durch den neuen Entwurf überholt. Das Leitblatt ist neu gefasst, Stufe 3 hat zwei Schritte (Frühling zuerst). Der Text unten beschreibt den Stand des alten Spiels (Marke `altes-spiel-24-tage`) und bleibt als Beleg stehen.
+
 # Vorlage für das Tor nach Stufe 3
 
 Stand 15.12.2026, abends. Vorbereitet für den Auftraggeber; entschieden ist nichts. Anlass: Der Stand des Spiels und die Entwurfsrunden laufen dem Leitblatt davon. Das Leitblatt darf nur an einem Tor geändert werden, also braucht es eines.
