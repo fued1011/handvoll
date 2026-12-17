@@ -28,3 +28,7 @@ Ideen, die nicht zur laufenden Einheit gehören. Angeschaut wird die Liste nur a
 - 15.12.2026, 16:01: Hunger ist eine Klippe (Aufzeichnung 15:38). Wege: Verwundete essen nicht oder halb; fehlendes Essen trifft höchstens einen Teil; Vorwarnung zwei Tage vorher.
 - 15.12.2026, 16:01: Bildstil läuft auseinander, Knecht und Tagelöhnerin gegen Oswin und Hedda (Auftraggeber). Neu malen lassen mit einem vorhandenen Porträt als Vorlage im selben Auftrag.
 - 15.12.2026, 17:05: Gelegenheiten lohnen oft nicht; der Verlassene Hof gibt 2 Essen und eine Handlung für bis zu 7 Punkte, und eine Handlung mehr ist wenig wert, wenn nur eine schwache Karte übrig ist (Auftraggeber). Alle Gelegenheiten bei der Runde zu den Lagen neu ansehen; dass sie mit der Jahreszeit teurer werden, aber nicht besser, ist Teil des Fehlers.
+
+- 17.12.2026: Frei verteilte Wunden vom Spieler wählen lassen oder beim Entbehrlichsten lassen (Claude). Heute wählt das Spiel. Anschauen nach der ersten Probe des Frühlings.
+- 17.12.2026: Brunnen und Fährfrau als bewusste Entscheidung am Abend statt Automatik (Claude). Würde zwei kleine Entscheidungen bringen, kostet eine Rückfrage mehr je Abend.
+- 17.12.2026: Den Stapel einsehen können, also wer morgen sicher kommt (Claude). Heute zeigt die Kopfleiste nur, wer noch im Stapel ist, nicht die Reihenfolge.

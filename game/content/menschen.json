@@ -6,5 +6,5 @@
  "O": {"name": "Ottilie", "rolle": "Helferin", "kampf": 2, "arbeit": 3, "wert": 5, "bild": "ottilie", "wahl": 1, "text": "Kostet keine Handlung, wo heute schon jemand war."},
  "U": {"name": "Kuno", "rolle": "Wächter", "kampf": 2, "arbeit": 1, "wert": 4, "bild": "kuno", "wahl": 2, "text": "Auf einer GEFAHR kostenlos. Fängt dort abends 1 Wunde ab."},
  "F": {"name": "Falk", "rolle": "Kämpfer", "kampf": 3, "arbeit": 0, "wert": 8, "bild": "falk", "wahl": 1, "text": "Kampf doppelt, wenn an der GEFAHR heute schon jemand war."},
- "S": {"name": "Senta", "rolle": "Botin", "kampf": 1, "arbeit": 1, "wert": 5, "bild": "senta", "wahl": 2, "text": "Danach einmal: schieb bis zu 3 Punkte von einem Ziel auf ein anderes. 1 bleibt stehen."}
+ "S": {"name": "Senta", "rolle": "Botin", "kampf": 1, "arbeit": 1, "wert": 5, "bild": "lene", "wahl": 2, "text": "Danach einmal: schieb bis zu 3 Punkte von einem Ziel auf ein anderes."}
 }

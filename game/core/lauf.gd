@@ -190,3 +190,24 @@ func halt_faellig() -> bool:
 
 func kapitel_vorbei() -> bool:
 	return tag >= kap.tage.size()
+
+# Unabhängige Kopie, um einen Abend vorab durchzurechnen.
+func kopie() -> RefCounted:
+	var l = get_script().new()
+	l.inhalt = inhalt
+	l.kap = kap
+	l.tag = tag
+	l.essen = essen
+	l.weg = weg
+	l.typ = typ.duplicate()
+	l.wund = wund.duplicate()
+	l.stapel = stapel.duplicate()
+	l.ablage = ablage.duplicate()
+	l.feuer = feuer
+	l.gehalten = gehalten
+	l.hat = hat.duplicate()
+	l.haeuser = haeuser.duplicate()
+	l.hof = hof
+	l.brunnen_leer = brunnen_leer
+	l.verloren = verloren
+	return l

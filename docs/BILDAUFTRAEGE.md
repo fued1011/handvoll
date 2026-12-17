@@ -2,6 +2,8 @@
 
 > **Stand 15.12.2026, mittags:** Die Aufträge 1 bis 13 sind geliefert und eingebaut. Auch 14 und 15 (Knecht, Tagelöhnerin) sind seit 11:45 eingebaut. Es ist kein Auftrag mehr offen.
 
+> **Stand 17.12.2026 (neuer Entwurf, Frühling):** Kein Bild ist zwingend offen. Senta nutzt das vorhandene Bild der Botin (`lene.jpg`). Die Ziele des Frühlings leihen sich vorhandene Ortsbilder. Wer eigene Bilder will, findet die Wunschliste am Ende dieser Datei. Bauten bekommen vorerst gezeichnete Zeichen statt gemalter Bilder (Zusage vom 17.12.2026).
+
 Stand 15.12.2026. Dreizehn Bilder fehlen: sechs Menschen und sieben Lagen. Die sechs Menschen sind im Spiel erst wählbar, wenn ihr Bild da ist. Die sieben Lagen leihen sich bis dahin ein vorhandenes Bild.
 
 **Ablegen:** Bild als JPG unter dem genannten Dateinamen speichern, dann `./spielen.sh`. Mehr ist nicht nötig, das Spiel findet die Datei selbst.
@@ -87,3 +89,20 @@ Alle: Brustbild, Hochformat 3:4, heller einfarbiger Grund in gebrochenem Weiß, 
 15. `thea.jpg`: Dachdeckerin um die dreißig, Kopftuch, Hammer im Gürtel, Schindeln unter dem Arm, kneift ein Auge zu.
 
 Ablegen unter `game/art/menschen/<name>.jpg`.
+
+
+## Wunschliste Frühling (17.12.2026, nicht dringend)
+
+Querformat 3:2 wie die bisherigen Ortsbilder, Dateien nach `game/art/lagen/`, danach den Namen in `game/content/fruehling.json` beim Ziel als `bild` eintragen.
+
+| Ziel | leiht sich heute | Wunsch |
+|---|---|---|
+| Achse richten (Tag 1) | `schmiede` | ein gekippter Karren am Wegrand, gebrochene Achse, Werkzeug im Gras |
+| Flussräuber (Tag 2), Felddiebe (Tag 5), Nachzügler (Tag 7) | `pluenderer` | je ein eigenes Bild, damit sich die Tage unterscheiden |
+| Leine sichern (Tag 2) | `hof` | ein altes Fährseil über den Fluss, ein Pfahl am Ufer |
+| Fähre flicken (Tag 3) | `schmiede` | eine flache Holzfähre am Ufer, halb an Land gezogen |
+| Die Fährfrau (Tag 3) | `fremder` | eine alte Frau mit Stake auf einer Sandbank |
+| Rudel am Wehr (Tag 4) | `woelfe` | Wölfe am Wasser bei Dämmerung |
+| Wegelagerer (Tag 6) | `raubritter` | zwei Vermummte hinter einem umgestürzten Baum auf dem Weg |
+| Karren der Nachbarn (Tag 8) | `wanderhaendler` | ein beladener Bauernkarren mit Familie |
+| Senta | `lene` (Botin) | passt, kein Auftrag nötig |

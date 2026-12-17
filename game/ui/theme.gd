@@ -16,8 +16,9 @@ const SEASON := [Color(0.24, 0.27, 0.16), Color(0.36, 0.27, 0.12), Color(0.34, 0
 const SEASON_LIGHT := [Color("a9b85a"), Color("e9b44a"), Color("d9743a"), Color("9ec1dc")]
 const TINT := {"seuche": Color(0.72, 1.0, 0.62), "frost": Color(0.62, 0.82, 1.2), "winterheer": Color(0.7, 0.88, 1.25),
 	"raubritter": Color(1.15, 0.8, 0.72), "jagd": Color(0.95, 1.05, 0.9), "wanderhaendler": Color(1.08, 1.0, 0.85)}
-const ART := {"gefahr": Color("c4471f"), "arbeit": Color("7f8a3a"), "gelegenheit": Color("e3a531"), "bau": Color("8b8275")}
-const ART_NAME := {"gefahr": "Gefahr", "arbeit": "Arbeit", "gelegenheit": "Gelegenheit", "bau": "Bau"}
+const FOREST := Color("4f7a5a")
+const ZIEL := {"G": Color("c4471f"), "A": Color("7f8a3a"), "B": Color("4f7a5a"), "Z": Color("e3a531")}
+const ZIEL_NAME := {"G": "GEFAHR", "A": "VERSORGUNG", "B": "ARBEIT", "Z": "GELEGENHEIT"}
 
 static var _fonts := {}
 static var _tex := {}
@@ -138,21 +139,14 @@ static func floating(parent: Node, text: String, pos: Vector2, color: Color, siz
 
 
 ## Bild einer Lage. Fehlt ein eigenes Bild, wird ein vorhandenes eingefärbt.
-static func lage_art(k: String, size: Vector2, bias: float = 0.12) -> TextureRect:
-	var own := "res://art/lagen/%s.jpg" % k
-	if ResourceLoader.exists(own):
-		return crop(own, size, bias)
-	var R = load("res://core/rules.gd")
-	var r := crop("res://art/lagen/%s.jpg" % R.L[k].get("bild", "acker"), size, bias)
-	r.modulate = TINT.get(k, Color.WHITE)
-	return r
+static func lage_art(bild: String, size: Vector2, bias: float = 0.12) -> TextureRect:
+	return crop("res://art/lagen/%s.jpg" % bild, size, bias)
 
-static func portrait(k: String) -> String:
-	var R = load("res://core/rules.gd")
-	return "res://art/menschen/%s.jpg" % R.M[k].get("bild", k)
+static func portrait(bild: String) -> String:
+	return "res://art/menschen/%s.jpg" % bild
 
-static func has_portrait(k: String) -> bool:
-	return ResourceLoader.exists(portrait(k))
+static func has_portrait(bild: String) -> bool:
+	return ResourceLoader.exists(portrait(bild))
 
 ## Kleine Splitter, die von einem Punkt wegfliegen.
 static func burst(parent: Node, pos: Vector2, color: Color, n: int = 10) -> void:

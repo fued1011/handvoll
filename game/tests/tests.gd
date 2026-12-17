@@ -178,7 +178,8 @@ func tag_pruefen(l: RefCounted, j: Dictionary) -> String:
 		return "Wunden am Abend %s statt %s" % [wundtext(l), j.wund_abend]
 	var soll: Array = j.hat
 	for k in ["rad", "leine", "faehrhaus", "faehrfrau", "saat", "haendler", "lager", "hauptmann", "karren"]:
-		if l.hat.has(k) != soll.has(k):
+		var da: bool = l.haeuser.has(k) if k == "faehrhaus" else l.hat.has(k)
+		if da != soll.has(k):
 			return "Ding %s: %s statt %s" % [k, l.hat.has(k), soll.has(k)]
 	if l.brunnen_leer != (int(j.brunnen_leer) == 1) or l.verloren == (int(j.ok) == 1):
 		return "Brunnen oder Ausgang"

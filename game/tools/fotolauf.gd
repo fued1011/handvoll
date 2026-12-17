@@ -1,339 +1,208 @@
-extends RefCounted
-## Automatischer Durchlauf über die echte Bedienung, mit Bildschirmfotos und
-## Nachtests. Aufruf: godot --path game -- --fotos <ordner>
+extends Node
+## Durchlauf mit echten Mausereignissen und Bildschirmfotos. Start: godot --path game -- --fotos <ordner>
+## Zieht jede Karte mit der Maus, klickt jede Auswahl und jeden Knopf wirklich an. Erfolgsmarke: FOTOS OK.
 
-const R = preload("res://core/rules.gd")
-const P = preload("res://core/play.gd")
-const B = preload("res://core/bots.gd")
-const Flow = preload("res://ui/flow.gd")
-const Title = preload("res://ui/title.gd")
+const Bot = preload("res://core/bot.gd")
 
-static func wait(main: Control, sec: float) -> void:
-	await main.get_tree().create_timer(sec).timeout
+var main: Control
+var ordner := ""
+var fotos := 0
+var fehler := 0
+var gesehen := {}
 
-static func click(main: Control, pos: Vector2) -> void:
-	for down in [true, false]:
-		var ev := InputEventMouseButton.new()
-		ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = down; ev.position = pos; ev.global_position = pos
-		Input.parse_input_event(ev)
-		await main.get_tree().process_frame
-		await main.get_tree().process_frame
+func _ready() -> void:
+	name = "Fotolauf"
+	DirAccess.make_dir_recursive_absolute(ordner)
+	_lauf()
 
-static func by_key(s: Dictionary) -> Dictionary:
-	var d := {}
-	for id in range(s.people.size()):
-		d[s.people[id].k] = id
-	return d
+func warte(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
 
-## Hand und Stapel für gestellte Fälle festlegen.
-## Wartet, bis Startwahl und Morgen vorbei sind und der Tisch Eingaben annimmt.
-static func bereit(main: Control) -> void:
-	await wait(main, 0.6)
-	var guard := 0
-	while guard < 100 and is_instance_valid(main.table) and (main.table.busy or main.table.s.pending != ""):
-		guard += 1
-		await wait(main, 0.2)
-	await wait(main, 0.3)
+func foto(n: String) -> void:
+	await warte(40)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [ordner, n])
+	fotos += 1
+	print("FOTO ", n)
 
-static func deal(table: Control, hand: Array) -> Dictionary:
-	var t: Dictionary = table.s
-	for k in hand:
-		if not by_key(t).has(k):
-			R.add_person(t, k, "deck")
-			t.pool.erase(k)
-	t.hand = []; t.deck = []; t.discard = []
-	for id in range(t.people.size()):
-		if t.people[id].k in hand:
-			t.hand.append(id)
-		else:
-			t.deck.append(id)
-	table.refresh()
-	return by_key(t)
+func _maus(pos: Vector2, gedrueckt: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = gedrueckt
+	e.position = pos
+	e.global_position = pos
+	Input.parse_input_event(e)
 
-static func run(main: Control) -> void:
-	main.show_title()
-	await wait(main, 1.2)
-	await main.shot("01_titel")
-	Title.how_to(main.screen)
-	await wait(main, 0.5)
-	await main.shot("02_wie_es_geht")
-	await _klicktest(main)
-	await _gestellt(main)
-	await _niederlage(main)
-	await _saft(main)
-	await _jahr(main)
-	print("FOTOS OK")
-	main.clear()
-	main.T._fonts.clear()
-	main.T._tex.clear()
-	await main.get_tree().process_frame
-	await main.get_tree().process_frame
-	main.get_tree().quit()
+func _bewege(pos: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = pos
+	e.global_position = pos
+	Input.parse_input_event(e)
 
-## Auswahl und Ziehen mit echten Mausereignissen, ohne automatische Wahl.
-static func _klicktest(main: Control) -> void:
-	main.start_run(7, false)
-	await wait(main, 2.8)
-	var table: Control = main.table
-	await main.shot("00_startwahl")
-	await click(main, Vector2(960, 450))
-	await wait(main, 1.2)
-	await main.shot("00_startwahl_2")
-	await click(main, Vector2(960, 450))
-	await wait(main, 1.2)
-	print("STARTWAHL pending='%s' leute=%d" % [table.s.pending, table.s.people.size()])
-	print("STARTTEST busy=%s hand=%d" % [table.busy, table.s.hand.size()])
-	var a: Vector2 = Vector2.ZERO
-	var b: Vector2 = Vector2.ZERO
-	var mv: Array = B.legal(table.s)[0]
-	var card: Control = table.hand_cards[mv[0]]
-	var lage: Control = table.lage_cards[mv[1]]
-	a = card.global_position + card.size / 2
-	b = lage.global_position + lage.size / 2
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT; press.pressed = true; press.position = a; press.global_position = a
-	Input.parse_input_event(press)
-	for i in range(1, 9):
-		var mo := InputEventMouseMotion.new()
-		mo.position = a.lerp(b, i / 8.0); mo.global_position = mo.position; mo.relative = (b - a) / 8.0
-		Input.parse_input_event(mo)
-		await main.get_tree().process_frame
-	await main.shot("03_ziehen")
-	var rel := InputEventMouseButton.new()
-	rel.button_index = MOUSE_BUTTON_LEFT; rel.pressed = false; rel.position = b; rel.global_position = b
-	Input.parse_input_event(rel)
-	await wait(main, 1.2)
-	print("ZIEHTEST gespielt=%d handlungen=%d" % [table.s.played.size(), table.s.actions])
-	await main.shot("04_nach_zug")
-	table.s.offer = table.s.pool.slice(0, 3)
-	table.s.pending = "neu"
-	table.s.day = 2
-	table.busy = true
-	Flow.resolve_pending(table)
-	await wait(main, 0.6)
-	await click(main, Vector2(960, 450))
-	await wait(main, 0.8)
-	await main.shot("04b_tausch")
-	var offen: String = table.s.pending
-	await click(main, Vector2(960, 923))
-	await wait(main, 0.6)
-	print("TAUSCHTEST vorher='%s' nachher='%s' lebende=%d" % [offen, table.s.pending, R.living(table.s).size()])
-	table.s.day = 1
-	print("KLICKTEST neuankoemmling pending='%s' leute=%d" % [table.s.pending, table.s.people.size()])
-	table.busy = false
-	# Tag beenden mit echtem Klick auf den Knopf, Bericht mit Klick schließen
-	var eb: Control = table.side.get_node("Ende")
-	table.s.lagen = table.s.lagen.filter(func(l): return l.art != "gefahr")
-	table.refresh()
-	await wait(main, 0.2)
-	eb = table.side.get_node("Ende")
-	await click(main, eb.global_position + eb.size / 2)
-	await wait(main, 0.9)
-	await main.shot("05a_wahl_weg_klick")
-	await click(main, Vector2(712, 495))
-	await wait(main, 0.4)
-	print("WEGTEST plan_morgen='%s'" % str(table.s.plan[1].get("name", "")))
-	await wait(main, 1.6)
-	await main.shot("05_abendbericht_klick")
-	await click(main, Vector2(960, 742))
-	await wait(main, 1.5)
-	print("ENDETEST tag=%d busy=%s" % [table.s.day, table.busy])
+func klick(pos: Vector2) -> void:
+	_bewege(pos)
+	await warte(3)
+	_maus(pos, true)
+	await warte(3)
+	_maus(pos, false)
+	await warte(6)
 
-static func _gestellt(main: Control) -> void:
-	main.start_run(7, true)
-	await bereit(main)
-	var table: Control = main.table
-	var t: Dictionary = table.s
-	# Neuaufbau mitten in der Zuganimation darf nicht einfrieren
-	var mv: Array = B.legal(t)[0]
-	table.do_play(mv[0], mv[1], -1)
-	await wait(main, 0.08)
-	table.refresh()
-	await wait(main, 2.0)
-	print("NACHTEST busy=%s" % table.busy)
-	# Verwundeter wird abgelehnt, Gret heilt
-	main.start_run(7, true)
-	await bereit(main)
-	table = main.table
-	t = table.s
-	var by := deal(table, ["gret", "oswin", "hedda", "mila", "tam"])
-	t.actions = 3
-	t.people[by.oswin].w = 1
-	table.refresh()
-	table.try_play(by.oswin, 0)
-	await wait(main, 0.3)
-	await main.shot("06_abgelehnt")
-	table.try_play(by.gret, 0)
-	await wait(main, 0.2)
-	await main.shot("07_gret_fragt")
-	await table.do_play(by.gret, 0, by.oswin)
-	# Oswin erledigt eine Arbeit und zieht nach
-	var ai := -1
-	for i in range(t.lagen.size()):
-		if t.lagen[i].art == "arbeit":
-			ai = i
-	t.lagen[ai].left = 3
-	table.refresh()
-	var hb: int = t.hand.size()
-	await table.do_play(by.oswin, ai, -1)
-	await wait(main, 0.3)
-	print("OSWINTEST hand %d->%d" % [hb, t.hand.size()])
-	await main.shot("08_oswin_zieht_nach")
-	await table.do_play(by.hedda, 0, -1)
-	await wait(main, 0.3)
-	await main.shot("09_merker_nach_hedda")
-	# Werkstatt: Meisterwahl, Umschalten, Einsatz
-	main.start_run(7, true)
-	await bereit(main)
-	table = main.table
-	t = table.s
-	by = deal(table, ["rik", "oswin", "hedda", "tam", "jorn"])
-	t.actions = 3
-	t.pending = "meister"
-	await Flow.resolve_pending(table)
-	R.remove_everywhere(t, t.masters[0])
-	t.masters = [by.rik]
-	R.remove_everywhere(t, by.rik)
-	t.werk_bereit = false
-	table.refresh()
-	await wait(main, 0.2)
-	await main.shot("10a_werkstatt_ruht")
-	t.werk_bereit = true
-	table.refresh()
-	await wait(main, 0.2)
-	await main.shot("10_werkstatt_bereit")
-	table.toggle_master(0)
-	await wait(main, 0.2)
-	await main.shot("11_werkstatt_aktiv")
-	var gi := 0
-	for i in range(t.lagen.size()):
-		if t.lagen[i].art == "gefahr":
-			gi = i
-	var before: int = t.lagen[gi].left
-	await table.do_play(by.tam, gi, -1)
-	await wait(main, 0.3)
-	print("WERKSTATTTEST gefahr %d->%s verbraucht=%s essen=%d" % [before, str(t.lagen[gi].left) if gi < t.lagen.size() and t.lagen[gi].art == "gefahr" else "erledigt", t.masters_used, t.food])
-	await main.shot("12_werkstatt_verbraucht")
-	# Ausbildung wählen und vergeben
-	t.offer = R.K.ausbildungen.keys()
-	t.pending = "ausbildung"
-	await Flow.resolve_pending(table)
-	await wait(main, 0.3)
-	await main.shot("13_nach_ausbildung")
+func zieh(a: Vector2, b: Vector2, bild: String = "") -> void:
+	_bewege(a)
+	await warte(2)
+	_maus(a, true)
+	await warte(2)
+	for i in 8:
+		_bewege(a.lerp(b, (i + 1) / 8.0))
+		await warte(1)
+	await warte(2)
+	if bild != "":
+		await foto(bild)
+	_maus(b, false)
+	await warte(8)
 
-## Wirkungen mitten im Flug: Kombo, besiegter Gegner, Einschlag am Abend.
-static func _saft(main: Control) -> void:
-	main.start_run(7, true)
-	await bereit(main)
-	var table: Control = main.table
-	var t: Dictionary = table.s
-	var by := deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
-	t.actions = 3
-	table.refresh()
-	var gi := 0
-	for i in range(t.lagen.size()):
-		if t.lagen[i].art == "gefahr":
-			gi = i
-	await table.do_play(by.hedda, gi, -1)
-	table.do_play(by.tam, gi, -1)
-	await wait(main, 0.42)
-	await main.shot("30_saft_doppelt")
-	await wait(main, 1.5)
-	main.start_run(7, true)
-	await bereit(main)
-	table = main.table
-	t = table.s
-	by = deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
-	t.actions = 3
-	t.lagen[0].boss = true
-	t.lagen[0].left = 1
-	table.refresh()
-	table.do_play(by.oswin, 0, -1)
-	await wait(main, 0.5)
-	await main.shot("31_saft_gegner_besiegt")
-	await wait(main, 2.5)
-	main.start_run(7, true)
-	await bereit(main)
-	table = main.table
-	t = table.s
-	by = deal(table, ["hedda", "tam", "jorn", "oswin", "mila"])
-	t.actions = 3
-	t.people[by.oswin].kerben = 2
-	t.lagen[0].left = 1
-	table.refresh()
-	await main.shot("34_kerben_auf_karte")
-	await table.do_play(by.oswin, 0, -1)
-	print("KERBENTEST plus=%s kerben=%d pending='%s'" % [str(t.people[by.oswin].plus), int(t.people[by.oswin].kerben), t.pending])
-	main.start_run(11, true)
-	await bereit(main)
-	table = main.table
-	table.s.day = 3
-	table.s.food = 2
-	table.refresh()
-	table.end_day()
-	await wait(main, 0.75)
-	await main.shot("32_saft_abend_a")
-	await wait(main, 0.3)
-	var guard := 0
-	var seen := false
-	while is_instance_valid(table) and table.busy and guard < 300:
-		guard += 1
-		await wait(main, 0.07)
-		if not seen and table.has_meta("einschlag"):
-			seen = true
-			await wait(main, 0.1)
-			await main.shot("33_saft_einschlag")
-	await wait(main, 1.0)
+func mitte(c: Control) -> Vector2:
+	return c.global_position + c.size * c.scale / 2.0
 
-static func _niederlage(main: Control) -> void:
-	main.start_run(11, true)
-	await bereit(main)
-	var table: Control = main.table
-	table.s.day = 3
-	table.s.food = 2
-	table.refresh()
-	await table.end_day()
-	await wait(main, 1.0)
-	await main.shot("97_niederlage")
+func pruefe(b: bool, was: String) -> void:
+	if not b:
+		fehler += 1
+		print("FEHLER ", was)
 
-## Ein ganzes Jahr mit dem klugen Bot über die Bedienfunktionen des Tischs.
-static func _jahr(main: Control) -> void:
-	main.start_run(21, true)
-	await bereit(main)
-	var table: Control = main.table
-	await main.shot("20_tag1")
-	# Dieser Durchlauf soll jeden Bildschirm des Jahres erreichen, nicht die Abstimmung messen:
-	# Die Auswahlen werden hier blind mit der ersten Möglichkeit beantwortet. Deshalb leichte Zahlen.
-	for zi in range(R.K.zeiten.size()):
-		R.K.zeiten[zi].stufe = -3
-	for k in ["hauptmann", "raubritter", "belagerung", "winterheer"]:
-		R.L[k].st = 8
-	var shots := [1, 4, 6, 7, 10, 13, 16, 19, 22, 24]
-	var guard := 0
-	while not (table.s.won or table.s.lost) and guard < 400:
-		guard += 1
-		var s: Dictionary = table.s
-		var mv := B.best_move(s)
-		if mv.is_empty():
-			var f := B.fire_smart(s)
-			if f >= 0:
-				table.set_fire(f)
-			await wait(main, 0.15)
-			if s.day in shots:
-				await main.shot("tag%02d_vor_abend" % s.day)
-			var day: int = s.day
-			await table.end_day()
-			await wait(main, 0.3)
-			if not (table.s.won or table.s.lost) and table.s.day in shots:
-				await main.shot("tag%02d_morgen" % table.s.day)
-			if table.s.day == day and not (table.s.won or table.s.lost):
-				print("FEHLER tag bleibt stehen ", day)
+# Bedient die Auswahl, die gerade offen ist: erste Karte, sonst erster Knopf. nr wählt eine andere.
+func waehle(nr: int = 0) -> void:
+	var o: Control = main.offen
+	await warte(20)
+	var titel: String = o.titel
+	if not gesehen.has(titel):
+		gesehen[titel] = true
+		await foto("%02d_%s" % [fotos + 1, titel.to_lower().replace(" ", "_").replace("?", "").replace("ü", "ue").replace("ä", "ae").replace("ö", "oe")])
+	var ziel: Control = null
+	if o.buttons.get_child_count() > 0:
+		ziel = o.buttons.get_child(mini(nr, o.buttons.get_child_count() - 1))
+	else:
+		ziel = o.row.get_child(mini(nr, o.row.get_child_count() - 1)).get_child(0)
+	var kennung: int = o.get_instance_id()
+	await klick(mitte(ziel))
+	await warte(10)
+	var noch_da: bool = main.offen != null and is_instance_valid(main.offen) and main.offen.get_instance_id() == kennung
+	pruefe(not noch_da, "Auswahl '%s' reagiert nicht auf den Klick" % titel)
+	if noch_da:
+		main.offen.choose(0)
+		await warte(10)
+
+func _lauf() -> void:
+	await warte(40)
+	await foto("01_titel")
+	await klick(mitte(main.get_node("Start")))
+	await warte(20)
+	pruefe(main.offen != null, "Titelknopf öffnet die Gründung nicht")
+	await _spiele(false)
+	# Zweiter Lauf: niemand tut etwas. Zeigt Wunden, Hunger und die Niederlage.
+	if fehler == 0 and main.offen != null:
+		await klick(mitte(main.offen.buttons.get_child(0)))
+		await warte(20)
+		gesehen.erase("Abend")
+		await _spiele(true)
+	print("KLICKTEST zuege=%d schuebe=%d tage=%d fehler=%d" % [zuege, schuebe, tage, fehler])
+	if fehler == 0:
+		print("FOTOS OK ", fotos)
+	get_tree().quit()
+
+var zuege := 0
+var tage := 0
+var schuebe := 0
+
+func _spiele(faul: bool) -> void:
+	var vs := "f" if faul else ""
+	var wahl := 0
+	var alt: RefCounted = main.lauf
+	while main.lauf == alt:
+		if main.offen != null:
+			await waehle([0, 2, 2][wahl] if not faul else [1, 0, 1][wahl])
+			wahl = mini(wahl + 1, 2)
+		await warte(5)
+	while true:
+		await warte(10)
+		if fehler > 3:
+			break
+		if main.offen != null:
+			var t: String = main.offen.titel
+			if t.contains("geschafft") or t.contains("verloren"):
+				await foto("90%s_ergebnis" % vs)
+				print("ERGEBNIS ", t)
 				break
+			if faul and t == "Abend" and main.lauf.verwundet() > 0:
+				gesehen.erase("Abend")
+			await waehle(0 if not t.contains("Wohin") else 1)
 			continue
-		table.masters_on = mv[1].duplicate()
-		await table.do_play(mv[0][0], mv[0][1], B.heal_target(s))
-		await wait(main, 0.05)
-	await wait(main, 1.0)
-	var e: Dictionary = table.s
-	print("JAHRTEST leichte_zahlen=true tag=%d gewonnen=%s verloren=%s leute=%d meister=%d gegner=%s" % [e.day, e.won, e.lost, R.living(e).size(), e.masters.size(), e.bosses])
-	await main.shot("99_ergebnis")
+		var tb: Control = main.table
+		if tb == null or tb.gesperrt:
+			continue
+		await warte(70)
+		var d: RefCounted = tb.d
+		tage += 1
+		if not faul and (main.lauf.tag <= 2 or main.lauf.tag in [4, 7, 8]) or faul and main.lauf.tag in [2, 3]:
+			await foto("%02d%s_tag%d_morgen" % [10 + main.lauf.tag * 2, vs, main.lauf.tag])
+		for schritt in 12:
+			if faul:
+				break
+			d = tb.d
+			var zg: Dictionary = Bot.naechster(d)
+			if schuebe == 0 and schritt == 0:                 # einmal Senta zuerst spielen, damit ihr Schieben wirklich geklickt wird
+				for platz in d.hand.size():
+					var offene := 0
+					for z in ["G", "A", "B", "Z"]:
+						offene += 1 if d.rest[z] > 0 else 0
+					if main.lauf.typ[d.hand[platz]] == "S" and offene >= 2 and d.rest["G"] > 2 and d.vorschau(platz, "G").ok:
+						zg = {"art": "mensch", "platz": platz, "ziel": "G"}
+			if zg.is_empty():
+				break
+			var vor := [d.rest.duplicate(), d.handlungen, d.essen]
+			if zg.art == "mensch":
+				if zuege == 3:
+					await zieh(mitte(tb.karten[zg.platz]), mitte(tb.ziele[zg.ziel]), "14_beim_ziehen")
+				else:
+					await zieh(mitte(tb.karten[zg.platz]), mitte(tb.ziele[zg.ziel]))
+			else:
+				var knopf: Control = tb.ebene.get_node_or_null("Zahl" if zg.art == "zahl" else "Nutze_" + zg.art)
+				pruefe(knopf != null, "Knopf für %s fehlt" % zg.art)
+				if knopf == null:
+					break
+				await klick(mitte(knopf))
+			d = tb.d
+			pruefe(vor != [d.rest, d.handlungen, d.essen], "Zug %s kam am Tisch nicht an (Tag %d)" % [zg, main.lauf.tag])
+			zuege += 1
+			if d.senta_darf:                                  # Senta schiebt mit der Maus von Ziel zu Ziel
+				var von := ""
+				var nach := ""
+				for z in ["G", "B", "Z", "A"]:
+					if von == "" and d.rest[z] > 1:
+						von = z
+				for z in ["A", "Z", "B", "G"]:
+					if nach == "" and z != von and d.rest[z] > 0:
+						nach = z
+				if von != "" and nach != "":
+					var rv: int = d.rest[von]
+					await zieh(mitte(tb.ziele[von]), mitte(tb.ziele[nach]), "15_senta_schiebt" if schuebe == 0 else "")
+					pruefe(tb.d.rest[von] < rv, "Sentas Schieben kam nicht an (Tag %d)" % main.lauf.tag)
+					schuebe += 1
+			if zuege == 2:
+				await foto("13_nach_zwei_zuegen")
+		d = tb.d
+		var f: int = Bot.feuer(d)
+		if f >= 0 and not faul:
+			await zieh(mitte(tb.karten[f]), mitte(tb.feld_feuer))
+			pruefe(tb.feuer_platz == f, "Karte liegt nicht am Feuer (Tag %d)" % main.lauf.tag)
+			if tb.feld_scheune != null:
+				var g: int = Bot.feuer(d, f)
+				if g >= 0:
+					await zieh(mitte(tb.karten[g]), mitte(tb.feld_scheune))
+					pruefe(tb.scheune_platz == g, "Karte liegt nicht in der Scheune")
+		if not faul and (main.lauf.tag <= 2 or main.lauf.tag in [4, 8]):
+			await foto("%02d_tag%d_vor_abend" % [11 + main.lauf.tag * 2, main.lauf.tag])
+		var tag_vor: int = main.lauf.tag
+		await klick(mitte(tb.ebene.get_node("Ende")))
+		await warte(10)
+		pruefe(main.offen != null or main.lauf.tag != tag_vor, "Tag beenden reagiert nicht (Tag %d)" % tag_vor)

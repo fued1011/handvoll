@@ -9,6 +9,7 @@ const PersonCard = preload("res://ui/person_card.gd")
 var row: HFlowContainer
 var lines_box: VBoxContainer
 var buttons: HBoxContainer
+var titel := ""
 
 static func open(parent: Control, title: String, sub: String, accent: Color = T.OCHRE) -> Control:
 	var o: Control = load("res://ui/overlay.gd").new()
@@ -19,6 +20,7 @@ static func open(parent: Control, title: String, sub: String, accent: Color = T.
 	return o
 
 func _build(title: String, sub: String, accent: Color) -> void:
+	titel = title
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	size = Vector2(1920, 1080)
 	z_index = 100
@@ -103,32 +105,27 @@ func add_line(text: String, color: Color = T.PAPER, size_px: int = 30) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lines_box.add_child(l)
 
-func add_heads(s: Dictionary) -> void:
+## Eine Reihe beliebiger Knoten (zum Beispiel Köpfe) unter den Zeilen.
+func add_row(nodes: Array, hoehe: float = 70.0) -> void:
+	if lines_box.get_child_count() == 0:
+		add_line("")
 	var box := HBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 8)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for alive in [true, false]:
-		for p in s.people:
-			if p.alive != alive:
-				continue
-			if p.get("fort", false):
-				continue
-			var slot := Control.new()
-			slot.custom_minimum_size = Vector2(58, 58)
-			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var h := PersonCard.head(p.k, 58, T.OLIVE if alive else T.BLOOD)
-			if not alive:
-				h.modulate = Color(0.45, 0.4, 0.4)
-			slot.add_child(h)
-			slot.scale = Vector2.ZERO
-			slot.pivot_offset = Vector2(29, 29)
-			box.add_child(slot)
-			var tw := slot.create_tween()
-			tw.tween_interval(0.25 + 0.07 * box.get_child_count())
-			tw.tween_property(slot, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for nd in nodes:
+		var slot := Control.new()
+		slot.custom_minimum_size = nd.size
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(nd)
+		slot.scale = Vector2.ZERO
+		slot.pivot_offset = nd.size / 2
+		box.add_child(slot)
+		var tw := slot.create_tween()
+		tw.tween_interval(0.15 + 0.05 * box.get_child_count())
+		tw.tween_property(slot, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	lines_box.add_child(box)
-	_grow(70.0)
+	_grow(hoehe)
 
 func add_button(text: String, index: int, color: Color = T.RUST) -> void:
 	var b := T.button(text, 32, color)
