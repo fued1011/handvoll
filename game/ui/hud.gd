@@ -3,6 +3,7 @@ extends Control
 
 const T = preload("res://ui/theme.gd")
 const PersonCard = preload("res://ui/person_card.gd")
+const Abend = preload("res://core/abend.gd")
 
 const KURZ := {"G": "Gefahr", "A": "Essen", "B": "Arbeit", "Z": "Chance"}
 
@@ -98,7 +99,13 @@ func zeige(lauf: RefCounted, d: RefCounted) -> void:
 	var nl := T.label(td.name, 20, T.PAPER, 800)
 	nl.position = Vector2(1500, 36)
 	add_child(nl)
+	var merk: Dictionary = lauf.hat                     # was der heutige Tisch schon gesichert hat, zählt für morgen mit
+	lauf.hat = d.hat.duplicate()
+	for regel in d.daten.get("abend", []):
+		if regel.has("gib") and Abend._gilt(regel, d, lauf.hat):
+			lauf.hat[regel.gib] = true
 	var zl: Dictionary = lauf.zeile(lauf.tag + 1)
+	lauf.hat = merk
 	var cx := 1500.0
 	for z in ["G", "A", "B", "Z"]:
 		if zl[z] <= 0:
@@ -112,5 +119,14 @@ func zeige(lauf: RefCounted, d: RefCounted) -> void:
 		cl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		chip.add_child(cl)
 		cx += 132
-	if lauf.kap.tage[lauf.tag].has("weg") and lauf.kap.has("halt") and lauf.tag <= int(lauf.kap.halt.nach) - 1:
-		nl.text = td.name + " (oder anderer Weg)"
+	var roh: Dictionary = lauf.kap.tage[lauf.tag]
+	if roh.has("weg") and lauf.kap.has("halt") and lauf.tag == int(lauf.kap.halt.nach):
+		var teile: Array = []
+		for z in roh.weg.ziele:
+			teile.append("%s %d" % [KURZ[z], int(roh.weg.ziele[z].wert)])
+		var wl := T.label("oder %s: %s" % [roh.weg.name, ", ".join(teile)], 15, T.PAPER_DIM, 700)
+		wl.position = Vector2(1500, 110 - 2)
+		add_child(wl)
+		line.position.y = 132
+		size.y = 136
+		bg.size.y = 136

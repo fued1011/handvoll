@@ -66,7 +66,7 @@ func gruendung() -> Dictionary:
 		for b in main.inh.menschen:
 			if int(main.inh.menschen[b].get("wahl", 0)) == runde and _hat_bild(b):
 				kand.append(b)
-		o = _auf("Wer führt euch an?" if runde == 1 else "Und wer kommt noch mit?", "Besondere Leute können mehr als andere. Sie essen wie alle.")
+		o = _auf("Wer führt euch an?" if runde == 1 else "Und wer kommt noch mit?", "Rot ist Kampf, grün ist Arbeit. Besondere Leute können mehr als andere und essen wie alle.")
 		for i in kand.size():
 			o.add_card(PersonCard.make(main.inh.menschen[kand[i]]), i)
 		wahl["p%d" % runde] = kand[await _warte(o)]
@@ -78,9 +78,9 @@ func frage(kennung: String) -> Variant:
 		o.add_card(_tafel("Saat behalten", "An Tag 7 gibt sie einmal 2 Arbeit, ohne eine Handlung zu kosten.", T.ZIEL["B"]), 0)
 		o.add_card(_tafel("Gegen Essen tauschen", "Sofort 3 Essen.", T.ZIEL["A"]), 1)
 		return (await _warte(o)) == 0
-	var o2 := _auf("Der Händler dankt euch", "Sein Lager ist sicher. Was nehmt ihr?")
+	var o2 := _auf("Der Händler dankt euch", "Sein Lager ist sicher. Heute Abend wird gegessen: %d Portionen, ihr habt %d Essen." % [main.lauf.portionen(), main.d.essen])
 	o2.add_card(_tafel("Vorräte", "3 Essen, noch vor der Mahlzeit.", T.ZIEL["A"]), 0)
-	o2.add_card(_tafel("Salbe", "Heilt nach diesem Abend eine Wunde. Ist niemand verwundet, gibt er Vorräte.", T.PAPER_DIM), 1)
+	o2.add_card(_tafel("Salbe", "Heilt heute Abend eine Wunde, noch vor der Mahlzeit. Ist niemand verwundet, gibt er Vorräte.", T.PAPER_DIM), 1)
 	return "essen" if (await _warte(o2)) == 0 else "heilung"
 
 func _kopf(p: int, wund: int) -> Control:
@@ -94,42 +94,39 @@ func _kopf(p: int, wund: int) -> Control:
 func abend_zeigen(was: Array, _vorher: Array) -> void:
 	var lauf: RefCounted = main.lauf
 	var o := _auf("Abend", "Tag %d geht zu Ende." % lauf.tag, T.OCHRE)
-	var wunden: Array = []
-	var hunger: Array = []
 	var still := true
-	for e in was:
+	var treffer := 0
+	for bleibt in [[lauf.feuer, "am Feuer"], [lauf.gehalten, "in der Scheune"]]:
+		if bleibt[0] >= 0:
+			o.add_line("%s bleibt %s." % [lauf.mensch(bleibt[0]).name, bleibt[1]], T.PAPER_DIM, 22)
+	var i := 0
+	while i < was.size():                             # in der Reihenfolge, in der es geschah
+		var e: Dictionary = was[i]
+		i += 1
+		still = false
 		match e.art:
 			"heilung":
 				var wo: String = {"feuer": "erholt sich am Feuer", "scheune": "erholt sich in der Scheune", "brunnen": "wird am Brunnen versorgt", "haendler": "bekommt die Salbe des Händlers"}[e.durch]
 				o.add_line("%s %s." % [lauf.mensch(e.wer).name, wo], T.SEASON_LIGHT[0], 26)
-				still = false
 			"gewinn":
 				var dd: Dictionary = lauf.inhalt.dinge[e.was]
 				if dd.text != "":
 					o.add_line("Neu: %s. %s" % [dd.name, dd.text], T.OCHRE, 24)
-					still = false
 			"haus":
 				o.add_line("Neues Haus: %s." % lauf.inhalt.haeuser[e.was].name, T.OCHRE, 28)
-				still = false
 			"essen":
 				o.add_line("%s%d Essen%s" % ["+" if e.delta > 0 else "−", absi(e.delta), (" · " + e.grund) if e.grund != "" else ""], T.OCHRE if e.delta > 0 else T.RUST.lightened(0.3), 26)
-				still = false
 			"abgefangen":
 				o.add_line("%s fängt eine Wunde ab." % lauf.mensch(e.wer).name, T.SEASON_LIGHT[0], 26)
-				still = false
 			"wunde":
-				(hunger if e.grund == "hunger" else wunden).append(e)
+				var namen: Array = [lauf.mensch(e.wer).name + (" (stirbt)" if e.tot else "")]
+				while i < was.size() and was[i].art == "wunde" and was[i].grund == e.grund:
+					namen.append(lauf.mensch(was[i].wer).name + (" (stirbt)" if was[i].tot else ""))
+					i += 1
+				treffer += namen.size()
+				o.add_line("%s: %s." % ["Hunger trifft" if e.grund == "hunger" else "Die Gefahr trifft", ", ".join(namen)], T.RUST.lightened(0.3), 26)
 			"mahlzeit":
 				o.add_line("Mahlzeit: %d Portionen%s." % [e.brauchte, "" if e.fehlte == 0 else ", %d fehlen" % e.fehlte], T.PAPER if e.fehlte == 0 else T.RUST.lightened(0.3), 26)
-				still = false
-	for gruppe in [[wunden, "Die Gefahr trifft"], [hunger, "Hunger trifft"]]:
-		if gruppe[0].is_empty():
-			continue
-		var namen: Array = []
-		for e in gruppe[0]:
-			namen.append(lauf.mensch(e.wer).name + (" (stirbt)" if e.tot else ""))
-		o.add_line("%s: %s." % [gruppe[1], ", ".join(namen)], T.RUST.lightened(0.3), 26)
-		still = false
 	if still:
 		o.add_line("Ein ruhiger Abend.", T.PAPER, 28)
 	var koepfe: Array = []
@@ -137,7 +134,7 @@ func abend_zeigen(was: Array, _vorher: Array) -> void:
 		koepfe.append(_kopf(p, lauf.wund[p]))
 	o.add_row(koepfe, 80.0)
 	o.add_line("%d von %d gesund. Das Dorf braucht %d." % [lauf.gesund(), lauf.typ.size(), lauf.noetig()], T.PAPER if not lauf.verloren else T.BLOOD.lightened(0.4), 24)
-	if wunden.size() + hunger.size() > 0:
+	if treffer > 0:
 		main.sfx.play("wunde")
 		T.flash(o, T.BLOOD, 0.3)
 	o.add_button("Weiter", 0)
@@ -146,11 +143,13 @@ func abend_zeigen(was: Array, _vorher: Array) -> void:
 func halt() -> void:
 	var lauf: RefCounted = main.lauf
 	# Zuzug
-	var kand: Array = lauf.zuzug_kandidaten().filter(func(b): return _hat_bild(b))
-	if not kand.is_empty():
-		var b: String = kand[lauf.rng.randi_range(0, kand.size() - 1)]
+	var b: String = lauf.klopft_an(lauf.inhalt.menschen.keys().filter(func(x): return _hat_bild(x)))
+	var nr0 := int(lauf.kap.halt.weg_fuer)
+	var t0: Dictionary = lauf.kap.tage[nr0 - 1]
+	if b != "":
 		var m: Dictionary = lauf.inhalt.menschen[b]
-		var o := _auf("Jemand klopft an", "%s will bleiben. Dann sind es %d Portionen an der Mahlzeit morgen Abend. Ihr habt %d Essen." % [m.name, lauf.portionen() + 1, lauf.essen])
+		var wege := " Morgen: %s oder %s." % [t0.name, t0.weg.name] if t0.has("weg") else ""
+		var o := _auf("Jemand klopft an", "%s will bleiben. Dann sind es %d Portionen an der Mahlzeit morgen Abend. Ihr habt %d Essen.%s" % [m.name, lauf.portionen() + 1, lauf.essen, wege])
 		o.add_card(PersonCard.make(m), 0)
 		o.add_button("Aufnehmen", 0, T.OLIVE)
 		o.add_button("Weiterziehen lassen", 1, Color("3a3028"))

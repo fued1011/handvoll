@@ -2,7 +2,7 @@
 
 Stand: 17.12.2026, neu gefasst am Stufentor vor Stufe 3. Dieses Blatt ist der Filter für alles, was ins Spiel kommt. Es wird nur an einem Stufentor geändert. "Handvoll" ist ein Arbeitstitel.
 
-> **Zur Bestätigung:** Der Auftraggeber hat am 17.12.2026 den Regelstand zugesagt und mit "Mach einfach weiter bis wieder ne testbare Version vorliegt" auf eine Einzelbestätigung dieses Blatts verzichtet. Es fasst nur zusammen, was er in den Entwurfsrunden vom 16. und 17.12. zugesagt hat. Er kann es jederzeit zurückweisen. Die Fassung vom 14.12. (24 Tage, Lagen, Werkstatt) steht in der Git-Geschichte, das zugehörige Spiel unter der Marke `altes-spiel-24-tage`.
+> **Zur Bestätigung:** Der Auftraggeber hat am 17.12.2026 den Regelstand zugesagt und mit "Mach einfach weiter bis wieder ne testbare Version vorliegt" auf eine Einzelbestätigung dieses Blatts verzichtet. Es fasst nur zusammen, was er in den Entwurfsrunden vom 16. und 17.12. zugesagt hat. Er kann es jederzeit zurückweisen. Die Fassung vom 14.12. (24 Tage, Lagen, Werkstatt) steht in der Git-Geschichte, das zugehörige Spiel auf dem Zweig `archiv/altes-spiel-24-tage`.
 
 ## Kernsatz
 

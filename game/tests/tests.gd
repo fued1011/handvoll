@@ -103,6 +103,19 @@ func regeln() -> void:
 	ok(l.wund[0] == 0 and l.wund[1] == 0 and l.feuer == 0 and l.gehalten == 1, "Scheune: zweiter Feuerplatz")
 	d = l.morgen()
 	ok(d.hand[0] == 0 and d.hand[1] == 1, "Feuer und Scheune kommen zuerst auf die Hand")
+	l = dorf("KTKTKTHI", "speicher"); l.wund[0] = 1; l.stapel = [0, 5, 6, 7, 1, 2, 3, 4]; d = l.morgen(); tisch(d, 3, 0, 0, 0)
+	d.helfer["G"] = [0]
+	Abend.abend(l, d, -1, -1)
+	ok(l.wund[0] == 2 and not l.stapel.has(0) and not l.ablage.has(0), "Tote verlassen Stapel und Ablage")
+	l = dorf("KTKTKTHI", "scheune"); l.tag = 3; l.essen = 0; d = l.morgen(); tisch(d, 0, 0, 0, 0)
+	Abend.abend(l, d, 0, 1)
+	ok(l.wund[0] == 0 and l.wund[1] == 0 and l.gesund() == 2, "Feuer und Scheune schützen vor Hunger")
+	l = dorf("KTKTKTHI", "speicher"); l.tag = 6; l.essen = 20; l.wund[3] = 1; l.hat["haendler"] = true; d = l.morgen(); tisch(d, 0, 0, 1, 0); zug(d, "T", "B")
+	ok(Abend.fragen(l, d) == ["haendler"], "Händler fragt nach dem Lohn")
+	Abend.abend(l, d, -1, -1, {"haendler": "heilung"})
+	ok(l.wund[3] == 0 and l.essen == 20 + 2 - 8 and not l.hat.has("haendler"), "Salbe des Händlers heilt, Lager gibt 2 Essen")
+	l = dorf("SKTTT"); d = l.morgen(); tisch(d, 9, 0, 3, 0); zug(d, "S", "G")
+	ok(not d.tu({"art": "mensch", "platz": 9, "ziel": "G"}) and d.senta_darf, "Abgelehnter Zug nimmt Senta das Schieben nicht")
 	l = dorf("HIOUKKKKT"); ok(l.portionen() == 10 and l.noetig() == 5, "Unterhalt: der vierte Besondere isst für zwei")
 
 func gold() -> void:

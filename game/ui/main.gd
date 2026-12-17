@@ -73,7 +73,7 @@ func _titel() -> void:
 
 func _gruenden() -> void:
 	var wahl: Dictionary = await flow.gruendung()
-	startwert = int(Time.get_unix_time_from_system()) % 1000000
+	startwert = int(Time.get_unix_time_from_system()) % 1000000 if not has_node("Fotolauf") else 4711
 	lauf = Lauf.neu(inh, wahl.hof, wahl.p1, wahl.p2, startwert)
 	start_ms = Time.get_ticks_msec()
 	if not has_node("Fotolauf"):                 # der automatische Durchlauf zeichnet nicht auf

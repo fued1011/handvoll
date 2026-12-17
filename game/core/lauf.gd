@@ -185,6 +185,13 @@ func zuzug_kandidaten() -> Array:
 		r.append(b)
 	return r
 
+# Wer am Halt anklopft: einer der Kandidaten, die die Darstellung zeigen kann. "" wenn niemand.
+func klopft_an(erlaubt: Array) -> String:
+	var k: Array = zuzug_kandidaten().filter(func(b): return erlaubt.has(b))
+	if k.is_empty():
+		return ""
+	return k[rng.randi_range(0, k.size() - 1)]
+
 func halt_faellig() -> bool:
 	return kap.has("halt") and int(kap.halt.nach) == tag and not verloren
 

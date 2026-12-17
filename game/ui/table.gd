@@ -114,9 +114,14 @@ func _zeichne() -> void:
 		k.pid = p
 		k.home = pos
 		k.position = pos
-		if d.hedda and lauf.wund[p] == 0:
+		var am_feuer: bool = platz == feuer_platz or platz == scheune_platz
+		if d.hedda and lauf.wund[p] == 0 and not am_feuer:
 			k.add_tag("×2")
-		if lauf.typ[p] == "U" and lauf.wund[p] == 0 and d.rest["G"] > 0:
+		var gratis: bool = lauf.typ[p] == "U" and d.rest["G"] > 0
+		for z in ["G", "A", "B", "Z"]:
+			if lauf.typ[p] == "O" and d.besucht[z] and d.rest[z] > 0:
+				gratis = true
+		if gratis and lauf.wund[p] == 0 and not am_feuer:
 			k.add_tag("gratis", T.SEASON_LIGHT[0])
 		ebene.add_child(k)
 		karten.append(k)
@@ -131,8 +136,8 @@ func _zeichne() -> void:
 		hinweis = "Zieh einen Menschen auf ein Ziel. Du hast %d Handlungen." % d.handlungen
 	elif lauf.tag == 1 and d.handlungen == 0 and feuer_platz < 0:
 		hinweis = "Wer übrig ist, darf ans Feuer: geschützt, geheilt und morgen wieder dabei."
-	elif d.senta_darf:
-		hinweis = "Senta: Zieh jetzt bis zu 3 Punkte von einem Ziel auf ein anderes. Oder spiel einfach weiter."
+	elif d.senta_darf and _schub_geht():
+		hinweis = "Senta: Zieh jetzt Punkte von einem Ziel auf ein anderes (höchstens 3, einer bleibt stehen). Oder spiel weiter."
 		for z in ziele:
 			if d.rest[z] > 0:
 				ziele[z].frame.add_theme_stylebox_override("panel", T.box(T.PAPER, T.OCHRE, 8, 14))
@@ -146,6 +151,13 @@ func _zeichne() -> void:
 	ebene.add_child(hl)
 
 var _ziel_von := {}
+
+func _schub_geht() -> bool:
+	for von in ["G", "A", "B", "Z"]:
+		for nach in ["G", "A", "B", "Z"]:
+			if d.kopie().tu({"art": "schieben", "von": von, "nach": nach}):
+				return true
+	return false
 
 func _folge(z: String) -> String:
 	var zd: Dictionary = d.daten.ziele[z]
@@ -195,6 +207,17 @@ func _rechts() -> void:
 	var hl := T.label("HANDLUNGEN", 20, T.PAPER, 900)
 	hl.position = Vector2(1560, 600)
 	ebene.add_child(hl)
+	var lx := 1560.0                                  # Legende: was die zwei Zahlen auf den Karten bedeuten
+	for paar in [[T.RUST, "Kampf"], [T.OLIVE, "Arbeit"]]:
+		var punkt := T.panel(paar[0], T.INK, 3, 11)
+		punkt.position = Vector2(lx, 556); punkt.size = Vector2(22, 22)
+		ebene.add_child(punkt)
+		var ll := T.label(paar[1], 18, T.PAPER, 800)
+		ll.position = Vector2(lx + 30, 554)
+		ll.label_settings.outline_size = 6
+		ll.label_settings.outline_color = T.INK
+		ebene.add_child(ll)
+		lx += 120
 	for i in int(lauf.kap.handlungen):
 		var pip := T.panel(T.OCHRE if i < d.handlungen else Color(0.2, 0.17, 0.14), T.INK, 4, 8)
 		pip.position = Vector2(1560 + i * 44, 632); pip.size = Vector2(36, 36)
@@ -240,10 +263,16 @@ func _abend_vorab() -> Dictionary:
 			tote += 1 if e.tot else 0
 			hunger += 1 if e.grund == "hunger" else 0
 	if d.rest["G"] > 0:
-		var w: int = d.wunden_bei_ende()
-		zeilen.append(["%s: %d %s" % [d.daten.ziele["G"].name, w, "Wunde" if w == 1 else "Wunden"], T.RUST.lightened(0.3)])
+		var w: int = wunden - hunger
+		var ab: int = was.filter(func(e): return e.art == "abgefangen").size()
+		zeilen.append(["%s: %d %s%s" % [d.daten.ziele["G"].name, w, "Wunde" if w == 1 else "Wunden", " (Kuno fängt 1 ab)" if ab > 0 else ""], T.RUST.lightened(0.3)])
+	for e in was:
+		if e.art == "heilung" and e.durch == "brunnen":
+			zeilen.append(["Der Brunnen heilt %s" % lauf.mensch(e.wer).name, T.SEASON_LIGHT[0]])
 	for z in ["A", "B", "Z"]:
-		if d.rest[z] > 0 and d.daten.ziele[z].has("lohn"):
+		if d.verdorben[z]:
+			zeilen.append(["%s: verloren" % d.daten.ziele[z].name, T.PAPER_DIM])
+		elif d.rest[z] > 0 and d.daten.ziele[z].has("lohn"):
 			zeilen.append(["%s: kein Lohn" % d.daten.ziele[z].name, T.PAPER_DIM])
 	if lauf.ist_mahlzeit(lauf.tag):
 		if hunger > 0:
@@ -360,7 +389,7 @@ func _input(ev: InputEvent) -> void:
 					griff = Vector2(PersonCard.W / 2, PersonCard.H / 2)
 				k.global_position = ev.position - griff
 				sfx.play("karte")
-			elif d.senta_darf:
+			elif d.senta_darf and _schub_geht():
 				var z := _ziel_bei(ev.position)
 				if z != "" and d.rest[z] > 1:
 					schiebt_von = z

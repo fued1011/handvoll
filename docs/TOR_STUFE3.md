@@ -1,4 +1,4 @@
-> **Erledigt am 17.12.2026:** Dieses Tor ist durch den neuen Entwurf überholt. Das Leitblatt ist neu gefasst, Stufe 3 hat zwei Schritte (Frühling zuerst). Der Text unten beschreibt den Stand des alten Spiels (Marke `altes-spiel-24-tage`) und bleibt als Beleg stehen.
+> **Erledigt am 17.12.2026:** Dieses Tor ist durch den neuen Entwurf überholt. Das Leitblatt ist neu gefasst, Stufe 3 hat zwei Schritte (Frühling zuerst). Der Text unten beschreibt den Stand des alten Spiels (Zweig `archiv/altes-spiel-24-tage`) und bleibt als Beleg stehen.
 
 # Vorlage für das Tor nach Stufe 3
 

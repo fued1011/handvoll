@@ -122,6 +122,13 @@ func kann(zug: Dictionary) -> bool:
 
 # Führt einen Zug aus. Liefert false und ändert nichts Wesentliches, wenn er nicht erlaubt ist.
 func tu(zug: Dictionary) -> bool:
+	var durfte := senta_darf
+	var ok := _tu(zug)
+	if not ok:
+		senta_darf = durfte
+	return ok
+
+func _tu(zug: Dictionary) -> bool:
 	var art: String = zug.art
 	if art != "schieben":
 		senta_darf = false

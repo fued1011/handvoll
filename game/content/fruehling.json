@@ -13,7 +13,7 @@
              "Z": {"wert": 2, "name": "Leine sichern", "bild": "hof", "lohn": "Morgen braucht die Fähre 6 statt 8 Arbeit"}},
    "abend": [{"wenn": "Z_fertig", "gib": "leine"}]},
   {"name": "Die alte Fähre · Überfahrt",
-   "ziele": {"B": {"wert": 6, "name": "Fähre flicken", "bild": "schmiede", "lohn": "Haus: Fährhaus"},
+   "ziele": {"B": {"wert": 6, "name": "Fähre flicken", "bild": "schmiede", "lohn": "Fährhaus: verbindet ab dem Sommer zwei Arbeiten"},
              "Z": {"wert": 2, "name": "Die Fährfrau", "bild": "fremder", "lohn": "Fährfrau: einmal 2 Essen zur Mahlzeit"}},
    "morgen": [{"fehlt": "leine", "ziel": "B", "plus": 2}],
    "abend": [{"wenn": "B_fertig", "haus": "faehrhaus"}, {"wenn": "Z_fertig", "gib": "faehrfrau"}]},

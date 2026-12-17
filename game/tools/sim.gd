@@ -17,6 +17,7 @@ func _init() -> void:
 	var geschafft := 0
 	var zuege := 0
 	var tote := 0
+	var haenger := 0
 	for i in n:
 		var l = Lauf.neu(inh, hoefe[i % 3], p1[(i / 3) % 3], p2[(i / 9) % 3], i + 1)
 		while not l.verloren and not l.kapitel_vorbei():
@@ -30,6 +31,7 @@ func _init() -> void:
 				schritte += 1
 				zuege += 1
 			if schritte >= 40:
+				haenger += 1
 				print("FEHLER Tag endet nicht: Lauf %d Tag %d" % [i, l.tag])
 			var f: int = Bot.feuer(d)
 			Abend.abend(l, d, f, Bot.feuer(d, f), {"saat": i % 2 == 0})
@@ -42,5 +44,6 @@ func _init() -> void:
 		for w in l.wund:
 			tote += 1 if w == 2 else 0
 	print("BOT schlicht: %d von %d Frühlingen geschafft, %.1f Züge je Lauf, %.2f Tote je Lauf" % [geschafft, n, float(zuege) / n, float(tote) / n])
-	print("SIM OK laeufe=%d" % n)
+	if haenger == 0:
+		print("SIM OK laeufe=%d" % n)
 	quit()
