@@ -36,7 +36,7 @@ static int HV_ACT = 4, HV_GMUL = 100, HV_OHNEFEUER = 0, HV_MEHR = 0, GMULFEST = 
 /* Entwurfsvarianten: Niederlagenschwelle, wachsende Wunden, schwärende Wunden, Sentas Griff, Ilses Lohn, Falks Kampf */
 /* Grundstellung seit 16.12.2026 (Zusage zu ENTWURF_DRUCK.md): Hälfte-Regel, wachsende Wunden, Senta schiebt, Ilse 2, Ottilie 2.
    Der ursprüngliche Entwurf aus KAPITEL.md: HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 */
-static int HV_MIN = 0, HV_SKAL = 4, HV_FAUL = 0, HV_SENTA = 2, HV_ILSE = 2, HV_FALK = 3, HV_LAGER = 2, HV_OTTI = 2;
+static int HV_MIN = 0, HV_SKAL = 4, HV_FAUL = 0, HV_SENTA = 2, HV_ILSE = 2, HV_FALK = 3, HV_LAGER = 2, HV_OTTI = 3;
 /* Zugesagt am 16.12.2026 (VERSUCH_SOMMER_HERBST.md): Lager 2 Essen, Senta schiebt 3, Küche nur Rückkehr (2), Gerberei als Felle für morgen (2).
    Erstes Spielblatt: HV_LAGER=0 HV_KUECHE=0 HV_GERB=0 */
 static int HV_SCHIEB = 3, HV_KUECHE = 2, HV_GERB = 2, JAHR = 0, HV_ERSATZ = 0;
@@ -56,11 +56,15 @@ static int HV_BESMAHL = 0, HV_GABE = 0, HV_MARKT = 0, MAHLTAG = 0;
    HV_SCHN: so oft je Kapitel haelt die Scheune eine Karte. HV_WEBK, HV_SCHMT: Webstube nur fuer Knechte, Schmiede nur fuer Tageloehnerinnen.
    HV_BACKEX: Backhaus nur bei genauem Abschluss. HV_WACHTAB: Wachturm wirkt erst ab dieser Gefahr. */
 /* HV_SCHMT 2: Schmiede nur für Knechte. HV_SCHMT 3: Schmiede gibt dem ersten Einsatz des Tages auf eine Gefahr zwei mehr (jeder Mensch), 4: einen mehr. HV_BACKEX 2: Backhaus nur, wenn die Gefahr schon geschlossen ist, 3: nur beim ersten Einsatz des Tages. HV_KAP 1: Kapelle wirkt nur, solange niemand gestorben ist. */
-static int HV_KAP = 0, HV_VORHUT = 0, HV_WALD = 8, HV_SLEER = 0, HV_SGEF = 0, HV_SEIGEN = 0, HV_OTTIF = 0, HV_SCHN = 1, HV_WEBK = 0, HV_SCHMT = 0, HV_BACKEX = 0, HV_WACHTAB = 0;
+/* Grundstellung seit der Zusage vom 17.12.2026 (ENTWURF_FUENF_PUNKTE.md): Senta lässt einen Punkt stehen, Ottilie 2/3 und kostenlos an besuchten Zielen,
+   Scheune jeden Abend, Vorhut 14, Waldweg 11, Webstube nur Knechte, Schmiede +1 auf den ersten Gefahreneinsatz, Backhaus nur nach der Gefahr, Wachturm ab 8,
+   Gefahren im Jahr ab dem Sommer weiter x1,3 (x1,4 war mit den gedaempften Bauten zu hart: 56 %). HV_STAND=1612 stellt den Stand davor wieder her. */
+static int HV_KAP = 0, HV_VORHUT = 14, HV_WALD = 11, HV_SLEER = 1, HV_SGEF = 0, HV_SEIGEN = 0, HV_OTTIF = 2, HV_SCHN = 99, HV_WEBK = 1, HV_SCHMT = 4, HV_BACKEX = 2, HV_WACHTAB = 8, JMUL = 130;
 static int HV_ILSEK = 2, HV_KUNOK = 2, HV_OTTIK = 2, HV_SCHEUNE = 2, SCHEUNE_NUR_FRUEHLING = 0;
 static int HV_MUEHLE = 1, HV_HEIL = 3, HV_LEHR = 1, HV_GABE2 = 0, HV_NEU = 1, MARKTAN = 0;   /* HV_HEIL 3: mit Heilhaus arbeiten verwundete Einfache weiter */
 enum { N_WACHT, N_BACK, N_SCHMIEDE, N_WEB, N_TURM, N_BAD, N_RAEUCHER, N_HERBERGE, N_KAPELLE, N_STALL, NNEU };
 static const char *NN[NNEU] = {"Wachturm", "Backhaus", "Schmiede", "Webstube", "Glockenturm", "Badehaus", "Raeucherkammer", "Herberge", "Kapelle", "Stall"};   /* HV_BESAB: so viele Besondere essen normal, erst weitere essen mehr */   /* HV_ERSATZ: Essen, das ein ersetzter Einfacher mitnimmt */
+static void stand_1612(void);
 static void alter_entwurf(void) { HV_MIN = 4; HV_SKAL = 0; HV_SENTA = 0; HV_ILSE = 3; HV_OTTI = 1; HV_LAGER = 0; HV_KUECHE = 0; HV_GERB = 0; HV_BESESSEN = 1; HV_LEHR = 0; HV_HEIL = 1; HV_MUEHLE = 2; HV_ILSEK = 3; HV_KUNOK = 1; HV_OTTIK = 1; HV_SCHEUNE = 0; }   /* Stellschrauben für Gegenproben, über Umgebungsvariablen */
 
 typedef struct {
@@ -132,7 +136,7 @@ static void row(const Chap *c, int day, int8_t r[4]) {
     static const int8_t HE[8][4] = {{4,4,0,0},{0,0,5,3},{0,3,4,3},{6,3,0,2},{5,0,5,0},{4,0,5,3},{0,4,3,0},{14,0,8,3}};
     memcpy(r, (c->ch == 0 ? SP : c->ch == 1 ? WI : c->ch == 2 ? SO : HE)[day - 1], 4);
     /* Im verbundenen Jahr sind die Gefahren ab dem Sommer um drei Zehntel größer (Zahl vom 16.12.2026, ENTWURF_GRUENDUNG.md; davor ein Fünftel). HV_GMUL setzt einen festen Wert für alle Kapitel, HV_GFRUEH=0 nimmt den Frühling aus. */
-    { int mul = GMULFEST ? ((c->ch == 0 && GFRUEH == 0) ? 100 : HV_GMUL) : (JAHRREGEL && c->ch != 0 ? 130 : 100); r[G] = (r[G] * mul + 50) / 100; }
+    { int mul = GMULFEST ? ((c->ch == 0 && GFRUEH == 0) ? 100 : HV_GMUL) : (JAHRREGEL && c->ch != 0 ? JMUL : 100); r[G] = (r[G] * mul + 50) / 100; }
     if (c->ch == 0) {
         if (day == 3 && !(c->got & FL(F_LEINE))) r[B] += 2;
         if (day == 4 && c->way) { r[G] = 4; r[A] = 5; }
@@ -163,8 +167,10 @@ static int art(const Chap *c, int t) {
 }
 
 /* ---------- Morgen ---------- */
+static int GOLD = 0, GMISCH = 0; static int8_t GMORD[12]; static int GMN = 0;   /* Vergleichsläufe für den Godot-Kern (Modus gold) */
 static void shuffle_in(Chap *c) {
     for (int i = c->nx - 1; i > 0; i--) { int j = rnd(&c->rng) % (i + 1); int8_t t = c->disc[i]; c->disc[i] = c->disc[j]; c->disc[j] = t; }
+    if (GOLD) { GMISCH = 1; GMN = c->nx; memcpy(GMORD, c->disc, c->nx); }
     memcpy(c->deck + c->nd, c->disc, c->nx); c->nd += c->nx; c->nx = 0;
 }
 static void morning(Chap *c, Day *d) {
@@ -726,9 +732,25 @@ static int kapitel(const Cfg *g, Chap *c, Stat *st) {
             }
             memset(SPOSS, 0, sizeof SPOSS);
         }
+        GMISCH = 0;
+        Chap cvor = *c;
         morning(c, &d);
         Day d0 = d;
         plan_day(c, &d, pl, &r);
+        if (GOLD) {
+            printf("{\"tag\":%d,\"typ\":\"", c->day); for (int p = 0; p < c->n; p++) putchar(TL[c->type[p]]);
+            printf("\",\"wund\":\""); for (int p = 0; p < c->n; p++) putchar('0' + c->wound[p]);
+            printf("\",\"essen\":%d,\"weg\":%d,\"stapel_vor\":[", c->food, c->way); for (int k = 0; k < cvor.nd; k++) printf("%s%d", k ? "," : "", cvor.deck[k]);
+            printf("],\"misch\":["); if (GMISCH) for (int k = 0; k < GMN; k++) printf("%s%d", k ? "," : "", GMORD[k]);
+            printf("],\"hand\":["); for (int i = 0; i < d0.nh; i++) printf("%s%d", i ? "," : "", d0.hand[i]);
+            printf("],\"rest\":[%d,%d,%d,%d],\"handlungen\":%d,\"zuege\":[", d0.rest[0], d0.rest[1], d0.rest[2], d0.rest[3], d0.act);
+            for (int k = 0; k < r.np; k++) { Act a = r.path[k]; printf("%s\"", k ? "," : "");
+                if (a.kind == A_PLAY) printf("p%d%c%s", a.hi, ZL[a.tgt], a.ferry ? "~" : "");
+                else if (a.kind == A_SWAP) printf("s%c%c", ZL[a.s1], ZL[a.s2]);
+                else printf("%s", a.kind == A_RAD ? "rad" : a.kind == A_SAAT ? "saat" : a.kind == A_PAY ? "zahl" : "x");
+                putchar('"'); }
+            printf("],\"feuer\":%d,\"scheune\":%d,\"saat_behalten\":%d,", r.fire, r.held, pl->saat_behalten);
+        }
         if (r.nodes > NODELIMIT) st->limit++;
         char line[512] = "", tok[16]; int plays = 0;
         for (int k = 0; k < r.np; k++) {
@@ -753,8 +775,15 @@ static int kapitel(const Cfg *g, Chap *c, Stat *st) {
         uint64_t dh = hash(line, strlen(line)) ^ (uint64_t)(r.fire >= 0 ? c->type[(int)d.hand[r.fire]] + 1 : 0) * 1315423911ull;
         st->dayhash[c->day - 1] = dh; st->loghash = (st->loghash ^ dh) * 1099511628211ull;
         if (VERB) printf(" | Rest G%d A%d B%d Z%d  Essen %d  Wunden +%d Tote +%d  gesund %d/%d  [%ld Stellungen]\n", d.rest[G], d.rest[A], d.rest[B], d.rest[Z], c->food, st->wd + st->wh - wv, st->deaths - tv, healthy(c), living(c), r.nodes);
-        if (!ok) { st->lostday = c->day; return 0; }
-        halt(c, g);
+        if (GOLD) {
+            static const char *FN[9] = {"rad", "leine", "faehrhaus", "faehrfrau", "saat", "haendler", "lager", "hauptmann", "karren"};
+            printf("\"rest_abend\":[%d,%d,%d,%d],\"handlungen_abend\":%d,\"essen_abend\":%d,\"wund_abend\":\"", d.rest[0], d.rest[1], d.rest[2], d.rest[3], d.act, c->food);
+            for (int p = 0; p < c->n; p++) putchar('0' + c->wound[p]);
+            printf("\",\"hat\":["); { int e = 0; for (int f = 0; f < 9; f++) if (c->have & FL(f)) printf("%s\"%s\"", e++ ? "," : "", FN[f]); }
+            printf("],\"brunnen_leer\":%d,\"ok\":%d,", !!(c->have & FL(F_BRUNNEN_LEER)), ok);
+        }
+        if (!ok) { if (GOLD) printf("\"zuzug\":\"\"}\n"); st->lostday = c->day; return 0; }
+        { int nvor = c->n; halt(c, g); if (GOLD) { printf("\"zuzug\":\""); if (c->n > nvor) putchar(TL[c->type[c->n - 1]]); printf("\",\"weg_danach\":%d}\n", c->way); } }
     }
     c->day = 8;
     return 1;
@@ -1068,6 +1097,7 @@ static void neue_regeln(void) {
     mk(&c, 0, 7, "TTKKH", 0, 20); morning(&c, &d); CHECK(script(&c, &d, "TB TB"), "l1"); evening(&c, &d, -1, -1, pl, NULL); CHECK(c.food == 20 + 2 - 5, "Lager");
 }
 
+static void stand_1612(void) { HV_VORHUT = 0; HV_WALD = 8; HV_SLEER = 0; HV_OTTIF = 0; HV_OTTI = 2; HV_SCHN = 1; HV_WEBK = 0; HV_SCHMT = 0; HV_BACKEX = 0; HV_WACHTAB = 0; JMUL = 130; }
 /* Proben vom 17.12.2026: die Schalter für Senta, Ottilie, Bauten und Waldweg (jeweils Probe, danach zurück auf den Grundwert) */
 static void proben_fuenf(void) {
     Chap c; Day d;
@@ -1121,6 +1151,28 @@ static void proben_fuenf(void) {
     /* Scheune zweimal je Kapitel */
     { const Plan *pl = &PLAENE[0]; mk(&c, 0, 1, "HKTKTKTI", 0, 5); c.have |= FL(F_SCHEUNE); c.schn = 2; morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, 1, 0, pl, NULL);
       CHECK((c.have & FL(F_SCHEUNE)) && c.schn == 1, "Scheune zweimal: nach dem ersten Mal weg"); }
+}
+
+/* Die Grundstellung selbst: was ohne Schalter gilt */
+static void grundstellung_1712(void) {
+    Chap c; Day d; const Plan *pl = &PLAENE[0]; int8_t r[4];
+    mk(&c, 1, 1, "SKHTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0);
+    CHECK(script(&c, &d, "SG <BG>") && d.rest[B] == 1 && d.rest[G] == 10, "Grundstellung: Senta laesst einen Punkt");
+    mk(&c, 1, 1, "OHKTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 6, 0); d.act = 1;
+    CHECK(script(&c, &d, "KG OG") && d.rest[G] == 5 && d.act == 0 && !script(&c, &d, "TB"), "Grundstellung: Ottilie hilft kostenlos");
+    mk(&c, 1, 1, "OHKTT", 0, 0); morning(&c, &d); tisch(&d, 9, 0, 3, 0); d.act = 2;
+    CHECK(script(&c, &d, "OB") && d.rest[B] == 0 && d.act == 1, "Grundstellung: Ottilie Arbeit 3, keine Erstattung");
+    mk(&c, 0, 1, "HKTKTKTI", 0, 5); c.have |= FL(F_SCHEUNE); c.schn = HV_SCHN; morning(&c, &d); tisch(&d, 0, 0, 0, 0); evening(&c, &d, 1, 0, pl, NULL);
+    CHECK((c.have & FL(F_SCHEUNE)) && c.held == 0, "Grundstellung: Scheune jeden Abend");
+    mk(&c, 1, 6, "KTTHF", 0, 0); row(&c, 6, r); CHECK(r[G] == 14, "Grundstellung: Vorhut 14"); c.way = 1; row(&c, 6, r); CHECK(r[G] == 11, "Grundstellung: Waldweg 11");
+    JAHRREGEL = 1; mk(&c, 1, 6, "KTTHF", 0, 0); row(&c, 6, r); CHECK(r[G] == 14, "Vorhut waechst nicht mit"); row(&c, 3, r); CHECK(r[G] == 9, "Winter Tag 3 mal 1,3");
+    c.ch = 0; row(&c, 8, r); CHECK(r[G] == 8, "Fruehling bleibt"); JAHRREGEL = 0;
+    mk(&c, 1, 1, "KKTTH", 0, 0); c.neu = HB(N_SCHMIEDE) | HB(N_WEB) | HB(N_BACK); morning(&c, &d); tisch(&d, 6, 4, 0, 0); d.act = 4;
+    CHECK(script(&c, &d, "KG KG TA") && d.rest[G] == 1 && d.rest[A] == 2 && script(&c, &d, "TA") && d.food == 4, "Grundstellung: Schmiede, Webstube, Backhaus bei offener Gefahr");
+    mk(&c, 1, 1, "KKTTH", 0, 0); c.neu = HB(N_WEB) | HB(N_BACK); morning(&c, &d); tisch(&d, 2, 2, 0, 0); d.act = 4;
+    CHECK(script(&c, &d, "KG KA") && d.food == 4, "Grundstellung: Knecht webt, Backhaus nach der Gefahr");
+    mk(&c, 0, 1, "KTTHF", 0, 0); c.neu = HB(N_WACHT); morning(&c, &d); CHECK(d.rest[G] == 4, "Grundstellung: Wachturm unter 8");
+    mk(&c, 0, 8, "KTTHF", 0, 0); c.neu = HB(N_WACHT); morning(&c, &d); CHECK(d.rest[G] == 7, "Grundstellung: Wachturm ab 8");
 }
 
 static void sommer_herbst(void) {
@@ -1190,17 +1242,23 @@ int main(int argc, char **argv) {
     if (getenv("HV_HAUSKNECHT")) HV_HAUSKNECHT = atoi(getenv("HV_HAUSKNECHT"));
     if (getenv("HV_MEHR")) HV_MEHR = atoi(getenv("HV_MEHR"));
     if (getenv("HV_OHNEFEUER")) HV_OHNEFEUER = atoi(getenv("HV_OHNEFEUER"));
+    if (getenv("HV_STAND") && atoi(getenv("HV_STAND")) == 1612) stand_1612();
     if (getenv("HV_KAP")) HV_KAP = atoi(getenv("HV_KAP"));
+    if (getenv("HV_OTTI")) HV_OTTI = atoi(getenv("HV_OTTI"));
     { static const char *nm[] = {"HV_VORHUT", "HV_SLEER", "HV_SGEF", "HV_SEIGEN", "HV_OTTIF", "HV_SCHN", "HV_WEBK", "HV_SCHMT", "HV_BACKEX", "HV_WACHTAB", "HV_WALD"}; int *pv[] = {&HV_VORHUT, &HV_SLEER, &HV_SGEF, &HV_SEIGEN, &HV_OTTIF, &HV_SCHN, &HV_WEBK, &HV_SCHMT, &HV_BACKEX, &HV_WACHTAB, &HV_WALD};
       for (int k = 0; k < 11; k++) if (getenv(nm[k])) *pv[k] = atoi(getenv(nm[k])); }
     const char *m = argc > 1 ? argv[1] : "test";
     if (!strcmp(m, "test")) {
         VERB = argc > 2;
+        int o_[11] = {HV_VORHUT, HV_WALD, HV_SLEER, HV_OTTIF, HV_OTTI, HV_SCHN, HV_WEBK, HV_SCHMT, HV_BACKEX, HV_WACHTAB, JMUL};
+        stand_1612();                 /* alle älteren Prüfungen laufen auf dem Stand vor dem 17.12.2026 */
         alter_entwurf();              /* Referenzwege und Regeltests prüfen das ursprüngliche Spielblatt */
         regression(); int r = CHECKS; regeltests();
         neue_regeln();
         sommer_herbst();
         proben_fuenf();
+        HV_VORHUT = o_[0]; HV_WALD = o_[1]; HV_SLEER = o_[2]; HV_OTTIF = o_[3]; HV_OTTI = o_[4]; HV_SCHN = o_[5]; HV_WEBK = o_[6]; HV_SCHMT = o_[7]; HV_BACKEX = o_[8]; HV_WACHTAB = o_[9]; JMUL = o_[10];
+        grundstellung_1712();
         printf("%s %d/%d (Referenzwege %d, Regeln %d)\n", FAILS ? "TESTS FEHLGESCHLAGEN" : "TESTS OK", CHECKS - FAILS, CHECKS, r, CHECKS - r);
         return FAILS != 0;
     }
@@ -1294,6 +1352,20 @@ int main(int argc, char **argv) {
                 for (int k = 0; k < 4; k++) printf(",%d,%d,%d", essen[k], gesund[k], leute[k]);
                 printf(",%d,%d,%d,%d,%u\n", st.fires, st.fire_wund, st.maxkette, st.limit, c.neu);
             }
+        }
+    } else if (!strcmp(m, "gold")) {                   /* gold N: N Frühlingskapitel des Jahres als Vergleichsläufe, eine JSON-Zeile je Tag, davor eine Kopfzeile je Lauf */
+        static const int P1[3] = {H, O, F}, P2[3] = {I, U, S}, ZUG[6] = {H, I, O, U, F, S};
+        JAHR = 1; JAHRREGEL = 1;
+        for (int i = 0; i < N; i++) {
+            uint64_t z = 0x60D0ull + (uint64_t)i * 104729;
+            Cfg g; memset(&g, 0, sizeof g);
+            g.hof = rnd(&z) % 3; g.p1 = P1[rnd(&z) % 3]; g.p2 = P2[rnd(&z) % 3]; g.way = rnd(&z) % 2; g.plan = rnd(&z) % NPLAN; g.drawmode = 2; g.seed = i + 1;
+            do g.zu = ZUG[rnd(&z) % 6]; while (g.zu == g.p1 || g.zu == g.p2); if (rnd(&z) % 4 == 0) g.zu = -1;
+            Chap c; Stat st; setup(&c, &g); memset(&st, 0, sizeof st);
+            printf("{\"lauf\":%d,\"hof\":%d,\"p1\":\"%c\",\"p2\":\"%c\",\"plan\":\"%s\",\"start_stapel\":[", i, g.hof, TL[g.p1], TL[g.p2], PLAENE[g.plan].name);
+            for (int k = 0; k < c.nd; k++) printf("%s%d", k ? "," : "", c.deck[k]);
+            printf("],\"essen\":%d}\n", c.food);
+            GOLD = 1; kapitel(&g, &c, &st); GOLD = 0;
         }
     } else if (!strcmp(m, "zeilen")) {                 /* druckt die Tischzeilen des verbundenen Jahres, beide Wege */
         static const int FOLGE[4] = {0, 2, 3, 1}; static const char *KNM[4] = {"Fruehling", "Sommer", "Herbst", "Winter"};

@@ -2,10 +2,11 @@
 # Rechnet die Proben zu den fünf offenen Punkten neu (ENTWURF_FUENF_PUNKTE.md). Aufruf: sh fuenf.sh [ordner]   Dauer auf zwei Kernen rund 65 Minuten.
 # Stand des Modells: der Commit dieses Skripts. Jede Reihe 300 Dörfer mal drei Pläne, gepaart mit ihrer Grundreihe.
 set -e
+export HV_STAND=1612   # die Proben vergleichen gegen den Stand vor der Zusage
 cd "$(dirname "$0")"
 OUT="${1:-/tmp/fuenf}"; mkdir -p "$OUT"
 gcc -O3 -march=native -Wall -o "$OUT/sim" sim.c
-"$OUT/sim" test | grep -q "^TESTS OK 216/216" || { echo "Tests nicht bestanden"; exit 1; }
+"$OUT/sim" test | grep -q "^TESTS OK 229/229" || { echo "Tests nicht bestanden"; exit 1; }
 cat > "$OUT/reihen.txt" <<'R'
 basis
 wald10 HV_WALD=10

@@ -17,7 +17,7 @@ Eigenständiges Modell der Papierregeln aus [KAPITEL.md](../KAPITEL.md). Kein Go
 | `strecke.py`, `strecke.sh` | neue Teststrecke und Entwurfsvarianten aus [ENTWURF_DRUCK.md](../ENTWURF_DRUCK.md) (rund 40 Minuten) |
 
 ```bash
-./sim test                 # erwartet: TESTS OK 216/216 (Referenzwege 82, Regeln 107)
+./sim test                 # erwartet: TESTS OK 229/229 (Referenzwege 82, Regeln 107)
 ./sim test v               # zeigt zusätzlich die beiden Referenzwege Tag für Tag
 ./sim show 1 0 H S - 0 0 0 0 1 2 1023 3   # ein Winter zum Nachlesen
 ./sim winter 60 0 1 > w.csv               # alle Winterreihen, 60 Startwerte
@@ -80,3 +80,9 @@ export HV_MIN=4 HV_SKAL=0 HV_SENTA=0 HV_ILSE=3 HV_OTTI=1 HV_LAGER=0 HV_KUECHE=0 
 | `HV_BACKEX` | Backhaus: 1 nur bei genauem Abschluss, 2 nur bei geschlossener Gefahr, 3 nur beim ersten Einsatz des Tages |
 | `HV_WACHTAB` | Wachturm wirkt erst ab dieser Gefahr |
 | `HV_KAP` | Kapelle wirkt nur, solange niemand gestorben ist |
+
+**Seit der Zusage vom 17.12.2026** sind die Vorschläge der Runde Grundstellung. `HV_STAND=1612` stellt für jeden Modus den Stand davor wieder her (so rechnet auch `fuenf.sh`). Ältere Skripte nennen weiter den Commit, dessen Modell ihre Zahlen genau liefert.
+
+## Vergleichsläufe für den Godot-Kern
+
+`./sim gold N` schreibt N Frühlingskapitel des Jahres als JSON-Zeilen: eine Kopfzeile je Lauf (Gründung, Startstapel), dann je Tag Hand, Tisch, die Züge des Bots, Feuer, Scheune und den Zustand nach dem Abend. Züge: `p<Handplatz><Ziel>` (mit `~` für das Fährhaus), `s<von><nach>` für Sentas Schieben, `rad`, `saat`, `zahl`. `misch` ist die Reihenfolge, in der die Ablage an diesem Morgen unter den Stapel kam.

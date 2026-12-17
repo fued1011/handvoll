@@ -110,3 +110,21 @@ Zahlen (drehe ich mit, wenn du nicht widersprichst): Scheune jeden Abend, Vorhut
 ## 10 · Nächster Schritt
 
 Zusage zu Abschnitt 8. Danach stelle ich das Modell und beide Spielblätter um, rechne die neue Grundstellung mit 700 Dörfern nach und lege das Leitblatt für das Stufentor vor.
+
+## 11 · Nach der Zusage (17.12.2026, abends)
+
+Zugesagt ("Passt"). Alle Vorschläge sind jetzt Grundstellung des Modells (`TESTS OK 229/229`), beide Spielblätter sind umgestellt. `HV_STAND=1612` stellt den Stand davor wieder her.
+
+**Eine Berichtigung:** Die Gefahren bleiben bei ×1,3. Mein Vorschlag ×1,4 war falsch gerechnet. Die Zusammenstellung in Abschnitt 1 enthielt die gedämpften Bauten nicht (das steht dort unter Grenzen, ich habe die Folge unterschätzt). Mit ihnen fällt das Jahr bei ×1,4 auf 56 %, bei ×1,35 auf 65 %. Bei ×1,3 liegt es wieder dort, wo es war.
+
+| Grundstellung vom 17.12.2026, 700 Dörfer mal drei Pläne | |
+|---|---:|
+| Jahr geschafft | 69 % ± 1 |
+| Versorgung / Baugewinn / Schonung | 77 / 72 / 60 |
+| Hof Speicher / Brunnen / Scheune | 72 / 67 / 70 |
+| erste Wahl Hedda / Ottilie / Falk | 70 / 64 / 74 |
+| zweite Wahl Ilse / Kuno / Senta | 74 / 66 / 68 |
+| schwächste bis stärkste Gründung | 54 bis 84 |
+| verloren im Frühling / Winter | 0 / 30 |
+
+**Ehrlich dazu:** Die Höfe liegen jetzt zusammen (vorher 76 / 72 / 61). Ottilie ist besser als vorher (62), bleibt aber die schwächste erste Wahl, zehn Punkte hinter Falk. Die 73 % aus Abschnitt 3 galten ohne die gedämpften Bauten. Ich drehe hier nicht weiter: Ob ihre neue Fähigkeit am Tisch trägt, zeigt erst ein Mensch, und danach lässt sich ihre Zahl gezielter stellen.
