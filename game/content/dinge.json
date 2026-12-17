@@ -1,0 +1,10 @@
+{
+ "rad": {"name": "Rad", "text": "Einmal: 2 Arbeit auf die ARBEIT des Tages. Kostet keine Handlung.", "nutzen": "B"},
+ "leine": {"name": "Leine", "text": "Die Fähre ist gesichert."},
+ "faehrfrau": {"name": "Fährfrau", "text": "Gibt einmal 2 Essen zu einer Mahlzeit, wenn es sonst nicht reicht."},
+ "saat": {"name": "Saat", "text": "An Tag 7 einmal: 2 Arbeit auf die ARBEIT. Kostet keine Handlung.", "nutzen": "B"},
+ "haendler": {"name": "Händler", "text": "Sicherst du morgen sein Lager, dankt er es dir."},
+ "lager": {"name": "Lager", "text": "Das Lager des Händlers ist gesichert."},
+ "hauptmann": {"name": "Hauptmann vertrieben", "text": ""},
+ "karren": {"name": "Karren der Nachbarn", "text": ""}
+}

@@ -1,0 +1,6 @@
+{
+ "speicher": {"name": "Speicher", "hof": true, "text": "2 Essen zum Start."},
+ "brunnen": {"name": "Brunnen", "hof": true, "text": "Heilt einmal im Kapitel am Abend 1 Wunde."},
+ "scheune": {"name": "Scheune", "hof": true, "text": "Ein zweiter Feuerplatz: jeden Abend bleibt eine zweite Karte geschützt zurück."},
+ "faehrhaus": {"name": "Fährhaus", "text": "Einmal am Tag: Wer eine Arbeit abschließt, gibt seinen Arbeitswert an eine zweite offene Arbeit weiter."}
+}
