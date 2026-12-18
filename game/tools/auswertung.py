@@ -15,6 +15,7 @@ for pfad in sys.argv[1:]:
         if e['art'] == 'morgen': g['name'] = e.get('name', ''); g['hand'] = e.get('hand', ''); g['essen'] = e.get('essen')
         if e['art'] == 'zug': g['zuege'].append(f"{e['wer']}>{e['ziel']}({e['wert']}{' frei' if e.get('frei') else ''})")
         if e['art'] == 'hilfe': g['zuege'].append(e['was'])
+        if e['art'] == 'schieben': g['zuege'].append(f"schiebt {e['punkte']} {e['von']}>{e['nach']}")
         if e['art'] == 'neu': g['neu'] += 1
         if e['art'] == 'wahl': g['zuege'].append(f"Wahl {e['frage']}={e['antwort']}")
         if e['art'] == 'halt': g['zuege'].append('Halt ' + json.dumps({k: e[k] for k in ('zuzug', 'aufgenommen', 'weg') if k in e}, ensure_ascii=False))

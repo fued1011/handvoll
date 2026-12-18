@@ -2,11 +2,13 @@
 
 Diese Datei wird überschrieben, nicht verlängert. Die Geschichte der Entwurfsrunden steht in den Dokumenten `ENTWURF_*.md` und `VERSUCH_*.md` und in der Git-Geschichte.
 
-## Wo wir stehen (17.12.2026, abends)
+## Wo wir stehen (18.12.2026, abends)
 
-- **Stufe 3, Schritt 3a: der Frühling als früher Blick.** Gebaut, geprüft, wartet auf die Probe des Auftraggebers.
-- **Regelstand:** zugesagt am 17.12.2026 ([ENTWURF_FUENF_PUNKTE.md](ENTWURF_FUENF_PUNKTE.md), Abschnitt 11). Blätter: [KAPITEL.md](KAPITEL.md), [KAPITEL_SOMMER_HERBST.md](KAPITEL_SOMMER_HERBST.md). Leitblatt und Stufen am Stufentor neu gefasst.
-- **Rechenmodell** (`docs/kapitelsim`): `TESTS OK 229/229`, Jahr 69 % mit dem Bot. Es ist die Messlatte für den Godot-Kern.
+- **Der Frühling ist durchgefallen, am Tag selbst.** Probe des Auftraggebers: nach drei Tagen und gut zwei Minuten aufgehört, "der Tag ist langweilig", schlechter als das alte Spiel. Abbruchregel des Leitblatts greift: Das Jahr wird nicht gebaut, der Tag wird neu geprüft.
+- **Entwurfsrunde dazu:** [ENTWURF_TAG.md](ENTWURF_TAG.md). Ursache: Ein Tag ist ein einziger Zug ohne Hin und Her, die Lösung ist sofort sichtbar, nichts baut sich auf, die Gegenseite tut nichts. Empfehlung: Begegnung in Runden mit Absicht der Gegenseite und Belohnung danach. Wartet auf die Entscheidung des Auftraggebers.
+- **Nächster Schritt:** Entscheidung zu Abschnitt 10 der Runde. Vorher wird nichts gebaut.
+
+Alles darunter beschreibt den Stand des Frühlings, wie er geprüft und abgegeben wurde.
 
 ## Was in dieser Einheit gebaut wurde
 
