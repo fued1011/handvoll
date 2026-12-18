@@ -86,3 +86,22 @@ Davor schreibe ich die Regeln der Begegnung auf einer Seite aus (Absichten, davo
 
 1. Richtung E ja oder nein? Wenn nein: Welcher andere Weg, oder was fehlt in der Liste?
 2. Wenn ja: Regeln der Begegnung zuerst lesen, oder direkt die eine Begegnung bauen und spielen?
+
+## 11 · Gebaut am 18.12.2026: der Versuch mit zwei Begegnungen
+
+Zusage des Auftraggebers: "direkt bauen ja". Der Titel startet jetzt diesen Versuch (der Frühling bleibt im Code, ist aber nicht mehr erreichbar). Regeln in `game/core/begegnung.gd`, Zahlen in `game/content/begegnungen.json`.
+
+**Regeln, wie gebaut:**
+
+- Acht Karten (sechs Einfache, zwei gewählte Besondere), 2 Essen. Jede Runde auf fünf Karten auffüllen, drei Handlungen.
+- Ein Mensch geht **auf die Gefahr** (sein Kampf senkt ihre Stärke), **davor** (sein Kampf hält ihren Angriff auf) oder **auf ein Ziel** (Arbeit).
+- Am Rundenende greift die Gefahr mit ihrer offenen Absicht an. Je volle 3 Punkte, die durchkommen, eine Wunde: erst die Wachen, dann die Angreifer, dann die Hand. Manche Absichten rauben Essen, wenn etwas durchkommt, oder lassen die Gefahr wachsen.
+- **Feuer:** Eine ungespielte Karte ist geschützt, wird geheilt und bleibt für die nächste Runde auf der Hand.
+- Stärke 0: Begegnung gewonnen, Beute an Essen. Offene Ziele sind dann weg.
+- Danach eine Wahl aus drei (ein Besonderer, Waffen für die Knechte, Schmiede), dann die Mahlzeit (eine Portion je zwei Menschen). Sind alle satt, erholen sich zwei Verwundete.
+- Fähigkeiten für den Versuch: Hedda verdoppelt den Nächsten. Ilse bringt beim Angriff 1 Essen. Ottilie ist kostenlos, wo diese Runde schon jemand steht. Kuno ist als Wache kostenlos und doppelt so stark. Falk greift doppelt an, wenn schon jemand angegriffen hat. Senta zieht nach ihrem Einsatz eine Karte.
+- Gegner: Wölfe am Karren (Stärke 17, Angriffe 3, 6, 5 mit Raub, 9, danach steigend) und Räuberhauptmann (26, Angriffe 3, 6 mit Raub, 7, 3 und wächst um 4, 9).
+
+**Belege:** `tools/kampfsim.gd` meldet `KAMPF OK` (drei schlichte Bots, kein Hänger; wer nur angreift, schafft die Wölfe immer und beide Begegnungen in 121 von 300 Läufen). Durchlauf mit echten Mausereignissen (`tools/kampflauf.gd`): `KLICKTEST zuege=42 runden=12 fehler=0`, `FOTOS OK 13`, Bilder angesehen (`docs/bilder/begegnung_*.jpg`). `check.sh` für den Kern des Frühlings bleibt grün.
+
+**Nicht gemacht:** keine unabhängige Abnahme (es ist ein Versuch, keine Stufe), keine Feinabstimmung der Zahlen, keine Messung am Rechenmodell. Strukturell tragfähig, unbewiesen.

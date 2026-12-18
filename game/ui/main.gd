@@ -11,6 +11,8 @@ const PersonCard = preload("res://ui/person_card.gd")
 const Sfx = preload("res://ui/sfx.gd")
 const Probe = preload("res://ui/probe.gd")
 const Flow = preload("res://ui/flow.gd")
+const Kampf = preload("res://ui/kampf.gd")
+const Begegnung = preload("res://core/begegnung.gd")
 
 var inh: Dictionary
 var lauf: RefCounted
@@ -39,7 +41,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_titel()
 	if args.size() >= 2 and args[0] == "--fotos":
-		var f: Node = load("res://tools/fotolauf.gd").new()
+		var f: Node = load("res://tools/kampflauf.gd").new()
 		f.main = self
 		f.ordner = args[1]
 		add_child(f)
@@ -61,13 +63,13 @@ func _titel() -> void:
 	t.label_settings.outline_size = 24
 	t.label_settings.outline_color = T.INK
 	add_child(t)
-	var u := T.label("Frühling · Die Leute am Fluss", 40, T.OCHRE, 800)
+	var u := T.label("Versuch · Zwei Begegnungen", 40, T.OCHRE, 800)
 	u.position = Vector2(0, 440); u.size = Vector2(1920, 60)
 	u.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	u.label_settings.outline_size = 12
 	u.label_settings.outline_color = T.INK
 	add_child(u)
-	var s := T.label("Acht Tage. Jede Karte ist ein Mensch.", 26, T.PAPER, 600)
+	var s := T.label("Jede Karte ist ein Mensch.", 26, T.PAPER, 600)
 	s.position = Vector2(0, 510); s.size = Vector2(1920, 40)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s.label_settings.outline_size = 8
@@ -76,7 +78,7 @@ func _titel() -> void:
 	var b := T.button("Ein Dorf gründen", 40, T.RUST)
 	b.name = "Start"
 	b.position = Vector2(710, 640); b.size = Vector2(500, 110)
-	b.pressed.connect(func(): sfx.play("klick"); _gruenden())
+	b.pressed.connect(func(): sfx.play("klick"); _kampf_start())
 	add_child(b)
 
 func _gruenden() -> void:
@@ -130,5 +132,52 @@ func _ergebnis(geschafft: bool) -> void:
 	var nochmal: bool = await flow.ergebnis(geschafft)
 	if nochmal:
 		_gruenden()
+	else:
+		_titel()
+
+
+# ---------- Versuch "Begegnung in Runden" (docs/ENTWURF_TAG.md) ----------
+
+var beg: RefCounted
+var kampf: Control
+
+func _kampf_start() -> void:
+	var bg: Dictionary = Inhalt.lade("begegnungen")
+	var wahl: Dictionary = await flow.gruendung(false, bg.faehig)
+	startwert = int(Time.get_unix_time_from_system()) % 1000000 if not has_node("Fotolauf") else 4711
+	beg = Begegnung.neu(inh.menschen, bg, wahl.p1, wahl.p2, startwert)
+	start_ms = Time.get_ticks_msec()
+	if not has_node("Fotolauf"):
+		Probe.begin({"seed": startwert, "p1": wahl.p1, "p2": wahl.p2, "fassung": "begegnung"})
+	_leeren()
+	kampf = Kampf.new()
+	kampf.sfx = sfx
+	kampf.begegnung_ende.connect(_kampf_weiter)
+	add_child(kampf)
+	_kampf_naechste()
+
+func _kampf_naechste() -> void:
+	beg.naechste()
+	kampf.start(beg)
+	sfx.play("morgen")
+	T.banner(self, beg.g.name, "", T.RUST, 0.8)
+
+func _kampf_weiter() -> void:
+	if not beg.verloren and not beg.letzte():
+		var l: Dictionary = await flow.lohn(beg)
+		beg.nimm(l)
+		Probe.note("lohn", {"wahl": l.get("wer", l.get("was", ""))})
+		var was: Array = beg.mahlzeit()
+		Probe.note("rast", {"essen": beg.essen, "wund": "".join(beg.wund.map(func(x): return str(x)))})
+		await flow.rast(beg, was)
+		if not beg.verloren:
+			_kampf_naechste()
+			return
+	var geschafft: bool = not beg.verloren
+	Probe.note("ende", {"geschafft": geschafft, "dauer_min": snappedf((Time.get_ticks_msec() - start_ms) / 60000.0, 0.1), "gegner": beg.g.name, "runde": beg.runde})
+	Probe.end()
+	sfx.play("sieg" if geschafft else "niederlage")
+	if await flow.kampf_ergebnis(beg, geschafft):
+		_kampf_start()
 	else:
 		_titel()

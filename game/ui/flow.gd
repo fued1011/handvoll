@@ -53,14 +53,16 @@ func _tafel(titel: String, text: String, farbe: Color, chips: Array = []) -> Con
 func _hat_bild(b: String) -> bool:
 	return T.has_portrait(main.inh.menschen[b].bild)
 
-func gruendung() -> Dictionary:
+func gruendung(mit_hof: bool = true, texte: Dictionary = {}) -> Dictionary:
 	var hoefe := ["speicher", "brunnen", "scheune"]
-	var o := _auf("Wo gründet ihr?", "Der Hof bleibt das ganze Jahr.")
-	for i in hoefe.size():
-		var h: Dictionary = main.inh.haeuser[hoefe[i]]
-		o.add_card(_tafel(h.name, h.text, T.PAPER_DIM), i)
-	var hof: String = hoefe[await _warte(o)]
-	var wahl := {"hof": hof}
+	var o: Control
+	var wahl := {"hof": "speicher"}
+	if mit_hof:
+		o = _auf("Wo gründet ihr?", "Der Hof bleibt das ganze Jahr.")
+		for i in hoefe.size():
+			var h: Dictionary = main.inh.haeuser[hoefe[i]]
+			o.add_card(_tafel(h.name, h.text, T.PAPER_DIM), i)
+		wahl["hof"] = hoefe[await _warte(o)]
 	for runde in [1, 2]:
 		var kand: Array = []
 		for b in main.inh.menschen:
@@ -68,7 +70,10 @@ func gruendung() -> Dictionary:
 				kand.append(b)
 		o = _auf("Wer führt euch an?" if runde == 1 else "Und wer kommt noch mit?", "Rot ist Kampf, grün ist Arbeit.")
 		for i in kand.size():
-			o.add_card(PersonCard.make(main.inh.menschen[kand[i]]), i)
+			var m: Dictionary = main.inh.menschen[kand[i]].duplicate()
+			if texte.has(kand[i]):
+				m["text"] = texte[kand[i]]
+			o.add_card(PersonCard.make(m), i)
 		wahl["p%d" % runde] = kand[await _warte(o)]
 	return wahl
 
@@ -197,5 +202,57 @@ func ergebnis(geschafft: bool) -> bool:
 	if geschafft:
 		o.add_line("Sommer, Herbst und Winter folgen in der nächsten Fassung.", T.PAPER_DIM, 22)
 	o.add_button("Noch ein Dorf", 0)
+	o.add_button("Zum Titel", 1, Color("3a3028"))
+	return (await _warte(o)) == 0
+
+
+# ---------- Versuch "Begegnung in Runden" ----------
+
+func lohn(b: RefCounted) -> Dictionary:
+	var angebot: Array = b.lohn_angebot()
+	var o := _auf("Beute", "", T.OCHRE)
+	for i in angebot.size():
+		var l: Dictionary = angebot[i]
+		if l.art == "mensch":
+			var m: Dictionary = main.inh.menschen[l.wer].duplicate()
+			m["text"] = b.bg.faehig.get(l.wer, "")
+			o.add_card(PersonCard.make(m), i)
+		else:
+			var ld: Dictionary = b.bg.lohn[l.was]
+			o.add_card(_tafel(ld.name, ld.text, T.OCHRE), i)
+	return angebot[await _warte(o)]
+
+func _kopf_b(b: RefCounted, p: int) -> Control:
+	var h := PersonCard.head(b.mensch(p).bild, 64, T.INK if b.wund[p] == 0 else T.BLOOD)
+	if b.wund[p] == 2:
+		h.modulate = Color(0.35, 0.3, 0.3)
+	elif b.wund[p] == 1:
+		h.modulate = Color(1.0, 0.62, 0.55)
+	return h
+
+func rast(b: RefCounted, was: Array) -> void:
+	var o := _auf("Rast", "", T.OCHRE)
+	for e in was:
+		if e.art == "mahlzeit":
+			o.add_line("%d Portionen gegessen." % e.brauchte if e.fehlte == 0 else "%d Portionen fehlen." % e.fehlte, T.PAPER if e.fehlte == 0 else T.RUST.lightened(0.3), 28)
+		elif e.art == "heilung":
+			o.add_line("%s erholt sich." % b.mensch(e.wer).name, T.SEASON_LIGHT[0], 26)
+		elif e.art == "wunde":
+			o.add_line("%s hungert%s." % [b.mensch(e.wer).name, " und stirbt" if e.tot else ""], T.RUST.lightened(0.3), 26)
+	var koepfe: Array = []
+	for p in b.typ.size():
+		koepfe.append(_kopf_b(b, p))
+	o.add_row(koepfe, 80.0)
+	o.add_button("Weiter", 0)
+	await _warte(o)
+
+func kampf_ergebnis(b: RefCounted, geschafft: bool) -> bool:
+	var o := _auf("Geschafft" if geschafft else "Das Dorf ist verloren", "", T.SEASON_LIGHT[0] if geschafft else T.BLOOD.lightened(0.3))
+	var koepfe: Array = []
+	for p in b.typ.size():
+		koepfe.append(_kopf_b(b, p))
+	o.add_row(koepfe, 80.0)
+	o.add_line("%d von %d gesund · %d Essen" % [b.gesund(), b.typ.size(), b.essen], T.PAPER, 26)
+	o.add_button("Noch einmal", 0)
 	o.add_button("Zum Titel", 1, Color("3a3028"))
 	return (await _warte(o)) == 0

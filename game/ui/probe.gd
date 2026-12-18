@@ -24,7 +24,7 @@ static func begin(data: Dictionary) -> void:
 	_start_ms = Time.get_ticks_msec()
 	_last_ms = _start_ms
 	var e := {"zeit": Time.get_datetime_string_from_system(), "stand": _stand(), "fassung": "fruehling"}
-	e.merge(data)
+	e.merge(data, true)
 	note("start", e)
 
 static func end() -> void:

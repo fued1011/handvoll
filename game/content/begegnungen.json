@@ -1,0 +1,29 @@
+{
+ "start_essen": 2,
+ "handlungen": 3,
+ "hand": 5,
+ "start": ["K", "T", "K", "T", "K", "T", "1", "2"],
+ "folge": ["woelfe", "hauptmann"],
+ "begegnungen": {
+  "woelfe": {"name": "Wölfe am Karren", "bild": "woelfe", "staerke": 17, "beute": 2, "steigt": 2,
+   "absichten": [{"angriff": 3}, {"angriff": 6}, {"angriff": 5, "raub": 2}, {"angriff": 9}],
+   "ziele": [{"id": "achse", "art": "B", "name": "Achse richten", "bild": "schmiede", "wert": 5, "lohn": "Karren", "lohn_text": "Der Karren rollt wieder: Du ziehst ab jetzt eine Karte mehr.", "karte": 1},
+             {"id": "vorrat", "art": "A", "name": "Vorräte bergen", "bild": "acker", "wert": 4}]},
+  "hauptmann": {"name": "Räuberhauptmann", "bild": "hauptmann", "staerke": 26, "beute": 3, "steigt": 2,
+   "absichten": [{"angriff": 3}, {"angriff": 6, "raub": 3}, {"angriff": 7}, {"angriff": 3, "wachsen": 4}, {"angriff": 9}],
+   "ziele": [{"id": "haendler", "art": "Z", "name": "Händler befreien", "bild": "wanderhaendler", "wert": 6, "lohn": "4 Essen", "lohn_text": "Der Händler dankt mit 4 Essen.", "essen": 4},
+             {"id": "barrikade", "art": "B", "name": "Barrikade", "bild": "wache", "wert": 4, "lohn": "Angriff −2", "lohn_text": "Hinter der Barrikade trifft jeder Angriff um 2 schwächer.", "schutz": 2}]}
+ },
+ "lohn": {
+  "waffen": {"name": "Waffen", "text": "Knechte: Kampf +1"},
+  "schmiede": {"name": "Schmiede", "text": "Der erste Angriff jeder Runde: +2"}
+ },
+ "faehig": {
+  "H": "Der Nächste, den du spielst, zählt doppelt.",
+  "I": "Greift sie an: 1 Essen.",
+  "O": "Kostet keine Handlung, wo diese Runde schon jemand steht.",
+  "U": "Als Wache kostenlos und doppelt so stark.",
+  "F": "Angriff doppelt, wenn diese Runde schon jemand angegriffen hat.",
+  "S": "Nach ihrem Einsatz: zieh eine Karte."
+ }
+}
