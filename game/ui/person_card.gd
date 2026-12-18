@@ -23,24 +23,25 @@ func _build(m: Dictionary, wounded: bool) -> void:
 	frame = T.panel(T.PAPER, T.INK, 6, 14)
 	frame.size = size
 	add_child(frame)
-	var pic := T.crop(T.portrait(m.bild), Vector2(W - 12, 168), 0.06)
+	var hoch := 168.0 if m.text != "" else 250.0       # Einfache haben keinen Text: das Bild füllt die Karte
+	var pic := T.crop(T.portrait(m.bild), Vector2(W - 12, hoch), 0.06)
 	pic.position = Vector2(6, 6)
 	add_child(pic)
 	var line := ColorRect.new()
 	line.color = T.INK
-	line.position = Vector2(6, 174); line.size = Vector2(W - 12, 5)
+	line.position = Vector2(6, hoch + 6); line.size = Vector2(W - 12, 5)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(line)
 	var nm := T.label(m.name, 25 if str(m.name).length() <= 10 else 21, T.INK, 900)
-	nm.position = Vector2(14, 181)
+	nm.position = Vector2(14, hoch + 13)
 	add_child(nm)
 	var rl := T.label(m.rolle, 14, T.INK.lightened(0.25), 600)
-	rl.position = Vector2(14, 184); rl.size = Vector2(W - 28, 26)
+	rl.position = Vector2(14, hoch + 16); rl.size = Vector2(W - 28, 26)
 	rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(rl)
-	var txt: String = m.text if m.text != "" else "Packt an, wo es nötig ist."
-	add_child(T.text(txt, 15, T.INK if m.text != "" else T.INK.lightened(0.35), 500, Vector2(14, 216), Vector2(W - 28, 96)))
+	if m.text != "":
+		add_child(T.text(m.text, 15, T.INK, 500, Vector2(14, 216), Vector2(W - 28, 96)))
 	# Zwei Marken in den Farben der Ziele: rot Kampf (GEFAHR), grün Arbeit (VERSORGUNG, ARBEIT).
 	var b := T.badge(str(int(m.kampf)), T.RUST if not wounded else T.STONE, 54)
 	b.position = Vector2(-12, -12)
@@ -52,7 +53,7 @@ func _build(m: Dictionary, wounded: bool) -> void:
 	add_child(b2)
 	if wounded:
 		var band := T.panel(T.BLOOD, T.INK, 4, 4)
-		band.position = Vector2(6, 132); band.size = Vector2(W - 12, 42)
+		band.position = Vector2(6, hoch - 36); band.size = Vector2(W - 12, 42)
 		add_child(band)
 		var wl := T.label("VERWUNDET", 22, T.PAPER, 900)
 		wl.size = band.size

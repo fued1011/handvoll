@@ -55,7 +55,7 @@ func _hat_bild(b: String) -> bool:
 
 func gruendung() -> Dictionary:
 	var hoefe := ["speicher", "brunnen", "scheune"]
-	var o := _auf("Wo gründet ihr?", "Sechs einfache Leute und ein Hof. Der Hof bleibt das ganze Jahr.")
+	var o := _auf("Wo gründet ihr?", "Der Hof bleibt das ganze Jahr.")
 	for i in hoefe.size():
 		var h: Dictionary = main.inh.haeuser[hoefe[i]]
 		o.add_card(_tafel(h.name, h.text, T.PAPER_DIM), i)
@@ -66,7 +66,7 @@ func gruendung() -> Dictionary:
 		for b in main.inh.menschen:
 			if int(main.inh.menschen[b].get("wahl", 0)) == runde and _hat_bild(b):
 				kand.append(b)
-		o = _auf("Wer führt euch an?" if runde == 1 else "Und wer kommt noch mit?", "Rot ist Kampf, grün ist Arbeit. Besondere Leute können mehr als andere und essen wie alle.")
+		o = _auf("Wer führt euch an?" if runde == 1 else "Und wer kommt noch mit?", "Rot ist Kampf, grün ist Arbeit.")
 		for i in kand.size():
 			o.add_card(PersonCard.make(main.inh.menschen[kand[i]]), i)
 		wahl["p%d" % runde] = kand[await _warte(o)]
@@ -161,7 +161,7 @@ func halt() -> void:
 	var nr := int(lauf.kap.halt.weg_fuer)
 	var t: Dictionary = lauf.kap.tage[nr - 1]
 	if t.has("weg"):
-		var o2 := _auf("Wohin morgen?", "Zwei Wege. Beide liegen offen vor euch.")
+		var o2 := _auf("Wohin morgen?", "")
 		var c0: Array = []
 		for z in t.ziele:
 			c0.append([z, int(t.ziele[z].wert)])

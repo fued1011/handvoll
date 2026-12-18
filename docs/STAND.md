@@ -18,9 +18,17 @@ Diese Datei wird überschrieben, nicht verlängert. Die Geschichte der Entwurfsr
 ## Belege
 
 - `game/tools/check.sh`: `TESTS OK 1113/1113` (33 Regelprüfungen, 120 Startprüfungen, 960 Tage aus 120 Frühlingen des Rechenmodells, Tag für Tag gleich), `SIM OK laeufe=200`, `PRUEFUNG BESTANDEN`.
-- Durchlauf mit echten Mausereignissen, fester Startwert: `FOTOS OK 27`, `KLICKTEST zuege=26 schuebe=2 tage=12 fehler=0`. Ein Lauf mit dem schlichten Bot (er verliert bei diesem Startwert an Tag 8 gegen den Hauptmann), ein Lauf ohne Züge bis zur Niederlage. Bilder angesehen, Auswahl in `docs/bilder/`. Was der Durchlauf nicht klickt, steht in `AGENTS.md`.
+- Durchlauf mit echten Mausereignissen, fester Startwert: `FOTOS OK 27`, `KLICKTEST zuege=26 schuebe=2 tage=12 fehler=0` (nach dem Umbau vom 18.12. erneut gelaufen). Ein Lauf mit dem schlichten Bot (er verliert bei diesem Startwert an Tag 8 gegen den Hauptmann), ein Lauf ohne Züge bis zur Niederlage. Bilder angesehen, Auswahl in `docs/bilder/`. Was der Durchlauf nicht klickt, steht in `AGENTS.md`.
 - Der schlichte Bot schafft 116 von 200 Frühlingen, der Sucher des Rechenmodells praktisch alle. Das sagt nichts über Spaß, nur: Wer planlos spielt, verliert den Frühling öfter.
 - **Unabhängige Abnahme** (frischer Kontext, kein Schreibrecht, Commit 4cf4cd5): **bestanden mit Mängeln.** Kern rechnet wie das Modell (eigene Randfälle, 22 von 26 absichtlichen Fehlern fallen in den Tests auf), Darstellungsboden eingehalten, erste Handlung ohne Vorwissen auffindbar. 13 Befunde, keiner verfälscht Regeln. Behoben: Vorschau und Text der Händlerwahl, Hinweis auf den zweiten Weg, Abend in der Reihenfolge des Geschehens, Legende für Kampf und Arbeit, Vorschau kennt Kuno, Brunnen und verlorene Ziele, "Morgen" rechnet die heute gesicherte Leine ein, Merker für Ottilie, Hängertest kann durchfallen, fester Startwert im Durchlauf, Zuzug wird im Kern gewürfelt, vier neue Prüfungen (Tod, Schutz vor Hunger, Händlerwahl, abgelehnter Zug). Nicht behoben: Fähigkeiten hängen im Kern an Buchstaben statt an Daten (Regel 7, beim Bau des Jahres), `table.gd` ist zu lang, Ortsbilder passen im Motiv nicht immer.
+
+## Rückmeldung vom 18.12.2026: "nicht jede Regel hinschreiben"
+
+- **Beobachtung:** Der Auftraggeber hat die Zeile "Gelb: heute auf der Hand · hell: kommt noch · dunkel: war schon dran" in der Kopfleiste als Beispiel geschickt: So baut kein Spiel seine Oberfläche, Regeln gehören nicht als Sätze auf den Tisch.
+- **Ursache:** Ich habe die Säule "alles ist angekündigt" als "alles ist hingeschrieben" umgesetzt. Die ganze Klasse: Legenden, Regelsätze auf Feldern und Karten, ein Textkasten für die Folgen des Abends, Hinweiszeilen, Fülltext auf einfachen Karten.
+- **Behoben (Commit dieser Einheit):** Der Tisch zeigt Zahlen und gezeichnete Zeichen (`ui/icon.gd`): Tropfen je drohender Wunde auf der Gefahr und über "Tag beenden", Brot mit "Vorrat / Portionen", ein Feld je Dorfbewohner mit Marke für die Niederlage, Stapel und Ablage als Stapelzeichen mit Köpfen, Feuer als Flamme, Lohn als ein Wort, Häuser und Dinge als Namensschild. Jeder Regelsatz steht nur noch im Hinweis beim Darüberfahren (im Stil des Spiels). Einfache Karten sind Bild und Name. Geblieben ist ein einziger Satz: "Zieh einen Menschen auf ein Ziel." am ersten Morgen, bis zum ersten Zug.
+- **Woran die Behebung erkannt wird:** Auf den Bildern in `docs/bilder/` steht am Tisch kein erklärender Satz mehr außer den Fähigkeiten der Besonderen. Ob der Tisch ohne die Sätze verständlich bleibt, zeigt nur die Probe.
+- **Regel für künftige Bildschirme:** Zustand zeigen (Zahl, Zeichen, Farbe, Platz), Regel in den Hinweis, kein Satz am Tisch.
 
 ## Was offen ist (bewusst, nicht vergessen)
 

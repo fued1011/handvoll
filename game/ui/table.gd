@@ -8,6 +8,7 @@ const T = preload("res://ui/theme.gd")
 const PersonCard = preload("res://ui/person_card.gd")
 const ZielCard = preload("res://ui/ziel_card.gd")
 const Hud = preload("res://ui/hud.gd")
+const Icon = preload("res://ui/icon.gd")
 const Abend = preload("res://core/abend.gd")
 const Probe = preload("res://ui/probe.gd")
 const HAND_Y := 706.0
@@ -74,7 +75,8 @@ func _zeichne() -> void:
 	ziele = {}
 	karten = []
 	var titel := T.label("TAG %d  ·  %s" % [lauf.tag, str(d.daten.name).to_upper()], 26, T.PAPER, 900)
-	titel.position = Vector2(0, 142); titel.size = Vector2(1920, 36)
+	titel.position = Vector2(0, 124); titel.size = Vector2(1920, 36)
+	titel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ebene.add_child(titel)
 	# Ziele
@@ -82,14 +84,17 @@ func _zeichne() -> void:
 	for z in ["G", "A", "B", "Z"]:
 		if d.anfang[z] > 0:
 			da.append(z)
-	var x := (1920.0 - da.size() * ZielCard.W - (da.size() - 1) * 36.0) / 2.0
+	var x := (1920.0 - da.size() * ZielCard.W - (da.size() - 1) * 40.0) / 2.0
 	for z in da:
 		var c: Control = ZielCard.make(z, d.daten.ziele[z])
-		c.position = Vector2(x, 214)
+		c.position = Vector2(x, 196)
 		ebene.add_child(c)
 		ziele[z] = c
-		x += ZielCard.W + 36.0
-		c.zeige(d.rest[z], _folge(z), z == "G")
+		x += ZielCard.W + 40.0
+		var wort: String = str(d.daten.ziele[z].get("folge", ""))
+		if wort == "Frist" and not d.frist.is_empty():
+			wort = "Frist: noch %d" % maxi(0, int(d.frist.nach) - d.einsaetze) if not d.frist_vorbei else ""
+		c.zeige(d.rest[z], d.wunden_bei_ende() if z == "G" else 0, wort)
 		for platz in d.hand.size():
 			if d.gespielt[platz] and _ziel_von.get(platz, "") == z:
 				c.kopf(lauf.mensch(d.hand[platz]).bild)
@@ -132,19 +137,15 @@ func _zeichne() -> void:
 		if platz >= 0 and karten[platz] != null:
 			_lege_ans_feld(karten[platz], feld_feuer if platz == feuer_platz else feld_scheune)
 	var hinweis := ""
-	if lauf.tag == 1 and not d.begonnen:
-		hinweis = "Zieh einen Menschen auf ein Ziel. Du hast %d Handlungen." % d.handlungen
-	elif lauf.tag == 1 and d.handlungen == 0 and feuer_platz < 0:
-		hinweis = "Wer übrig ist, darf ans Feuer: geschützt, geheilt und morgen wieder dabei."
-	elif d.senta_darf and _schub_geht():
-		hinweis = "Senta: Zieh jetzt Punkte von einem Ziel auf ein anderes (höchstens 3, einer bleibt stehen). Oder spiel weiter."
+	if lauf.tag == 1 and not d.begonnen and feuer_platz < 0:
+		hinweis = "Zieh einen Menschen auf ein Ziel."
+	if d.senta_darf and _schub_geht():
 		for z in ziele:
 			if d.rest[z] > 0:
 				ziele[z].frame.add_theme_stylebox_override("panel", T.box(T.PAPER, T.OCHRE, 8, 14))
-	elif d.hedda:
-		hinweis = "Hedda hat vorgearbeitet: Der Nächste zählt doppelt."
 	var hl := T.label(hinweis, 24, T.PAPER, 800)
-	hl.position = Vector2(0, 650); hl.size = Vector2(1920, 36)
+	hl.position = Vector2(0, 606); hl.size = Vector2(1920, 36)
+	hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hl.label_settings.outline_size = 8
 	hl.label_settings.outline_color = T.INK
@@ -159,42 +160,23 @@ func _schub_geht() -> bool:
 				return true
 	return false
 
-func _folge(z: String) -> String:
-	var zd: Dictionary = d.daten.ziele[z]
-	if d.rest[z] == 0:
-		return ""
-	if z == "G":
-		var w: int = d.wunden_bei_ende()
-		var s := "Bleibt sie offen: %d %s" % [w, "Wunde" if w == 1 else "Wunden"]
-		if zd.has("folge") and not str(zd.folge).contains("Wunde"):
-			s += ". " + str(zd.folge)
-		elif zd.has("folge") and str(zd.folge).contains("Essen"):
-			s += " und 2 Essen weg"
-		return s
-	if z == "A":
-		var s2 := "1 Essen je Punkt"
-		if zd.has("folge"):
-			s2 += ". " + str(zd.folge)
-		return s2
-	return str(zd.get("folge", ""))
+
 
 func _felder() -> void:
-	feld_feuer = _feld("FEUER", "Heilt und schützt.\nMorgen wieder\nauf der Hand.", Vector2(34, HAND_Y + 10), T.RUST)
+	feld_feuer = _feld("flamme", "Feuer. Eine Karte, die du nicht spielst, darf hierher: Sie wird geheilt, ist am Abend geschützt und morgen wieder auf deiner Hand.", Vector2(34, HAND_Y + 10), T.RUST)
 	feld_scheune = null
 	if lauf.haeuser.has("scheune"):
-		feld_scheune = _feld("SCHEUNE", "Ein zweiter\nPlatz wie das\nFeuer.", Vector2(214, HAND_Y + 10), T.OCHRE)
+		feld_scheune = _feld("flamme", "Scheune. Ein zweiter Platz wie das Feuer.", Vector2(214, HAND_Y + 10), T.OCHRE)
 
-func _feld(titel: String, text: String, pos: Vector2, farbe: Color) -> Panel:
+func _feld(zeichen: String, tip: String, pos: Vector2, farbe: Color) -> Panel:
 	var p := T.panel(Color(0.1, 0.08, 0.06, 0.82), farbe, 5, 14)
 	p.position = pos; p.size = Vector2(168, 296)
+	p.tooltip_text = tip
 	ebene.add_child(p)
-	var l := T.label(titel, 22, farbe.lightened(0.25), 900)
-	l.position = Vector2(0, 16); l.size = Vector2(168, 30)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p.add_child(l)
-	var t := T.text(text, 17, T.PAPER, 600, Vector2(10, 110), Vector2(148, 120))
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p.add_child(t)
+	var ic := Icon.make(zeichen, 96, farbe.lightened(0.1))
+	ic.position = Vector2(36, 100)
+	ic.modulate = Color(1, 1, 1, 0.75)
+	p.add_child(ic)
 	return p
 
 func _lege_ans_feld(k: Control, feld: Panel) -> void:
@@ -204,50 +186,43 @@ func _lege_ans_feld(k: Control, feld: Panel) -> void:
 	k.z_index = 2
 
 func _rechts() -> void:
-	var hl := T.label("HANDLUNGEN", 20, T.PAPER, 900)
-	hl.position = Vector2(1560, 600)
-	ebene.add_child(hl)
-	var lx := 1560.0                                  # Legende: was die zwei Zahlen auf den Karten bedeuten
-	for paar in [[T.RUST, "Kampf"], [T.OLIVE, "Arbeit"]]:
-		var punkt := T.panel(paar[0], T.INK, 3, 11)
-		punkt.position = Vector2(lx, 556); punkt.size = Vector2(22, 22)
-		ebene.add_child(punkt)
-		var ll := T.label(paar[1], 18, T.PAPER, 800)
-		ll.position = Vector2(lx + 30, 554)
-		ll.label_settings.outline_size = 6
-		ll.label_settings.outline_color = T.INK
-		ebene.add_child(ll)
-		lx += 120
 	for i in int(lauf.kap.handlungen):
 		var pip := T.panel(T.OCHRE if i < d.handlungen else Color(0.2, 0.17, 0.14), T.INK, 4, 8)
-		pip.position = Vector2(1560 + i * 44, 632); pip.size = Vector2(36, 36)
+		pip.position = Vector2(1560 + i * 52, 740); pip.size = Vector2(44, 44)
+		pip.tooltip_text = "Handlungen. Jeder Einsatz kostet eine."
 		ebene.add_child(pip)
+	# Was der Abend brächte, wenn der Tag jetzt endet: Tropfen je Wunde, Kreuz je Toter. Die Einzelheiten im Hinweis.
 	var vor := _abend_vorab()
-	var schlimm: bool = vor.verloren
-	var box := T.panel(Color(0.1, 0.08, 0.06, 0.9), T.BLOOD if schlimm else (T.RUST if vor.wunden > 0 else T.OLIVE), 5, 12)
-	box.position = Vector2(1540, 684); box.size = Vector2(346, 216)
-	ebene.add_child(box)
-	var bt := T.label("WENN DU JETZT BEENDEST", 17, T.PAPER, 900)
-	bt.position = Vector2(16, 10)
-	box.add_child(bt)
-	var y := 40.0
+	var leiste := HBoxContainer.new()
+	leiste.position = Vector2(1560, 808)
+	leiste.add_theme_constant_override("separation", 4)
+	ebene.add_child(leiste)
+	for i in mini(vor.wunden - vor.tote, 8):
+		leiste.add_child(Icon.make("tropfen", 40, T.BLOOD))
+	for i in mini(vor.tote, 6):
+		var kreuz := T.label("†", 44, T.BLOOD.lightened(0.4), 900)
+		kreuz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		leiste.add_child(kreuz)
+	var tips: Array = []
 	for zeile in vor.zeilen:
-		var l := T.text(zeile[0], 18, zeile[1], 700, Vector2(16, y), Vector2(316, 48))
-		box.add_child(l)
-		y += 26.0 * (1 + int(str(zeile[0]).length() / 34))
-	var ende := T.button("Tag beenden", 36, T.RUST)
+		tips.append(zeile[0])
+	var flaeche := Control.new()
+	flaeche.position = Vector2(1540, 800); flaeche.size = Vector2(346, 60)
+	flaeche.tooltip_text = "Wenn du jetzt beendest:\n" + "\n".join(tips)
+	ebene.add_child(flaeche)
+	var ende := T.button("Tag beenden" if not vor.verloren else "Dorf verloren", 36, T.RUST if not vor.verloren else Color("5a1410"))
 	ende.name = "Ende"
-	ende.position = Vector2(1540, 914); ende.size = Vector2(346, 86)
+	ende.position = Vector2(1540, 874); ende.size = Vector2(346, 86)
+	ende.tooltip_text = flaeche.tooltip_text
 	ende.pressed.connect(_ende)
 	ebene.add_child(ende)
-	var neu_ := T.button("Tag neu beginnen", 20, Color("3a3028"))
+	var neu_ := T.button("Zurück auf Anfang", 20, Color("3a3028"))
 	neu_.name = "Neu"
-	neu_.position = Vector2(1540, 1010); neu_.size = Vector2(346, 48)
+	neu_.position = Vector2(1540, 970); neu_.size = Vector2(346, 48)
 	neu_.disabled = not d.begonnen and feuer_platz < 0 and scheune_platz < 0
 	neu_.pressed.connect(_neu)
 	ebene.add_child(neu_)
 
-# Rechnet den Abend auf einer Kopie durch und sagt, was er brächte.
 func _abend_vorab() -> Dictionary:
 	var l2: RefCounted = lauf.kopie()
 	var d2: RefCounted = d.kopie()
@@ -285,10 +260,10 @@ func _abend_vorab() -> Dictionary:
 		zeilen.append(["DAS DORF WÄRE VERLOREN", T.BLOOD.lightened(0.4)])
 	if zeilen.is_empty():
 		zeilen.append(["Nichts droht.", T.SEASON_LIGHT[0]])
-	return {"zeilen": zeilen, "wunden": wunden, "verloren": l2.verloren}
+	return {"zeilen": zeilen, "wunden": wunden, "tote": tote, "verloren": l2.verloren}
 
 func _dinge() -> void:
-	var y := 214.0
+	var y := 150.0
 	for h in lauf.haeuser:
 		var hd: Dictionary = lauf.inhalt.haeuser[h]
 		y = _schild(hd.name, hd.text, y, T.PAPER_DIM, "")
@@ -299,30 +274,34 @@ func _dinge() -> void:
 		var nutzbar: bool = dd.has("nutzen") and d.kopie().tu({"art": ding})
 		y = _schild(dd.name, dd.text, y, T.OCHRE, ding if nutzbar else "")
 	if d.daten.get("essen_zahlt", false) and d.rest["G"] > 0:
-		var b := T.button("1 Essen zahlen: Hauptmann −1", 18, T.OCHRE.darkened(0.25))
+		var b := T.button("1 Essen zahlen", 20, T.OCHRE.darkened(0.2))
 		b.name = "Zahl"
-		b.position = Vector2(34, y + 6); b.size = Vector2(330, 52)
+		b.tooltip_text = "Der Hauptmann nimmt auch Essen: 1 Essen drückt ihn um 1."
+		b.position = Vector2(34, y + 6); b.size = Vector2(250, 44)
 		b.disabled = d.essen <= 0
 		b.pressed.connect(func(): _hilfe("zahl"))
 		ebene.add_child(b)
 
 func _schild(titel: String, text: String, y: float, farbe: Color, zug: String) -> float:
-	var zeilen: int = 1 + int(text.length() / 36)
-	var h := 44.0 + zeilen * 21.0 + (46.0 if zug != "" else 0.0)
-	var p := T.panel(Color(0.1, 0.08, 0.06, 0.82), farbe.darkened(0.2), 4, 10)
-	p.position = Vector2(34, y); p.size = Vector2(330, h)
-	ebene.add_child(p)
-	var l := T.label(titel.to_upper(), 18, farbe, 900)
-	l.position = Vector2(14, 8)
-	p.add_child(l)
-	p.add_child(T.text(text, 16, T.PAPER, 500, Vector2(14, 34), Vector2(304, zeilen * 22.0)))
 	if zug != "":
-		var b := T.button("Jetzt einsetzen", 18, T.OCHRE.darkened(0.25))
+		var b := T.button(titel + " einsetzen", 20, T.OCHRE.darkened(0.2))
 		b.name = "Nutze_" + zug
-		b.position = Vector2(34 + 14, y + h - 48); b.size = Vector2(302, 40)
+		b.position = Vector2(34, y); b.size = Vector2(250, 44)
+		b.tooltip_text = text
 		b.pressed.connect(func(): _hilfe(zug))
 		ebene.add_child(b)
-	return y + h + 10.0
+		return y + 52.0
+	var l := T.label(titel, 19, farbe, 900)
+	var p := T.panel(Color(0.1, 0.08, 0.06, 0.82), farbe.darkened(0.2), 3, 8)
+	p.position = Vector2(34, y); p.size = Vector2(l.get_minimum_size().x + 28.0, 40)
+	p.tooltip_text = text
+	ebene.add_child(p)
+	l.size = p.size
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(l)
+	return y + 48.0
 
 func _hilfe(zug: String) -> void:
 	if gesperrt:

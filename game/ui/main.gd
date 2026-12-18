@@ -24,6 +24,14 @@ var offen: Control = null       # die Auswahl, die gerade wartet (für den Durch
 
 func _ready() -> void:
 	inh = Inhalt.alles("fruehling")
+	var th := Theme.new()                             # Hinweise beim Darüberfahren im Stil des Spiels
+	var tb := T.box(Color("1a1410"), T.OCHRE, 3, 8)
+	tb.content_margin_left = 14; tb.content_margin_right = 14; tb.content_margin_top = 8; tb.content_margin_bottom = 8
+	th.set_stylebox("panel", "TooltipPanel", tb)
+	th.set_font("font", "TooltipLabel", T.font(600))
+	th.set_font_size("font_size", "TooltipLabel", 19)
+	th.set_color("font_color", "TooltipLabel", T.PAPER)
+	theme = th
 	sfx = Sfx.new()
 	add_child(sfx)
 	flow = Flow.new()

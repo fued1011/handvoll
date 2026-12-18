@@ -1,49 +1,279 @@
 {
- "id": "fruehling", "name": "Frühling", "titel": "Die Leute am Fluss", "handlungen": 3, "mahlzeiten": [4, 7], "start_essen": 1,
- "start": ["K", "T", "1", "K", "T", "K", "T", "2"],
- "halt": {"nach": 3, "zuzug": true, "weg_fuer": 4},
+ "id": "fruehling",
+ "name": "Frühling",
+ "titel": "Die Leute am Fluss",
+ "handlungen": 3,
+ "mahlzeiten": [
+  4,
+  7
+ ],
+ "start_essen": 1,
+ "start": [
+  "K",
+  "T",
+  "1",
+  "K",
+  "T",
+  "K",
+  "T",
+  "2"
+ ],
+ "halt": {
+  "nach": 3,
+  "zuzug": true,
+  "weg_fuer": 4
+ },
  "tage": [
-  {"name": "Der gekippte Karren",
-   "ziele": {"G": {"wert": 4, "name": "Wölfe", "bild": "woelfe"},
-             "B": {"wert": 4, "name": "Achse richten", "bild": "schmiede", "lohn": "Rad: später einmal 2 Arbeit"}},
-   "abend": [{"wenn": "B_fertig", "gib": "rad"}]},
-  {"name": "Die alte Fähre · Leine",
-   "ziele": {"G": {"wert": 5, "name": "Flussräuber", "bild": "pluenderer"},
-             "A": {"wert": 2, "name": "Fischen", "bild": "fischgrund"},
-             "Z": {"wert": 2, "name": "Leine sichern", "bild": "hof", "lohn": "Morgen braucht die Fähre 6 statt 8 Arbeit"}},
-   "abend": [{"wenn": "Z_fertig", "gib": "leine"}]},
-  {"name": "Die alte Fähre · Überfahrt",
-   "ziele": {"B": {"wert": 6, "name": "Fähre flicken", "bild": "schmiede", "lohn": "Fährhaus: verbindet ab dem Sommer zwei Arbeiten"},
-             "Z": {"wert": 2, "name": "Die Fährfrau", "bild": "fremder", "lohn": "Fährfrau: einmal 2 Essen zur Mahlzeit"}},
-   "morgen": [{"fehlt": "leine", "ziel": "B", "plus": 2}],
-   "abend": [{"wenn": "B_fertig", "haus": "faehrhaus"}, {"wenn": "Z_fertig", "gib": "faehrfrau"}]},
-  {"name": "Am Waldrand",
-   "ziele": {"G": {"wert": 6, "name": "Das Rudel", "bild": "woelfe", "folge": "1 Wunde und 2 Essen weg"},
-             "A": {"wert": 3, "name": "Jagd", "bild": "jagd"}},
-   "abend": [{"wenn": "G_offen", "verlust": 2}],
-   "weg": {"name": "Am Fischwehr", "kurz": "Mehr Essen. Steht die Gefahr nach 2 Einsätzen noch, verdirbt der Fang.",
-           "kurz0": "Weniger Essen. Bleibt das Rudel, kostet es 2 Essen.",
-           "ziele": {"G": {"wert": 4, "name": "Rudel am Wehr", "bild": "woelfe"},
-                     "A": {"wert": 5, "name": "Fang am Wehr", "bild": "fischgrund", "folge": "Verdirbt nach 2 Einsätzen, wenn die Gefahr noch steht"}},
-           "frist": {"nach": 2, "verdirbt": "A"}, "abend": []}},
-  {"name": "Die Aussaat",
-   "ziele": {"G": {"wert": 4, "name": "Felddiebe", "bild": "pluenderer"},
-             "B": {"wert": 4, "name": "Aussaat", "bild": "acker", "lohn": "Saat behalten oder 3 Essen"}},
-   "abend": [{"wenn": "B_fertig", "wahl": "saat"}]},
-  {"name": "Händler · Der Überfall",
-   "ziele": {"G": {"wert": 5, "name": "Wegelagerer", "bild": "raubritter"},
-             "Z": {"wert": 4, "name": "Händler retten", "bild": "wanderhaendler", "folge": "Reist ab, wenn die Gefahr nach 2 Einsätzen noch steht", "lohn": "Sein Dank morgen"}},
-   "frist": {"nach": 2, "verdirbt": "Z"},
-   "abend": [{"wenn": "Z_fertig", "gib": "haendler"}]},
-  {"name": "Händler · Das Lager",
-   "ziele": {"G": {"wert": 3, "name": "Nachzügler", "bild": "pluenderer"},
-             "B": {"wert": 4, "name": "Lager sichern", "bild": "wache", "lohn": "2 Essen. Mit Händler: dazu 3 Essen oder 1 Heilung"}},
-   "hilfen": ["saat"],
-   "abend": [{"wenn": "B_fertig", "gib": "lager", "essen": 2}, {"wenn": "B_fertig", "hat": "haendler", "wahl": "haendler"}]},
-  {"name": "Der Räuberhauptmann",
-   "ziele": {"G": {"wert": 8, "name": "Räuberhauptmann", "bild": "hauptmann", "folge": "3 Wunden statt 1", "hinweis": "Er nimmt auch Essen: 1 Essen je Punkt, Knopf links"},
-             "Z": {"wert": 2, "name": "Karren der Nachbarn", "bild": "wanderhaendler", "lohn": "Ein guter Start in den Sommer"}},
+  {
+   "name": "Der gekippte Karren",
+   "ziele": {
+    "G": {
+     "wert": 4,
+     "name": "Wölfe",
+     "bild": "woelfe"
+    },
+    "B": {
+     "wert": 4,
+     "name": "Achse richten",
+     "bild": "schmiede",
+     "lohn": "Rad",
+     "lohn_text": "Rad: später einmal 2 Arbeit auf die ARBEIT, ohne Handlung."
+    }
+   },
+   "abend": [
+    {
+     "wenn": "B_fertig",
+     "gib": "rad"
+    }
+   ]
+  },
+  {
+   "name": "Die alte Fähre · Leine",
+   "ziele": {
+    "G": {
+     "wert": 5,
+     "name": "Flussräuber",
+     "bild": "pluenderer"
+    },
+    "A": {
+     "wert": 2,
+     "name": "Fischen",
+     "bild": "fischgrund"
+    },
+    "Z": {
+     "wert": 2,
+     "name": "Leine sichern",
+     "bild": "hof",
+     "lohn": "Leine",
+     "lohn_text": "Mit der Leine braucht die Fähre morgen 6 statt 8 Arbeit."
+    }
+   },
+   "abend": [
+    {
+     "wenn": "Z_fertig",
+     "gib": "leine"
+    }
+   ]
+  },
+  {
+   "name": "Die alte Fähre · Überfahrt",
+   "ziele": {
+    "B": {
+     "wert": 6,
+     "name": "Fähre flicken",
+     "bild": "schmiede",
+     "lohn": "Fährhaus",
+     "lohn_text": "Ein Haus. Ab dem Sommer verbindet es zwei Arbeiten."
+    },
+    "Z": {
+     "wert": 2,
+     "name": "Die Fährfrau",
+     "bild": "fremder",
+     "lohn": "Fährfrau",
+     "lohn_text": "Gibt einmal 2 Essen zu einer Mahlzeit."
+    }
+   },
+   "morgen": [
+    {
+     "fehlt": "leine",
+     "ziel": "B",
+     "plus": 2
+    }
+   ],
+   "abend": [
+    {
+     "wenn": "B_fertig",
+     "haus": "faehrhaus"
+    },
+    {
+     "wenn": "Z_fertig",
+     "gib": "faehrfrau"
+    }
+   ]
+  },
+  {
+   "name": "Am Waldrand",
+   "ziele": {
+    "G": {
+     "wert": 6,
+     "name": "Das Rudel",
+     "bild": "woelfe",
+     "folge": "−2 Essen",
+     "folge_text": "Bleibt das Rudel, nimmt es dazu 2 Essen."
+    },
+    "A": {
+     "wert": 3,
+     "name": "Jagd",
+     "bild": "jagd"
+    }
+   },
+   "abend": [
+    {
+     "wenn": "G_offen",
+     "verlust": 2
+    }
+   ],
+   "weg": {
+    "name": "Am Fischwehr",
+    "kurz": "Mehr Essen. Steht die Gefahr nach 2 Einsätzen noch, verdirbt der Fang.",
+    "kurz0": "Weniger Essen. Bleibt das Rudel, kostet es 2 Essen.",
+    "ziele": {
+     "G": {
+      "wert": 4,
+      "name": "Rudel am Wehr",
+      "bild": "woelfe"
+     },
+     "A": {
+      "wert": 5,
+      "name": "Fang am Wehr",
+      "bild": "fischgrund",
+      "folge": "Frist",
+      "folge_text": "Steht die Gefahr nach 2 Einsätzen noch, verdirbt der Fang."
+     }
+    },
+    "frist": {
+     "nach": 2,
+     "verdirbt": "A"
+    },
+    "abend": []
+   }
+  },
+  {
+   "name": "Die Aussaat",
+   "ziele": {
+    "G": {
+     "wert": 4,
+     "name": "Felddiebe",
+     "bild": "pluenderer"
+    },
+    "B": {
+     "wert": 4,
+     "name": "Aussaat",
+     "bild": "acker",
+     "lohn": "Saat oder 3 Essen",
+     "lohn_text": "Saat: an Tag 7 einmal 2 Arbeit ohne Handlung. Oder sofort 3 Essen."
+    }
+   },
+   "abend": [
+    {
+     "wenn": "B_fertig",
+     "wahl": "saat"
+    }
+   ]
+  },
+  {
+   "name": "Händler · Der Überfall",
+   "ziele": {
+    "G": {
+     "wert": 5,
+     "name": "Wegelagerer",
+     "bild": "raubritter"
+    },
+    "Z": {
+     "wert": 4,
+     "name": "Händler retten",
+     "bild": "wanderhaendler",
+     "folge": "Frist",
+     "lohn": "Händler",
+     "folge_text": "Steht die Gefahr nach 2 Einsätzen noch, reist der Händler ab.",
+     "lohn_text": "Sicherst du morgen sein Lager, gibt er 3 Essen oder eine Heilung."
+    }
+   },
+   "frist": {
+    "nach": 2,
+    "verdirbt": "Z"
+   },
+   "abend": [
+    {
+     "wenn": "Z_fertig",
+     "gib": "haendler"
+    }
+   ]
+  },
+  {
+   "name": "Händler · Das Lager",
+   "ziele": {
+    "G": {
+     "wert": 3,
+     "name": "Nachzügler",
+     "bild": "pluenderer"
+    },
+    "B": {
+     "wert": 4,
+     "name": "Lager sichern",
+     "bild": "wache",
+     "lohn": "2 Essen",
+     "lohn_text": "2 Essen. Mit dem Händler dazu 3 Essen oder eine Heilung."
+    }
+   },
+   "hilfen": [
+    "saat"
+   ],
+   "abend": [
+    {
+     "wenn": "B_fertig",
+     "gib": "lager",
+     "essen": 2
+    },
+    {
+     "wenn": "B_fertig",
+     "hat": "haendler",
+     "wahl": "haendler"
+    }
+   ]
+  },
+  {
+   "name": "Der Räuberhauptmann",
+   "ziele": {
+    "G": {
+     "wert": 8,
+     "name": "Räuberhauptmann",
+     "bild": "hauptmann",
+     "folge_text": "Er trifft härter: 3 Wunden statt 1. Er nimmt auch Essen, 1 je Punkt."
+    },
+    "Z": {
+     "wert": 2,
+     "name": "Karren der Nachbarn",
+     "bild": "wanderhaendler",
+     "lohn": "Karren",
+     "lohn_text": "Ein guter Start in den Sommer."
+    }
+   },
    "essen_zahlt": true,
-   "abend": [{"wenn": "G_offen", "wunden": 3}, {"wenn": "G_fertig", "gib": "hauptmann"}, {"wenn": "Z_fertig", "gib": "karren"}]}
+   "abend": [
+    {
+     "wenn": "G_offen",
+     "wunden": 3
+    },
+    {
+     "wenn": "G_fertig",
+     "gib": "hauptmann"
+    },
+    {
+     "wenn": "Z_fertig",
+     "gib": "karren"
+    }
+   ]
+  }
  ]
 }
