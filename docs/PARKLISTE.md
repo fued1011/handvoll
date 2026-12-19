@@ -32,3 +32,5 @@ Ideen, die nicht zur laufenden Einheit gehören. Angeschaut wird die Liste nur a
 - 17.12.2026: Frei verteilte Wunden vom Spieler wählen lassen oder beim Entbehrlichsten lassen (Claude). Heute wählt das Spiel. Anschauen nach der ersten Probe des Frühlings.
 - 17.12.2026: Brunnen und Fährfrau als bewusste Entscheidung am Abend statt Automatik (Claude). Würde zwei kleine Entscheidungen bringen, kostet eine Rückfrage mehr je Abend.
 - 17.12.2026: Den Stapel einsehen können, also wer morgen sicher kommt (Claude). Heute zeigt die Kopfleiste nur, wer noch im Stapel ist, nicht die Reihenfolge.
+
+- 19.12.2026: Nachbarschaft der Häuser (wer neben wem steht, zählt) als zweite Stufe von "Das Dorf ist die Maschine" (Claude).

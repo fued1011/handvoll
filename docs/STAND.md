@@ -2,12 +2,11 @@
 
 Diese Datei wird überschrieben, nicht verlängert. Die Geschichte der Entwurfsrunden steht in den Dokumenten `ENTWURF_*.md` und `VERSUCH_*.md` und in der Git-Geschichte.
 
-## Wo wir stehen (18.12.2026, abends)
+## Wo wir stehen (19.12.2026)
 
-- **Der Frühling ist durchgefallen, am Tag selbst.** Probe des Auftraggebers: nach drei Tagen und gut zwei Minuten aufgehört, "der Tag ist langweilig", schlechter als das alte Spiel. Abbruchregel des Leitblatts greift: Das Jahr wird nicht gebaut, der Tag wird neu geprüft.
-- **Entwurfsrunde dazu:** [ENTWURF_TAG.md](ENTWURF_TAG.md). Ursache: Ein Tag ist ein einziger Zug ohne Hin und Her, die Lösung ist sofort sichtbar, nichts baut sich auf, die Gegenseite tut nichts. Empfehlung: Begegnung in Runden mit Absicht der Gegenseite und Belohnung danach. Wartet auf die Entscheidung des Auftraggebers.
-- **Zusage "direkt bauen":** Der Versuch mit zwei Begegnungen in Runden ist gebaut ([ENTWURF_TAG.md](ENTWURF_TAG.md), Abschnitt 11). Der Titel startet ihn. `KAMPF OK`, Durchlauf mit echten Klicks `fehler=0`.
-- **Nächster Schritt:** Der Auftraggeber spielt den Versuch (`./spielen.sh`, etwa zehn Minuten) und schickt die Aufzeichnung. Daran entscheidet sich, ob der Zug jetzt trägt.
+- **Der Tagesentwurf ist durchgefallen** (Probe vom 18.12.: nach drei Tagen aufgehört, "der Tag ist langweilig"). Der Versuch "Begegnung in Runden" ([ENTWURF_TAG.md](ENTWURF_TAG.md)) ist gebaut, die Richtung gefiel dem Auftraggeber aber nicht mehr. Eine Aufzeichnung dazu kam nicht an.
+- **Neue Richtung, vom Auftraggeber gewählt:** "Das Dorf ist die Maschine" ([ENTWURF_MASCHINE.md](ENTWURF_MASCHINE.md)). Menschen bleiben Karten, sie werden auf Plätze der Häuser gesetzt. Entwurfsrunde mit Alternativen und Beispieltag liegt vor. Nichts gebaut.
+- **Nächster Schritt:** Zusage zu Abschnitt 8 der Runde. Danach der Versuch mit drei Überfällen. Leitblatt und Stufen werden erst angepasst, wenn der Versuch gespielt ist.
 
 Alles darunter beschreibt den Stand des Frühlings, wie er geprüft und abgegeben wurde.
 
