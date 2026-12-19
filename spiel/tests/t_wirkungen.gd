@@ -13,60 +13,110 @@ func laufe(t: Variant) -> void:
 
 
 func _ausloeser(t: Variant) -> void:
-	var k: RefCounted = H.kampf(["lene", "knecht", "knecht", "oswin"], ["rammbock", null, null], [], {}, 3)
-	k.stapel = [k.hand[1], k.hand[2]]
-	k.hand = [k.hand[0], k.hand[3]]
+	# Antritt
+	var k: RefCounted = H.kampf(["runa", "lene", "oswin", "knecht", "knecht"], ["rammbock", "rammbock", null], [], {}, 3)
+	H.puppen(k)
+	k.stapel = [k.hand[3], k.hand[4]]
+	k.hand = k.hand.slice(0, 3)
 	var ev: Array = H.setze(k, 1, 0)
-	t.ok("Ausspielen: Lene zieht 2", k.hand.size() == 3 and H.hat(ev, "ziehen") and H.hat(ev, "faehigkeit"))
-	H.setze(k, 4, 1)
-	t.gleich("Ausspielen: Oswin gibt 1 Kraft zurück", k.kraft, 2)
-	k = H.kampf(["ansgar", "knecht", "ottilie"], [null, null, "rammbock"])
-	H.setze(k, 2, 0)
-	H.setze(k, 1, 1)
+	t.ok("Antritt: Runa markiert gegenüber", H.feind(k, 0)["zustaende"].get("markiert", 0) == H.f("runa") and H.finde(ev, "faehigkeit")["schlagwort"] == "antritt")
+	H.setze(k, 2, 1)
+	t.ok("Antritt: Lene markiert alle", H.feind(k, 0)["zustaende"]["markiert"] == H.f("runa") + H.f("lene") and H.feind(k, 1)["zustaende"]["markiert"] == H.f("lene"))
 	H.setze(k, 3, 2)
-	H.mensch(k, 0)["leben"] = 1
-	k.runde_beenden()
-	t.gleich("Rundenbeginn: Ansgar gibt Nachbarn Schild", H.mensch(k, 0)["schild"], H.f("ansgar"))
-	t.gleich("Rundenbeginn: Ottilie heilt den Schwächsten", H.mensch(k, 0)["leben"], mini(3, 1 + H.f("ottilie")))
-	k = H.kampf(["hedda", "knecht"], ["rammbock", null, null])
+	t.gleich("Antritt: Oswin gibt 1 Kraft zurück", k.kraft, 1)
+	# Abtritt am Ende der Ausdauer
+	H.mensch(k, 0)["ausdauer"] = 1
+	H.steh(k, 2)
+	var vor: int = H.feind(k, 0)["leben"]
+	var mark: int = H.feind(k, 0)["zustaende"]["markiert"]
+	ev = k.runde_beenden()
+	t.gleich("Abtritt: Runas Falle trifft gegenüber (Markierung zählt mit)", H.feind(k, 0)["leben"], vor - (1 + mark) - (H.f("runa", 1) + mark))
+	t.ok("Abtritt: Lene zieht eine Karte, Ereignis nennt abtritt", ev.any(func(x: Dictionary) -> bool: return x["art"] == "faehigkeit" and x["schlagwort"] == "abtritt") and H.arten(ev).count("abtritt") == 2)
+	# Nachfolger
+	k = H.kampf(["rik", "knecht", "ansgar", "knecht"], ["rammbock", "rammbock", null])
+	H.puppen(k)
+	H.setze(k, 1, 0)
+	ev = k.runde_beenden()
+	t.ok("Abtritt mit Nachfolger: Erbe liegt in der Bahn", k.ansicht()["bahnen"][0]["erbe"] == ["+%d Angriff" % H.f("rik")] and H.hat(ev, "erbe"))
+	k.hand = k.hand + k.ablage + k.stapel
+	k.ablage = []
+	k.stapel = []
+	k.kraft = 20
 	H.setze(k, 2, 0)
-	H.setze(k, 1, 1)
-	k.runde_beenden()
-	t.gleich("Rundenende: Hedda stärkt Nachbarn", H.mensch(k, 0)["angriff"], H.grund("knecht", "angriff") + H.f("hedda"))
-	t.gleich("Wut wird angezeigt", k.ansicht()["bahnen"][0]["mensch"]["zustaende"].get("wut", 0), H.f("hedda"))
-	k = H.kampf(["jorn"], ["wolf", null, null])
-	H.setze(k, 1, 0)
-	k.runde_beenden()
-	t.gleich("Getroffen: Jorn wird stärker", H.mensch(k, 0)["angriff"], H.grund("jorn", "angriff") + H.f("jorn"))
-	k = H.kampf(["gret", "knecht!"], [null, "geharnischter", null])
-	H.setze(k, 1, 0)
+	t.ok("Nachfolger bekommt das Erbe, die Bahn ist wieder leer davon", H.mensch(k, 0)["angriff"] == 2 + H.f("rik") and (k.ansicht()["bahnen"][0]["erbe"] as Array).is_empty())
+	H.setze(k, 3, 1)
+	t.ok("Antritt: Ansgar gibt allen Schild", H.mensch(k, 0)["schild"] == H.f("ansgar") and H.mensch(k, 1)["schild"] == H.f("ansgar"))
+	ev = H.setze(k, 4, 1)
+	t.ok("Ablösen: Ansgar tritt ab, sein Nachfolger erbt Schild", H.finde(ev, "abtritt")["grund"] == "abgeloest" and H.mensch(k, 1)["uid"] == 4 and H.mensch(k, 1)["schild"] == H.f("ansgar", 1))
+	# Jede Runde
+	k = H.kampf(["hedda", "knecht", "wenzel", "zeichen"], ["wolf", "rammbock", "rammbock"])
+	H.puppen(k)
+	H.stelle(k, 2, 0)
+	H.stelle(k, 1, 1)
+	H.stelle(k, 3, 2)
+	H.auf(k, 4, 1)
+	var wolf: int = H.feind(k, 0)["leben"]
+	var ramm: int = H.feind(k, 1)["leben"]
+	ev = k.runde_beenden()
+	t.ok("Jede Runde: Hedda gibt Nachbarn Schild und Dornen", H.mensch(k, 0)["dornen"] == H.f("hedda", 1) and H.mensch(k, 0)["leben"] == 3 and H.feind(k, 0)["leben"] == wolf - 2 - H.f("hedda", 1))
+	t.ok("Jede Runde: Wenzel trifft jeden Markierten, Fernschuss den Schwächsten", H.feind(k, 1)["leben"] < ramm - H.grund("hedda", "angriff") - H.w("zeichen") and H.finde(ev, "faehigkeit")["schlagwort"] == "jede_runde")
+	# Kommen und Gehen
+	k = H.kampf(["berta", "mila", "rik", "ottilie", "knecht", "knecht"], ["rammbock", "rammbock", "rammbock"])
+	H.puppen(k)
+	k.stapel = [k.hand[4], k.hand[5]]
+	k.hand = k.hand.slice(0, 4)
+	H.stelle(k, 1, 0)
+	H.stelle(k, 2, 1)
+	H.setze(k, 3, 2)
+	t.gleich("Tritt jemand an: Mila +1 Angriff", H.mensch(k, 1)["angriff"], H.grund("mila", "angriff") + H.f("mila"))
+	ev = H.setze(k, 4, 2)
+	t.ok("Tritt jemand ab: Berta trifft den Schwächsten", H.hat(ev, "abtritt") and ev.any(func(x: Dictionary) -> bool: return x["art"] == "schaden" and int(x["wert"]) == H.f("berta")))
+	H.steh(k, 2)
+	H.mensch(k, 0)["leben"] = 1
+	H.mensch(k, 1)["ausdauer"] = 1
+	var hand: int = k.hand.size()
+	ev = k.runde_beenden()
+	t.ok("Ottilie: heilt jede Runde alle, zieht bei jedem Abtritt", H.mensch(k, 0)["leben"] == 1 + H.f("ottilie") and ev.filter(func(x: Dictionary) -> bool: return x["art"] == "faehigkeit" and int(x["uid"]) == 4).size() >= 2)
+	# Raufbolde
+	k = H.kampf(["falk", "yrsa", "gret", "jorn"], ["wolf", "rammbock", "rammbock"])
+	H.feind(k, 0)["leben"] = H.grund("falk", "angriff")
+	ev = H.setze(k, 1, 0)
+	t.ok("Falk: schlägt beim Antritt, Tötet: +1 Angriff", H.feind(k, 0) == null and H.mensch(k, 0)["angriff"] == H.grund("falk", "angriff") + 1)
 	H.setze(k, 2, 1)
-	H.feind(k, 1)["zaehler"] = 1
+	t.gleich("Yrsa: Antritt kostet sie Leben", H.mensch(k, 1)["leben"], H.grund("yrsa", "leben") - H.f("yrsa"))
+	var ramm2: int = H.feind(k, 1)["leben"]
+	H.stelle(k, 4, 2)
+	k.spiele(3, {"bahn": 1})
+	t.ok("Gret löst Yrsa ab: Nachbarn bluten und werden stärker, Jorn doppelt", H.mensch(k, 2)["leben"] == H.grund("jorn", "leben") - 1 and H.mensch(k, 2)["angriff"] == H.grund("jorn", "angriff") + H.f("gret", 1) + H.f("jorn") and H.mensch(k, 0)["angriff"] == H.grund("falk", "angriff") + 1 + H.f("gret", 1))
+	k = H.kampf(["yrsa"], ["rammbock", null, null])
+	H.stelle(k, 1, 0)
 	k.runde_beenden()
-	var mehr_leben: int = int(Inhalt.karte("gret")["faehigkeiten"][0]["leben"])
-	t.ok("Rache: Gret wird stärker und zäher", H.mensch(k, 0)["angriff"] == H.grund("gret", "angriff") + H.f("gret") and H.mensch(k, 0)["leben"] == H.grund("gret", "leben") + mehr_leben)
-	k = H.kampf(["mila", "knecht"], ["rammbock", null, null])
-	H.setze(k, 1, 0)
-	H.setze(k, 2, 1)
-	t.gleich("Gesellig: Mila +1 Angriff", H.mensch(k, 0)["angriff"], H.grund("mila", "angriff") + H.f("mila"))
-	k = H.kampf(["wenzel", "deckung"], ["rammbock", null, null])
-	H.setze(k, 1, 0)
-	H.auf(k, 2, 0)
-	t.gleich("Befehlston: Wenzel trifft gegenüber", H.feind(k, 0)["leben"], 16 - H.f("wenzel"))
+	t.gleich("Doppelschlag", H.feind(k, 0)["leben"], int(Inhalt.angreifer("rammbock")["leben"]) - 2 * H.grund("yrsa", "angriff"))
+	# Schmiede und Jäger
+	k = H.kampf(["tam", "kuno", "ilse"], ["rammbock", "wolf", "wolf"])
+	H.puppen(k)
+	H.stelle(k, 1, 0)
+	H.stelle(k, 2, 1)
+	H.stelle(k, 3, 2)
+	t.gleich("Wacht: Absicht des Nachbarn zeigt auf den Wächter", k.ansicht()["bahnen"][2]["angreifer"]["absicht"]["ziel"], 2)
+	H.feind(k, 2)["leben"] = 90
+	k.runde_beenden()
+	t.gleich("Schildschlag: Tam schlägt mit Angriff plus Schild", H.feind(k, 0)["leben"], 100 - H.grund("tam", "angriff") - H.f("tam"))
+	t.gleich("Wacht: Kuno nimmt beide Schläge", H.mensch(k, 1)["leben"], H.grund("kuno", "leben") - 2 * H.a("wolf"))
+	t.ok("Dornen treffen beide Schläger, Fernschuss den Schwächsten", H.feind(k, 1)["leben"] == 100 - H.grund("kuno", "angriff") - H.grund("kuno", "dornen") and H.feind(k, 2)["leben"] <= 90 - H.grund("kuno", "dornen") - H.grund("ilse", "angriff"))
 	k = H.kampf(["berta", "knecht", "hieb", "hieb"], ["wolf", null, null])
 	H.setze(k, 1, 1)
 	H.setze(k, 2, 0)
 	H.auf(k, 3, 0)
 	ev = H.auf(k, 4, 0)
-	t.ok("Sieg: Berta bringt Essen", k.essen == 10 + H.f("berta") and ev[-1]["art"] == "sieg")
-	t.gleich("ergebnis trägt das Essen", k.ergebnis()["essen"], 10 + H.f("berta"))
-	k = H.kampf(["ansgar", "knecht", "hieb", "hieb"], ["wolf", null, null])
-	k.dorf_leben = 20
-	H.setze(k, 1, 1)
-	H.setze(k, 2, 0)
-	H.auf(k, 3, 0)
-	ev = H.auf(k, 4, 0)
-	t.ok("Sieg: Ansgar bessert das Dorf aus (dorf_heilen)", k.dorf_leben == 20 + H.f("ansgar", 1) and H.hat(ev, "dorfheilung"))
+	t.ok("Sieg: Berta bringt Essen", k.essen == 10 + H.f("berta", 1) and ev[-1]["art"] == "sieg")
+	t.gleich("ergebnis trägt das Essen", k.ergebnis()["essen"], 10 + H.f("berta", 1))
+	k = H.kampf(["runa!"], ["geharnischter", null, null])
+	H.setze(k, 1, 0)
+	H.feind(k, 0)["zaehler"] = 1
+	var leben: int = H.feind(k, 0)["leben"]
+	ev = k.runde_beenden()
+	t.ok("Wer fällt, tritt nicht ab: keine Abtritts-Wirkung", H.hat(ev, "fall") and not H.hat(ev, "abtritt") and H.feind(k, 0)["leben"] == leben - 1)
 
 
 func _befehle(t: Variant) -> void:
@@ -134,7 +184,7 @@ func _befehle(t: Variant) -> void:
 	ev = H.erstes(k, 4)
 	t.ok("kraft_naechste: Ereignis", H.hat(ev, "kraft_naechste") and k.ansicht()["kraft_naechste"] == H.w("atem"))
 	k.runde_beenden()
-	t.gleich("kraft_naechste: nächste Runde mehr Kraft", k.kraft, 3 + H.w("atem"))
+	t.gleich("kraft_naechste: nächste Runde mehr Kraft", k.kraft, Inhalt.zahl_int("kraft") + H.w("atem"))
 	k = H.kampf(["knecht", "tageloehner", "platzwechsel", "platzwechsel", "rueckzug"], ["rammbock", null, null])
 	H.setze(k, 1, 0)
 	H.setze(k, 2, 1)
@@ -215,14 +265,16 @@ func _jede_karte(t: Variant) -> void:
 		if Inhalt.karte(id)["art"] != "mensch":
 			continue
 		var k: RefCounted = H.kampf(["knecht", "tageloehner", "knecht", id, "knecht", "knecht"], ["rammbock", "wolf", "pluenderer"])
+		H.puppen(k)
 		k.stapel = [k.hand[4], k.hand[5]]
 		k.hand = k.hand.slice(0, 4)
 		H.setze(k, 1, 0)
 		H.setze(k, 2, 1)
 		H.setze(k, 3, 2)
-		H.mensch(k, 0)["leben"] = 2
 		var a: Dictionary = k.ansicht()["hand"][0]
-		var hilfen: Array = k.gueltige_ziele(4).filter(func(z: Dictionary) -> bool: return z["art"] == "hilfe")
-		t.ok("mensch %s: bei vollen Bahnen als Hilfe spielbar" % id, not hilfen.is_empty() and a["spielbar"] and a["hilfe"] != null and a["hilfe"]["text"] != "" and int(hilfen[0]["kosten"]) == int(a["hilfe"]["kosten"]))
-		var ev: Array = k.spiele(4, hilfen[0]) if not hilfen.is_empty() else []
-		t.ok("mensch %s: Hilfe wirkt, Karte auf der Ablage" % id, ev.size() >= 3 and ev[0]["ziel"]["art"] == "hilfe" and k.ablage.any(func(c: Dictionary) -> bool: return c["uid"] == 4) and H.mensch(k, 0)["uid"] == 1)
+		var ziele: Array = k.gueltige_ziele(4)
+		t.ok("mensch %s: bei vollen Bahnen spielbar (ablösen), mit Ausdauer" % id, ziele.size() == 3 and ziele[0]["art"] == "abloesen" and a["spielbar"] and a["hilfe"] == null and int(a["ausdauer"]) >= 1)
+		var ev: Array = k.spiele(4, ziele[1])
+		t.ok("mensch %s: löst ab, der Alte liegt auf der Ablage" % id, H.hat(ev, "abtritt") and H.hat(ev, "mensch_gesetzt") and H.mensch(k, 1)["uid"] == 4 and k.ablage.any(func(c: Dictionary) -> bool: return c["uid"] == 2))
+		var runde: Array = k.runde_beenden()
+		t.ok("mensch %s: Runde läuft durch" % id, not H.hat(runde, "ungueltig") and k.runde == 2)

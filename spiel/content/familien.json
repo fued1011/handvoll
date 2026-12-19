@@ -1,0 +1,6 @@
+{
+ "jaeger": {"name": "Jäger", "text": "Markieren Angreifer und treffen aus der Ferne.", "zeichen": "pfeil"},
+ "schmiede": {"name": "Schmiede", "text": "Schild, Dornen und langer Atem.", "zeichen": "hammer"},
+ "bauern": {"name": "Bauern", "text": "Billig. Kommen und gehen, und jedes Gehen bringt etwas.", "zeichen": "brot"},
+ "raufbolde": {"name": "Raufbolde", "text": "Stark und kurz. Bluten für mehr Kraft.", "zeichen": "schwert"}
+}

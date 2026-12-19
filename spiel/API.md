@@ -412,3 +412,82 @@ Die neue Gestalt bekommt beim Wechsel die Zustände `betaeubt` und `gehemmt` (im
 
 **Stand 16:41:** R2-1 bis R2-9 sind im Kern und getestet. Feldnamen sind fest.
 
+## Änderungen Runde 3
+
+Angelegt 19:43 (19.12.2026), vor dem Bau. Was hier steht, wird so geliefert. Je Punkt steht der Stand dabei ("im Kern" oder "noch nicht"); der Abschnitt wird fortgeschrieben. Begründungen in `docs/ENTWURF_NEU_RUNDE3.md`. Alte Felder bleiben erhalten, wo nichts anderes steht.
+
+### R3-1 · Schichtwechsel: Ausdauer, Antreten, Abtreten · Stand: im Kern (20:36)
+
+Menschen stehen nicht mehr für immer. Jeder Mensch hat **Ausdauer** (eine Zahl). Am Ende jeder Runde sinkt sie um 1; bei 0 **tritt er ab**: Er verlässt die Bahn, seine Karte geht auf die Ablage, seine Abtritts-Wirkung löst aus. Wer abtritt, ist nicht gefallen (keine Wunde) und kommt beim nächsten Ausspielen mit vollem Leben wieder.
+
+- **Eigener Mensch in `ansicht()`** bekommt: `"ausdauer": n` (so viele Rundenenden steht er noch, dieses eingeschlossen), `"ausdauer_max": n`, `"tritt_ab": bool` (verlässt die Bahn am Ende dieser Runde), `"familie": id` (siehe R3-3). Die Ausdauer ist die eine Zahl an der Einheit (Vorschlag: Sanduhr oder Stiefel mit Zahl; bei `tritt_ab` hervorheben).
+- **`frisch` entfällt als Regel:** Menschen schlagen schon am Ende der Runde zu, in der sie antreten. Das Feld `frisch` bleibt und ist immer `false`.
+- **Kartenansicht eines Menschen** bekommt `"ausdauer": n` und `"familie": id`. Marke auf der Karte neben Angriff und Leben.
+- **Drei Arten von Wirkung**, im Kartentext mit festem Anfang: `Antritt:` (wenn er aufs Feld kommt), `Abtritt:` (wenn er abtritt, nicht wenn er fällt), `Jede Runde:` (am Rundenende vor den Schlägen, solange er steht). Schlagwörter dazu: `antritt`, `abtritt`, `jede_runde`, `ausdauer` (alle über `Inhalt.schlagwort(id)`). Das Schlagwort `ausspielen` heißt jetzt `antritt`, `rundenende` heißt `jede_runde`; `eilig` entfällt.
+- **Neue Ereignisse:**
+  - `abtritt {"uid", "bahn", "grund": "ausdauer"|"abgeloest"|"befehl", "karte": <Kartenansicht>}`: Mensch verlässt die Bahn, Karte auf die Ablage (bei Befehlen, die auf die Hand zurückholen, folgt wie bisher `zurueck`). Danach kommen die Folgen seiner Abtritts-Wirkung (mit `faehigkeit {uid, schlagwort: "abtritt"}` davor).
+  - `ausdauer {"uid", "ausdauer"}`: neuer Stand (am Rundenende je Mensch, und wenn eine Karte die Ausdauer ändert).
+- **Reihenfolge von "Runde beenden" (ersetzt Punkt 11 der ersten Runde):** Fähigkeiten "Jede Runde" → eigene Schläge (Bahn 0, 1, 2) → Angreifer Bahn 0, 1, 2 (Zähler, `handelt`) → Brand → Zermürbung → `sieg`/`niederlage` oder: `ausdauer` je Mensch → `abtritt` samt Folgen für alle, die bei 0 sind → `sieg`, falls ein Abtritt den letzten Angreifer besiegt → Nachrücken → `schild_weg` → `abwerfen` → `runde`, `kraft`, `ziehen` → Fähigkeiten "Rundenbeginn".
+- `vorschau_runde()` bekommt `"abtritte": [uid]` (wer am Ende dieser Runde abtritt).
+
+### R3-2 · Ablösen statt Hilfe · Stand: im Kern (20:36)
+
+Die Hilfe aus Runde 2 geht im Schichtwechsel auf. Eine Menschenkarte auf einer **besetzten** eigenen Bahn **löst ab**: Der Stehende tritt sofort ab (mit seiner Abtritts-Wirkung), der Neue tritt an (mit seiner Antritts-Wirkung).
+
+- `gueltige_ziele(uid)` für Menschen: freie Bahnen `{"art": "bahn", "bahn", "kosten"}` und besetzte Bahnen `{"art": "abloesen", "bahn", "uid": <uid des Stehenden>, "kosten"}`. `kosten` sind in beiden Fällen die Kosten der Karte. `"art": "hilfe"` kommt nicht mehr vor.
+- Kartenansicht: `"hilfe"` bleibt als Feld und ist immer `null`. Das Schlagwort `hilfe` entfällt, neu ist `abloesen`.
+- Ablauf: `karte_gespielt` (mit `ziel.art` = `"abloesen"`), `kraft`, `abtritt` (Grund `"abgeloest"`) samt Folgen, `mensch_gesetzt`, Folgen des Antritts.
+
+### R3-3 · Familien · Stand: im Kern (20:36)
+
+Vier Familien: `jaeger`, `schmiede`, `bauern`, `raufbolde`. Grundkarten (Knecht, Tagelöhnerin) und Befehle haben `familie` = `""`.
+
+- `Inhalt.familien() -> Dictionary`: id → `{"id", "name", "text", "zeichen"}` (Text = ein Satz, wofür die Familie steht; für Hinweis und Stapelschau). Zeichen: jaeger `pfeil`, schmiede `hammer`, bauern `brot`, raufbolde `schwert`.
+- Kartenansicht und eigener Mensch in `ansicht()` tragen `familie`. Bitte als kleines Zeichen oder Farbband auf Karte und Einheit zeigen; Familien sind der Grund, eine Karte zu nehmen oder abzulehnen.
+- `lauf.kopf()` bekommt `"familien": {id: Anzahl im Stapel}`.
+- Die Anführerwahl zeigt weiter drei Karten, gezogen aus vier Anführern (je Familie einer).
+- Neuer Zustand an Angreifern: `markiert` (Wert n: jeder Treffer macht n mehr Schaden). Wie andere Zustände in `zustaende` und als `zustand`-Ereignis; Erklärung über `Inhalt.schlagwort("markiert")`.
+
+### R3-4 · Die Bahn zählt wieder · Stand: im Kern (20:36)
+
+- **Eigene Menschen schlagen nur noch den Angreifer gegenüber** (Punkt 17 der ersten Balance-Runde, das schräge Schlagen, entfällt). Nur `fernschuss` trifft anderswo (den Schwächsten). `schlagziel` = 0, wenn gegenüber keiner steht.
+- Neue Schlagwörter an Angreifern (in `schlagworte`, Erklärung über `Inhalt.schlagwort`): `brecher` (steht ihm niemand gegenüber, trifft sein Angriff das Dorf doppelt; `absicht.wert` zeigt dann schon den doppelten Wert), `schuetzt` (solange er steht, nehmen die Angreifer in den Nachbarbahnen 2 weniger Schaden je Treffer; sie tragen dann den Zustand `geschuetzt` mit Wert 2).
+- Neue Absichtsart `jagd`: trifft den eigenen Menschen mit dem höchsten Angriff, egal in welcher Bahn (keiner da: das Dorf). `ziel`/`ziele` wie üblich gefüllt. Erklärung `Inhalt.schlagwort("absicht_jagd")`.
+- Neue Angreifer für die Abschnitte 2 und 3 (eigene Arten statt aufgeblasener Wölfe). Sie haben `figur` = false, bis Bilder da sind; die ids stehen nach dem Bau hier.
+
+### R3-5 · Stufen nach einem Sieg · Stand: im Kern (20:36)
+
+- `Inhalt.stufen() -> Array`: `[{"stufe": 0, "name", "text", "zeichen"}, ...]`, Stufe 0 ist das Grundspiel, jede weitere bringt **eine** zusätzliche Regel (Text = ein kurzer Satz). Höhere Stufen enthalten alle Regeln der niedrigeren.
+- `lauf.beginne(startwert, stufe := 0)`.
+- `lauf.kopf()["stufe"]`, `ende_ansicht()["stufe"]` und `ende_ansicht()["naechste_stufe"]` (nach einem Sieg die nächste Stufe, sonst −1; −1 auch, wenn es keine höhere gibt).
+- Welche Stufe freigeschaltet ist, merkt sich der Bildschirm (der Kern speichert nichts).
+
+### R3-6 · Bot · Stand: im Kern (20:36)
+
+- `BotKampf.naechster_zug(k, "stark")`: der starke Bot (Suche über die Züge einer Runde). Langsamer als `"voraus"` (bis etwa eine halbe Sekunde je Zug).
+- `Bot.spiele_lauf(lauf, "stark", rng)` wählt Weg und Karten nach Bauweise.
+
+### R3-7 · Was sich am Verhalten sonst ändert
+
+- Rückzug holt weiter auf die Hand zurück, löst aber vorher die Abtritts-Wirkung aus (`abtritt` mit Grund `"befehl"`, dann `zurueck`).
+- Kraft und Handgröße können sich ändern (stehen wie immer in `ansicht()`).
+- Fast alle Menschen haben neue Texte und Werte. Der Bildschirm liest sie aus der Kartenansicht.
+
+### R3-8 · Ergänzungen aus dem Bau (20:36, alles im Kern)
+
+- **Erbe in der Bahn (neu):** Manche Abtritts-Wirkungen gelten dem **Nachfolger**, also dem Nächsten, der in dieser Bahn antritt (Rik: "+2 Angriff", Ansgar: "4 Schild"). Bis dahin liegt das Erbe in der Bahn.
+  - `ansicht()["bahnen"][i]["erbe"]`: Liste kurzer Texte (`["+2 Angriff"]`), leer, wenn nichts wartet. Bitte als kleine Marke am leeren Platz zeigen.
+  - Ereignis `erbe {"bahn", "text", "erbe": [Texte]}`: neuer Stand der Bahn (beim Hinterlassen mit `text`, beim Antreten des Nachfolgers mit leerer Liste; direkt danach kommen die Folgen wie `staerkung` oder `schild`).
+  - Schlagwort `nachfolger`.
+- **Kraft 4, Hand 6** (statt 3 und 5). Steht wie immer in `ansicht()`.
+- **Vier Anführer:** Hedda (Schmiede), Ilse (Jäger), Berta (Bauern), Falk (Raufbolde). Kuno ist jetzt eine seltene Karte.
+- **Weitere neue Schlagwörter:** `schildschlag` (schlägt mit Angriff plus Schild), `gesellig` (wirkt, wenn ein anderer antritt oder abtritt), dazu die vier Familien als Schlagwort (`jaeger`, `schmiede`, `bauern`, `raufbolde`).
+- **Neue Angreifer** (alle `figur` = false, leihen sich vorhandene Bilder): `soeldner` (Brecher), `schildknecht` (deckt), `kopfjaeger` (Jagd), `eiswolf`, `frostriese` (Wucht), `fackeltraeger`, `henker` (Jagd), `eisenwand` (deckt), `sturmbock`, `kriegstrommler`; harte Gegner im dritten Abschnitt: `schwarzer_ritter`, `feldherr` (beide `figur` = true, Bilder von Raubritter und Hauptmann).
+- **Neue Begegnungen:** drei Lehrkämpfe für die Reihen 0 und 1 (`streuner`, `wilddieb`, `landstreicher`), `kopfgeld`, `kriegstrommeln`. Jede Begegnung trägt weiter `stimmung`.
+- **Neue Karten:** Befehle `zeichen` (markiert), `dornenhemd`, `durchhalten` (+Ausdauer), `feierabend` (alle treten ab). Entfallen ist keine Karte; fast alle haben neue Texte.
+- **Neue Häuser** mit eigenem Zeichen: `jagdhuette` (`klauen`), `kate` (`mensch`), `schaenke` (`krone`). `haus`-Ereignisse im Kampf nennen diese ids, wenn ihr Vorteil auslöst (`kate` beim ersten Abtritt der Runde, `esse` beim Antritt eines Schmieds, `uebungsplatz` beim Schlag des ersten Menschen der Runde).
+- **Stufen** (`Inhalt.stufen()`): 0 Grundspiel, 1 Verstärkung (ein Wartender mehr), 2 Magere Zeit (3 Essen weniger Beute), 3 Kurzer Atem (1 Ausdauer weniger), 4 Keine Ruhe (Rast bessert das Dorf nicht aus; `rast_ansicht()` meldet "Ausbessern" dann als nicht möglich).
+- **`faehigkeit.schlagwort`** kann jetzt sein: `antritt`, `abtritt`, `jede_runde`, `rundenbeginn`, `toetet`, `getroffen`, `rache`, `gesellig`, `befehlston`, `sieg`.
+- **Wacht** gibt es weiter (Kuno). **Panzer** trägt kein eigener Mensch mehr.
+- Die Bots: `"zufall"`, `"faust"`, `"voraus"`, `"stark"`, und für Läufe `"stark:<familie>"`. Die Bauweisen `mauer`, `breit`, `opfer` und die alte Bauweise `stark` gibt es nicht mehr.
+

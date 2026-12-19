@@ -7,9 +7,9 @@ const Daten := preload("res://ui/daten.gd")
 const Wappen := preload("res://ui/wappen.gd")
 
 const MASS := Vector2(176, 176)
-const ZUSTAND_FARBE := {"brand": Stil.GLUT, "gift": Stil.GIFT, "betaeubt": Stil.STAHL, "wut": Stil.ROT, "gehemmt": Stil.BEIN_MATT}
+const ZUSTAND_FARBE := {"brand": Stil.GLUT, "gift": Stil.GIFT, "betaeubt": Stil.STAHL, "wut": Stil.ROT, "gehemmt": Stil.BEIN_MATT, "markiert": Stil.GOLD, "geschuetzt": Stil.STAHL}
 ## Dauerhafte Eigenschaften, die als Marke an der Einheit stehen.
-const EIGENSCHAFT := {"panzer": Stil.STAHL, "wucht": Stil.ROT, "wacht": Stil.GOLD, "dornen": Stil.GRUEN, "doppelschlag": Stil.GOLD, "fernschuss": Stil.GOLD, "standhaft": Stil.BEIN}
+const EIGENSCHAFT := {"panzer": Stil.STAHL, "wucht": Stil.ROT, "wacht": Stil.GOLD, "dornen": Stil.GRUEN, "doppelschlag": Stil.GOLD, "fernschuss": Stil.GOLD, "standhaft": Stil.BEIN, "brecher": Stil.ROT, "schuetzt": Stil.STAHL}
 
 var e: Dictionary = {}
 var feind := false
@@ -22,6 +22,7 @@ var ziel_zeichen := ""                           # Zeichen über dem Ziel beim Z
 var vorschau_leben := -1                        # >= 0: Lebensmarke zeigt "alt › neu"
 var vorschau_ende := false                      # fiele bei dieser Handlung
 var wartend := false                            # steht in der Reihe hinten: zählt nicht, droht nicht
+var vorschau_abtritt := false                    # träte bei "Runde beenden" ab (Vorschau über dem Knopf)
 var warnung := false                            # fiele bei "Runde beenden"
 var _zeit := 0.0
 
@@ -40,6 +41,11 @@ func setze(daten: Dictionary) -> void:
 	e = daten.duplicate(true)
 	uid = int(e.get("uid", 0))
 	var z: PackedStringArray = ["%s|" % e.get("name", "")]
+	var fam: Dictionary = Daten.familie(e.get("familie", ""))
+	if not fam.is_empty():
+		z.append("%s|%s" % [fam.get("name", ""), fam.get("text", "")])
+	if not feind and e.has("ausdauer"):
+		z.append(Daten.zeilen(["ausdauer"]))
 	if feind and e.has("absicht"):
 		var s := Daten.schlagwort("absicht_" + str(e.absicht.get("art", "")))
 		if not s.is_empty():
@@ -83,7 +89,7 @@ func _dringend() -> bool:
 	return feind and not wartend and int(e.get("zaehler", 9)) <= 1 and not e.get("zustaende", {}).has("betaeubt")
 
 func _process(delta: float) -> void:
-	if _dringend() or warnung or ziel_glanz > 0.0:
+	if _dringend() or warnung or ziel_glanz > 0.0 or (not feind and e.get("tritt_ab", false)):
 		_zeit += delta
 		queue_redraw()
 
@@ -92,7 +98,7 @@ func _draw() -> void:
 		return
 	var voll := Rect2(Vector2.ZERO, MASS)
 	var hart: bool = e.get("hart", false)
-	var rand := (Stil.ROT if not hart else Stil.GOLD) if feind else Stil.BEIN
+	var rand: Color = (Stil.ROT if not hart else Stil.GOLD) if feind else Stil.FAMILIE.get(e.get("familie", ""), Stil.BEIN)
 	var puls := 0.5 + 0.5 * sin(_zeit * 7.0)
 	if ziel_glanz > 0.0:
 		draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.08 * ziel_glanz), Color(Stil.GOLD, (0.5 + 0.4 * puls) * ziel_glanz), 5, 20), voll.grow(10))
@@ -114,7 +120,7 @@ func _draw() -> void:
 	else:
 		Stil.male_ausschnitt(self, Stil.bild(e.get("bild", "")), voll.grow(-4), 0.1 if not feind else 0.25, ton)
 	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Stil.TINTE, 7, 14), voll)
-	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), rand.darkened(0.1), 3, 12), voll.grow(-2))
+	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), rand.darkened(0.05), 4 if not feind and e.get("familie", "") != "" else 3, 12), voll.grow(-2))
 	if hart:
 		Zeichen.male(self, "krone", Vector2(MASS.x / 2.0, -6), 44, Stil.TINTE)
 		Zeichen.male(self, "krone", Vector2(MASS.x / 2.0, -8), 36, Stil.GOLD)
@@ -152,8 +158,10 @@ func _draw() -> void:
 		y += 44.0
 	_eigenschaften()
 	if not feind and e.get("verwundet", false):
-		Zeichen.male(self, "wunde", Vector2(20, 22), 30, Stil.TINTE)
-		Zeichen.male(self, "wunde", Vector2(20, 22), 24, Stil.ROT)
+		Zeichen.male(self, "wunde", Vector2(MASS.x / 2.0, MASS.y - 6), 32, Stil.TINTE)
+		Zeichen.male(self, "wunde", Vector2(MASS.x / 2.0, MASS.y - 6), 24, Stil.ROT)
+	if not feind and e.has("ausdauer"):
+		_ausdauer(puls)
 	if ziel_glanz > 0.0 and ziel_zeichen != "":
 		var zm := Vector2(MASS.x / 2.0, -4)
 		draw_circle(zm, 30, Stil.TINTE)
@@ -161,6 +169,10 @@ func _draw() -> void:
 		Zeichen.male(self, ziel_zeichen, zm, 30, Stil.TINTE)
 	if feind:
 		_zaehler(puls)
+	if vorschau_abtritt and not vorschau_ende:                # Vorschau: tritt ab, Pfeil zum Dorf
+		draw_style_box(Stil.kasten(Color(Stil.TINTE, 0.45), Stil.STAHL, 3, 12), voll.grow(-2))
+		Zeichen.male(self, "abtritt", MASS / 2.0, 90, Stil.TINTE)
+		Zeichen.male(self, "abtritt", MASS / 2.0, 78, Stil.BEIN)
 	if vorschau_ende:
 		draw_style_box(Stil.kasten(Color(Stil.ROT_TIEF, 0.55), Stil.ROT, 3, 12), voll.grow(-2))
 		Zeichen.male(self, "schaedel", MASS / 2.0 + Vector2(0, -8), 84, Stil.BEIN)
@@ -204,7 +216,7 @@ func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color, breit: flo
 
 ## Panzer, Wucht, Wacht, Dornen und Ähnliches als kleine Marken mit Wert: bei eigenen links außen, bei Angreifern rechts unten.
 func _eigenschaften() -> void:
-	var y := 54.0 if (not feind and e.get("verwundet", false)) else 14.0
+	var y := 60.0 if (not feind and e.has("ausdauer")) else 14.0
 	if feind:
 		y = MASS.y - 66.0
 	for wort: String in e.get("schlagworte", []):
@@ -222,3 +234,17 @@ func _eigenschaften() -> void:
 		if w > 0:
 			Zeichen.schreibe(self, m + Vector2(15, 13), str(w), 20, Stil.BEIN)
 		y += 46.0 if not feind else -46.0
+
+## Ausdauer: die eine Zahl am Menschen, oben links. Wer am Ende dieser Runde abtritt, dessen Marke leuchtet und zeigt zum Dorf.
+func _ausdauer(puls: float) -> void:
+	var a := int(e.get("ausdauer", 0))
+	var geht: bool = e.get("tritt_ab", false)
+	var m := Vector2(-4, 6)
+	if geht:
+		draw_circle(m, 34.0 + 4.0 * puls, Color(Stil.BEIN, 0.25 + 0.25 * puls))
+	draw_circle(m + Vector2(0, 3), 29, Color(0, 0, 0, 0.45))
+	draw_circle(m, 29, Stil.TINTE)
+	draw_circle(m, 25, Stil.BEIN.lerp(Stil.GOLD, puls) if geht else Color("2f4a63"))
+	draw_arc(m, 25, 0, TAU, 28, Stil.BEIN if geht else Stil.STAHL, 2.0, true)
+	Zeichen.male(self, "abtritt" if geht else "uhr", m + Vector2(-9, 0), 20 if geht else 18, Stil.TINTE if geht else Stil.STAHL)
+	Zeichen.schreibe(self, m + Vector2(10, -1), str(a), 28, Stil.TINTE if geht else Stil.BEIN, 0 if geht else -1)

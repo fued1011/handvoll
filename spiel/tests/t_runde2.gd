@@ -73,13 +73,12 @@ func _pfeile(t: Variant) -> void:
 	t.gleich("Wartende zählen nicht herunter", k.ansicht()["wartende"][0]["zaehler"], wz)
 	a = k.ansicht()
 	t.ok("Schlagziel: gegenüber", a["bahnen"][0]["mensch"]["schlagziel"] == a["bahnen"][0]["angreifer"]["uid"] and a["bahnen"][0]["mensch"]["schlagziel_bahn"] == 0)
-	H.setze(k, 3, 2)
-	a = k.ansicht()
-	t.ok("Schlagziel: frisch schlägt nicht (0, Bahn -1)", a["bahnen"][2]["mensch"]["schlagziel"] == 0 and a["bahnen"][2]["mensch"]["schlagziel_bahn"] == -1)
-	k = H.kampf(["knecht"], [null, null, "rammbock"])
+	k = H.kampf(["knecht", "ilse"], [null, null, "rammbock"])
 	H.setze(k, 1, 0)
-	H.mensch(k, 0)["frisch"] = false
-	t.ok("Schlagziel: schräg in die andere Bahn", k.ansicht()["bahnen"][0]["mensch"]["schlagziel_bahn"] == 2)
+	H.setze(k, 2, 1)
+	a = k.ansicht()
+	t.ok("Schlagziel: niemand gegenüber heißt kein Ziel (0, Bahn -1)", a["bahnen"][0]["mensch"]["schlagziel"] == 0 and a["bahnen"][0]["mensch"]["schlagziel_bahn"] == -1)
+	t.ok("Schlagziel: Fernschuss zielt in die andere Bahn", a["bahnen"][1]["mensch"]["schlagziel_bahn"] == 2)
 	k = H.kampf(["tageloehner", "tageloehner"], ["trommler", "wundarzt", "wolf"])
 	H.feind(k, 2)["leben"] = 1
 	var tr: Array = k.ansicht()["bahnen"][0]["angreifer"]["absicht"]["ziele"]
@@ -151,12 +150,12 @@ func _beute(t: Variant) -> void:
 	t.ok("aufgewertete Beutekarte kommt aufgewertet in den Stapel", a["folgen"][0]["karte"]["aufgewertet"] == erste["aufgewertet"] and a["folgen"][0]["karte"]["id"] == erste["id"])
 	var st: Dictionary = Inhalt.zahl("abschnitt_staerke")
 	var frueh: RefCounted = Kampf.new()
-	frueh.richte_ein([], "rudel", 30, 30, 5, {}, 1)
+	frueh.richte_ein([], "rudel", 30, 30, 5, {}, 1, 0)
 	frueh.beginne()
 	var spaet: RefCounted = Kampf.new()
-	spaet.richte_ein([], "rudel", 30, 30, 5, {}, 1, 3)
+	spaet.richte_ein([], "rudel", 30, 30, 5, {}, 1, 1)
 	spaet.beginne()
 	var w1: Dictionary = frueh.ansicht()["bahnen"][0]["angreifer"]
 	var w3: Dictionary = spaet.ansicht()["bahnen"][0]["angreifer"]
-	t.ok("spätere Abschnitte: mehr Leben und Angriff", int(w3["leben"]) == int(round(int(w1["leben"]) * int(st["3"]["leben"]) / 100.0)) and int(w3["absicht"]["wert"]) == int(w1["absicht"]["wert"]) + int(st["3"]["angriff"]))
+	t.ok("Stellrad je Abschnitt: Leben und Angriff aus zahlen.json", int(w3["leben"]) == int(round(int(w1["leben"]) * float(st["1"]["leben"]) / float(st["0"]["leben"]))) and int(w3["absicht"]["wert"]) == int(w1["absicht"]["wert"]) + int(st["1"]["angriff"]) - int(st["0"]["angriff"]))
 	t.gleich("Stärke eines Abschnitts steht in der Marke", w3["angriff"], w3["absicht"]["wert"])

@@ -29,10 +29,13 @@ var runden: int = 0
 var letzter_gegner: String = ""
 var verlauf: Array = []         # je Kampf eine Zeile, für Bots und Auswertung
 var gewaehlt: Array = []        # ids der Karten, die im Lauf dazukamen
+var stufe: int = 0              # Schwierigkeitsstufe (content/stufen.json)
+var anfuehrer_wahl: Array = []  # drei der vier Anführer
 
 
-func beginne(startwert_: int) -> void:
+func beginne(startwert_: int, stufe_: int = 0) -> void:
 	startwert = startwert_
+	stufe = clampi(stufe_, 0, Inhalt.stufen().size() - 1)
 	rng.seed = startwert_
 	dorf_leben_max = Inhalt.zahl_int("dorf_leben")
 	dorf_leben = dorf_leben_max
@@ -40,6 +43,9 @@ func beginne(startwert_: int) -> void:
 	for id: String in Inhalt.zahl("startstapel"):
 		neue_karte(id)
 	knoten = Weg.erzeuge(rng)
+	anfuehrer_wahl = (Inhalt.zahl("anfuehrer") as Array).duplicate()
+	while anfuehrer_wahl.size() > 3:
+		anfuehrer_wahl.remove_at(rng.randi_range(0, anfuehrer_wahl.size() - 1))
 	phase_ = "anfuehrer"
 
 
@@ -76,7 +82,7 @@ func menschen() -> Array:
 
 
 func bonus() -> Dictionary:
-	var aus: Dictionary = {}
+	var aus: Dictionary = Inhalt.stufen_bonus(stufe)
 	for h: String in haeuser:
 		var b: Dictionary = Inhalt.haus_bonus(h)
 		for s: String in b:
@@ -108,7 +114,18 @@ func kopf() -> Dictionary:
 		"menschen": leute.size(), "befehle": karten.size() - leute.size(),
 		"verwundete": leute.filter(func(k: Dictionary) -> bool: return k["wund"]).size(), "tote": tote.size(),
 		"reihe": int(aktueller_knoten()["reihe"]), "reihen": Inhalt.zahl("weg")["reihen"],
-		"kaempfe": kaempfe, "startwert": startwert}
+		"kaempfe": kaempfe, "startwert": startwert, "stufe": stufe, "familien": _familien(leute)}
+
+
+func _familien(leute: Array) -> Dictionary:
+	var aus: Dictionary = {}
+	for f: String in Inhalt.familien():
+		aus[f] = 0
+	for k: Dictionary in leute:
+		var f: String = Inhalt.karte(k["id"]).get("familie", "")
+		if f != "":
+			aus[f] = int(aus.get(f, 0)) + 1
+	return aus
 
 
 func stapel_ansicht() -> Array:
@@ -146,13 +163,13 @@ func zustand_text() -> String:
 
 func anfuehrer_ansicht() -> Dictionary:
 	var aus: Array = []
-	for id: String in Inhalt.zahl("anfuehrer"):
+	for id: String in anfuehrer_wahl:
 		aus.append(Inhalt.karten_ansicht(id))
 	return {"karten": aus}
 
 
 func waehle_anfuehrer(index: int) -> Dictionary:
-	var wahl: Array = Inhalt.zahl("anfuehrer")
+	var wahl: Array = anfuehrer_wahl
 	if phase_ != "anfuehrer":
 		return nein("phase")
 	if index < 0 or index >= wahl.size():
@@ -256,4 +273,5 @@ func ende_ansicht() -> Dictionary:
 	return {"sieg": sieg, "grund": "sieg" if sieg else "dorf", "reihe": int(k["reihe"]),
 		"reihen": Inhalt.zahl("weg")["reihen"], "knoten_art": k["art"], "gegner": letzter_gegner,
 		"kaempfe": kaempfe, "runden": runden, "tote": tote_ansicht(), "verwundete": kopf()["verwundete"],
-		"stapel": stapel_ansicht(), "haeuser": haeuser_ansicht(), "startwert": startwert}
+		"stapel": stapel_ansicht(), "haeuser": haeuser_ansicht(), "startwert": startwert,
+		"stufe": stufe, "naechste_stufe": stufe + 1 if sieg and stufe + 1 < Inhalt.stufen().size() else -1}

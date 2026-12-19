@@ -3,6 +3,9 @@ extends RefCounted
 
 const Inhalt := preload("res://core/inhalt.gd")
 const Regeln := preload("res://core/kampf_regeln.gd")
+const Schicht := preload("res://core/kampf_schicht.gd")
+const Absicht := preload("res://core/kampf_absicht.gd")
+const Stapel := preload("res://core/kampf_stapel.gd")
 
 
 static func auftakt(k: Variant) -> void:
@@ -21,15 +24,26 @@ static func auftakt(k: Variant) -> void:
 		var w: Dictionary = Regeln.neuer_angreifer(k, str(id))
 		k.wartende.append(w)
 		k.e.append({"art": "wartet", "uid": w["uid"], "einheit": k.einheit_ansicht(w), "platz": k.wartende.size() - 1})
+	# Stufe "Verstärkung": ein weiterer Angreifer der Begegnung wartet (kein harter).
+	for n: int in k.bonus_wert("wartende_plus"):
+		var mehr: String = "wolf"
+		for id: Variant in (reihe as Array) + (b["wartende"] as Array):
+			if id != null and not Inhalt.angreifer(str(id)).get("hart", false):
+				mehr = str(id)
+		var x: Dictionary = Regeln.neuer_angreifer(k, mehr)
+		k.wartende.append(x)
+		k.e.append({"art": "wartet", "uid": x["uid"], "einheit": k.einheit_ansicht(x), "platz": k.wartende.size() - 1})
 	if plus > 0:
 		k.e.append({"art": "haus", "id": "wachturm"})
-	Regeln.mische(k, k.stapel)
+	Regeln.schutz_neu(k)
+	Stapel.mische(k, k.stapel)
 	neue_runde(k)
 
 
 static func neue_runde(k: Variant) -> void:
 	k.runde += 1
 	k.im_feindzug = false
+	k.abtritte_runde = 0
 	k.menschen_runde = 0
 	k.kraft = k.kraft_max + k.kraft_naechste
 	if k.runde == 1 and k.bonus_wert("kraft_runde1") > 0:
@@ -38,7 +52,7 @@ static func neue_runde(k: Variant) -> void:
 	k.kraft_naechste = 0
 	k.e.append({"art": "runde", "runde": k.runde})
 	k.e.append({"art": "kraft", "kraft": k.kraft, "kraft_max": k.kraft_max})
-	Regeln.ziehen(k, maxi(0, k.hand_groesse - k.hand.size()))
+	Stapel.ziehen(k, maxi(0, k.hand_groesse - k.hand.size()))
 	for m: Dictionary in Regeln.menschen(k):
 		k.ausloesen(m, "rundenbeginn")
 
@@ -63,9 +77,9 @@ static func abschluss(k: Variant) -> bool:
 
 static func beenden(k: Variant, nur_vorschau: bool) -> void:
 	for m: Dictionary in Regeln.menschen(k):
-		k.ausloesen(m, "rundenende")
+		k.ausloesen(m, "jede_runde")
 	for m: Dictionary in Regeln.menschen(k):
-		if not m["weg"] and not m["frisch"]:
+		if not m["weg"]:
 			Regeln.schlag_mensch(k, m)
 	if abschluss(k):
 		return
@@ -86,6 +100,9 @@ static func beenden(k: Variant, nur_vorschau: bool) -> void:
 		_brand(k)
 	if k.ausgang_ == "" and zermuerbung(k) > 0:
 		Regeln.dorf_schaden(k, zermuerbung(k), -1)
+	if abschluss(k):
+		return
+	Schicht.rundenende(k)
 	if abschluss(k) or nur_vorschau:
 		return
 	_nachruecken(k)
@@ -93,7 +110,6 @@ static func beenden(k: Variant, nur_vorschau: bool) -> void:
 		if int(u["schild"]) > 0:
 			u["schild"] = 0
 			k.e.append({"art": "schild_weg", "auf": u["uid"]})
-		u["frisch"] = false
 	var weg: Array = []
 	for karte: Dictionary in k.hand:
 		weg.append(karte["uid"])
@@ -130,17 +146,20 @@ static func _nachruecken(k: Variant) -> void:
 			a["bahn"] = i
 			k.bahnen[i]["angreifer"] = a
 			k.e.append({"art": "nachruecken", "uid": a["uid"], "bahn": i, "einheit": k.einheit_ansicht(a)})
+	Regeln.schutz_neu(k)
 
 
 static func _handelt(k: Variant, a: Dictionary) -> void:
-	var ab: Dictionary = Regeln.absicht_mit_zielen(k, a)
+	var ab: Dictionary = Absicht.absicht_mit_zielen(k, a)
 	var wert: int = int(ab["wert"])
 	var bahn: int = int(a["bahn"])
 	var gestalt: int = int(a["phase"])
 	k.e.append({"art": "handelt", "uid": a["uid"], "absicht": ab})
 	match str(ab["art"]):
 		"angriff":
-			_angriff(k, a, wert)
+			_angriff(k, a, wert, Absicht.angriffsziel(k, bahn))
+		"jagd":
+			_angriff(k, a, wert, Absicht.jagdziel(k))
 		"dorf":
 			k.e.append(_schlag_aufs_dorf(a, wert))
 			Regeln.dorf_schaden(k, wert, int(a["uid"]))
@@ -173,7 +192,7 @@ static func _handelt(k: Variant, a: Dictionary) -> void:
 				k.e.append(_schlag_aufs_dorf(a, wert))
 				Regeln.dorf_schaden(k, wert, int(a["uid"]))
 			else:
-				Regeln.zustand_plus(k, m2, "brand", wert)
+				Stapel.zustand_plus(k, m2, "brand", wert)
 		"trommeln":
 			for o: Dictionary in Regeln.angreifer_im_feld(k):
 				if o != a and int(o["zaehler"]) > 1:
@@ -197,7 +216,7 @@ static func _handelt(k: Variant, a: Dictionary) -> void:
 	a["zaehler"] = int(muster[int(a["muster_i"])]["zaehler"])
 	a["zaehler_max"] = a["zaehler"]
 	k.e.append({"art": "zaehler", "uid": a["uid"], "zaehler": a["zaehler"]})
-	k.e.append({"art": "absicht", "uid": a["uid"], "absicht": Regeln.absicht_mit_zielen(k, a)})
+	k.e.append({"art": "absicht", "uid": a["uid"], "absicht": Absicht.absicht_mit_zielen(k, a)})
 
 
 static func _schlag_aufs_dorf(a: Dictionary, wert: int) -> Dictionary:
@@ -205,8 +224,7 @@ static func _schlag_aufs_dorf(a: Dictionary, wert: int) -> Dictionary:
 		"schaden": wert, "geblockt": 0, "verlust": 0, "leben": 0, "schild": 0}
 
 
-static func _angriff(k: Variant, a: Dictionary, wert: int) -> void:
-	var t: Variant = Regeln.angriffsziel(k, int(a["bahn"]))
+static func _angriff(k: Variant, a: Dictionary, wert: int, t: Variant) -> void:
 	if t == null:
 		k.e.append(_schlag_aufs_dorf(a, wert))
 		Regeln.dorf_schaden(k, wert, int(a["uid"]))

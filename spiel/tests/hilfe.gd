@@ -17,7 +17,7 @@ static func kampf(karten: Array, feinde: Array = [null, null, null], wartende: A
 		k["wund"] = roh.ends_with("!")
 		liste.append(k)
 	var k2: RefCounted = Kampf.new()
-	k2.richte_ein(liste, "rudel", 30, 30, 10, bonus, 1)
+	k2.richte_ein(liste, "rudel", 30, 30, 10, bonus, 1, 0)
 	k2.begonnen = true
 	k2.runde = 1
 	k2.kraft = kraft
@@ -30,6 +30,8 @@ static func kampf(karten: Array, feinde: Array = [null, null, null], wartende: A
 			k2.bahnen[i]["angreifer"] = a
 	for id: String in wartende:
 		k2.wartende.append(Regeln.neuer_angreifer(k2, id))
+	Regeln.schutz_neu(k2)
+	k2.e = []
 	return k2
 
 
@@ -110,3 +112,21 @@ static func puppen(k: RefCounted) -> void:
 		if b["angreifer"] != null:
 			b["angreifer"]["leben"] = 100
 			b["angreifer"]["leben_max"] = 100
+
+
+## Wert des i-ten Mustereintrags eines Angreifers.
+static func a(id: String, i: int = 0) -> int:
+	return int(Inhalt.angreifer(id)["muster"][i]["wert"])
+
+
+## Der Mensch in dieser Bahn bleibt für den Test beliebig lange stehen.
+static func steh(k: RefCounted, bahn: int) -> Dictionary:
+	var m: Dictionary = k.bahnen[bahn]["mensch"]
+	m["ausdauer"] = 99
+	return m
+
+
+## Setzt und lässt stehen.
+static func stelle(k: RefCounted, uid: int, bahn: int) -> Dictionary:
+	setze(k, uid, bahn)
+	return steh(k, bahn)

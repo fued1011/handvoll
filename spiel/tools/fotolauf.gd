@@ -29,6 +29,8 @@ var laengste_gegner := 0.0           # längste Gegnerrunde allein (erster Zähl
 var gegner_soll: Array = []           # vorgesehene Dauer jeder nicht übersprungenen Gegnerrunde
 var gestalt := ""                     # Name der Gestalt des Hauptgegners, um den Phasenwechsel zu erwischen
 var laengste_runde := 0.0            # längste nicht übersprungene Gegnerrunde in Sekunden
+var folgen := false                   # nur die beiden Bildfolgen aufnehmen (mit --fixed-fps starten)
+var abtritte := 0                    # gesehene Abtritte am Rundenende
 var schonen := false                  # Dorf vor jedem Kampf auffüllen, damit der Lauf weit kommt (nur für die Abdeckung)
 
 func _ready() -> void:
@@ -39,6 +41,11 @@ func _ready() -> void:
 	for i in args.size():
 		if args[i] == "--bis" and i + 1 < args.size():
 			bis = int(args[i + 1])
+		if args[i] == "--folgen":
+			folgen = true
+	if folgen:
+		_folgen.call_deferred()
+		return
 	_lauf.call_deferred()
 
 func warte(n: int) -> void:
@@ -142,16 +149,33 @@ func _lauf() -> void:
 			break
 		if haupt.phase == "ende":
 			haupt.fester_startwert += 1
-			await klick(mitte(haupt.schirm.nochmal))
-			await warte(12)
+			if haupt.schirm.hoeher != null:                      # nach dem Sieg die nächste Stufe wirklich anklicken
+				await klick(mitte(haupt.schirm.hoeher))
+				await warte(12)
+				pruefe(haupt.phase == "anfuehrer" and int(haupt.lauf.kopf().get("stufe", 0)) > 0, "Nächste Stufe startet nicht")
+				print("GEPRUEFT Nächste Stufe, Stufe=", haupt.lauf.kopf().get("stufe", 0))
+			else:
+				await klick(mitte(haupt.schirm.nochmal))
+				await warte(12)
+	if haupt.phase == "ende" and haupt.schirm.hoeher != null and fehler == 0:   # nach dem Sieg die nächste Stufe wirklich anklicken
+		await foto("ende_sieg_stufe")
+		await klick(mitte(haupt.schirm.hoeher))
+		await warte(12)
+		pruefe(haupt.phase == "anfuehrer" and int(haupt.lauf.kopf().get("stufe", 0)) > 0, "Nächste Stufe startet nicht")
+		print("GEPRUEFT Nächste Stufe, Stufe=", haupt.lauf.kopf().get("stufe", 0))
+		await foto("anfuehrer_stufe_1")
 	var offen := ALLE.filter(func(p: String) -> bool: return not bedient.has(p))
 	pruefe(offen.is_empty(), "nicht bedient: %s" % ", ".join(offen))
 	pruefe(arten.has("hart"), "kein harter Gegner erreicht")
 	pruefe(arten.has("haupt"), "Hauptgegner nicht erreicht")
 	for was: String in ["gesperrte_karte", "rechtsklick", "stoss_stapel", "stoss_ablage", "haendler_fortschicken"]:
 		pruefe(gesehen.has(was), "nicht geprüft: %s" % was)
-	for za: String in ["bahn", "eigener", "angreifer", "keins", "eigener_bahn", "hilfe"]:
+	for za: String in ["bahn", "eigener", "angreifer", "keins", "eigener_bahn"]:
 		pruefe(ziel_arten.has(za), "keine Karte mit Zielart '%s' gezogen" % za)
+	pruefe(ziel_arten.has("abloesen") or ziel_arten.has("hilfe"), "keine Karte auf eine besetzte Bahn gezogen")
+	if haupt.stufen().size() > 0:
+		pruefe(abtritte > 0, "kein Abtritt am Rundenende gesehen")
+	print("ABTRITTE ", abtritte)
 	print("STATIONEN ", bedient)
 	print("RUNDENZEIT ganze_runde=%.2f s gegnerrunde=%.2f s (nicht übersprungen, bei %d Bildern je Sekunde)" % [laengste_runde, laengste_gegner, int(Engine.get_frames_per_second())])
 	gegner_soll.sort()
@@ -265,8 +289,9 @@ func _weg(s: Control) -> void:
 		await foto("weg_hinweis", true, 2)
 	arten[art] = true
 	if schonen and art in ["kampf", "hart", "haupt"]:
-		_setze({"dorf_leben": int(l.kopf().dorf_leben_max)})
-		print("SCHONLAUF Dorf vor dem Kampf aufgefüllt (", art, ")")
+		l.dorf_leben_max = 150                               # Felder bleiben laut API; der Schonlauf soll den Weg zeigen, nicht die Balance
+		l.dorf_leben = 150
+		print("SCHONLAUF Dorf vor dem Kampf auf 150 gesetzt (", art, ")")
 	if schonen and art in ["haendler", "zuzug"]:
 		_setze({"essen": 60})
 		print("SCHONLAUF Essen auf 60 gesetzt vor ", art)
@@ -370,6 +395,12 @@ func _kampf(s: Control, faul: bool) -> void:
 		_bewege(mitte(s.knopf))
 		await warte(8)
 		await foto("kampf_vorschau_runde", true, 4)
+		var gehen: Array = []
+		for n: Control in s.feld.einheiten.values():
+			if is_instance_valid(n) and not n.feind and n.e.get("tritt_ab", false):
+				gehen.append(n.uid)
+		if not gehen.is_empty():
+			await foto("kampf_vor_abtritt", true, 4)
 		var vor := _stand(k)
 		await klick(mitte(s.knopf))
 		runden += 1
@@ -386,12 +417,15 @@ func _kampf(s: Control, faul: bool) -> void:
 					if gestalt != "":
 						await foto("phase_" + str(n.e.name).to_lower().replace(" ", "_"), true, 3)
 					gestalt = n.e.get("name", "")
-				if is_instance_valid(n) and not n.feind and n.position.distance_to(n.heim) > 70.0 and absf(n.position.y - n.heim.y) > 40.0:
-					await foto("schlag_schraeg", true, 0)
+				if is_instance_valid(n) and not n.feind and n.position.x < n.heim.x - 50.0 and n.modulate.a < 0.95:
+					await foto("abtritt", true, 0)
 			if not genau and i == 6:
 				await klick(Vector2(1500, 760))                # Rest der Runde überspringen
 			await warte(1)
 		await _bereit(s)
+		for uid: int in gehen:
+			if not k.vorbei() and s.feld.einheit(uid) == null:
+				abtritte += 1
 		if genau and not k.vorbei():
 			laengste_runde = maxf(laengste_runde, (Time.get_ticks_msec() - t0) / 1000.0)
 			laengste_gegner = maxf(laengste_gegner, s.ablauf.gegner_sek)
@@ -575,3 +609,69 @@ func _schau() -> void:
 		r.queue_free()
 		hinten.queue_free()
 	await warte(4)
+
+## Einzelbild ohne Wartezeit (für Bildfolgen).
+func bild(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	fotos += 1
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [ordner, n])
+
+## Zwei Bildfolgen mit festem Zeitschritt (Aufruf mit --fixed-fps 30): eine Karte ausspielen, ein Schlag der Angreifer.
+func _folgen() -> void:
+	load("res://ui/meldung.gd").halte_mal = 0.2
+	await warte(40)
+	await klick(mitte(haupt.schirm.start))
+	await warte(20)
+	await klick(mitte(haupt.schirm.felder[1]))
+	for i in 200:
+		await warte(1)
+		if haupt.phase == "weg" and not haupt.beschaeftigt:
+			break
+	await warte(10)
+	var l: RefCounted = haupt.lauf
+	await klick(mitte(haupt.schirm.knoten[int(l.moegliche_knoten()[0])]))
+	await warte(20)
+	var s: Control = haupt.schirm
+	var k: RefCounted = l.kampf
+	await _bereit(s)
+	await warte(10)
+	var zug: Dictionary = {}                                 # ein Mensch auf eine freie Bahn
+	for karte: Dictionary in k.ansicht().hand:
+		for z: Dictionary in k.gueltige_ziele(int(karte.uid)):
+			if zug.is_empty() and z.get("art", "") == "bahn" and k.kann_spielen(int(karte.uid)):
+				zug = {"uid": int(karte.uid), "ziel": z}
+	pruefe(not zug.is_empty(), "Bildfolge: keine Menschenkarte spielbar")
+	if not zug.is_empty():
+		var c: Control = s.hand.knoten(int(zug.uid))
+		var von: Vector2 = c.position + Karte.MASS / 2.0
+		var nach: Vector2 = s.feld.platz_eigen(int(zug.ziel.bahn)) + Einheit.MASS / 2.0
+		_bewege(von)
+		await warte(6)
+		await bild("folge_karte_00")
+		_maus(von, true)
+		await warte(1)
+		for i in 5:
+			_bewege(von.lerp(nach, (i + 1) / 5.0))
+			await warte(2)
+			await bild("folge_karte_%02d" % (i + 1))
+		_maus(nach, false)
+		for i in 8:
+			await warte(1)
+			await bild("folge_karte_%02d" % (i + 6))
+	await _bereit(s)
+	await warte(10)
+	await klick(mitte(s.knopf))
+	var gefunden := false
+	for i in 400:                                             # warten, bis ein Angreifer ausholt
+		for n: Control in s.feld.einheiten.values():
+			if is_instance_valid(n) and n.feind and not n.wartend and n.position.distance_to(n.heim) > 6.0:
+				gefunden = true
+		if gefunden:
+			break
+		await warte(1)
+	pruefe(gefunden, "Bildfolge: kein Schlag eines Angreifers")
+	for i in 16:
+		await bild("folge_schlag_%02d" % i)
+		await warte(1)
+	print("FOLGEN OK %d fehler=%d" % [fotos, fehler])
+	get_tree().quit()

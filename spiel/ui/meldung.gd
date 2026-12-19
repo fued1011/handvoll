@@ -6,8 +6,8 @@ const Karte := preload("res://ui/karte.gd")
 const Haustafel := preload("res://ui/haustafel.gd")
 const Ton := preload("res://ui/ton.gd")
 
-const WORT := {"karte_neu": ["NEU IM DORF", Stil.GOLD, "karte"], "aufgewertet": ["GESCHMIEDET", Stil.GRUEN, "meister"], "verwundet": ["VERWUNDET", Stil.ROT, "wunde"],
-	"geheilt": ["GEPFLEGT", Stil.GRUEN, "essen"], "tod": ["TOT", Stil.BEIN_MATT, "tod"], "karte_weg": ["FORTGESCHICKT", Stil.BEIN_MATT, "karte"], "haus": ["NEUES HAUS", Stil.GOLD, "meister"]}
+const WORT := {"karte_neu": ["NEU IM DORF", Stil.GOLD, "stark"], "aufgewertet": ["GESCHMIEDET", Stil.GRUEN, "meister"], "verwundet": ["VERWUNDET", Stil.ROT, "wunde"],
+	"geheilt": ["GEPFLEGT", Stil.GRUEN, "heil"], "tod": ["TOT", Stil.BEIN_MATT, "tod"], "karte_weg": ["FORTGESCHICKT", Stil.BEIN_MATT, "karteab"], "haus": ["NEUES HAUS", Stil.GOLD, "meister"]}
 
 static var halte_mal := 1.0            # der Durchlauf verlängert die Standzeit, um die Meldung zu fotografieren
 var _weiter := false
@@ -84,9 +84,9 @@ func _gruppe(art: String, eintraege: Array, satz: String, ziel: Vector2) -> void
 		knoten.append(k)
 		k.create_tween().tween_property(k, "scale", Vector2(1.3, 1.3), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var zeit := 0.0
-	var halten := 1.0 if art != "" else 1.8
+	var halten := 0.75 if art != "" else 1.5
 	if satz != "":
-		halten += 0.9
+		halten += 0.8
 	halten *= halte_mal
 	while zeit < halten and not _weiter and is_inside_tree():
 		await get_tree().process_frame

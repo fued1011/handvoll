@@ -4,11 +4,13 @@ extends RefCounted
 
 const Inhalt := preload("res://core/inhalt.gd")
 const Regeln := preload("res://core/kampf_regeln.gd")
+const Absicht := preload("res://core/kampf_absicht.gd")
 const Runde := preload("res://core/kampf_runde.gd")
+const Stark := preload("res://core/bot_stark.gd")
 const MAX_RUNDEN := 60
 
 ## Messwerte über alle Bot-Kämpfe: Handkarten zu Rundenbeginn und wie viele davon unspielbar waren.
-static var mess: Dictionary = {"hand": 0, "tot": 0, "runden": 0}
+static var mess: Dictionary = {"hand": 0, "tot": 0, "runden": 0, "karten": 0, "leer": 0}
 
 
 static func miss(k: RefCounted) -> void:
@@ -22,13 +24,19 @@ static func spiele(k: RefCounted, art: String, rng: RandomNumberGenerator) -> vo
 	k.beginne()
 	while not k.vorbei() and k.runde <= MAX_RUNDEN:
 		miss(k)
+		var gespielt: int = 0
 		for schritt: int in 30:
 			var zug: Dictionary = naechster_zug(k, art, rng)
 			if zug.is_empty():
 				break
 			k.spiele(int(zug["uid"]), zug["ziel"])
+			gespielt += 1
 			if k.vorbei():
-				return
+				break
+		mess["karten"] += gespielt
+		mess["leer"] += 1 if gespielt == 0 else 0
+		if k.vorbei():
+			return
 		k.runde_beenden()
 	if not k.vorbei():
 		k.ausgang_ = "niederlage"   # Hänger zählt als verloren und fällt in der Auswertung auf
@@ -42,6 +50,8 @@ static func naechster_zug(k: RefCounted, art: String, rng: RandomNumberGenerator
 			zug = _zufall(k, rng)
 		"faust":
 			zug = _faust(k)
+		"stark":
+			return Stark.naechster_zug(k)
 		_:
 			zug = _voraus(k)
 	return {} if zug.is_empty() else {"uid": zug["uid"], "ziel": zug["ziel"]}
@@ -131,10 +141,10 @@ static func _faust(k: RefCounted) -> Dictionary:
 static func _bedroht(k: RefCounted, m: Dictionary) -> int:
 	var summe: int = 0
 	for a: Dictionary in Regeln.angreifer_im_feld(k):
-		var ab: Dictionary = Regeln.absicht(a)
+		var ab: Dictionary = Absicht.absicht(a)
 		if int(a["zaehler"]) > 1:
 			continue
-		if ab["art"] == "angriff" and Regeln.ziel_uid(k, a) == int(m["uid"]):
+		if ab["art"] == "angriff" and Absicht.ziel_uid(k, a) == int(m["uid"]):
 			summe += int(ab["wert"])
 		elif ab["art"] == "flaeche":
 			summe += int(ab["wert"])
@@ -154,7 +164,7 @@ static func _faust_wert(k: RefCounted, zug: Dictionary) -> float:
 		var a: Variant = k.bahnen[bahn]["angreifer"]
 		if a != null:
 			wert += 10.0 + (4 - mini(4, int(a["zaehler"])))
-			if int(a["zaehler"]) <= 1 and Regeln.absicht(a)["art"] == "angriff" and int(Regeln.absicht(a)["wert"]) >= int(w["leben"]):
+			if int(a["zaehler"]) <= 1 and Absicht.absicht(a)["art"] == "angriff" and int(Absicht.absicht(a)["wert"]) >= int(w["leben"]):
 				wert -= 8.0
 		if (w.get("schlagworte", []) as Array).has("wacht") and bahn == 1:
 			wert += 5.0
@@ -193,14 +203,14 @@ static func _faust_wert(k: RefCounted, zug: Dictionary) -> float:
 			var bald: int = 0
 			for f: Dictionary in feinde:
 				if int(f["zaehler"]) <= 1 and int(f["zustaende"].get("gehemmt", 0)) == 0:
-					bald += 1 + (1 if int(Regeln.absicht(f)["wert"]) >= 5 else 0)
+					bald += 1 + (1 if int(Absicht.absicht(f)["wert"]) >= 5 else 0)
 			return 31.0 + bald if bald >= 2 else 0.0
 		"dornen":
 			return 17.0 if _bedroht(k, t) > 0 else 0.0
 		"zustand":
 			return 15.0 + int(t["leben"]) + int(t["panzer"]) * 3.0 if int(t["leben"]) >= 4 else 0.0
 		"verzoegern":
-			return 28.0 + int(Regeln.absicht(t)["wert"]) if int(t["zaehler"]) <= 1 and int(Regeln.absicht(t)["wert"]) >= 4 else 0.0
+			return 28.0 + int(Absicht.absicht(t)["wert"]) if int(t["zaehler"]) <= 1 and int(Absicht.absicht(t)["wert"]) >= 4 else 0.0
 		"heilen":
 			var fehlt: int = int(t["leben_max"]) - int(t["leben"])
 			return 18.0 + fehlt if fehlt >= 3 else 0.0

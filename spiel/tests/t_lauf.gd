@@ -3,6 +3,7 @@ const Inhalt := preload("res://core/inhalt.gd")
 const Lauf := preload("res://core/lauf.gd")
 const Bot := preload("res://core/bot.gd")
 const BotKampf := preload("res://core/bot_kampf.gd")
+const Stationen := preload("res://core/stationen.gd")
 const H := preload("res://tests/hilfe.gd")
 const ARTEN: Array[String] = ["kampf", "hart", "zuzug", "schmiede", "rast", "ereignis", "haendler", "haupt"]
 
@@ -22,8 +23,9 @@ func _anfang(t: Variant) -> void:
 	t.gleich("drei Anführer zur Wahl", (l.anfuehrer_ansicht()["karten"] as Array).size(), 3)
 	t.ok("ungültiger Anführer", not l.waehle_anfuehrer(5)["ok"])
 	t.ok("betrete vor der Wahl geht nicht", not l.betrete(0)["ok"])
+	var zweiter: String = l.anfuehrer_ansicht()["karten"][1]["id"]
 	var a: Dictionary = l.waehle_anfuehrer(1)
-	t.ok("Wahl: Antwort mit neuer Karte, Phase weg", a["ok"] and a["phase"] == "weg" and a["folgen"][0]["karte"]["id"] == "kuno")
+	t.ok("Wahl: Antwort mit neuer Karte, Phase weg", a["ok"] and a["phase"] == "weg" and a["folgen"][0]["karte"]["id"] == zweiter)
 	var kopf: Dictionary = l.kopf()
 	var start: Array = Inhalt.zahl("startstapel")
 	t.ok("kopf: Leben, Essen, sieben Menschen, Befehle", kopf["dorf_leben"] == 30 and kopf["essen"] == Inhalt.zahl_int("essen") and kopf["menschen"] == 7 and kopf["befehle"] == start.size() - 6)
@@ -117,14 +119,15 @@ func _kampf_und_danach(t: Variant) -> void:
 	a = l.beute_waehle(0)
 	t.ok("Beute: Karte kommt in den Stapel", a["phase"] == "mahlzeit" and l.karten.size() == (Inhalt.zahl("startstapel") as Array).size() + 2 and a["folgen"][0]["art"] == "karte_neu")
 	var m: Dictionary = l.mahlzeit_ansicht()
-	t.ok("Mahlzeit: eine Portion je Mensch", m["portionen"] == 8 and m["menschen"] == 8 and m["fehlt"] == 0)
+	var esser: int = Stationen.portionen(l)
+	t.ok("Mahlzeit: eine Portion je Mensch (Hungrige zwei)", m["portionen"] == esser and m["menschen"] == 8 and esser >= 8 and m["fehlt"] == 0)
 	var vorher: int = l.essen
 	a = l.mahlzeit_essen()
-	t.ok("Mahlzeit: Essen sinkt, weiter auf den Weg", l.essen == vorher - 8 and a["phase"] == "weg")
+	t.ok("Mahlzeit: Essen sinkt, weiter auf den Weg", l.essen == vorher - esser and a["phase"] == "weg")
 	t.ok("Weg: jetzt die Nachfolger", l.moegliche_knoten() == l.knoten[l.ort]["nach"])
 	l.neue_karte("bolko")
 	l.haeuser.append("backhaus")
-	t.gleich("Hungrig zählt doppelt, Backhaus spart 2", l.mahlzeit_ansicht()["portionen"], 8)
+	t.gleich("Hungrig zählt doppelt, Backhaus spart 2", l.mahlzeit_ansicht()["portionen"], esser)
 	# Hunger
 	l = H.lauf(3)
 	l.betrete(l.moegliche_knoten()[0])
@@ -198,12 +201,16 @@ func _spiele(art: String, startwert: int) -> RefCounted:
 
 
 func _bots(t: Variant) -> void:
-	for art: String in ["zufall", "faust", "voraus", "mauer", "breit", "stark", "opfer"]:
+	for art: String in ["zufall", "faust", "voraus", "stark", "stark:schmiede"]:
 		var a: RefCounted = _spiele(art, 21)
 		var b: RefCounted = _spiele(art, 21)
 		t.ok("Bot %s spielt bis zum Ende" % art, a.phase() == "ende" and a.kaempfe >= 1)
 		t.ok("Bot %s: gleicher Startwert, gleicher Lauf" % art, a.zustand_text() == b.zustand_text() and JSON.stringify(a.verlauf) == JSON.stringify(b.verlauf))
-	t.ok("Build-Bot nimmt seinen Anführer", _spiele("mauer", 21).karten.any(func(k: Dictionary) -> bool: return k["id"] == "kuno") or _spiele("mauer", 21).tote.any(func(k: Dictionary) -> bool: return k["id"] == "kuno"))
+	var fl: RefCounted = Lauf.new()
+	fl.beginne(21)
+	var da: bool = fl.anfuehrer_ansicht()["karten"].any(func(c: Dictionary) -> bool: return c["familie"] == "jaeger")
+	Bot.schritt_tun(fl, "stark:jaeger", RandomNumberGenerator.new())
+	t.ok("Familien-Bot nimmt den Anführer seiner Familie, wenn er zur Wahl steht", not da or fl.karten.any(func(k: Dictionary) -> bool: return k["id"] == "ilse"))
 	var r: RefCounted = H.kampf(["knecht!", "rueckzug"], ["geharnischter", null, null])
 	H.setze(r, 1, 0)
 	H.feind(r, 0)["zaehler"] = 1

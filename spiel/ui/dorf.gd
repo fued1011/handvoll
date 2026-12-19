@@ -54,8 +54,7 @@ func _setze_blitz(v: float) -> void:
 
 func _process(delta: float) -> void:
 	_zeit += delta
-	if drohung > 0 or zermuerbung > 0 or geist > leben or ziel_glanz > 0.0:
-		queue_redraw()
+	queue_redraw()                                           # die Fackeln flackern immer
 
 func _draw() -> void:
 	var puls := 0.5 + 0.5 * sin(_zeit * 6.0)
@@ -81,6 +80,14 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(x + 26, y - 4), Vector2(x + 40, y + 18), Vector2(x + 40, y + 78), Vector2(x + 26, y + 78)]), Color(tusche, 0.28))
 		draw_polyline(PackedVector2Array([Vector2(x, y + 78), Vector2(x, y + 18), Vector2(x + 20, y - 14), Vector2(x + 40, y + 18), Vector2(x + 40, y + 78)]), tusche, 4.0, true)
 		draw_line(Vector2(x + 12, y + 24), Vector2(x + 12, y + 40), Color(tusche, 0.45), 2.0)
+	for fy: float in [150.0, 400.0]:                          # Fackeln an der Palisade
+		var fp := Vector2(286, fy)
+		var z := 5.0 * sin(_zeit * 11.0 + fy)
+		draw_line(fp + Vector2(-14, 26), fp, tusche, 7.0)
+		draw_line(fp + Vector2(-14, 26), fp, Color("7a4416"), 3.0)
+		draw_circle(fp + Vector2(0, -14), 46.0 + 5.0 * sin(_zeit * 7.0 + fy), Color(1.0, 0.6, 0.2, 0.09))
+		draw_colored_polygon(PackedVector2Array([fp + Vector2(-11, 2), fp + Vector2(-6 + z * 0.4, -16), fp + Vector2(z, -34 - 4.0 * sin(_zeit * 9.0 + fy)), fp + Vector2(7 + z * 0.4, -14), fp + Vector2(11, 2)]), Stil.GLUT)
+		draw_colored_polygon(PackedVector2Array([fp + Vector2(-5, 2), fp + Vector2(z * 0.6, -18), fp + Vector2(6, 2)]), Color("ffe27a"))
 	if ziel_glanz > 0.0:
 		draw_rect(Rect2(240, 0, 44, MASS.y), Color(Stil.GOLD, 0.25 + 0.2 * puls))
 	# Tafel mit den Lebenspunkten

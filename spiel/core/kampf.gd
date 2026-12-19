@@ -8,11 +8,12 @@ const Runde := preload("res://core/kampf_runde.gd")
 const Wirkungen := preload("res://core/wirkungen.gd")
 const Ansicht := preload("res://core/kampf_ansicht.gd")
 const Ziele := preload("res://core/kampf_ziele.gd")
+const Schicht := preload("res://core/kampf_schicht.gd")
 
 const FELDER: Array[String] = ["runde", "kraft", "kraft_max", "kraft_naechste", "dorf_leben", "dorf_leben_max",
 	"essen", "stapel", "hand", "ablage", "bahnen", "wartende", "bonus", "begegnung_id", "verwundet", "tot",
 	"gefallen", "dorfschaden", "menschen_gespielt", "menschen_runde", "ausgang_", "ende_gemeldet",
-	"naechste_uid", "hand_groesse", "hand_max", "wartende_max", "begonnen", "verbraucht", "im_feindzug", "abschnitt"]
+	"naechste_uid", "hand_groesse", "hand_max", "wartende_max", "begonnen", "verbraucht", "im_feindzug", "abschnitt", "abtritte", "abtritte_runde"]
 
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var runde: int = 0
@@ -44,6 +45,8 @@ var wartende_max: int = 6
 var begonnen: bool = false
 var abschnitt: int = 1          # Abschnitt des Wegs, stellt die Stärke der Angreifer
 var verbraucht: Array = []      # Karten, die für diesen Kampf weg sind
+var abtritte: int = 0            # Abtritte in diesem Kampf
+var abtritte_runde: int = 0      # Abtritte in dieser Runde
 var im_feindzug: bool = false   # die Angreifer sind in dieser Runde schon dran
 var e: Array = []
 
@@ -64,7 +67,7 @@ func richte_ein(karten: Array, begegnung: String, leben: int, leben_max: int, es
 	wartende_max = Inhalt.zahl_int("wartende_max")
 	bahnen = []
 	for i: int in 3:
-		bahnen.append({"mensch": null, "angreifer": null})
+		bahnen.append({"mensch": null, "angreifer": null, "erbe": []})
 
 
 func bonus_wert(schluessel: String) -> int:
@@ -73,6 +76,10 @@ func bonus_wert(schluessel: String) -> int:
 
 func ausloesen(u: Dictionary, wenn: String) -> void:
 	Wirkungen.ausloesen(self, u, wenn)
+
+
+func wirke(w: Dictionary, quelle: Dictionary, ziel: Dictionary) -> void:
+	Wirkungen.wirke(self, w, quelle, ziel)
 
 
 func einheit_ansicht(u: Dictionary) -> Dictionary:
@@ -175,12 +182,11 @@ func _spiele_mensch(karte: Dictionary, w: Dictionary, z: Dictionary) -> void:
 					Wirkungen.wirke(self, wi, stehender, z)
 			ablage.append(karte)
 		"abloesen":
-			var alt: Dictionary = bahnen[bahn]["mensch"]
-			alt["weg"] = true
-			bahnen[bahn]["mensch"] = null
-			ablage.append(alt["karte"])
-			e.append({"art": "abgeloest", "uid": alt["uid"], "bahn": bahn})
-			_setze_mensch(karte, bahn)
+			Schicht.abtritt(self, bahnen[bahn]["mensch"], "abgeloest")
+			if ausgang_ == "" and bahnen[bahn]["mensch"] == null:
+				_setze_mensch(karte, bahn)
+			else:
+				ablage.append(karte)
 		_:
 			_setze_mensch(karte, bahn)
 
@@ -190,9 +196,14 @@ func _setze_mensch(karte: Dictionary, bahn: int) -> void:
 	bahnen[bahn]["mensch"] = m
 	menschen_gespielt += 1
 	menschen_runde += 1
-	if menschen_runde == 1 and bonus_wert("erster_eilig") > 0:
-		m["frisch"] = false
+	var mehr: int = (bonus_wert("raufbolde_ausdauer") if m["familie"] == "raufbolde" else 0) - bonus_wert("ausdauer_minus")
+	m["ausdauer"] = maxi(1, int(m["ausdauer"]) + mehr)
+	m["ausdauer_max"] = m["ausdauer"]
 	e.append({"art": "mensch_gesetzt", "uid": m["uid"], "bahn": bahn, "einheit": einheit_ansicht(m)})
+	if m["familie"] == "schmiede" and bonus_wert("schmiede_schild") > 0:
+		m["schild"] = int(m["schild"]) + bonus_wert("schmiede_schild")
+		e.append({"art": "haus", "id": "esse"})
+		e.append({"art": "schild", "auf": m["uid"], "wert": bonus_wert("schmiede_schild"), "schild": m["schild"]})
 	if bonus_wert("ausspiel_schild") > 0:
 		m["schild"] = bonus_wert("ausspiel_schild")
 		e.append({"art": "haus", "id": "wall"})
@@ -200,10 +211,14 @@ func _setze_mensch(karte: Dictionary, bahn: int) -> void:
 	if menschen_gespielt == 1 and bonus_wert("erster_mensch_angriff") > 0:
 		e.append({"art": "haus", "id": "esse"})
 		Regeln.staerken(self, m, bonus_wert("erster_mensch_angriff"), 0)
-	ausloesen(m, "ausspielen")
+	Schicht.erbe_antreten(self, m)
+	ausloesen(m, "antritt")
+	if menschen_runde == 1 and bonus_wert("erster_eilig") > 0 and not m["weg"]:
+		e.append({"art": "haus", "id": "uebungsplatz"})
+		Regeln.schlag_mensch(self, m)
 	for o: Dictionary in Regeln.menschen(self):
 		if o != m:
-			ausloesen(o, "freund_gespielt")
+			ausloesen(o, "freund_antritt")
 
 
 func runde_beenden() -> Array:
@@ -246,6 +261,7 @@ func _zusammenfassung(ev: Array) -> Dictionary:
 	var schaden: Dictionary = {}
 	var faellt: Array = []
 	var besiegt: Array = []
+	var abtritte: Array = []
 	var dorf: int = 0
 	var essen_weg: int = 0
 	for x: Dictionary in ev:
@@ -257,9 +273,11 @@ func _zusammenfassung(ev: Array) -> Dictionary:
 				faellt.append(x["uid"])
 			"besiegt":
 				besiegt.append(x["uid"])
+			"abtritt":
+				abtritte.append(x["uid"])
 			"dorfschaden":
 				dorf += int(x["wert"])
 			"essen":
 				if int(x["wert"]) < 0:
 					essen_weg -= int(x["wert"])
-	return {"ereignisse": ev, "schaden": schaden, "faellt": faellt, "besiegt": besiegt, "dorfschaden": dorf, "essen_verlust": essen_weg}
+	return {"ereignisse": ev, "schaden": schaden, "faellt": faellt, "besiegt": besiegt, "abtritte": abtritte, "dorfschaden": dorf, "essen_verlust": essen_weg}

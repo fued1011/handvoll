@@ -148,6 +148,7 @@ func _stelle(daten: Dictionary, feind: bool, pos: Vector2, mass: float) -> void:
 	n.scale = Vector2(mass, mass)
 	n.wartend = mass < 0.9
 	n.rotation = 0.0
+	n.set_meta("starr", false)
 	n.z_index = 0
 	n.visible = true
 	n.modulate = Color.WHITE
@@ -209,6 +210,9 @@ func loesche_vorschau() -> void:
 	for n: Control in einheiten.values():
 		if is_instance_valid(n):
 			n.zeige_vorschau(-1, false)
+			if n.vorschau_abtritt:
+				n.vorschau_abtritt = false
+				n.queue_redraw()
 	dorf.vorschau = -1
 	dorf.queue_redraw()
 
@@ -230,6 +234,11 @@ func zeige_vorschau(v: Dictionary) -> void:
 		var n := einheit(int(u))
 		if n != null:
 			n.zeige_vorschau(0, true)
+	for u: Variant in v.get("abtritte", []):
+		var n := einheit(int(u))
+		if n != null:
+			n.vorschau_abtritt = true
+			n.queue_redraw()
 	if int(v.get("dorfschaden", 0)) > 0:
 		dorf.vorschau = maxi(0, dorf.leben - int(v.dorfschaden))
 		dorf.queue_redraw()
@@ -237,6 +246,14 @@ func zeige_vorschau(v: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_zeit += delta
 	_plaetze.queue_redraw()
+	for n: Control in einheiten.values():                    # nichts steht still: leichtes Wiegen, wer gleich handelt, beugt sich vor und zittert
+		if not is_instance_valid(n) or n.get_meta("starr", false):
+			continue
+		var gleich: bool = n.feind and not n.wartend and int(n.e.get("zaehler", 9)) <= 1 and not n.e.get("zustaende", {}).has("betaeubt")
+		if gleich:
+			n.rotation = -0.045 + 0.012 * sin(_zeit * 21.0 + n.uid)
+		else:
+			n.rotation = 0.014 * sin(_zeit * 1.7 + n.uid * 1.3)
 
 ## Standplätze auf den Wegen, leuchtende Ziele beim Ziehen.
 func _male_plaetze() -> void:

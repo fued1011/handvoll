@@ -52,3 +52,10 @@ static func wert(e: Dictionary, wort: String, feind: bool) -> int:
 	else:
 		roh = i.tabelle("karten").get(e.get("id", ""), {})
 	return int(roh.get(wort, 0))
+
+## Familie einer Karte: {id, name, text, zeichen} oder leer.
+static func familie(id: String) -> Dictionary:
+	var i: Variant = inhalt()
+	if id == "" or i == null or not i.has_method("familien"):
+		return {}
+	return i.familien().get(id, {})

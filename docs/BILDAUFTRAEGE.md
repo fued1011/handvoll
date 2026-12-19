@@ -128,3 +128,20 @@ Alle: Brustbild oder Halbfigur, Hochformat 3:4, die Figur füllt das Bild und bl
 Wünschenswert, nicht dringend (heute nutzen sie eine Menschenmenge oder ein Gerät als Bild, das geht): je ein eigenes Bild für den einzelnen `wolf.jpg` (ein Wolf statt Rudel), `pluenderer.jpg` (ein Plünderer mit Sack statt dreier Köpfe), sowie für die drei Gestalten des Hauptgegners `vorhut.jpg` (Reiter mit Banner), `winterheer.jpg` (Heerführer in Pelz und Eisen, vorhanden) und `wolfspelz.jpg` (Hüne mit Wolfsfell über Kopf und Schultern, zweihändige Axt), alle auf dunklem Eisblau.
 
 Für das Schlachtfeld selbst (heute im Code gezeichnet, `spiel/ui/szene.gd`): ein Bild `spiel/art/lagen/tor.jpg`, Hochformat 1:2, Dorftor mit Palisade von außen schräg gesehen, links im Bild das Tor, davor festgetretener Boden, Abendhimmel; ersetzt den heutigen Ausschnitt aus `wache.jpg`.
+
+
+### Nachtrag Runde 3 (19.12.2026, abends): neue Angreifer der Abschnitte 2 und 3
+
+Gleiche Vorgaben wie oben (Halbfigur, Hochformat 3:4, Blick nach links, dunkler einfarbiger Grund, `oswin.jpg` als Stilvorlage mitschicken). Bis die Bilder da sind, zeigt das Spiel je Art ein eigenes Wappen.
+
+9. `soeldner.jpg` (id `soeldner`): Söldner mit zerbeultem Brustharnisch, Langschwert über der Schulter, Narbe quer über die Lippe, gieriger Blick. Grund: dunkles Ocker.
+10. `schildknecht.jpg` (id `schildknecht`): Schildknecht hinter einem mannshohen Setzschild, nur Helm und Augen schauen darüber, Speer daneben. Grund: dunkles Stahlblau.
+11. `kopfjaeger.jpg` (id `kopfjaeger`): Kopfjäger mit Armbrust im Anschlag, Lederkappe, Kette mit Zähnen um den Hals, kalter Blick am Bolzen entlang. Grund: dunkles Waldgrün.
+12. `eiswolf.jpg` (id `eiswolf`): einzelner weißer Wolf mit Eis im Fell, helle blaue Augen, Atemwolke, Kopf und Schultern bildfüllend. Grund: dunkles Eisblau.
+13. `frostriese.jpg` (id `frostriese`): Hüne mit Eiszapfen im Bart, Fell über den Schultern, Baumstamm als Keule, Kopf stößt an den oberen Bildrand. Grund: dunkles Eisblau.
+14. `fackeltraeger.jpg` (id `fackeltraeger`): Fackelträger mit zwei brennenden Fackeln, Kapuze, Gesicht halb im Schatten, Funkenflug. Grund: dunkles Weinrot.
+15. `henker.jpg` (id `henker`): Henker mit schwarzer Kapuze mit Augenschlitzen, breites Richtbeil vor der Brust, nackte Unterarme. Grund: fast Schwarz mit rotem Stich.
+16. `eisenwand.jpg` (id `eisenwand`): Gepanzerter mit Turmschild aus Eisenplatten, der fast das ganze Bild füllt, dahinter ein geschlossener Helm. Grund: dunkles Grau.
+17. `kriegstrommler.jpg` (id `kriegstrommler`): Kriegstrommler mit zwei Kesselpauken am Gurt, Knochen als Schlägel, Kriegsbemalung, brüllt. Grund: dunkles Blutrot.
+
+Harte Gegner und Hauptgegner (heute teilen sie sich je ein Bild): `schwarzer_ritter.jpg` (Ritter in schwarzem Harnisch auf Rappen, Lanze gesenkt), `feldherr.jpg` (Feldherr mit Federhelm und Kommandostab), dazu weiter `vorhut.jpg` und `wolfspelz.jpg` für die Gestalten des Winterheers.

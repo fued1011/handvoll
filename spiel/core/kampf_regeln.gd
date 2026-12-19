@@ -43,10 +43,12 @@ static func neuer_mensch(karte: Dictionary, bahn: int) -> Dictionary:
 	var w: Dictionary = Inhalt.werte(karte["id"], karte["plus"])
 	var leben: int = Inhalt.leben_der_karte(karte["id"], karte["plus"], karte["wund"])
 	var worte: Array = w.get("schlagworte", []).duplicate()
+	var ausdauer: int = int(w.get("ausdauer", Inhalt.zahl_int("ausdauer_standard")))
 	return {
+		"ausdauer": ausdauer, "ausdauer_max": ausdauer, "familie": str(w.get("familie", "")), "tat": false,
 		"uid": int(karte["uid"]), "id": karte["id"], "seite": "eigen", "name": w["name"], "bild": w["bild"],
 		"angriff": int(w.get("angriff", 0)), "leben": leben, "leben_max": leben, "schild": 0,
-		"schlagworte": worte, "zustaende": {}, "frisch": not worte.has("eilig"),
+		"schlagworte": worte, "zustaende": {}, "frisch": false,
 		"panzer": int(w.get("panzer", 0)), "dornen": int(w.get("dornen", 0)),
 		"faehigkeiten": w.get("faehigkeiten", []), "karte": karte, "bahn": bahn, "weg": false,
 	}
@@ -71,107 +73,23 @@ static func neuer_angreifer(k: Variant, id: String) -> Dictionary:
 	}
 
 
-## Die Absicht, wie sie jetzt gilt (Stärke eingerechnet). `ziel` ergänzt die Ansicht.
-static func absicht(a: Dictionary) -> Dictionary:
-	var m: Dictionary = a["muster"][int(a["muster_i"])]
-	var wert: int = int(m["wert"])
-	if m["art"] == "angriff":
-		wert += int(a["staerke"])
-	var aus: Dictionary = {"art": m["art"], "wert": wert, "ziel": -1}
-	if m.has("wen"):
-		aus["wen"] = m["wen"]
-	return aus
-
-
-## Wen ein Angriff aus dieser Bahn trifft: Wächter zuerst. null = Dorf.
-static func angriffsziel(k: Variant, bahn: int) -> Variant:
-	var eigen: Variant = k.bahnen[bahn]["mensch"]
-	if eigen != null and hat(eigen, "wacht"):
-		return eigen
-	var bester: Variant = null
-	for nb: int in [bahn - 1, bahn + 1]:
-		if nb < 0 or nb > 2:
-			continue
-		var m: Variant = k.bahnen[nb]["mensch"]
-		if m != null and hat(m, "wacht") and (bester == null or int(m["leben"]) > int(bester["leben"])):
-			bester = m
-	return bester if bester != null else eigen
-
-
-static func ziel_uid(k: Variant, a: Dictionary) -> int:
-	var bahn: int = int(a["bahn"])
-	if bahn < 0:
-		return -1
-	var art: String = a["muster"][int(a["muster_i"])]["art"]
-	match art:
-		"angriff":
-			var t: Variant = angriffsziel(k, bahn)
-			return 0 if t == null else int(t["uid"])
-		"dorf":
-			return 0
-		"brand":
-			var m: Variant = k.bahnen[bahn]["mensch"]
-			return 0 if m == null else int(m["uid"])
-		"flaeche":
-			return 0 if menschen(k).is_empty() else -1
-	return -1
-
-
-## Alle, die die Absicht nach jetzigem Stand trifft (0 = Dorf), für Pfeile am Bildschirm.
-static func ziele_uids(k: Variant, a: Dictionary) -> Array:
-	var bahn: int = int(a["bahn"])
-	if bahn < 0:
-		return []
-	var ab: Dictionary = absicht(a)
-	var aus: Array = []
-	match str(ab["art"]):
-		"angriff":
-			var t: Variant = angriffsziel(k, bahn)
-			if t == null:
-				return [0]
-			aus.append(int(t["uid"]))
-			var haelt: int = int(t["leben"]) + int(t["schild"]) + mini(int(t["panzer"]), maxi(0, int(ab["wert"]) - 1))
-			if hat(a, "wucht") and int(ab["wert"]) > haelt:
-				aus.append(0)
-		"dorf", "stehlen":
-			aus.append(0)
-		"brand":
-			var m: Variant = k.bahnen[bahn]["mensch"]
-			aus.append(0 if m == null else int(m["uid"]))
-		"flaeche":
-			for o: Dictionary in menschen(k):
-				aus.append(int(o["uid"]))
-			if aus.is_empty():
-				aus.append(0)
-		"trommeln":
-			for o: Dictionary in angreifer_im_feld(k):
-				if o != a:
-					aus.append(int(o["uid"]))
-		"heilen":
-			for o: Dictionary in angreifer_im_feld(k):
-				if int(o["leben"]) < int(o["leben_max"]):
-					aus.append(int(o["uid"]))
-	return aus
-
-
-static func absicht_mit_zielen(k: Variant, a: Dictionary) -> Dictionary:
-	var ab: Dictionary = absicht(a)
-	ab["ziel"] = ziel_uid(k, a)
-	ab["ziele"] = ziele_uids(k, a)
-	return ab
-
-
 ## Zieht Schaden ab, ohne Ereignis und ohne Folgen. durch = an Panzer und Schild vorbei.
 static func nimm(ziel: Dictionary, wert: int, durch: bool) -> Dictionary:
 	var w: int = maxi(0, wert)
 	var geblockt: int = 0
+	var zust: Dictionary = ziel.get("zustaende", {})
+	if not durch and w > 0:
+		w += int(zust.get("markiert", 0))
+		var schutz: int = mini(int(zust.get("geschuetzt", 0)), maxi(0, w - 1))
+		w -= schutz
+		geblockt += schutz
 	if not durch:
 		var p: int = mini(int(ziel["panzer"]), maxi(0, w - 1))   # Panzer lässt immer 1 durch
 		w -= p
 		var s: int = mini(int(ziel["schild"]), w)
 		ziel["schild"] = int(ziel["schild"]) - s
 		w -= s
-		geblockt = p + s
+		geblockt += p + s
 	var verlust: int = mini(w, int(ziel["leben"]))
 	ziel["leben"] = int(ziel["leben"]) - verlust
 	return {"geblockt": geblockt, "verlust": verlust, "ueber": w - verlust}
@@ -196,6 +114,8 @@ static func nach_schaden(k: Variant, ziel: Dictionary, verlust: int) -> bool:
 			faellt(k, ziel)
 			return true
 		return besiegt(k, ziel)
+	if ziel["seite"] == "eigen":
+		ziel["tat"] = true
 	if verlust > 0 and ziel["seite"] == "eigen":
 		k.ausloesen(ziel, "getroffen")
 	return false
@@ -214,20 +134,14 @@ static func dorf_schaden(k: Variant, wert: int, von: int) -> void:
 		k.ausgang_ = "niederlage"
 
 
-## Wen ein eigener Mensch schlägt: den Angreifer gegenüber. Steht dort keiner, den nächsten
-## in einer Nachbarbahn (bei zweien den schwächeren), sonst den übrigen. Fernschuss: den Schwächsten.
+## Wen ein eigener Mensch schlägt: nur den Angreifer gegenüber. Fernschuss: den Schwächsten, egal wo.
 static func schlagziel(k: Variant, m: Dictionary) -> Variant:
-	var bahn: int = int(m["bahn"])
-	var vorn: Variant = k.bahnen[bahn]["angreifer"]
-	if vorn != null and not hat(m, "fernschuss"):
-		return vorn
+	if not hat(m, "fernschuss"):
+		return k.bahnen[int(m["bahn"])]["angreifer"]
 	var bester: Variant = null
-	var weit: int = 99
 	for a: Dictionary in angreifer_im_feld(k):
-		var d: int = 0 if hat(m, "fernschuss") else absi(int(a["bahn"]) - bahn)
-		if bester == null or d < weit or (d == weit and int(a["leben"]) < int(bester["leben"])):
+		if bester == null or int(a["leben"]) < int(bester["leben"]):
 			bester = a
-			weit = d
 	return bester
 
 
@@ -240,9 +154,11 @@ static func schlag_mensch(k: Variant, m: Dictionary) -> void:
 		var t: Variant = schlagziel(k, m)
 		if t == null:
 			return
-		var r: Dictionary = nimm(t, int(m["angriff"]), false)
+		var kraft: int = int(m["angriff"]) + (int(m["schild"]) if hat(m, "schildschlag") else 0)
+		m["tat"] = true
+		var r: Dictionary = nimm(t, kraft, false)
 		k.e.append({"art": "angriff", "von": m["uid"], "auf": t["uid"], "von_bahn": m["bahn"], "auf_bahn": t["bahn"],
-			"seite": "eigen", "schaden": m["angriff"], "geblockt": r["geblockt"], "verlust": r["verlust"],
+			"seite": "eigen", "schaden": kraft, "geblockt": r["geblockt"], "verlust": r["verlust"],
 			"leben": t["leben"], "schild": t["schild"]})
 		var dornen: int = int(t["dornen"])
 		var getoetet: bool = nach_schaden(k, t, int(r["verlust"]))
@@ -310,7 +226,27 @@ static func besiegt(k: Variant, a: Dictionary) -> bool:
 	else:
 		k.wartende.erase(a)
 	k.e.append({"art": "besiegt", "uid": a["uid"], "bahn": bahn})
+	schutz_neu(k)
 	return true
+
+
+## Angreifer mit "schuetzt" decken ihre Nachbarn: Zustand geschuetzt, solange er steht.
+static func schutz_neu(k: Variant) -> void:
+	for i: int in 3:
+		var a: Variant = k.bahnen[i]["angreifer"]
+		if a == null:
+			continue
+		var wert: int = 0
+		for nb: int in [i - 1, i + 1]:
+			if nb >= 0 and nb <= 2 and k.bahnen[nb]["angreifer"] != null and hat(k.bahnen[nb]["angreifer"], "schuetzt"):
+				wert = Inhalt.zahl_int("schutz_wert")
+		var z: Dictionary = a["zustaende"]
+		if int(z.get("geschuetzt", 0)) != wert:
+			if wert > 0:
+				z["geschuetzt"] = wert
+			else:
+				z.erase("geschuetzt")
+			k.e.append({"art": "zustand", "auf": a["uid"], "zustand": "geschuetzt", "wert": wert})
 
 
 static func staerken(k: Variant, u: Dictionary, angriff: int, leben: int) -> void:
@@ -324,69 +260,3 @@ static func staerken(k: Variant, u: Dictionary, angriff: int, leben: int) -> voi
 	z["wut"] = int(z.get("wut", 0)) + angriff
 	k.e.append({"art": "staerkung", "auf": u["uid"], "angriff": angriff, "leben": leben,
 		"angriff_neu": k.einheit_ansicht(u)["angriff"], "leben_neu": u["leben"], "leben_max_neu": u["leben_max"]})
-
-
-## Zustand erhöhen. Brand ist gedeckelt.
-static func zustand_plus(k: Variant, u: Dictionary, name: String, wert: int) -> void:
-	var z: Dictionary = u["zustaende"]
-	var neu: int = int(z.get(name, 0)) + wert
-	if name == "brand":
-		neu = mini(neu, Inhalt.zahl_int("brand_max"))
-	z[name] = neu
-	k.e.append({"art": "zustand", "auf": u["uid"], "zustand": name, "wert": neu})
-
-
-## Aufhalten: wert 0 = betäuben (Zähler läuft diese Runde nicht), sonst Zähler +wert.
-## Wer schon gehemmt ist, lässt sich nicht noch einmal aufhalten, bis er gehandelt hat.
-## Standhafte werden nicht betäubt und nur um 1 verzögert.
-static func halte_auf(k: Variant, a: Dictionary, wert: int) -> void:
-	var z: Dictionary = a["zustaende"]
-	if a["weg"] or a["seite"] != "feind" or int(z.get("gehemmt", 0)) > 0:
-		return
-	if wert <= 0:
-		if hat(a, "standhaft"):
-			return
-		z["betaeubt"] = 1
-		k.e.append({"art": "zustand", "auf": a["uid"], "zustand": "betaeubt", "wert": 1})
-	else:
-		a["zaehler"] = int(a["zaehler"]) + (1 if hat(a, "standhaft") else wert)
-		k.e.append({"art": "zaehler", "uid": a["uid"], "zaehler": a["zaehler"]})
-	z["gehemmt"] = 1
-	k.e.append({"art": "zustand", "auf": a["uid"], "zustand": "gehemmt", "wert": 1})
-
-
-static func mische(k: Variant, liste: Array) -> void:
-	for i: int in range(liste.size() - 1, 0, -1):
-		var j: int = k.rng.randi_range(0, i)
-		var t: Variant = liste[i]
-		liste[i] = liste[j]
-		liste[j] = t
-
-
-static func ziehen(k: Variant, anzahl: int) -> void:
-	var gezogen: Array = []
-	for i: int in anzahl:
-		if k.hand.size() >= k.hand_max:
-			break
-		if k.stapel.is_empty():
-			if k.ablage.is_empty():
-				break
-			_melde_ziehen(k, gezogen)
-			gezogen = []
-			k.stapel = k.ablage
-			k.ablage = []
-			mische(k, k.stapel)
-			k.e.append({"art": "mischen", "stapel": k.stapel.size()})
-		var karte: Dictionary = k.stapel.pop_back()
-		k.hand.append(karte)
-		gezogen.append(karte)
-	_melde_ziehen(k, gezogen)
-
-
-static func _melde_ziehen(k: Variant, gezogen: Array) -> void:
-	if gezogen.is_empty():
-		return
-	var karten: Array = []
-	for karte: Dictionary in gezogen:
-		karten.append(Inhalt.ansicht_von(karte))
-	k.e.append({"art": "ziehen", "karten": karten, "stapel": k.stapel.size(), "ablage": k.ablage.size()})

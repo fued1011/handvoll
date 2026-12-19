@@ -3,7 +3,7 @@ extends Control
 
 const Karte := preload("res://ui/karte.gd")
 
-const MITTE := Vector2(960, 906)
+const MITTE := Vector2(960, 898)
 const MASS := 0.9
 const BREITE := 960.0
 
@@ -23,7 +23,7 @@ func knoten(uid: int) -> Control:
 	return null
 
 func _platz(i: int, n: int) -> Dictionary:
-	var schritt := minf(178.0, (BREITE if n < 7 else 1120.0) / maxf(1.0, n - 1.0)) if n > 1 else 0.0
+	var schritt := minf(178.0, (BREITE if n < 7 else 1010.0) / maxf(1.0, n - 1.0)) if n > 1 else 0.0
 	var ab := i - (n - 1) / 2.0
 	return {"pos": MITTE + Vector2(ab * schritt, ab * ab * 1.8) - Karte.MASS / 2.0, "dreh": deg_to_rad(ab * 1.8)}
 

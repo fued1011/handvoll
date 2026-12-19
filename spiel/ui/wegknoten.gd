@@ -11,6 +11,7 @@ const FARBE := {"kampf": Color("6f6552"), "hart": Color("a3301c"), "haupt": Colo
 
 var k: Dictionary = {}
 var hier := false
+var voll := false                    # volle Farbe ohne Haken (Wegkette im Endbild)
 var mass := 1.0                      # kleiner, wenn der Weg viele Reihen hat
 var _drueber := false
 var _zeit := 0.0
@@ -49,10 +50,10 @@ func _draw() -> void:
 		draw_arc(m, r + 10 + 3 * puls, 0, TAU, 48, Color("8a2416"), 4.0, true)
 	draw_circle(m + Vector2(3, 5), r + 4, Color(0.2, 0.13, 0.05, 0.35))
 	draw_circle(m, r + 4, Stil.TINTE)
-	var grund := f if (moeglich or besucht or art in ["hart", "haupt"]) else f.lerp(Color("cdb88c"), 0.45)
+	var grund := f if (moeglich or besucht or voll or art in ["hart", "haupt"]) else f.lerp(Color("cdb88c"), 0.45)
 	draw_circle(m, r, grund)
 	draw_arc(m, r - 5, -PI * 0.95, -PI * 0.3, 16, grund.lightened(0.3), 3.0, true)
-	Zeichen.male(self, art, m, r * 1.15, Stil.BEIN if (moeglich or besucht or art in ["hart", "haupt"]) else Color("f1e6c8"))
+	Zeichen.male(self, art, m, r * 1.15, Stil.BEIN if (moeglich or besucht or voll or art in ["hart", "haupt"]) else Color("f1e6c8"))
 	if besucht:
 		draw_circle(m + Vector2(r * 0.75, -r * 0.75), 17, Stil.TINTE)
 		draw_circle(m + Vector2(r * 0.75, -r * 0.75), 14, Color("8a2416"))

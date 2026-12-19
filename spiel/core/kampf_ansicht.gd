@@ -3,6 +3,8 @@ extends RefCounted
 
 const Inhalt := preload("res://core/inhalt.gd")
 const Regeln := preload("res://core/kampf_regeln.gd")
+const Schicht := preload("res://core/kampf_schicht.gd")
+const Absicht := preload("res://core/kampf_absicht.gd")
 
 
 static func einheit(k: Variant, u: Dictionary) -> Dictionary:
@@ -18,7 +20,11 @@ static func einheit(k: Variant, u: Dictionary) -> Dictionary:
 	if u["seite"] == "eigen":
 		aus["angriff"] = u["angriff"]
 		aus["frisch"] = u["frisch"]
-		var sz: Variant = Regeln.schlagziel(k, u) if not u["frisch"] and int(u["angriff"]) > 0 else null
+		var sz: Variant = Regeln.schlagziel(k, u) if int(u["angriff"]) > 0 else null
+		aus["ausdauer"] = u["ausdauer"]
+		aus["ausdauer_max"] = u["ausdauer_max"]
+		aus["tritt_ab"] = int(u["ausdauer"]) <= 1
+		aus["familie"] = u["familie"]
 		aus["schlaegt"] = sz != null
 		aus["schlagziel"] = 0 if sz == null else int(sz["uid"])
 		aus["schlagziel_bahn"] = -1 if sz == null else int(sz["bahn"])
@@ -27,7 +33,7 @@ static func einheit(k: Variant, u: Dictionary) -> Dictionary:
 		aus["verwundet"] = u["karte"]["wund"]
 		aus["aufgewertet"] = u["karte"]["plus"]
 	else:
-		var ab: Dictionary = Regeln.absicht_mit_zielen(k, u)
+		var ab: Dictionary = Absicht.absicht_mit_zielen(k, u)
 		aus["wartet"] = int(u["bahn"]) < 0
 		aus["figur"] = u["figur"]
 		aus["dornen"] = u["dornen"]
@@ -71,7 +77,7 @@ static func ansicht(k: Variant) -> Dictionary:
 	for i: int in 3:
 		var m: Variant = k.bahnen[i]["mensch"]
 		var g: Variant = k.bahnen[i]["angreifer"]
-		bahnen.append({"bahn": i,
+		bahnen.append({"bahn": i, "erbe": Schicht.erbe_texte(k, i),
 			"mensch": null if m == null else einheit(k, m),
 			"angreifer": null if g == null else einheit(k, g)})
 	var wartende: Array = []

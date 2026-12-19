@@ -90,7 +90,10 @@ static func _wuerfle(rng: RandomNumberGenerator, gewicht: Dictionary) -> String:
 
 static func abschnitt(reihe: int) -> int:
 	var bis: Array = Inhalt.zahl("weg")["abschnitt_bis"]
-	return 1 if reihe <= int(bis[0]) else (2 if reihe <= int(bis[1]) else 3)
+	for i: int in bis.size():
+		if reihe <= int(bis[i]):
+			return i
+	return bis.size()
 
 
 ## Verteilt die Begegnungen. Entlang keines Pfades folgt dieselbe Begegnung zweimal aufeinander
@@ -112,7 +115,9 @@ static func _begegnungen(rng: RandomNumberGenerator, knoten: Array, _cfg: Dictio
 		var alles: Array = []
 		for id: String in alle:
 			var b: Dictionary = alle[id]
-			if b["stufe"] == k["art"] and (k["art"] == "haupt" or int(b["abschnitt"]) == ab):
+			if b["stufe"] == "hart" and k["art"] == "hart":
+				ab = maxi(2, ab)
+			if b["stufe"] == k["art"] and not b.get("nur_ereignis", false) and (k["art"] == "haupt" or int(b["abschnitt"]) == ab):
 				alles.append(id)
 				if not vor.has(id):
 					wahl.append(id)

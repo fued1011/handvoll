@@ -2,23 +2,26 @@ extends RefCounted
 ## Das Vokabular der Wirkungen. Karten, Fähigkeiten und Befehle sind Daten:
 ## {"wenn": Auslöser, "tu": Wirkung, "ziel": Ziel, "wert": Zahl}.
 ##
-## Auslöser (Menschen): ausspielen, rundenbeginn, rundenende, schlag, toetet, getroffen,
-##   fall, freund_faellt, freund_gespielt, befehl_gespielt, sieg.
+## Auslöser (Menschen): antritt, abtritt, jede_runde (Rundenende vor den Schlägen), rundenbeginn,
+##   schlag, toetet, getroffen, fall, freund_faellt, freund_antritt, freund_abtritt, befehl_gespielt, sieg.
 ## Wirkungen: schaden, opfer, schlag, schild, heilen, staerken, ziehen, kraft, kraft_naechste,
-##   tauschen, zurueck, essen, verzoegern, betaeuben, zustand, dornen, dorf_heilen.
+##   tauschen, zurueck, abtreten, ausdauer, essen, verzoegern, betaeuben, zustand, dornen, dorf_heilen.
 ## Ziele: selbst, ziel, gegenueber, nachbarn, alle_eigenen, andere_eigene, alle_angreifer,
-##   schwaechster, verletzter, keins.
-## Wert: Zahl oder "angriff" (Angriff der Quelle), "gefallene", "eigene".
+##   schwaechster, verletzter, nachfolger (wer als Nächster in dieser Bahn antritt), keins.
+## Wert: Zahl oder "angriff" (Angriff der Quelle), "gefallene", "eigene", "fehlt" (fehlendes Leben),
+##   "schild", "abtritte" (Abtritte in diesem Kampf), "markierte", "familie:<id>" (Stehende der Familie).
 
 const Inhalt := preload("res://core/inhalt.gd")
 const Regeln := preload("res://core/kampf_regeln.gd")
-const WORT: Dictionary = {"freund_faellt": "rache", "freund_gespielt": "gesellig", "befehl_gespielt": "befehlston"}
+const Schicht := preload("res://core/kampf_schicht.gd")
+const Stapel := preload("res://core/kampf_stapel.gd")
+const WORT: Dictionary = {"freund_faellt": "rache", "freund_antritt": "gesellig", "freund_abtritt": "gesellig", "befehl_gespielt": "befehlston"}
 
 
 static func ausloesen(k: Variant, u: Dictionary, wenn: String) -> void:
 	if k.ausgang_ == "niederlage":
 		return
-	if u["weg"] and wenn != "fall":
+	if u["weg"] and wenn != "fall" and wenn != "abtritt":
 		return
 	for f: Dictionary in u["faehigkeiten"]:
 		if f["wenn"] != wenn:
@@ -28,6 +31,9 @@ static func ausloesen(k: Variant, u: Dictionary, wenn: String) -> void:
 
 
 static func wirke(k: Variant, w: Dictionary, quelle: Dictionary, ziel: Dictionary) -> void:
+	if str(w.get("ziel", "keins")) == "nachfolger":
+		Schicht.vererbe(k, int(quelle["bahn"]), w)
+		return
 	var ziele: Array = _ziele(k, str(w.get("ziel", "keins")), quelle, ziel)
 	var wert: int = _wert(k, w.get("wert", 0), quelle)
 	var befehl: bool = quelle.is_empty()
@@ -57,7 +63,7 @@ static func wirke(k: Variant, w: Dictionary, quelle: Dictionary, ziel: Dictionar
 				if not t["weg"]:
 					Regeln.staerken(k, t, wert, int(w.get("leben", 0)))
 		"ziehen":
-			Regeln.ziehen(k, wert)
+			Stapel.ziehen(k, wert)
 		"kraft":
 			k.kraft += wert
 			k.e.append({"art": "kraft", "kraft": k.kraft, "kraft_max": k.kraft_max})
@@ -68,20 +74,26 @@ static func wirke(k: Variant, w: Dictionary, quelle: Dictionary, ziel: Dictionar
 			_tausche(k, int(ziel["bahn"]), int(ziel["nach"]))
 		"zurueck":
 			for t: Dictionary in ziele:
-				_zurueck(k, t)
+				Schicht.abtritt(k, t, "befehl", true)
+		"abtreten":
+			for t: Dictionary in ziele:
+				Schicht.abtritt(k, t, "befehl")
+		"ausdauer":
+			for t: Dictionary in ziele:
+				Schicht.ausdauer_plus(k, t, wert)
 		"essen":
 			k.essen = maxi(0, k.essen + wert)
 			k.e.append({"art": "essen", "wert": wert, "essen": k.essen, "grund": "befehl" if befehl else "faehigkeit"})
 		"verzoegern":
 			for t: Dictionary in ziele:
-				Regeln.halte_auf(k, t, wert)
+				Stapel.halte_auf(k, t, wert)
 		"betaeuben":
 			for t: Dictionary in ziele:
-				Regeln.halte_auf(k, t, 0)
+				Stapel.halte_auf(k, t, 0)
 		"zustand":
 			for t: Dictionary in ziele:
 				if not t["weg"]:
-					Regeln.zustand_plus(k, t, str(w["zustand"]), wert)
+					Stapel.zustand_plus(k, t, str(w["zustand"]), wert)
 		"dornen":
 			for t: Dictionary in ziele:
 				if not t["weg"]:
@@ -108,6 +120,20 @@ static func _wert(k: Variant, roh: Variant, quelle: Dictionary) -> int:
 			return k.gefallen.size()
 		"eigene":
 			return Regeln.menschen(k).size()
+		"fehlt":
+			return int(quelle.get("leben_max", 0)) - int(quelle.get("leben", 0))
+		"schild":
+			return int(quelle.get("schild", 0))
+		"abtritte":
+			return k.abtritte
+		"markierte":
+			return Regeln.angreifer_im_feld(k).filter(func(a: Dictionary) -> bool: return int(a["zustaende"].get("markiert", 0)) > 0).size()
+	if str(roh).begins_with("familie:"):
+		var fam: String = str(roh).trim_prefix("familie:")
+		return Regeln.menschen(k).filter(func(m: Dictionary) -> bool: return m["familie"] == fam).size()
+	match str(roh):
+		"nie":
+			return 0
 	push_error("Unbekannter Wert: " + str(roh))
 	return 0
 
@@ -139,6 +165,8 @@ static func _ziele(k: Variant, art: String, quelle: Dictionary, ziel: Dictionary
 					aus.append(m)
 		"alle_angreifer":
 			aus = Regeln.angreifer_im_feld(k)
+		"markierte":
+			aus = Regeln.angreifer_im_feld(k).filter(func(a3: Dictionary) -> bool: return int(a3["zustaende"].get("markiert", 0)) > 0)
 		"schwaechster":
 			var bester: Variant = null
 			for a2: Dictionary in Regeln.angreifer_im_feld(k):
@@ -171,14 +199,3 @@ static func _tausche(k: Variant, a: int, b: int) -> void:
 	if mb != null:
 		mb["bahn"] = a
 	k.e.append({"art": "tausch", "bahn_a": a, "bahn_b": b})
-
-
-static func _zurueck(k: Variant, m: Dictionary) -> void:
-	if m["weg"] or m["seite"] != "eigen":
-		return
-	var bahn: int = int(m["bahn"])
-	m["weg"] = true
-	k.bahnen[bahn]["mensch"] = null
-	var karte: Dictionary = m["karte"]
-	k.hand.append(karte)
-	k.e.append({"art": "zurueck", "uid": m["uid"], "bahn": bahn, "karte": Inhalt.ansicht_von(karte)})

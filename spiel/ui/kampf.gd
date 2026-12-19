@@ -36,6 +36,8 @@ var zieht: Control = null                   # Karte an der Maus
 var zweit := {}                             # zweite Wahl bei "eigener_bahn": {uid, bahn}
 var fenster_offen := false                  # Stapelansicht oder Meldung liegt darüber: keine Eingaben ans Feld
 var _vorschau_ziel := {}
+var _zieh_ort := Vector2.ZERO
+var _zieh_mass := 1.0
 
 func _init() -> void:
 	size = Vector2(1920, 1080)
@@ -65,7 +67,7 @@ func _init() -> void:
 	add_child(knopf)
 	zeile = Stil.text("", 24, Stil.BEIN, 700)
 	zeile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	zeile.position = Vector2(460, 742)
+	zeile.position = Vector2(460, 84)
 	zeile.size = Vector2(1000, 34)
 	add_child(zeile)
 	hand = Hand.new()
@@ -158,7 +160,7 @@ func _spiele_ab(ereignisse: Array) -> void:
 		return
 	gleiche_ab()
 	if kampf.vorbei():
-		await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(0.1).timeout
 		fertig.emit()
 		return
 	gesperrt = false
@@ -234,7 +236,7 @@ func _greife(c: Control, p: Vector2) -> void:
 	hand.ordne()
 	c.z_index = 40
 	c.setze_glanz(1.0)
-	Ton.spiel("karte", 1.2, -10.0)
+	Ton.spiel("kartezieh", 1.2, -6.0)
 	feld.setze_ziele(_bezahlbar(kampf.gueltige_ziele(int(c.k.uid))), 0, c.k.get("bild", "") if c.k.get("art", "") == "mensch" else "")
 	_fuehre(p)
 
@@ -243,13 +245,18 @@ func _bezahlbar(ziele: Array) -> Array:
 	var k: int = int(kampf.ansicht().kraft)
 	return ziele.filter(func(z: Dictionary) -> bool: return int(z.get("kosten", 0)) <= k)
 
+## Wohin die gehaltene Karte will: zur Maus, über einem gültigen Ziel rastet sie neben dem Ziel ein.
 func _fuehre(p: Vector2) -> void:
-	var im_feld := p.y < Feld.FELD_ENDE + 20.0
-	var mass := 0.62 if im_feld else 1.0
-	zieht.rotation = 0.0
-	zieht.scale = zieht.scale.lerp(Vector2(mass, mass), 0.5)
-	zieht.position = p - Karte.MASS / 2.0 + (Vector2(120, 60) if im_feld else Vector2(0, -40))
 	var z: Dictionary = feld.ziel_bei(p)
+	var im_feld := p.y < Feld.FELD_ENDE + 20.0
+	_zieh_mass = 0.62 if im_feld else 1.0
+	_zieh_ort = p - Karte.MASS / 2.0 + (Vector2(120, 60) if im_feld else Vector2(0, -40))
+	if z.has("bahn") and not z.has("nach"):
+		var x := Feld.FEIND_X - 250.0 if z.get("art", "") == "angreifer" else Feld.EIGEN_X + 190.0
+		_zieh_ort = Vector2(x, Feld.BAHN_Y[int(z.bahn)] - 30.0) - Karte.MASS / 2.0
+		_zieh_mass = 0.5
+		if z.hash() != _vorschau_ziel.hash():
+			Ton.spiel("pip", 1.3, -12.0)
 	feld.waehle(z)
 	if z.hash() == _vorschau_ziel.hash():
 		return
@@ -258,6 +265,17 @@ func _fuehre(p: Vector2) -> void:
 		feld.loesche_vorschau()
 	else:
 		feld.zeige_vorschau(kampf.vorschau(int(zieht.k.uid), z))
+
+## Die gehaltene Karte zieht weich nach und neigt sich in Zugrichtung.
+func _process(delta: float) -> void:
+	if zieht == null or not is_instance_valid(zieht):
+		return
+	var k := 1.0 - exp(-delta * 24.0)
+	var vorher := zieht.position
+	zieht.position = zieht.position.lerp(_zieh_ort, k)
+	zieht.scale = zieht.scale.lerp(Vector2(_zieh_mass, _zieh_mass), k)
+	var tempo_x := (zieht.position.x - vorher.x) / maxf(delta, 0.001)
+	zieht.rotation = lerpf(zieht.rotation, clampf(tempo_x * 0.00035, -0.3, 0.3), 1.0 - exp(-delta * 14.0))
 
 func _lasse_los(p: Vector2) -> void:
 	var c := zieht

@@ -98,7 +98,9 @@ func baue(p: String) -> Control:
 			return w
 		"ende":
 			var w: Control = Ende.new()
-			w.setze(l.ende_ansicht())
+			var besucht: Array = l.weg_ansicht().knoten.filter(func(k: Dictionary) -> bool: return k.besucht)
+			besucht.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.reihe) < int(b.reihe))
+			w.setze(l.ende_ansicht(), besucht.map(func(k: Dictionary) -> String: return k.art))
 			w.neu.connect(h.neuer_lauf)
 			w.titel.connect(h.zeige_titel)
 			return w

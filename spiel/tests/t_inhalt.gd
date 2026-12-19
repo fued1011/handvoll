@@ -2,7 +2,7 @@ extends RefCounted
 const Inhalt := preload("res://core/inhalt.gd")
 const ZEICHEN: Array[String] = ["schwert", "schild", "herz", "pfeil", "horn", "brot", "feuer", "tausch", "hand", "blitz", "schaedel", "hammer", "auge", "karte"]
 const HAUSZEICHEN: Array[String] = ["haus", "krone", "trommel", "hoch", "kreuz", "klauen", "sack", "mensch", "rast", "uhr", "tropfen"]
-const ABSICHTEN: Array[String] = ["angriff", "dorf", "stehlen", "rufen", "staerken", "flaeche", "brand", "trommeln", "heilen"]
+const ABSICHTEN: Array[String] = ["angriff", "dorf", "stehlen", "rufen", "staerken", "flaeche", "brand", "trommeln", "heilen", "jagd"]
 
 
 func laufe(t: Variant) -> void:
@@ -41,7 +41,7 @@ func laufe(t: Variant) -> void:
 			t.ok("absicht %s (%s) bekannt" % [m["art"], id], ABSICHTEN.has(m["art"]) and int(m["zaehler"]) >= 1)
 			if m["art"] == "rufen":
 				t.ok("ruft bekannten Angreifer (%s)" % id, feinde.has(m["wen"]))
-	t.gleich("drei harte Gegner samt Hauptgegner", harte, 3)
+	t.gleich("vier harte Gegner und der Hauptgegner", harte, 5)
 	t.ok("Hauptgegner hat Phasen", not (feinde["winterheer"].get("phasen", []) as Array).is_empty())
 	for a: String in ABSICHTEN:
 		t.ok("absicht %s erklärt" % a, worte.has("absicht_" + a))
@@ -68,7 +68,7 @@ func laufe(t: Variant) -> void:
 		var n: int = (e["antworten"] as Array).size()
 		t.ok("ereignis %s: 2 bis 3 Antworten, Bild" % id, n >= 2 and n <= 3 and FileAccess.file_exists(kunst + str(e["bild"]).trim_prefix("res://art/")))
 	var start: Array = Inhalt.zahl("startstapel")
-	for w: String in ["hilfe", "standhaft", "gehemmt", "verbraucht", "zermuerbung", "betaeubt"]:
+	for w: String in ["standhaft", "gehemmt", "verbraucht", "zermuerbung", "betaeubt", "ausdauer", "antritt", "abtritt", "jede_runde", "abloesen", "nachfolger", "markiert", "brecher", "schuetzt", "geschuetzt", "absicht_jagd", "jaeger", "schmiede", "bauern", "raufbolde"]:
 		t.ok("schlagwort %s erklärt" % w, worte.has(w) and worte[w]["text"] != "")
 	var a1: int = 0
 	for id: String in Inhalt.tabelle("begegnungen"):
@@ -79,8 +79,23 @@ func laufe(t: Variant) -> void:
 			t.ok("harter Gegner %s ist standhaft" % id, (feinde[id]["schlagworte"] as Array).has("standhaft"))
 	for id: String in Inhalt.alle_karten():
 		if Inhalt.karte(id)["art"] == "mensch":
-			var hi: Dictionary = Inhalt.karte(id).get("hilfe", {})
-			t.ok("mensch %s hat eine Hilfe mit Text und Kosten 0 bis 1" % id, hi.get("text", "") != "" and int(hi.get("kosten", 9)) <= 1 and not (hi.get("wirkungen", []) as Array).is_empty())
+			var m: Dictionary = Inhalt.karten_ansicht(id)
+			var grund: bool = m["seltenheit"] == "start"
+			t.ok("mensch %s: Ausdauer 1 bis 4, Familie (Grundkarten ohne)" % id, int(m["ausdauer"]) >= 1 and int(m["ausdauer"]) <= 4 and (m["familie"] == "") == grund and (grund or Inhalt.familien().has(m["familie"])))
+			t.ok("mensch %s: Grundkarten schlicht, Besondere mit Wirkung" % id, (m["text"] == "") == grund)
 	t.gleich("Startstapel: vier Knechte", start.count("knecht"), 4)
 	t.gleich("Startstapel: zwei Tagelöhnerinnen", start.count("tageloehner"), 2)
-	t.gleich("drei Anführer", (Inhalt.zahl("anfuehrer") as Array).size(), 3)
+	t.gleich("vier Anführer, je Familie einer", (Inhalt.zahl("anfuehrer") as Array).size(), 4)
+	var fam: Dictionary = Inhalt.familien()
+	t.gleich("vier Familien", fam.size(), 4)
+	for f: String in fam:
+		var leute: Array = Inhalt.alle_karten().filter(func(id: String) -> bool: return Inhalt.karte(id).get("familie", "") == f)
+		var fuehrt: Array = leute.filter(func(id: String) -> bool: return Inhalt.karte(id)["seltenheit"] == "anfuehrer")
+		var selten: Array = leute.filter(func(id: String) -> bool: return Inhalt.karte(id)["seltenheit"] == "selten")
+		var passend: Array = Inhalt.alle_karten().filter(func(id: String) -> bool: return (Inhalt.karte(id).get("passt", []) as Array).has(f))
+		var haeuser: Array = Inhalt.tabelle("haeuser").keys().filter(func(id: String) -> bool: return (Inhalt.tabelle("haeuser")[id].get("passt", []) as Array).has(f))
+		t.ok("familie %s: Name, Text, Zeichen" % f, fam[f]["name"] != "" and fam[f]["text"] != "" and fam[f]["zeichen"] != "")
+		t.ok("familie %s: mindestens vier Leute, ein Anführer, eine seltene Karte" % f, leute.size() >= 4 and fuehrt.size() == 1 and selten.size() >= 1)
+		t.ok("familie %s: Befehle und Häuser, die zu ihr passen" % f, passend.size() >= 2 and haeuser.size() >= 2)
+	var haerter: Array = Inhalt.stufen()
+	t.ok("mindestens drei Stufen über dem Grundspiel, jede mit einer Regel", haerter.size() >= 4 and haerter[0]["text"] == "" and haerter.slice(1).all(func(s: Dictionary) -> bool: return s["name"] != "" and s["text"] != "" and not Inhalt.stufen_bonus(int(s["stufe"])).is_empty()))

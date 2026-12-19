@@ -12,6 +12,8 @@ const Stapelschau := preload("res://ui/stapelschau.gd")
 const Stationen := preload("res://ui/stationen.gd")
 const Titel := preload("res://ui/titel.gd")
 const Kampf := preload("res://ui/kampf.gd")
+const Schalter := preload("res://ui/schalter.gd")
+const Daten := preload("res://ui/daten.gd")
 
 var lauf: RefCounted = null
 var kopf: Control
@@ -23,6 +25,8 @@ var wirkung: Control
 var beschaeftigt := false
 var fester_startwert := -1
 var laeufe := 0
+var stufe := 0                        # gewählte Stufe des Laufs
+var _frei_im_lauf := 0
 var _ebene: Control
 var _stationen: RefCounted
 
@@ -38,6 +42,8 @@ func _ready() -> void:
 	add_child(kopf)
 	wirkung = Wirkung.new()
 	add_child(wirkung)
+	add_child(Schalter.neu("klang", Vector2(1810, 14)))
+	add_child(Schalter.neu("geraeusche", Vector2(1862, 14)))
 	_stationen = Stationen.new(self)
 	var args := OS.get_cmdline_user_args()
 	for i in args.size():
@@ -69,15 +75,49 @@ func zeige_titel() -> void:
 	t.beginnen.connect(neuer_lauf)
 	t.beenden.connect(func() -> void: get_tree().quit())
 	_wechsle(t, "titel")
+	Ton.klang("weg")
 	var vorlage: RefCounted = Lauf.new()
 	vorlage.beginne(1)
 	t.zeige_karten(vorlage.anfuehrer_ansicht().karten)
+	t.zeige_stufen(stufen(), stufe_frei(), stufe)
 
-func neuer_lauf() -> void:
+## Stufen des Kerns (leer, wenn der Kern keine kennt).
+func stufen() -> Array:
+	var i: Variant = Daten.inhalt()
+	return i.stufen() if i != null and i.has_method("stufen") else []
+
+## Höchste freigeschaltete Stufe; der Bildschirm merkt sie sich, der Kern speichert nichts.
+func stufe_frei() -> int:
+	var cfg := ConfigFile.new()
+	if Probe.aus or cfg.load(Ton.EINSTELLUNG) != OK:
+		return _frei_im_lauf
+	return maxi(_frei_im_lauf, int(cfg.get_value("lauf", "stufe_frei", 0)))
+
+func schalte_stufe_frei(n: int) -> void:
+	_frei_im_lauf = maxi(_frei_im_lauf, n)
+	if Probe.aus:
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(Ton.EINSTELLUNG)
+	cfg.set_value("lauf", "stufe_frei", maxi(n, int(cfg.get_value("lauf", "stufe_frei", 0))))
+	cfg.save(Ton.EINSTELLUNG)
+
+## Neuer Lauf auf der gewählten Stufe (-1 = dieselbe wie zuletzt).
+func neuer_lauf(auf_stufe: int = -1) -> void:
+	if auf_stufe >= 0:
+		stufe = auf_stufe
 	laeufe += 1
 	lauf = Lauf.new()
-	lauf.beginne(fester_startwert if fester_startwert >= 0 else int(Time.get_unix_time_from_system()) % 1000000)
-	Probe.beginn({"startwert": lauf.kopf().startwert})
+	var startwert := fester_startwert if fester_startwert >= 0 else int(Time.get_unix_time_from_system()) % 1000000
+	var mit_stufe := false                                   # nimmt der Kern die Stufe schon an?
+	for m: Dictionary in lauf.get_method_list():
+		if m.name == "beginne":
+			mit_stufe = m.args.size() >= 2
+	if mit_stufe:
+		lauf.beginne(startwert, stufe)
+	else:
+		lauf.beginne(startwert)
+	Probe.beginn({"startwert": lauf.kopf().startwert, "stufe": stufe})
 	zeige()
 
 ## Baut den Bildschirm zur Phase des Kerns.
@@ -94,14 +134,18 @@ func zeige() -> void:
 		k.stoss_gewuenscht.connect(func(titel: String, karten: Array) -> void: zeige_stapel(titel, karten))
 		k.fertig.connect(_kampf_fertig)
 		Probe.notiz("kampf", {"gegner": lauf.kampf.ansicht().get("name", "")}, lauf.kopf())
+		Ton.klang("kampf" if lauf.kampf.ansicht().get("stufe", "kampf") == "kampf" else "hart")
 		k.starte(lauf.kampf, kopf, laeufe <= 1 and int(lauf.kopf().kaempfe) == 0)
 		return
 	_wechsle(_stationen.baue(p), p)
+	Ton.klang("weg" if p != "ende" else "")
 	if p == "ende":
 		var e: Dictionary = lauf.ende_ansicht()
 		Probe.notiz("ende", {"sieg": e.sieg, "gegner": e.gegner, "kaempfe": e.kaempfe, "runden": e.runden, "tote": e.tote.size(), "dauer": Probe.dauer()}, lauf.kopf())
 		Probe.ende()
 		Ton.spiel("sieg" if e.sieg else "niederlage")
+		if int(e.get("naechste_stufe", -1)) > 0:
+			schalte_stufe_frei(int(e.naechste_stufe))
 
 func _kampf_fertig() -> void:
 	var r: Dictionary = lauf.kampf.ergebnis()
@@ -124,7 +168,7 @@ func antworte(a: Dictionary, notiz: String = "", daten: Dictionary = {}) -> void
 			"essen":
 				kopf.setze_essen(int(f.essen))
 				wirkung.zahl(Vector2(270, 110), "%+d" % int(f.wert), Stil.GOLD if int(f.wert) > 0 else Stil.ROT.lightened(0.2), 44, "brot")
-				Ton.spiel("essen" if int(f.wert) > 0 else "karte", 1.0, -8.0)
+				Ton.spiel("essen" if int(f.wert) > 0 else "kauf", 1.0, -8.0)
 			"dorf", "dorf_max":
 				var k: Dictionary = lauf.kopf()
 				kopf.setze_dorf(int(k.dorf_leben), int(k.dorf_leben_max))
@@ -157,7 +201,7 @@ func _fenster(offen: bool) -> void:
 func zeige_stapel(titel: String, karten: Array, haeuser: Array = []) -> void:
 	if schau != null and is_instance_valid(schau):
 		return
-	Ton.spiel("karte")
+	Ton.spiel("kartezieh")
 	schau = Stapelschau.new()
 	add_child(schau)
 	schau.setze(titel, karten, haeuser)

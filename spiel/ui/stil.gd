@@ -17,6 +17,7 @@ const STAHL := Color("7fb6e0")
 const GIFT := Color("a3d04a")
 const GLUT := Color("ff8a2a")
 const TINTE := Color("0a0c10")
+const FAMILIE := {"jaeger": Color("6fae58"), "schmiede": Color("d98a3a"), "bauern": Color("d9b84a"), "raufbolde": Color("d0503c")}
 const SELTEN := {"start": Color("6b7684"), "gewoehnlich": Color("b9b29c"), "selten": Color("5fa8e6"), "anfuehrer": Color("f0b545")}
 
 static var _schrift := {}
@@ -90,37 +91,53 @@ static func tafel(grund: Color = TAFEL, rand: Color = KANTE, breite: int = 2, ru
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
 
-## Knopf im Stil des Spiels. stark = die eine Haupthandlung des Bildschirms.
+## Knopf im Stil der Karten: flache Farbe, dicke Tuschekontur, unten eine dunkle Kante wie ein Holzklotz, der sich beim Drücken senkt.
+## stark = die eine Haupthandlung des Bildschirms.
 static func knopf(t: String, stark: bool = false, groesse: int = 26) -> Button:
 	var b := Button.new()
 	b.text = t
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", schrift(800))
+	b.add_theme_font_override("font", schrift(900))
 	b.add_theme_font_size_override("font_size", groesse)
-	var grund := GOLD if stark else TAFEL_HELL
+	var grund := GOLD if stark else Color("3a4656")
 	var schriftfarbe := TINTE if stark else BEIN
 	for z in ["normal", "hover", "pressed", "disabled"]:
-		var sb := kasten(grund, GOLD_TIEF if stark else KANTE, 2, 8)
-		if z == "hover":
-			sb.bg_color = grund.lightened(0.18)
-			sb.border_color = BEIN
-		elif z == "pressed":
-			sb.bg_color = grund.darkened(0.2)
-		elif z == "disabled":
-			sb.bg_color = TAFEL
-			sb.border_color = TAFEL_HELL
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = grund
+		sb.border_color = TINTE
+		sb.set_border_width_all(4)
+		sb.border_width_bottom = 10
+		sb.set_corner_radius_all(9)
+		sb.anti_aliasing = true
 		sb.content_margin_left = 28
 		sb.content_margin_right = 28
-		sb.content_margin_top = 12
-		sb.content_margin_bottom = 14
+		sb.content_margin_top = 10
+		sb.content_margin_bottom = 18
 		sb.shadow_color = Color(0, 0, 0, 0.45)
-		sb.shadow_size = 6
-		sb.shadow_offset = Vector2(0, 3)
+		sb.shadow_size = 8
+		sb.shadow_offset = Vector2(0, 4)
+		if z == "hover":
+			sb.bg_color = grund.lightened(0.22)
+		elif z == "pressed":
+			sb.bg_color = grund.darkened(0.15)
+			sb.border_width_bottom = 4
+			sb.border_width_top = 10
+			sb.content_margin_top = 16
+			sb.content_margin_bottom = 12
+			sb.shadow_size = 2
+		elif z == "disabled":
+			sb.bg_color = Color("232b36")
+			sb.border_color = Color("10141a")
+			sb.shadow_size = 0
 		b.add_theme_stylebox_override(z, sb)
 	b.add_theme_color_override("font_color", schriftfarbe)
 	b.add_theme_color_override("font_hover_color", schriftfarbe)
 	b.add_theme_color_override("font_pressed_color", schriftfarbe)
 	b.add_theme_color_override("font_disabled_color", KANTE)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.mouse_entered.connect(func() -> void:
+		if not b.disabled:
+			load("res://ui/ton.gd").spiel("pip", 1.4, -18.0))
 	return b
 
 ## Thema für die ganze Oberfläche: Schrift und der Hinweis beim Darüberfahren.
@@ -129,13 +146,14 @@ static func thema() -> Theme:
 		_thema = Theme.new()
 		_thema.default_font = schrift(600)
 		_thema.default_font_size = 20
-		var sb := kasten(Color("10151cf4"), GOLD_TIEF, 2, 8)
+		var sb := kasten(Color("141a22f8"), TINTE, 4, 10)
 		sb.content_margin_left = 16
 		sb.content_margin_right = 16
 		sb.content_margin_top = 10
 		sb.content_margin_bottom = 12
 		sb.shadow_color = Color(0, 0, 0, 0.6)
 		sb.shadow_size = 10
+		sb.border_width_bottom = 7
 		_thema.set_stylebox("panel", "TooltipPanel", sb)
 		_thema.set_color("font_color", "TooltipLabel", BEIN)
 		_thema.set_font("font", "TooltipLabel", schrift(600))

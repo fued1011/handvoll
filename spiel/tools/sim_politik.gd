@@ -1,6 +1,6 @@
 extends RefCounted
 ## Politiken für die Kartenwahl (aus der unabhängigen Prüfung, docs/pruefung/meinsim.gd).
-## Der Kampf läuft wie Bot "voraus", nur die Wahl der Karten folgt einer festen Regel:
+## Der Kampf läuft wie der starke Bot, nur die Wahl der Karten folgt einer festen Regel:
 ## basis (wie der Bot), menschen (nimmt den Menschen, solange Essen für alle und 4 Reserve da ist), befehle (nie Menschen),
 ## nichts (keine Beutekarte, kein Zuzug), verz (sammelt Verzögerungskarten).
 
@@ -51,7 +51,7 @@ static func lauf(startwert: int, regel: String) -> Dictionary:
 			for i: int in (h["karten"] as Array).size():
 				if VERZ.has(h["karten"][i]["karte"]["id"]) and h["karten"][i]["bezahlbar"]:
 					l.haendler_kaufe("karte", i)
-		Bot.schritt_tun(l, "voraus", rng)
+		Bot.schritt_tun(l, "stark", rng)
 	var e: Dictionary = l.ende_ansicht()
 	var verz: int = l.karten.filter(func(c: Dictionary) -> bool: return VERZ.has(c["id"])).size()
 	var kontrolle: int = l.karten.filter(func(c: Dictionary) -> bool: return KONTROLLE.has(c["id"])).size()

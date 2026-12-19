@@ -56,10 +56,10 @@ func _tische_auf() -> void:
 		gezeigt = i + 1
 		get_node("Mal").queue_redraw()
 		Ton.spiel("essen", 0.9 + 0.03 * i, -10.0)
-		await get_tree().create_timer(minf(0.07, 0.7 / maxf(1.0, satt))).timeout
+		await get_tree().create_timer(minf(0.04, 0.32 / maxf(1.0, satt))).timeout
 	if int(m.fehlt) > 0:
 		Ton.spiel("wunde")
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(0.12).timeout
 	gegessen.emit()
 
 ## Die Leute sitzen am langen Tisch, vor jedem Satten liegt ein Brot, vor Hungernden ein roter Tropfen.

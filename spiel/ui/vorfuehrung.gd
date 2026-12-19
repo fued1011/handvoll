@@ -7,7 +7,8 @@ const Inhalt := preload("res://core/inhalt.gd")
 static func _mensch(uid: int, id: String, felder: Dictionary = {}) -> Dictionary:
 	var k: Dictionary = Inhalt.karten_ansicht(id)
 	var m := {"uid": uid, "id": id, "name": k.name, "bild": k.bild, "angriff": k.angriff, "leben": k.leben, "leben_max": k.leben, "schild": 0,
-		"schlagworte": k.schlagworte, "zustaende": {}, "frisch": false, "schlaegt": true, "verwundet": false, "aufgewertet": false}
+		"schlagworte": k.schlagworte, "zustaende": {}, "frisch": false, "schlaegt": true, "verwundet": false, "aufgewertet": false,
+		"ausdauer": 2, "ausdauer_max": 3, "tritt_ab": false, "familie": k.get("familie", "")}
 	m.merge(felder, true)
 	return m
 
@@ -36,7 +37,7 @@ static func ansicht() -> Dictionary:
 		"bahnen": [
 			{"bahn": 0, "mensch": _mensch(1, "kuno", {"schild": 5, "leben": 3, "verwundet": true, "schlagziel": 1001}),
 				"angreifer": _feind(1001, "Heerführer", "winterheer", 7, 38, 1, {"art": "angriff", "wert": 7, "ziel": 1}, {"id": "winterheer", "hart": true, "schild": 4, "zustaende": {"wut": 3}, "schlagworte": ["panzer", "wucht", "standhaft"]})},
-			{"bahn": 1, "mensch": _mensch(2, "ilse", {"zustaende": {"brand": 2}, "frisch": true, "schlaegt": false}),
+			{"bahn": 1, "mensch": _mensch(2, "ilse", {"zustaende": {"brand": 2}, "ausdauer": 1, "tritt_ab": true}),
 				"angreifer": _feind(1002, "Brandstifter", "brand", 0, 6, 2, {"art": "brand", "wert": 3, "ziel": 2}, {"id": "brandstifter", "zustaende": {"gift": 2, "betaeubt": 1, "gehemmt": 1}})},
 			{"bahn": 2, "mensch": _mensch(3, "runa", {"angriff": 5, "aufgewertet": true, "schlagziel": 1003}),
 				"angreifer": _feind(1003, "Wilderer", "jagd", 3, 4, 1, {"art": "dorf", "wert": 3, "ziel": 0}, {"id": "schuetze"})}],

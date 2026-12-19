@@ -3,6 +3,7 @@ extends RefCounted
 
 const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
+const Daten := preload("res://ui/daten.gd")
 
 ## id -> [Zeichen, Grundfarbe, Farbe des Zeichens]
 const WAPPEN := {
@@ -14,19 +15,38 @@ const WAPPEN := {
 	"trommler": ["trommel", Color("5a2f52"), Color("f0c9a0")],
 	"geharnischter": ["helm", Color("474d57"), Color("c9d0d8")],
 	"leitwolf": ["wolf", Color("5a1c1c"), Color("e8d9c0")],
+	"soeldner": ["schwert", Color("8a5a1c"), Color("f6e6c0")],
+	"schildknecht": ["schild", Color("2f4f72"), Color("dfeaf5")],
+	"kopfjaeger": ["jagd", Color("2f4a2a"), Color("f0d890")],
+	"eiswolf": ["wolf", Color("2f5f7a"), Color("eaf6ff")],
+	"frostriese": ["standhaft", Color("3f5a78"), Color("eaf6ff")],
+	"fackeltraeger": ["fackel", Color("5a1f3a"), Color("ffb84a")],
+	"henker": ["schaedel", Color("2a1a1a"), Color("e2492f")],
+	"eisenwand": ["wacht", Color("4a505a"), Color("d6dde4")],
+	"kriegstrommler": ["trommel", Color("7a1f14"), Color("f6dcb0")],
 }
 const NACH_ABSICHT := {"angriff": "schwert", "dorf": "bogen", "stehlen": "sack", "rufen": "horn", "staerken": "helm", "flaeche": "klauen", "brand": "fackel",
-	"trommeln": "trommel", "heilen": "kreuz"}
+	"trommeln": "trommel", "heilen": "kreuz", "jagd": "jagd"}
 ## Angreifer, deren Bild eine Figur zeigt.
-const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock"]
+const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr"]
 
 static func hat_figur(e: Dictionary) -> bool:
-	return FIGUR.has(e.get("id", "")) and Stil.bild(e.get("bild", "")) != null
+	var figur: bool = FIGUR.has(e.get("id", ""))
+	var i: Variant = Daten.inhalt()
+	if i != null:                                             # der Kern sagt, ob das Bild eine Figur zeigt
+		var roh: Dictionary = i.tabelle("angreifer").get(e.get("id", ""), {})
+		figur = roh.get("figur", figur)
+	return figur and Stil.bild(e.get("bild", "")) != null
 
 static func male(c: CanvasItem, e: Dictionary, r: Rect2) -> void:
 	var w: Array = WAPPEN.get(e.get("id", ""), [])
 	if w.is_empty():
-		w = [NACH_ABSICHT.get(e.get("absicht", {}).get("art", ""), "schaedel"), Color("4a2a2a"), Color("ecdcc0")]
+		var muster: Array = []                                   # unbekannte Art: Zeichen nach ihrem ersten Vorhaben, Farbe fest aus der id
+		var i: Variant = Daten.inhalt()
+		if i != null:
+			muster = i.tabelle("angreifer").get(e.get("id", ""), {}).get("muster", [])
+		var art: String = muster[0].get("art", "") if not muster.is_empty() else e.get("absicht", {}).get("art", "")
+		w = [NACH_ABSICHT.get(art, "schaedel"), Color.from_hsv(float(hash(str(e.get("id", ""))) % 360) / 360.0, 0.5, 0.45), Color("ecdcc0")]
 	var grund: Color = w[1]
 	var m := r.get_center()
 	c.draw_rect(r, grund.darkened(0.35))

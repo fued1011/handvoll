@@ -3,7 +3,7 @@ extends RefCounted
 ## Alles static, damit Kern, Tests und Bildschirm denselben Stand lesen.
 
 const ORDNER := "res://content/"
-const DATEIEN: Array[String] = ["karten", "angreifer", "begegnungen", "haeuser", "ereignisse", "schlagworte", "zahlen"]
+const DATEIEN: Array[String] = ["karten", "angreifer", "begegnungen", "haeuser", "ereignisse", "schlagworte", "zahlen", "familien", "stufen"]
 
 static var _daten: Dictionary = {}
 
@@ -111,12 +111,39 @@ static func karten_ansicht(id: String, aufgewertet: bool = false, verwundet: boo
 		"seltenheit": w.get("seltenheit", "gewoehnlich"),
 		"ziel_art": "bahn" if mensch else str(w.get("ziel_art", "keins")),
 		"spielbar": false,
-		"hilfe": {"kosten": int(w["hilfe"]["kosten"]), "text": w["hilfe"]["text"]} if _hilfe_gilt(w) else null,
+		"hilfe": null,
+		"ausdauer": int(w.get("ausdauer", zahl_int("ausdauer_standard"))) if mensch else 0,
+		"familie": str(w.get("familie", "")),
 	}
 
 
-static func _hilfe_gilt(w: Dictionary) -> bool:
-	return w.has("hilfe") and str(zahl("mensch_auf_besetzt")) == "hilfe"
+## Die vier Familien: id -> {id, name, text, zeichen}.
+static func familien() -> Dictionary:
+	var aus: Dictionary = {}
+	for id: String in tabelle("familien"):
+		var f: Dictionary = tabelle("familien")[id]
+		aus[id] = {"id": id, "name": f["name"], "text": f["text"], "zeichen": f["zeichen"]}
+	return aus
+
+
+## Stufen nach einem Sieg: Liste ab Stufe 0, jede mit einer zusätzlichen Regel.
+static func stufen() -> Array:
+	var aus: Array = []
+	var roh: Array = tabelle("stufen")["stufen"]
+	for i: int in roh.size():
+		aus.append({"stufe": i, "name": roh[i]["name"], "text": roh[i]["text"], "zeichen": roh[i].get("zeichen", "")})
+	return aus
+
+
+## Summe der Zusatzregeln bis einschließlich dieser Stufe (Schlüssel wie bei Häusern).
+static func stufen_bonus(stufe: int) -> Dictionary:
+	var aus: Dictionary = {}
+	var roh: Array = tabelle("stufen")["stufen"]
+	for i: int in mini(stufe + 1, roh.size()):
+		var b: Dictionary = roh[i].get("bonus", {})
+		for s: String in b:
+			aus[s] = int(aus.get(s, 0)) + int(b[s])
+	return aus
 
 
 ## Ansicht einer Karte des Stapels: {uid, id, plus, wund}.

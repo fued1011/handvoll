@@ -4,6 +4,7 @@ extends Control
 const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 const Wert := preload("res://ui/wert.gd")
+const Daten := preload("res://ui/daten.gd")
 
 signal stapel_gewuenscht
 
@@ -14,6 +15,8 @@ var titel: Label
 var rechts: Label
 var haeuser: HBoxContainer
 var _haus := {}
+var familien: HBoxContainer
+var _familie := {}
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -32,6 +35,9 @@ func _init() -> void:
 	leute.geklickt.connect(func() -> void: stapel_gewuenscht.emit())
 	for w: Control in [dorf, essen, leute]:
 		reihe.add_child(w)
+	familien = HBoxContainer.new()
+	familien.add_theme_constant_override("separation", 2)
+	reihe.add_child(familien)
 	haeuser = HBoxContainer.new()
 	haeuser.add_theme_constant_override("separation", 10)
 	reihe.add_child(haeuser)
@@ -57,6 +63,15 @@ func setze(k: Dictionary, h: Array = []) -> void:
 	var wund := int(k.get("verwundete", 0))
 	leute.setze(str(int(k.get("menschen", 0)) + int(k.get("befehle", 0))))
 	leute.tooltip_text = "Stapel|%d Menschen, %d Befehle%s" % [int(k.get("menschen", 0)), int(k.get("befehle", 0)), (", %d verwundet" % wund) if wund > 0 else ""]
+	for id: String in k.get("familien", {}):                 # Familien im Stapel: Zeichen in Familienfarbe mit Anzahl
+		var anzahl := int(k.familien[id])
+		if not _familie.has(id):
+			var fam: Dictionary = Daten.familie(id)
+			var w: Control = Wert.neu(str(fam.get("zeichen", "mensch")), Stil.FAMILIE.get(id, Stil.BEIN), "%s|%s" % [fam.get("name", id), fam.get("text", "")], 24)
+			familien.add_child(w)
+			_familie[id] = w
+		_familie[id].visible = anzahl > 0
+		_familie[id].setze(str(anzahl))
 	var da := {}
 	for haus: Dictionary in h:
 		da[haus.id] = true

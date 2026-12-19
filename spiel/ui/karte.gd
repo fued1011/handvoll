@@ -14,6 +14,7 @@ const FELD := {"schwert": Color("7a2e22"), "schild": Color("2c4f6e"), "herz": Co
 var k: Dictionary = {}
 var matt := false          # nicht spielbar: abgedunkelt
 var teuer := false         # Kosten nicht bezahlbar: Kostenzahl rot
+var blitz := 0.0: set = _setze_blitz   # weißes Aufblitzen beim Ausspielen
 var glanz := 0.0           # 0..1 goldener Schein (darüber, wählbar)
 var _text: RichTextLabel
 
@@ -50,13 +51,20 @@ func setze(ansicht: Dictionary) -> void:
 	_text.position = Vector2(12, 206 if mensch else 204)
 	_text.size = Vector2(196, 58 if mensch else 122)
 	var h := Daten.zeilen(k.get("schlagworte", []) + (["hilfe"] if k.get("hilfe") is Dictionary and not k.hilfe.is_empty() else []))
-	tooltip_text = h if h != "" else ""
+	var fam: Dictionary = Daten.familie(k.get("familie", ""))
+	if not fam.is_empty():
+		h = "%s|%s%s" % [fam.get("name", ""), fam.get("text", ""), ("\n" + h) if h != "" else ""]
+	tooltip_text = h
 	queue_redraw()
 
 func setze_glanz(g: float) -> void:
 	if not is_equal_approx(g, glanz):
 		glanz = g
 		queue_redraw()
+
+func _setze_blitz(v: float) -> void:
+	blitz = v
+	queue_redraw()
 
 func _make_custom_tooltip(t: String) -> Object:
 	return Stil.hinweis(t)
@@ -65,61 +73,102 @@ func _draw() -> void:
 	if k.is_empty():
 		return
 	var mensch: bool = k.get("art", "mensch") == "mensch"
-	var rand: Color = Stil.SELTEN.get(k.get("seltenheit", "start"), Stil.KANTE)
+	var selten: String = k.get("seltenheit", "start")
+	var rand: Color = Stil.SELTEN.get(selten, Stil.KANTE)
 	var voll := Rect2(Vector2.ZERO, MASS)
 	if glanz > 0.0:
-		draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.0), Color(Stil.GOLD, 0.55 * glanz), 6, 18), voll.grow(7))
+		draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.0), Color(Stil.GOLD, 0.6 * glanz), 6, 18), voll.grow(7))
 	var schatten := Stil.kasten(Color(0, 0, 0, 0.0), Color(0, 0, 0, 0), 0, 14)
 	schatten.shadow_color = Color(0, 0, 0, 0.5)
 	schatten.shadow_size = 14
 	schatten.shadow_offset = Vector2(0, 6)
 	draw_style_box(schatten, voll.grow(-4))
-	draw_style_box(Stil.kasten(Stil.TAFEL if mensch else Color("1a2530"), rand.darkened(0.15), 3, 14), voll)
-	# Bild oder Zeichenfeld
+	draw_style_box(Stil.kasten(Stil.TAFEL if mensch else Color("1a2530"), Stil.TINTE, 5, 14), voll)
+	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), rand.darkened(0.1), 4 if selten in ["selten", "anfuehrer"] else 2, 11), voll.grow(-3))
+	var bild_hoehe := BILD.size.y if mensch else 146.0
+	var feld := Rect2(BILD.position, Vector2(BILD.size.x, bild_hoehe))
 	if mensch:
 		draw_rect(BILD, Color("e9dcc0"))
 		Stil.male_ausschnitt(self, Stil.bild(k.get("bild", "")), BILD, 0.08)
 	else:
-		var fa: Color = FELD.get(k.get("zeichen", ""), Stil.TAFEL_HELL)
-		var feld := Rect2(BILD.position, Vector2(BILD.size.x, 146))
-		draw_rect(feld, fa.darkened(0.35))
-		draw_circle(feld.get_center(), 64, fa)
-		draw_circle(feld.get_center(), 64, Color(1, 1, 1, 0.06))
-		draw_arc(feld.get_center(), 64, 0, TAU, 40, fa.lightened(0.3), 2.0, true)
-		Zeichen.male(self, k.get("zeichen", ""), feld.get_center(), 80, Stil.BEIN)
-	draw_rect(Rect2(BILD.position, Vector2(BILD.size.x, BILD.size.y if mensch else 146)), Stil.TINTE, false, 2.0)
-	# Name
+		_motiv(feld)
+	draw_rect(feld, Stil.TINTE, false, 3.0)
+	# Familie: farbiges Band hinter dem Namen, Zeichen links
 	var ny := 188.0 if mensch else 180.0
+	var fam: String = k.get("familie", "")
+	if fam != "" and Stil.FAMILIE.has(fam):
+		var ff: Color = Stil.FAMILIE[fam]
+		draw_rect(Rect2(8, ny - 15, MASS.x - 16, 30), ff.darkened(0.62))
+		draw_rect(Rect2(8, ny - 15, 6, 30), ff)
+		draw_circle(Vector2(30, ny), 15, Stil.TINTE)
+		draw_circle(Vector2(30, ny), 12, ff)
+		Zeichen.male(self, str(Daten.familie(fam).get("zeichen", "mensch")), Vector2(30, ny), 15, Stil.TINTE)
 	var name_farbe := Stil.GRUEN.lerp(Stil.BEIN, 0.25) if k.get("aufgewertet", false) else Stil.BEIN
 	var s := Stil.schrift(800)
 	var nm: String = k.get("name", "")
+	var platz := 196.0 if fam == "" else 150.0
 	var gr := 23
-	while gr > 13 and s.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > 196:
+	while gr > 13 and s.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > platz:
 		gr -= 1
-	Zeichen.schreibe(self, Vector2(MASS.x / 2.0, ny), nm, gr, name_farbe, 0)
+	Zeichen.schreibe(self, Vector2(MASS.x / 2.0 + (16 if fam != "" else 0), ny), nm, gr, name_farbe, 0)
 	var rolle: String = k.get("rolle", "")
 	if rolle != "" and k.get("text", "") == "":
 		Zeichen.schreibe(self, Vector2(MASS.x / 2.0, ny + 36), rolle.to_upper(), 14, Stil.BEIN_MATT, 0)
-	# Marken unten
+	# Marken unten: Angriff, Ausdauer, Leben
 	if mensch:
-		_paar(Vector2(12, 294), "schwert", Stil.GOLD, str(k.get("angriff", 0)), Stil.BEIN)
+		var hat_ausdauer: bool = k.has("ausdauer")
+		var br := 60.0 if hat_ausdauer else 82.0
+		_paar(Vector2(10, 294), "schwert", Stil.GOLD, str(k.get("angriff", 0)), Stil.BEIN, br)
+		if hat_ausdauer:
+			_paar(Vector2(MASS.x / 2.0 - br / 2.0, 294), "uhr", Stil.STAHL, str(k.get("ausdauer", 0)), Stil.BEIN, br)
 		_hilfe()
-		_paar(Vector2(MASS.x - 12 - 82, 294), "herz", Stil.ROT, str(k.get("leben", 0)), Stil.ROT.lightened(0.35) if k.get("verwundet", false) else Stil.BEIN)
-	# Verwundet: Binde quer über die Bildecke
-	if k.get("verwundet", false):
+		_paar(Vector2(MASS.x - 10 - br, 294), "herz", Stil.ROT, str(k.get("leben", 0)), Stil.ROT.lightened(0.35) if k.get("verwundet", false) else Stil.BEIN, br)
+	if k.get("verwundet", false):                             # Binde quer über die Bildecke
 		var e := BILD.position + Vector2(BILD.size.x, 0)
 		draw_colored_polygon(PackedVector2Array([e + Vector2(-78, 0), e + Vector2(-46, 0), e + Vector2(0, 46), e + Vector2(0, 78)]), Stil.ROT_TIEF)
 		Zeichen.male(self, "wunde", e + Vector2(-22, 24), 26, Stil.BEIN)
-	# Kosten
+	# Seltenheit: Stein oben in der Mitte
+	if selten == "selten":
+		var m := Vector2(MASS.x / 2.0, 3)
+		draw_colored_polygon(PackedVector2Array([m + Vector2(-12, 0), m + Vector2(0, -11), m + Vector2(12, 0), m + Vector2(0, 11)]), Stil.TINTE)
+		draw_colored_polygon(PackedVector2Array([m + Vector2(-8, 0), m + Vector2(0, -7), m + Vector2(8, 0), m + Vector2(0, 7)]), rand)
+	elif selten == "anfuehrer":
+		Zeichen.male(self, "krone", Vector2(MASS.x / 2.0, 0), 34, Stil.TINTE)
+		Zeichen.male(self, "krone", Vector2(MASS.x / 2.0, -1), 26, Stil.GOLD)
 	var bezahlbar := not teuer
 	Zeichen.marke(self, Vector2(22, 22), 22, Stil.GOLD if bezahlbar else Stil.ROT_TIEF, str(k.get("kosten", 0)), Stil.TINTE if bezahlbar else Stil.BEIN, Stil.TINTE)
+	if blitz > 0.0:
+		draw_style_box(Stil.kasten(Color(1, 1, 1, 0.8 * blitz), Color(1, 1, 1, blitz), 3, 14), voll)
 	if matt:
 		draw_style_box(Stil.kasten(Color(0.03, 0.04, 0.06, 0.5), Color(0, 0, 0, 0), 0, 14), voll)
 
-func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color) -> void:
-	draw_style_box(Stil.kasten(Stil.TINTE, Stil.KANTE, 1, 15), Rect2(p, Vector2(82, 32)))
-	Zeichen.male(self, z, p + Vector2(21, 16), 22, zf)
-	Zeichen.schreibe(self, p + Vector2(55, 15), wert, 25, wf, 0)
+## Motiv eines Befehls: Strahlen in der Farbe seiner Art, darauf groß das getuschte Zeichen über einem Schlagschatten.
+func _motiv(feld: Rect2) -> void:
+	var fa: Color = FELD.get(k.get("zeichen", ""), Stil.TAFEL_HELL)
+	var m := feld.get_center()
+	draw_rect(feld, fa.darkened(0.45))
+	var fuss := Vector2(m.x, feld.end.y + 30.0)
+	for i in 9:                                               # Strahlen von unten
+		var a := -PI + PI * (i + 0.15) / 9.0
+		var b := -PI + PI * (i + 0.6) / 9.0
+		var pa := fuss + Vector2(cos(a), sin(a)) * 400.0
+		var pb := fuss + Vector2(cos(b), sin(b)) * 400.0
+		var pts := Geometry2D.intersect_polygons(PackedVector2Array([fuss, pa, pb]), PackedVector2Array([feld.position, Vector2(feld.end.x, feld.position.y), feld.end, Vector2(feld.position.x, feld.end.y)]))
+		for teil: PackedVector2Array in pts:
+			draw_colored_polygon(teil, fa.darkened(0.12) if i % 2 == 0 else fa.lightened(0.04))
+	draw_set_transform(m + Vector2(0, 54), 0.0, Vector2(1.0, 0.22))
+	draw_circle(Vector2.ZERO, 56, Color(0, 0, 0, 0.4))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var z: String = k.get("zeichen", "")
+	for v: Vector2 in [Vector2(-5, 0), Vector2(5, 0), Vector2(0, -5), Vector2(0, 6), Vector2(-4, -4), Vector2(4, 4), Vector2(4, -4), Vector2(-4, 4)]:
+		Zeichen.male(self, z, m + Vector2(0, -4) + v, 100, Stil.TINTE)
+	Zeichen.male(self, z, m + Vector2(0, -4), 100, Stil.BEIN)
+	Zeichen.male(self, z, m + Vector2(-3, -8), 100, Color(1, 1, 1, 0.18))
+
+func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color, breit: float = 82.0) -> void:
+	draw_style_box(Stil.kasten(Stil.TINTE, Stil.KANTE, 1, 15), Rect2(p, Vector2(breit, 32)))
+	Zeichen.male(self, z, p + Vector2(breit * 0.27, 16), 20 if breit < 70 else 22, zf)
+	Zeichen.schreibe(self, p + Vector2(breit * 0.68, 15), wert, 23 if breit < 70 else 25, wf, 0)
 
 ## Zweite Zeile eines Menschen: was die Karte tut, wenn man sie auf eine besetzte Bahn zieht (Hand-Zeichen, Kosten, kurzer Text).
 func _hilfe() -> void:

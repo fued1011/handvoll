@@ -4,8 +4,9 @@ extends Node
 const Stil := preload("res://ui/stil.gd")
 const Ton := preload("res://ui/ton.gd")
 const Schlaege := preload("res://ui/ablauf_schlaege.gd")
+const Karte := preload("res://ui/karte.gd")
 
-const LEISE: Array[String] = ["zaehler", "schild_weg", "absicht", "kraft"]   # laufen gebündelt, ohne Pause dazwischen
+const LEISE: Array[String] = ["zaehler", "schild_weg", "absicht", "kraft", "ausdauer"]   # laufen gebündelt, ohne Pause dazwischen
 
 var s: Control                        # Kampfbildschirm: feld, hand, wirkung, kraft, stoesse, kopf
 var laeuft := false
@@ -58,10 +59,13 @@ func _eines(e: Dictionary) -> float:
 		"runde":
 			s.runde = int(e.runde)
 			s.zeige_runde()
-			return 0.12
+			Ton.spiel("runde", 1.0, -12.0)
+			return 0.06
 		"kraft":
+			if int(e.kraft) < s.kraft.kraft:
+				Ton.spiel("kraft", 1.0, -10.0)
 			s.kraft.setze(int(e.kraft), int(e.kraft_max))
-			return 0.05
+			return 0.0
 		"kraft_naechste":
 			s.kraft.naechste = int(e.get("kraft_naechste", 0))
 			s.kraft.queue_redraw()
@@ -71,15 +75,15 @@ func _eines(e: Dictionary) -> float:
 			var n := 0
 			for k: Dictionary in e.karten:
 				s.hand_ansichten.append(k)
-				get_tree().create_timer(d(0.07 * n)).timeout.connect(_zieh_eine.bind(s.hand_ansichten.duplicate(), int(e.stapel) + e.karten.size() - n - 1))
+				get_tree().create_timer(d(0.05 * n)).timeout.connect(_zieh_eine.bind(s.hand_ansichten.duplicate(), int(e.stapel) + e.karten.size() - n - 1))
 				n += 1
 			s.ablage.setze(int(e.ablage))
-			return 0.07 * n + 0.12
+			return 0.05 * n + 0.06
 		"mischen":
 			s.ablage.setze(0)
 			s.stapel.setze(int(e.stapel))
 			s.stapel.hupf()
-			Ton.spiel("karte", 0.7)
+			Ton.spiel("karteab", 0.7, -4.0)
 			return 0.18
 		"abwerfen":
 			for uid: Variant in e.karten:
@@ -87,31 +91,34 @@ func _eines(e: Dictionary) -> float:
 				_aus_hand(int(uid))
 			s.ablage.setze(int(e.ablage))
 			if not e.karten.is_empty():
-				Ton.spiel("karte", 0.8, -12.0)
-			return 0.16 if not e.karten.is_empty() else 0.0
+				Ton.spiel("karteab", 1.0, -6.0)
+			return 0.1 if not e.karten.is_empty() else 0.0
 		"karte_gespielt":
 			var k: Dictionary = e.karte
 			var c: Control = s.hand.nimm(int(k.uid))
 			_aus_hand(int(k.uid))
-			Ton.spiel("karte")
+			Ton.spiel("kartespiel")
+			if c != null:
+				s.wirkung.ring(c.position + c.size / 2.0, Stil.GOLD, 110.0)
 			if k.get("art", "") == "mensch":
 				var z: Dictionary = e.get("ziel", {})
-				if z.get("art", "bahn") != "bahn":               # auf besetzte Bahn gespielt: die Karte geht in den Stehenden über
+				if z.get("art", "bahn") == "hilfe":               # alte Regel: die Karte geht in den Stehenden über
 					_fliege_weg(c, f.platz_eigen(int(z.get("bahn", 1))) + Vector2(88, 88), 0.2)
 					var steht: Control = f.einheit(int(z.get("uid", 0)))
 					if steht != null:
 						steht.ruf = 1.0
 						steht.create_tween().tween_property(steht, "ruf", 0.0, d(0.4))
 					return 0.2
-				_fliege_weg(c, f.platz_eigen(int(z.get("bahn", 1))) + Vector2(88, 88), 0.13)
-				return 0.1
+				_fliege_weg(c, f.platz_eigen(int(z.get("bahn", 1))) + Vector2(88, 88), 0.1)
+				return 0.07
 			_befehl_zeigen(c)
 			return 0.22
 		"mensch_gesetzt":
 			var n: Control = f.neue_einheit(e.einheit, false, f.platz_eigen(int(e.bahn)))
 			_plopp(n)
-			Ton.spiel("erledigt", 1.1, -10.0)
-			return 0.16
+			Ton.spiel("treffer1", 1.2, -9.0)
+			s.wirkung.ring(f.platz_eigen(int(e.bahn)) + Vector2(88, 150), Stil.BEIN, 110.0)
+			return 0.12
 		"angreifer_erscheint":
 			var n: Control = f.neue_einheit(e.einheit, true, f.platz_feind(int(e.bahn)) + Vector2(420, 0))
 			n.modulate.a = 0.0
@@ -157,8 +164,8 @@ func _eines(e: Dictionary) -> float:
 			if b != null:
 				b.heim = f.platz_eigen(int(e.bahn_a))
 				b.create_tween().tween_property(b, "position", f.platz_eigen(int(e.bahn_a)), d(0.2)).set_trans(Tween.TRANS_CUBIC)
-			Ton.spiel("karte", 1.2)
-			return 0.22
+			Ton.spiel("hieb", 0.8)
+			return 0.2
 		"zurueck":
 			var n: Control = f.einheit(int(e.uid))
 			var von: Vector2 = f.mitte(int(e.uid))
@@ -167,15 +174,46 @@ func _eines(e: Dictionary) -> float:
 				s.hand_ansichten.append(e.karte)
 				s.hand.setze(s.hand_ansichten, s.kraft.kraft, von)
 			return 0.2
+		"abtritt":                                               # der Mensch geht zurück ins Dorf, seine Karte fliegt zur Ablage
+			var n: Control = f.einheit(int(e.uid))
+			var ort: Vector2 = f.mitte(int(e.uid))
+			if n != null:
+				n.set_meta("starr", true)
+				n.rotation = 0.0
+				var tw := n.create_tween().set_parallel()
+				tw.tween_property(n, "position", n.position + Vector2(-190, 0), d(0.24)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+				tw.tween_property(n, "modulate:a", 0.0, d(0.24)).set_delay(d(0.06))
+				tw.tween_property(n, "scale", n.scale * 0.8, d(0.24))
+				get_tree().create_timer(d(0.26)).timeout.connect(f.entferne.bind(int(e.uid)))
+			if e.get("karte") is Dictionary and e.get("grund", "") != "befehl":
+				var c: Control = Karte.neu(e.karte)
+				c.scale = Vector2(0.5, 0.5)
+				c.position = ort - c.size / 2.0
+				c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				s.hand.add_child(c)
+				var tw := c.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+				tw.tween_property(c, "position", s.ablage.mitte() - c.size / 2.0, d(0.32))
+				tw.tween_property(c, "scale", Vector2(0.25, 0.25), d(0.32))
+				tw.tween_property(c, "rotation", 0.5, d(0.32))
+				tw.chain().tween_callback(c.queue_free)
+				tw.chain().tween_callback(s.ablage.hupf)
+			s.wirkung.zahl(ort + Vector2(0, -96), "", Stil.STAHL, 48, "abtritt")
+			Ton.spiel("karteab", 0.8, -4.0)
+			return 0.2
+		"ausdauer":
+			var n: Control = f.einheit(int(e.uid))
+			if n != null:
+				n.aendere({"ausdauer": int(e.ausdauer), "tritt_ab": int(e.ausdauer) <= 1})
+			return 0.1
 		"verbraucht":
 			s.ablage.verbraucht += 1
 			s.ablage.queue_redraw()
 			s.wirkung.splitter(s.ablage.mitte(), Stil.GLUT, 12, 260.0)
-			Ton.spiel("karte", 0.6)
-			return 0.12
+			Ton.spiel("brand", 1.2, -8.0)
+			return 0.1
 		"essen":
 			s.melde_essen(int(e.wert), int(e.essen))
-			Ton.spiel("essen" if int(e.wert) > 0 else "nein")
+			Ton.spiel("essen" if int(e.wert) > 0 else "kauf", 1.0 if int(e.wert) > 0 else 0.7)
 			return 0.2
 		"haus":
 			s.melde_haus(str(e.id))
@@ -183,8 +221,8 @@ func _eines(e: Dictionary) -> float:
 		"sieg":
 			Ton.spiel("sieg")
 			s.wirkung.blende(Color(Stil.GOLD, 0.25), 0.6)
-			s.wirkung.moment("SIEG", Stil.GOLD, "", 0.75)
-			return 1.15
+			s.wirkung.moment("SIEG", Stil.GOLD, "", 0.5)
+			return 0.85
 		"niederlage":
 			Ton.spiel("niederlage")
 			f.dorf.blitz = 1.0
@@ -203,7 +241,7 @@ func _zieh_eine(ansichten: Array, stapel_rest: int) -> void:
 		return
 	s.hand.setze(ansichten, s.kraft.kraft, s.stapel.mitte())
 	s.stapel.setze(stapel_rest)
-	Ton.spiel("karte", 1.1, -10.0)
+	Ton.spiel("kartezieh", 1.0, -6.0)
 
 func _aus_hand(uid: int) -> void:
 	s.hand_ansichten = s.hand_ansichten.filter(func(k: Dictionary) -> bool: return int(k.get("uid", 0)) != uid)
@@ -211,6 +249,8 @@ func _aus_hand(uid: int) -> void:
 func _fliege_weg(c: Control, ziel: Vector2, dauer: float = 0.18) -> void:
 	if c == null:
 		return
+	c.blitz = 0.9
+	c.create_tween().tween_property(c, "blitz", 0.0, d(dauer))
 	c.z_index = 30
 	var tw := c.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_property(c, "position", ziel - c.size / 2.0, d(dauer))
@@ -225,6 +265,8 @@ func _befehl_zeigen(c: Control) -> void:
 	c.z_index = 30
 	c.matt = false
 	c.setze_glanz(1.0)
+	c.blitz = 1.0
+	c.create_tween().tween_property(c, "blitz", 0.0, d(0.2))
 	var tw := c.create_tween()
 	tw.tween_property(c, "scale", Vector2(1.05, 1.05), d(0.1)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(c, "rotation", 0.0, d(0.1))

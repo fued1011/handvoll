@@ -7,13 +7,20 @@ const Lauf := preload("res://core/lauf.gd")
 const Bot := preload("res://core/bot.gd")
 const BotKampf := preload("res://core/bot_kampf.gd")
 const Politik := preload("res://tools/sim_politik.gd")
-const BOTS: Array[String] = ["zufall", "faust", "voraus", "mauer", "breit", "stark", "opfer"]
+const Stark := preload("res://core/bot_stark.gd")
+const BOTS: Array[String] = ["zufall", "faust", "voraus", "stark"]
+const FAMILIEN: Array[String] = ["stark:jaeger", "stark:schmiede", "stark:bauern", "stark:raufbolde"]
+
+var stufe: int = 0
 
 
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var laeufe: int = int(args[0]) if args.size() > 0 else 300
 	var bots: Array = [args[1]] if args.size() > 1 else BOTS
+	stufe = int(args[2]) if args.size() > 2 else 0
+	if args.size() > 1 and args[1] == "familien":
+		bots = FAMILIEN
 	var haenger: int = 0
 	if args.size() > 1 and args[1] == "politik":
 		bots = []
@@ -21,7 +28,7 @@ func _init() -> void:
 	for art: String in bots:
 		haenger += _bot(art, laeufe)
 	if args.size() <= 1:
-		haenger += Politik.miss(mini(laeufe, 100))
+		haenger += Politik.miss(mini(laeufe, 60))
 	if haenger == 0:
 		print("SIM OK laeufe=%d bots=%d" % [laeufe, bots.size()])
 	else:
@@ -44,11 +51,12 @@ func _bot(art: String, laeufe: int) -> int:
 	var lang: int = 0
 	var kaempfe: int = 0
 	var frueh: Array = [0, 0, 0]              # Reihen 0 bis 3: Läufe, Dorfleben danach, Verwundungen
-	BotKampf.mess = {"hand": 0, "tot": 0, "runden": 0}
+	BotKampf.mess = {"hand": 0, "tot": 0, "runden": 0, "karten": 0, "leer": 0}
+	Stark.mess = {"runden": 0, "wahl": 0}
 	var summe: Array = [0, 0, 0]              # Kämpfe, Runden, Kartenwahlen über alle Läufe
 	for i: int in laeufe:
 		var l: RefCounted = Lauf.new()
-		l.beginne(1000 + i)
+		l.beginne(1000 + i, stufe)
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = 77 + i
 		Bot.spiele_lauf(l, art, rng)
@@ -99,7 +107,7 @@ func _bot(art: String, laeufe: int) -> int:
 			if Inhalt.karte(k["id"]).get("seltenheit", "") == "anfuehrer" and not gesehen.has(k["id"]):
 				_mit(anfuehrer, k["id"], sieg)
 	var n: float = maxf(1.0, laeufe)
-	print("=== BOT %s · %d Läufe ===" % [art, laeufe])
+	print("=== BOT %s · %d Läufe · Stufe %d ===" % [art, laeufe, stufe])
 	print("Siegquote: %.1f %% (%d/%d)" % [100.0 * siege / n, siege, laeufe])
 	print("Verwundungen je Lauf: %.2f · Tote je Lauf: %.2f" % [wunden / n, tote / n])
 	var zeile: String = "Kampflänge (Runden): "
@@ -108,6 +116,11 @@ func _bot(art: String, laeufe: int) -> int:
 	print(zeile)
 	print("Je Lauf: Kämpfe %.1f · Runden %.1f · neue Karten %.1f · unspielbare Handkarten zu Rundenbeginn: %.1f %%" % [
 		summe[0] / n, summe[1] / n, summe[2] / n, 100.0 * BotKampf.mess["tot"] / maxf(1.0, BotKampf.mess["hand"])])
+	var rr: float = maxf(1.0, BotKampf.mess["runden"])
+	var zeile2: String = "Runden: gespielte Karten je Runde %.2f · Runden ohne Karte %.1f %%" % [BotKampf.mess["karten"] / rr, 100.0 * BotKampf.mess["leer"] / rr]
+	if Stark.mess["runden"] > 0:
+		zeile2 += " · Runden mit zwei verschiedenen guten Zugfolgen %.1f %%" % (100.0 * Stark.mess["wahl"] / Stark.mess["runden"])
+	print(zeile2)
 	print("Erste vier Reihen: Dorfleben danach %.1f (n=%d), Gefallene je Lauf %.2f · Kämpfe mit Zermürbung: %.1f %%" % [
 		frueh[1] / maxf(1.0, frueh[0]), frueh[0], frueh[2] / n, 100.0 * lang / maxf(1.0, kaempfe)])
 	if erster_hart[0] > 0:

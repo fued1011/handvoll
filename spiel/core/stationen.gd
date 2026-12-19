@@ -92,7 +92,7 @@ static func nach_kampf(l: Variant) -> Dictionary:
 	Folgen.dorf(l, l.bonus_wert("kampf_dorfheilung"), folgen)
 	Folgen.pflegen(l, l.bonus_wert("kampf_pflegt"), folgen)
 	var spanne: Array = Inhalt.zahl("beute_essen")[str(l.kampf_abschnitt)]
-	var beute: int = l.rng.randi_range(int(spanne[0]), int(spanne[1])) + l.bonus_wert("beute_essen")
+	var beute: int = maxi(0, l.rng.randi_range(int(spanne[0]), int(spanne[1])) + l.bonus_wert("beute_essen"))
 	if l.kampf_stufe == "hart":
 		beute += Inhalt.zahl_int("hart_essen")
 	l.essen += beute
@@ -231,7 +231,7 @@ static func rast_ansicht(l: Variant) -> Dictionary:
 			wunde.append(a)
 	return {"moeglich": [
 		{"id": "dorf", "name": "Ausbessern", "wert": Inhalt.zahl_int("rast_dorf"), "zeichen": "hammer",
-			"moeglich": l.dorf_leben < l.dorf_leben_max},
+			"moeglich": l.dorf_leben < l.dorf_leben_max and l.bonus_wert("rast_dorf_aus") == 0},
 		{"id": "wunden", "name": "Pflegen", "wert": Inhalt.zahl_int("rast_wunden"), "zeichen": "herz",
 			"moeglich": not wunde.is_empty(), "karten": wunde},
 		{"id": "vorrat", "name": "Sammeln", "wert": Inhalt.zahl_int("rast_vorrat"), "zeichen": "brot", "moeglich": true},
@@ -244,6 +244,8 @@ static func rast_waehle(l: Variant, id: String) -> Dictionary:
 	var folgen: Array = []
 	match id:
 		"dorf":
+			if l.bonus_wert("rast_dorf_aus") > 0:
+				return l.nein("wahl")
 			Folgen.dorf(l, Inhalt.zahl_int("rast_dorf"), folgen)
 		"wunden":
 			Folgen.pflegen(l, Inhalt.zahl_int("rast_wunden"), folgen)

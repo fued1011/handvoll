@@ -179,6 +179,30 @@ static func male(c: CanvasItem, z: String, m: Vector2, g: float, f: Color = Stil
 		"gehemmt":
 			c.draw_arc(Vector2(-0.34, 0), 0.42, 0, TAU, 20, f, 0.22)
 			c.draw_arc(Vector2(0.34, 0), 0.42, 0, TAU, 20, f, 0.22)
+		"note":
+			c.draw_circle(Vector2(-0.3, 0.6), 0.33, f)
+			_r(c, -0.05, -0.85, 0.16, 1.5, f)
+			_v(c, [0.1, -0.85, 0.75, -0.55, 0.75, -0.1, 0.1, -0.4], f)
+		"laut":
+			_v(c, [-0.9, -0.3, -0.45, -0.3, 0.05, -0.8, 0.05, 0.8, -0.45, 0.3, -0.9, 0.3], f)
+			c.draw_arc(Vector2(0.1, 0), 0.5, -0.9, 0.9, 10, f, 0.16)
+			c.draw_arc(Vector2(0.1, 0), 0.85, -0.8, 0.8, 12, f, 0.16)
+		"markiert", "jagd":
+			c.draw_arc(Vector2.ZERO, 0.7, 0, TAU, 28, f, 0.18)
+			for w: float in [0.0, PI * 0.5, PI, PI * 1.5]:
+				c.draw_line(Vector2(cos(w), sin(w)) * 0.45, Vector2(cos(w), sin(w)) * 1.0, f, 0.18)
+			c.draw_circle(Vector2.ZERO, 0.16, f)
+		"geschuetzt", "schuetzt":
+			_v(c, [-0.78, -0.82, 0.78, -0.82, 0.78, 0.05, 0.45, 0.65, 0, 0.98, -0.45, 0.65, -0.78, 0.05], f)
+			_r(c, -0.12, -0.5, 0.24, 0.9, d)
+			_r(c, -0.45, -0.17, 0.9, 0.24, d)
+		"brecher":
+			_v(c, [-0.98, 0, -0.35, -0.6, -0.35, -0.25, 0.3, -0.25, 0.3, 0.25, -0.35, 0.25, -0.35, 0.6], f)
+			_r(c, 0.45, -0.8, 0.2, 1.6, f)
+			_r(c, 0.75, -0.8, 0.2, 1.6, f)
+		"abtritt":
+			_v(c, [-0.95, 0, -0.3, -0.6, -0.3, -0.22, 0.4, -0.22, 0.4, 0.22, -0.3, 0.22, -0.3, 0.6], f)
+			_r(c, 0.6, -0.85, 0.22, 1.7, f)
 		"haken":
 			c.draw_polyline(PackedVector2Array([Vector2(-0.7, 0.05), Vector2(-0.2, 0.6), Vector2(0.75, -0.6)]), f, 0.28)
 		"kreuzchen":

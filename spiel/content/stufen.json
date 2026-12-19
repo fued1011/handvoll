@@ -1,0 +1,7 @@
+{"stufen": [
+ {"name": "Grundspiel", "text": "", "zeichen": "haus", "bonus": {}},
+ {"name": "Verstärkung", "text": "In jedem Kampf wartet ein Angreifer mehr.", "zeichen": "klauen", "bonus": {"wartende_plus": 1}},
+ {"name": "Magere Zeit", "text": "Jede Beute bringt 3 Essen weniger.", "zeichen": "sack", "bonus": {"beute_essen": -3}},
+ {"name": "Kurzer Atem", "text": "Alle deine Leute haben 1 Ausdauer weniger.", "zeichen": "uhr", "bonus": {"ausdauer_minus": 1}},
+ {"name": "Keine Ruhe", "text": "Die Rast bessert das Dorf nicht mehr aus.", "zeichen": "rast", "bonus": {"rast_dorf_aus": 1}}
+]}
