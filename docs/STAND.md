@@ -8,6 +8,14 @@ Diese Datei wird überschrieben, nicht verlängert. Die Geschichte steht in den 
 - **Das Spiel:** Drei Bahnen vor dem Dorf. Menschenkarten werden zu Einheiten mit Angriff und Leben, Befehle wirken einmal. Angreifer zeigen Zähler und Absicht, bei Rundenende schlagen erst die eigenen Leute, dann die Angreifer. Wer fällt, ist für den Lauf verwundet, beim zweiten Mal tot. Weg mit 14 Reihen und Abzweigungen, nach jedem Kampf Essen, eine Karte aus drei, Mahlzeit. Harte Gegner, Hauptgegner in drei Gestalten.
 - **Alles unter `game/` ist Archiv** der verworfenen Fassungen.
 
+## Probe vom 19.12.2026, 19:14 (Aufzeichnung `proben/lauf_2026-12-19T19-14-26.jsonl`)
+
+- **Urteil des Auftraggebers:** "Richtung gefällt mir, aber ist noch nicht gut genug." Auf Nachfrage alle vier: zu leicht, Runden zu flach, Karten zu ähnlich, Aussehen und Gefühl. Bleiben soll: Leute als Karten.
+- **Beobachtung aus der Aufzeichnung:** erster Lauf gewonnen in 16,4 Minuten, 42 Runden, 8 Kämpfe. Dorfleben nie unter 20, bis Reihe 9 kein Verwundeter, erster harter Gegner 8 Dorfschaden und niemand gefallen. 6 von 7 Beutewahlen ein Mensch, nie Hunger. Viele Runden nach 1 bis 2 Sekunden beendet.
+- **Vermutete Ursache:** (1) Die Schwierigkeit ist an Bots geeicht, die schlechter spielen als ein Mensch (voraus 47 %). (2) Menschen stehen dauerhaft und schlagen von selbst; stehen drei, gibt es kaum noch Züge mit Gewicht. (3) Die Menschen unterscheiden sich fast nur in Zahlen, es gibt keine Familien, die zusammenwirken, also keinen Grund, eine Karte abzulehnen. (4) Acht Gegner sind Wappen, Bewegung und Ton sind nur ohne echten Bildschirm entstanden.
+- **Woran die Behebung erkannt wird:** Der Auftraggeber verliert einen der ersten Läufe. In der Aufzeichnung dauert eine Runde im Mittel deutlich länger als heute und enthält mehr gespielte Karten. Bei der Beute nimmt er nicht fast immer den Menschen. Sein Urteil zu Aussehen und Gefühl.
+- **Nächster Schritt:** Entwurfsrunde `docs/ENTWURF_NEU_RUNDE3.md` (Regel 13), Vorschlag an den Auftraggeber liegt vor, Bau nach Zusage.
+
 ## Rückmeldung, Ursache, Erkennung (Regel 9)
 
 - **Beobachtung (Auftraggeber, 19.12. mittags):** fühlt sich nicht wie ein Deckbuilder und nicht wie ein Roguelike an, keine Spannung, keine Schwierigkeit, man merkt nicht, dass ein Angriff kommt, sieht aus wie vorher.
