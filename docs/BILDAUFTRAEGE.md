@@ -106,3 +106,25 @@ Querformat 3:2 wie die bisherigen Ortsbilder, Dateien nach `game/art/lagen/`, da
 | Wegelagerer (Tag 6) | `raubritter` | zwei Vermummte hinter einem umgestürzten Baum auf dem Weg |
 | Karren der Nachbarn (Tag 8) | `wanderhaendler` | ein beladener Bauernkarren mit Familie |
 | Senta | `lene` (Botin) | passt, kein Auftrag nötig |
+
+
+## Angreifer des Neubaus (19.12.2026, dringend für das Aussehen)
+
+Im Neubau (`spiel/`) stehen Angreifer als Figur auf dem Schlachtfeld. Sechs Arten haben ein passendes Figurenbild (Wolf, Plünderer, Raubritter, Hauptmann, Winterheer, Rammbock). Für die übrigen acht zeigt das Spiel bis dahin ein gezeichnetes Wappen (`spiel/ui/wappen.gd`: Bogen, Fackel, Helm ...). Sobald ein Bild unten geliefert ist: unter `spiel/art/gegner/<name>.jpg` ablegen, in `spiel/content/angreifer.json` als `bild` eintragen und die id in `FIGUR` in `spiel/ui/wappen.gd` aufnehmen.
+
+Bei jedem Auftrag `spiel/art/menschen/oswin.jpg` mit hochladen und davor setzen: "Exakt der Stil des angehängten Bildes: gleiche dicke unregelmäßige schwarze Tuschekontur, gleiche kräftige, flache erdige Farbflächen, gleiche Sättigung, wenig Schraffur."
+
+Alle: Brustbild oder Halbfigur, Hochformat 3:4, die Figur füllt das Bild und blickt nach links (zum Dorf), **dunkler einfarbiger Grund** in der genannten Farbe (damit sich Gegner auf einen Blick von den eigenen Leuten auf hellem Grund unterscheiden), kein Text, keine Landschaft.
+
+1. `wilderer.jpg` (id `schuetze`): hagerer Wilderer um die dreißig, Kapuze, Stoppelbart, gespannter Langbogen im Anschlag, Pfeil zeigt nach links, ein Auge zugekniffen. Grund: dunkles Waldgrün.
+2. `brandstifter.jpg` (id `brandstifter`): grinsender Brandstifter, rußverschmiertes Gesicht, brennende Fackel hoch erhoben in der rechten Hand, Pechtopf am Gürtel, Funken um den Kopf. Grund: dunkles Rostrot.
+3. `seuchentraeger.jpg` (id `seuchentraeger`): gebeugter Seuchenträger in Lumpen, Kapuze tief im Gesicht, Tuch vor Mund und Nase, Beulen am Hals, hält eine Räucherpfanne an einer Kette, grünlicher Rauch. Grund: fahles Olivgrün.
+4. `winterkrieger.jpg` (id `winterkrieger`): Krieger des Winterheers, Spangenhelm mit Nasenschutz, Reif im Bart, Fellkragen, Rundschild auf dem Rücken, Axt geschultert. Grund: dunkles Eisblau.
+5. `feldscher.jpg` (id `wundarzt`): Feldscher des Heerlagers um die fünfzig, blutige Lederschürze, Knochensäge in der einen und Verbandsrolle in der anderen Hand, müder harter Blick. Grund: dunkles Braun.
+6. `trommler.jpg` (id `trommler`): junger Trommler, zu großer Helm, große Kriegstrommel vor dem Bauch, beide Schlägel erhoben, Mund offen im Ruf. Grund: dunkles Violett.
+7. `geharnischter.jpg` (id `geharnischter`): schwer Gepanzerter, Topfhelm mit Sehschlitz, Plattenschultern, Streitkolben in der Faust, kein Gesicht zu sehen. Grund: dunkles Stahlgrau.
+8. `leitwolf.jpg` (id `leitwolf`): einzelner großer Leitwolf, Narbe über der Schnauze, gefletschte Zähne, helles Auge, Kopf und Schultern bildfüllend nach links. Grund: dunkles Blutrot.
+
+Wünschenswert, nicht dringend (heute nutzen sie eine Menschenmenge oder ein Gerät als Bild, das geht): je ein eigenes Bild für den einzelnen `wolf.jpg` (ein Wolf statt Rudel), `pluenderer.jpg` (ein Plünderer mit Sack statt dreier Köpfe), sowie für die drei Gestalten des Hauptgegners `vorhut.jpg` (Reiter mit Banner), `winterheer.jpg` (Heerführer in Pelz und Eisen, vorhanden) und `wolfspelz.jpg` (Hüne mit Wolfsfell über Kopf und Schultern, zweihändige Axt), alle auf dunklem Eisblau.
+
+Für das Schlachtfeld selbst (heute im Code gezeichnet, `spiel/ui/szene.gd`): ein Bild `spiel/art/lagen/tor.jpg`, Hochformat 1:2, Dorftor mit Palisade von außen schräg gesehen, links im Bild das Tor, davor festgetretener Boden, Abendhimmel; ersetzt den heutigen Ausschnitt aus `wache.jpg`.

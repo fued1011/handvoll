@@ -34,6 +34,7 @@ var gesperrt := true
 var erster_kampf := false
 var zieht: Control = null                   # Karte an der Maus
 var zweit := {}                             # zweite Wahl bei "eigener_bahn": {uid, bahn}
+var fenster_offen := false                  # Stapelansicht oder Meldung liegt darüber: keine Eingaben ans Feld
 var _vorschau_ziel := {}
 
 func _init() -> void:
@@ -81,8 +82,7 @@ func starte(k: RefCounted, kopfleiste: Control = null, erster: bool = false) -> 
 	erster_kampf = erster
 	var ereignisse: Array = kampf.beginne()
 	var a: Dictionary = kampf.ansicht()
-	feld.hintergrund = a.get("hintergrund", "")
-	feld.stufe = a.get("stufe", "kampf")
+	feld.setze_ort(a.get("hintergrund", ""), a.get("stufe", "kampf"))
 	feld.dorf.setze(int(a.dorf_leben), int(a.dorf_leben_max))
 	kraft.setze(0, int(a.kraft_max))
 	stapel.setze(int(a.stapel) + a.hand.size())
@@ -122,6 +122,8 @@ func gleiche_ab() -> void:
 	kraft.queue_redraw()
 	stapel.setze(int(a.stapel))
 	ablage.setze(int(a.ablage))
+	ablage.verbraucht = int(a.get("verbraucht", 0))
+	ablage.queue_redraw()
 	warteliste = a.wartende.map(func(w: Dictionary) -> int: return int(w.uid))
 	zeige_runde()
 	if kopf != null:
@@ -164,7 +166,7 @@ func _spiele_ab(ereignisse: Array) -> void:
 	knopf.disabled = false
 
 func _runde_beenden() -> void:
-	if gesperrt or zieht != null:
+	if gesperrt or zieht != null or fenster_offen:
 		return
 	_abbrechen()
 	Ton.spiel("klick")
@@ -183,6 +185,10 @@ func _knopf_vorschau(an: bool) -> void:
 
 func _input(ev: InputEvent) -> void:
 	if not (ev is InputEventMouse) or kampf == null or not is_visible_in_tree():
+		return
+	if fenster_offen:
+		if zieht != null or not zweit.is_empty():
+			_abbrechen()
 		return
 	if ablauf.laeuft:
 		if ev is InputEventMouseButton and ev.pressed:
@@ -229,8 +235,13 @@ func _greife(c: Control, p: Vector2) -> void:
 	c.z_index = 40
 	c.setze_glanz(1.0)
 	Ton.spiel("karte", 1.2, -10.0)
-	feld.setze_ziele(kampf.gueltige_ziele(int(c.k.uid)), 0, c.k.get("bild", "") if c.k.get("art", "") == "mensch" else "")
+	feld.setze_ziele(_bezahlbar(kampf.gueltige_ziele(int(c.k.uid))), 0, c.k.get("bild", "") if c.k.get("art", "") == "mensch" else "")
 	_fuehre(p)
+
+## Nur Ziele, deren Kosten die Kraft deckt (jedes Ziel nennt seine Kosten; fehlt die Angabe, gilt das Ziel).
+func _bezahlbar(ziele: Array) -> Array:
+	var k: int = int(kampf.ansicht().kraft)
+	return ziele.filter(func(z: Dictionary) -> bool: return int(z.get("kosten", 0)) <= k)
 
 func _fuehre(p: Vector2) -> void:
 	var im_feld := p.y < Feld.FELD_ENDE + 20.0
@@ -261,7 +272,7 @@ func _lasse_los(p: Vector2) -> void:
 		zweit = {"uid": int(c.k.uid), "bahn": int(z.bahn)}
 		c.scale = Vector2(0.5, 0.5)
 		c.position = feld.platz_eigen(int(z.bahn)) + Vector2(-150, -70)
-		feld.setze_ziele(kampf.gueltige_ziele(int(c.k.uid)).filter(func(e: Dictionary) -> bool: return int(e.bahn) == int(z.bahn)), 1)
+		feld.setze_ziele(_bezahlbar(kampf.gueltige_ziele(int(c.k.uid))).filter(func(e: Dictionary) -> bool: return int(e.bahn) == int(z.bahn)), 1)
 		return
 	_spiele(int(c.k.uid), z)
 

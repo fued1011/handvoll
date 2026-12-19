@@ -5,7 +5,7 @@ extends RefCounted
 ## Auslöser (Menschen): ausspielen, rundenbeginn, rundenende, schlag, toetet, getroffen,
 ##   fall, freund_faellt, freund_gespielt, befehl_gespielt, sieg.
 ## Wirkungen: schaden, opfer, schlag, schild, heilen, staerken, ziehen, kraft, kraft_naechste,
-##   tauschen, zurueck, essen, verzoegern, zustand, dorf_heilen.
+##   tauschen, zurueck, essen, verzoegern, betaeuben, zustand, dornen, dorf_heilen.
 ## Ziele: selbst, ziel, gegenueber, nachbarn, alle_eigenen, andere_eigene, alle_angreifer,
 ##   schwaechster, verletzter, keins.
 ## Wert: Zahl oder "angriff" (Angriff der Quelle), "gefallene", "eigene".
@@ -74,16 +74,21 @@ static func wirke(k: Variant, w: Dictionary, quelle: Dictionary, ziel: Dictionar
 			k.e.append({"art": "essen", "wert": wert, "essen": k.essen, "grund": "befehl" if befehl else "faehigkeit"})
 		"verzoegern":
 			for t: Dictionary in ziele:
-				if not t["weg"]:
-					t["zaehler"] = int(t["zaehler"]) + wert
-					k.e.append({"art": "zaehler", "uid": t["uid"], "zaehler": t["zaehler"]})
+				Regeln.halte_auf(k, t, wert)
+		"betaeuben":
+			for t: Dictionary in ziele:
+				Regeln.halte_auf(k, t, 0)
 		"zustand":
-			var name: String = w["zustand"]
 			for t: Dictionary in ziele:
 				if not t["weg"]:
-					var z: Dictionary = t["zustaende"]
-					z[name] = int(z.get(name, 0)) + wert
-					k.e.append({"art": "zustand", "auf": t["uid"], "zustand": name, "wert": z[name]})
+					Regeln.zustand_plus(k, t, str(w["zustand"]), wert)
+		"dornen":
+			for t: Dictionary in ziele:
+				if not t["weg"]:
+					t["dornen"] = int(t["dornen"]) + wert
+					if not (t["schlagworte"] as Array).has("dornen"):
+						t["schlagworte"].append("dornen")
+					k.e.append({"art": "zustand", "auf": t["uid"], "zustand": "dornen", "wert": t["dornen"]})
 		"dorf_heilen":
 			var h2: int = mini(wert, k.dorf_leben_max - k.dorf_leben)
 			if h2 > 0:

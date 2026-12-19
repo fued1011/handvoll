@@ -3,7 +3,7 @@ extends Control
 
 const Karte := preload("res://ui/karte.gd")
 
-const MITTE := Vector2(960, 914)
+const MITTE := Vector2(960, 906)
 const MASS := 0.9
 const BREITE := 960.0
 
@@ -23,7 +23,7 @@ func knoten(uid: int) -> Control:
 	return null
 
 func _platz(i: int, n: int) -> Dictionary:
-	var schritt := minf(178.0, BREITE / maxf(1.0, n - 1.0)) if n > 1 else 0.0
+	var schritt := minf(178.0, (BREITE if n < 7 else 1120.0) / maxf(1.0, n - 1.0)) if n > 1 else 0.0
 	var ab := i - (n - 1) / 2.0
 	return {"pos": MITTE + Vector2(ab * schritt, ab * ab * 1.8) - Karte.MASS / 2.0, "dreh": deg_to_rad(ab * 1.8)}
 
@@ -83,7 +83,7 @@ func ordne(dauer: float = 0.18) -> void:
 		var t := c.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		t.tween_property(c, "position", pos, dauer)
 		t.tween_property(c, "rotation", 0.0 if hoch else float(p.dreh), dauer)
-		t.tween_property(c, "scale", Vector2.ONE * (1.16 if hoch else MASS), dauer)
+		t.tween_property(c, "scale", Vector2.ONE * (1.16 if hoch else (MASS if liegend.size() < 7 else 0.78)), dauer)
 		c.setze_glanz(1.0 if hoch and not c.matt else 0.0)
 
 ## Oberste Karte unter dem Punkt (die schwebende zuerst).

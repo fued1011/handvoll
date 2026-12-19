@@ -139,6 +139,7 @@ func antworte(a: Dictionary, notiz: String = "", daten: Dictionary = {}) -> void
 	if zeigen:
 		meldung = Meldung.new()
 		add_child(meldung)
+		_fenster(true)
 		await meldung.zeige(a.folgen, kopf.leute.global_position + kopf.leute.size / 2.0)
 		meldung = null
 	beschaeftigt = false
@@ -148,6 +149,11 @@ func antworte(a: Dictionary, notiz: String = "", daten: Dictionary = {}) -> void
 	else:
 		zeige()
 
+## Sagt dem Kampfbildschirm, ob ein Fenster über ihm liegt.
+func _fenster(offen: bool) -> void:
+	if schirm != null and is_instance_valid(schirm) and "fenster_offen" in schirm:
+		schirm.fenster_offen = offen
+
 func zeige_stapel(titel: String, karten: Array, haeuser: Array = []) -> void:
 	if schau != null and is_instance_valid(schau):
 		return
@@ -155,4 +161,7 @@ func zeige_stapel(titel: String, karten: Array, haeuser: Array = []) -> void:
 	schau = Stapelschau.new()
 	add_child(schau)
 	schau.setze(titel, karten, haeuser)
-	schau.geschlossen.connect(func() -> void: schau = null)
+	_fenster(true)
+	schau.geschlossen.connect(func() -> void:
+		schau = null
+		_fenster(false))

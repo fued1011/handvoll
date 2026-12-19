@@ -4,7 +4,9 @@ extends Control
 const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 
-const MASS := Vector2(236, 584)
+const MASS := Vector2(284, 654)
+const BILD := Rect2(0, 0, 262, 463)
+const TAFEL := Rect2(14, 478, 226, 150)
 
 var leben := 30
 var leben_max := 30
@@ -14,6 +16,7 @@ var zermuerbung := 0               # ab Runde 12: so viel Leben kostet das Runde
 var vorschau := -1                # >= 0: Leben nach der Handlung unter der Maus
 var blitz := 0.0: set = _setze_blitz
 var ziel_glanz := 0.0
+var ton := Color.WHITE              # Licht der Szene auf dem Dorfbild (Nacht, Schnee, Feuer)
 var _zeit := 0.0
 
 func _init() -> void:
@@ -55,47 +58,62 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var voll := Rect2(Vector2.ZERO, MASS)
 	var puls := 0.5 + 0.5 * sin(_zeit * 6.0)
-	var schatten := Stil.kasten(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 16)
-	schatten.shadow_color = Color(0, 0, 0, 0.6)
-	schatten.shadow_size = 22
-	draw_style_box(schatten, voll.grow(-6))
-	var b := Rect2(6, 6, MASS.x - 12, MASS.y - 12)
-	Stil.male_ausschnitt(self, Stil.bild("res://art/lagen/wache.jpg"), b, 0.5, Color(0.95, 0.93, 0.9), 0.16)
-	for i in 12:                                             # Verlauf nach unten ins Dunkle
-		var y := b.end.y - 260.0 + i * 21.7
-		draw_rect(Rect2(b.position.x, y, b.size.x, 22.0), Color(0.04, 0.05, 0.07, 0.085 * (i + 1)))
+	var tusche := Stil.TINTE
+	# Wachturm und Palisade als Teil der Szene, darunter dunkler Grund
+	draw_texture_rect_region(Stil.bild("res://art/lagen/wache.jpg"), BILD, Rect2(14, 0, 580, 1024), ton)
+	draw_polygon(PackedVector2Array([Vector2(0, BILD.end.y - 60), Vector2(BILD.end.x, BILD.end.y - 60), Vector2(BILD.end.x, MASS.y), Vector2(0, MASS.y)]),
+		PackedColorArray([Color(0.05, 0.04, 0.04, 0.0), Color(0.05, 0.04, 0.04, 0.0), Color(0.04, 0.04, 0.05, 0.0), Color(0.04, 0.04, 0.05, 0.0)]))
+	var erde := Color("4a2812") * ton
+	erde.a = 1.0
+	draw_polygon(PackedVector2Array([Vector2(0, BILD.end.y), Vector2(BILD.end.x, BILD.end.y), Vector2(BILD.end.x, MASS.y + 40), Vector2(0, MASS.y + 40)]), PackedColorArray([erde, erde, Color(0.05, 0.045, 0.05), Color(0.05, 0.045, 0.05)]))
 	if blitz > 0.0:
-		draw_rect(b, Color(Stil.ROT, 0.7 * blitz))
-	var kritisch := leben * 3 <= leben_max
-	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Stil.TINTE, 7, 16), voll)
-	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Stil.ROT if kritisch else Stil.BEIN.darkened(0.25), 3, 13), voll.grow(-2))
+		draw_rect(Rect2(0, 0, BILD.end.x, MASS.y), Color(Stil.ROT, 0.6 * blitz))
+	# Palisade: eine Reihe angespitzter Pfähle zwischen Dorf und Feld
+	var n := int(MASS.y / 44.0) + 1
+	for i in n:
+		var y := 4.0 + i * 44.0
+		var x := 240.0 + 5.0 * sin(i * 1.9)
+		var holz := Color("a8621f").lerp(Color("7a4416"), 0.5 + 0.5 * sin(i * 2.7)) * ton
+		holz.a = 1.0
+		var pfahl := PackedVector2Array([Vector2(x, y + 18), Vector2(x + 20, y - 14), Vector2(x + 40, y + 18), Vector2(x + 40, y + 78), Vector2(x, y + 78)])
+		draw_colored_polygon(pfahl, holz)
+		draw_colored_polygon(PackedVector2Array([Vector2(x + 26, y - 4), Vector2(x + 40, y + 18), Vector2(x + 40, y + 78), Vector2(x + 26, y + 78)]), Color(tusche, 0.28))
+		draw_polyline(PackedVector2Array([Vector2(x, y + 78), Vector2(x, y + 18), Vector2(x + 20, y - 14), Vector2(x + 40, y + 18), Vector2(x + 40, y + 78)]), tusche, 4.0, true)
+		draw_line(Vector2(x + 12, y + 24), Vector2(x + 12, y + 40), Color(tusche, 0.45), 2.0)
 	if ziel_glanz > 0.0:
-		draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.06), Color(Stil.GOLD, 0.5 + 0.4 * puls), 5, 20), voll.grow(8))
-	# Leben
-	var m := Vector2(MASS.x / 2.0, MASS.y - 104)
-	Zeichen.male(self, "herz", m + Vector2(-62, 2), 50, Stil.TINTE)
+		draw_rect(Rect2(240, 0, 44, MASS.y), Color(Stil.GOLD, 0.25 + 0.2 * puls))
+	# Tafel mit den Lebenspunkten
+	var kritisch := leben * 3 <= leben_max
+	var schatten := Stil.kasten(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 14)
+	schatten.shadow_color = Color(0, 0, 0, 0.6)
+	schatten.shadow_size = 14
+	draw_style_box(schatten, TAFEL)
+	draw_style_box(Stil.kasten(Color("2a1c12"), tusche, 5, 14), TAFEL)
+	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Stil.ROT if kritisch else Color("a8621f"), 2, 10), TAFEL.grow(-5))
+	var m := TAFEL.position + Vector2(TAFEL.size.x / 2.0, 56)
+	Zeichen.male(self, "herz", m + Vector2(-62, 2), 50, tusche)
 	Zeichen.male(self, "herz", m + Vector2(-62, 0), 42, Stil.ROT)
 	var zeige := leben if vorschau < 0 else vorschau
-	Zeichen.schreibe(self, m + Vector2(18, -2), str(zeige), 64, Stil.GOLD if vorschau >= 0 and vorschau != leben else (Stil.ROT.lightened(0.3) if kritisch else Stil.BEIN))
-	var leiste := Rect2(24, MASS.y - 56, MASS.x - 48, 20)
-	draw_style_box(Stil.kasten(Stil.TINTE, Stil.TINTE, 3, 8), leiste.grow(3))
+	Zeichen.schreibe(self, m + Vector2(22, -2), str(zeige), 66, Stil.GOLD if vorschau >= 0 and vorschau != leben else (Stil.ROT.lightened(0.3) if kritisch else Stil.BEIN))
+	var leiste := Rect2(TAFEL.position.x + 22, TAFEL.end.y - 42, TAFEL.size.x - 44, 18)
+	draw_style_box(Stil.kasten(tusche, tusche, 3, 8), leiste.grow(3))
 	var anteil := clampf(float(leben) / maxf(1.0, leben_max), 0.0, 1.0)
 	var geist_anteil := clampf(geist / maxf(1.0, leben_max), 0.0, 1.0)
 	if geist_anteil > anteil:
 		draw_rect(Rect2(leiste.position, Vector2(leiste.size.x * geist_anteil, leiste.size.y)), Stil.BEIN)
 	draw_rect(Rect2(leiste.position, Vector2(leiste.size.x * anteil, leiste.size.y)), Stil.ROT)
 	draw_rect(Rect2(leiste.position, Vector2(leiste.size.x * anteil, 6)), Stil.ROT.lightened(0.25))
-	if zermuerbung > 0:
-		var z := Vector2(46, 34)
-		draw_style_box(Stil.kasten(Stil.TINTE, Stil.GLUT.lerp(Stil.BEIN, puls * 0.5), 3, 22), Rect2(z + Vector2(-34, -24), Vector2(96, 48)))
-		Zeichen.male(self, "uhr", z + Vector2(-12, 0), 26, Stil.GLUT)
-		Zeichen.schreibe(self, z + Vector2(30, -1), "−%d" % zermuerbung, 28, Stil.BEIN, 0)
+	var marken_y := TAFEL.position.y - 34.0
 	if drohung > 0:                                           # was bei Rundenende käme: der Teil der Leiste blinkt
 		var d := clampf(float(drohung) / maxf(1.0, leben_max), 0.0, anteil)
-		draw_rect(Rect2(leiste.position + Vector2(leiste.size.x * (anteil - d), 0), Vector2(leiste.size.x * d, leiste.size.y)), Color(Stil.TINTE, 0.35 + 0.5 * puls))
-		var c := Vector2(MASS.x - 30, 34 if zermuerbung == 0 else 90)
-		draw_style_box(Stil.kasten(Stil.ROT_TIEF, Stil.ROT.lerp(Stil.BEIN, puls * 0.6), 3, 22), Rect2(c + Vector2(-64, -24), Vector2(104, 48)))
+		draw_rect(Rect2(leiste.position + Vector2(leiste.size.x * (anteil - d), 0), Vector2(leiste.size.x * d, leiste.size.y)), Color(tusche, 0.35 + 0.5 * puls))
+		var c := Vector2(TAFEL.end.x - 46, marken_y)
+		draw_style_box(Stil.kasten(Stil.ROT_TIEF, Stil.ROT.lerp(Stil.BEIN, puls * 0.6), 3, 22), Rect2(c + Vector2(-64, -24), Vector2(110, 48)))
 		Zeichen.male(self, "schwert", c + Vector2(-40, 0), 28, Stil.BEIN)
-		Zeichen.schreibe(self, c + Vector2(4, -1), "−%d" % drohung, 30, Stil.BEIN, 0)
+		Zeichen.schreibe(self, c + Vector2(8, -1), "−%d" % drohung, 30, Stil.BEIN, 0)
+	if zermuerbung > 0:
+		var z := Vector2(TAFEL.position.x + 50, marken_y)
+		draw_style_box(Stil.kasten(tusche, Stil.GLUT.lerp(Stil.BEIN, puls * 0.5), 3, 22), Rect2(z + Vector2(-36, -24), Vector2(96, 48)))
+		Zeichen.male(self, "uhr", z + Vector2(-14, 0), 26, Stil.GLUT)
+		Zeichen.schreibe(self, z + Vector2(28, -1), "−%d" % zermuerbung, 28, Stil.BEIN, 0)

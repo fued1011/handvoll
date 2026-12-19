@@ -38,4 +38,4 @@ func _draw() -> void:
 		draw_arc(m, 24, 0, TAU, 32, Stil.GOLD_TIEF if voll else Stil.KANTE, 2.0, true)
 		Zeichen.male(self, "blitz", m, 30, Stil.TINTE if voll else Stil.KANTE)
 	if naechste > 0:
-		Zeichen.schreibe(self, Vector2(34 + n * schritt + 6, 38), "+%d" % naechste, 30, Stil.GOLD)
+		Zeichen.schreibe(self, Vector2(34, 92), "+%d" % naechste, 30, Stil.GOLD)

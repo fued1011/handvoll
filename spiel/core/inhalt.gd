@@ -111,7 +111,12 @@ static func karten_ansicht(id: String, aufgewertet: bool = false, verwundet: boo
 		"seltenheit": w.get("seltenheit", "gewoehnlich"),
 		"ziel_art": "bahn" if mensch else str(w.get("ziel_art", "keins")),
 		"spielbar": false,
+		"hilfe": {"kosten": int(w["hilfe"]["kosten"]), "text": w["hilfe"]["text"]} if _hilfe_gilt(w) else null,
 	}
+
+
+static func _hilfe_gilt(w: Dictionary) -> bool:
+	return w.has("hilfe") and str(zahl("mensch_auf_besetzt")) == "hilfe"
 
 
 ## Ansicht einer Karte des Stapels: {uid, id, plus, wund}.

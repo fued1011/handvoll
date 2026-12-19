@@ -36,3 +36,19 @@ static func namen(ids: Array) -> PackedStringArray:
 		if s.get("name", "") != "":
 			n.append(s.name)
 	return n
+
+## Wert einer dauerhaften Eigenschaft (Panzer 1, Dornen 2) aus den Rohdaten der Karte oder des Angreifers, 0 = ohne Zahl.
+static func wert(e: Dictionary, wort: String, feind: bool) -> int:
+	var i: Variant = inhalt()
+	if i == null:
+		return 0
+	var roh: Dictionary = {}
+	if feind:
+		var tab: Dictionary = i.tabelle("angreifer")
+		roh = tab.get(e.get("id", ""), {})
+		for ph: Dictionary in roh.get("phasen", []):
+			if ph.get("name", "") == e.get("name", ""):
+				roh = ph
+	else:
+		roh = i.tabelle("karten").get(e.get("id", ""), {})
+	return int(roh.get(wort, 0))

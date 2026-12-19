@@ -2,7 +2,6 @@ extends RefCounted
 ## Erzeugt den Weg: Reihen von Knoten mit Abzweigungen, am Ende der Hauptgegner.
 
 const Inhalt := preload("res://core/inhalt.gd")
-const RUHIG: Array[String] = ["rast", "schmiede", "haendler"]
 
 
 static func erzeuge(rng: RandomNumberGenerator) -> Array:
@@ -52,34 +51,29 @@ static func erzeuge(rng: RandomNumberGenerator) -> Array:
 
 static func _arten(rng: RandomNumberGenerator, knoten: Array, cfg: Dictionary) -> void:
 	var gewicht: Dictionary = cfg["gewicht"]
+	var fest: Dictionary = cfg["fest"]
 	for k: Dictionary in knoten:
 		var r: int = int(k["reihe"])
 		if k["art"] == "haupt":
 			continue
-		if r == 0:
-			k["art"] = "kampf"
-		elif r == int(cfg["hart_reihe"]):
-			k["art"] = "hart"
-		elif r == int(cfg["rast_reihe"]):
-			k["art"] = "rast"
-		else:
-			var eltern: Array = []
-			for o: Dictionary in knoten:
-				if (o["nach"] as Array).has(k["id"]):
-					eltern.append(o["art"])
-			var art: String = "kampf"
-			for versuch: int in 6:
-				art = _wuerfle(rng, gewicht)
-				if art == "hart" and r < int(cfg["hart_ab_reihe"]):
-					continue
-				if RUHIG.has(art) and r < int(cfg["ruhe_ab_reihe"]):
-					continue
-				if art == "rast" and r == int(cfg["rast_reihe"]) - 1:
-					continue
-				if art != "kampf" and eltern.has(art):
-					continue
-				break
-			k["art"] = art
+		if fest.has(str(r)):
+			k["art"] = fest[str(r)]
+			continue
+		var eltern: Array = []
+		for o: Dictionary in knoten:
+			if (o["nach"] as Array).has(k["id"]):
+				eltern.append(o["art"])
+		var art: String = "ereignis"
+		for versuch: int in 8:
+			art = _wuerfle(rng, gewicht)
+			if art == "hart" and r < int(cfg["hart_ab_reihe"]):
+				continue
+			if art == "rast" and fest.get(str(r + 1), "") == "rast":
+				continue
+			if art != "kampf" and eltern.has(art):
+				continue
+			break
+		k["art"] = "ereignis" if art == "hart" and r < int(cfg["hart_ab_reihe"]) else art
 
 
 static func _wuerfle(rng: RandomNumberGenerator, gewicht: Dictionary) -> String:
@@ -95,22 +89,34 @@ static func _wuerfle(rng: RandomNumberGenerator, gewicht: Dictionary) -> String:
 
 
 static func abschnitt(reihe: int) -> int:
-	return 1 if reihe <= 3 else (2 if reihe <= 7 else 3)
+	var bis: Array = Inhalt.zahl("weg")["abschnitt_bis"]
+	return 1 if reihe <= int(bis[0]) else (2 if reihe <= int(bis[1]) else 3)
 
 
-static func _begegnungen(rng: RandomNumberGenerator, knoten: Array, cfg: Dictionary) -> void:
+## Verteilt die Begegnungen. Entlang keines Pfades folgt dieselbe Begegnung zweimal aufeinander
+## (auch nicht mit Stationen dazwischen).
+static func _begegnungen(rng: RandomNumberGenerator, knoten: Array, _cfg: Dictionary) -> void:
 	var alle: Dictionary = Inhalt.tabelle("begegnungen")
-	var zuletzt: String = ""
+	var davor: Dictionary = {}     # Knoten-id -> Begegnungen der letzten Kämpfe auf den Wegen hierher
 	for k: Dictionary in knoten:
+		var vor: Dictionary = {}
+		for o: Dictionary in knoten:
+			if (o["nach"] as Array).has(k["id"]):
+				for id: String in davor[o["id"]]:
+					vor[id] = true
 		if not ["kampf", "hart", "haupt"].has(k["art"]):
+			davor[k["id"]] = vor
 			continue
 		var ab: int = abschnitt(int(k["reihe"]))
-		if k["art"] == "hart":
-			ab = 2 if int(k["reihe"]) <= int(cfg["hart_reihe"]) else 3
 		var wahl: Array = []
+		var alles: Array = []
 		for id: String in alle:
 			var b: Dictionary = alle[id]
-			if b["stufe"] == k["art"] and (k["art"] == "haupt" or int(b["abschnitt"]) == ab) and id != zuletzt:
-				wahl.append(id)
+			if b["stufe"] == k["art"] and (k["art"] == "haupt" or int(b["abschnitt"]) == ab):
+				alles.append(id)
+				if not vor.has(id):
+					wahl.append(id)
+		if wahl.is_empty():
+			wahl = alles
 		k["begegnung"] = wahl[rng.randi_range(0, wahl.size() - 1)]
-		zuletzt = k["begegnung"]
+		davor[k["id"]] = {k["begegnung"]: true}

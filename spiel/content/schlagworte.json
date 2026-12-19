@@ -33,5 +33,10 @@
  "absicht_flaeche": {"name": "Rundumschlag", "text": "Trifft alle deine Leute. Steht keiner da, das Dorf."},
  "absicht_brand": {"name": "Brandsatz", "text": "Legt Brand auf den Menschen gegenüber. Steht keiner da, brennt das Dorf."},
  "absicht_trommeln": {"name": "Trommeln", "text": "Alle anderen Angreifer zählen sofort herunter."},
- "absicht_heilen": {"name": "Sammeln", "text": "Alle Angreifer bekommen Leben zurück."}
+ "absicht_heilen": {"name": "Sammeln", "text": "Alle Angreifer bekommen Leben zurück."},
+ "hilfe": {"name": "Hilfe", "text": "Auf einen deiner Leute gespielt: wirkt einmal, die Karte geht auf die Ablage."},
+ "standhaft": {"name": "Standhaft", "text": "Wird nicht betäubt. Verzögerung zählt nur 1."},
+ "gehemmt": {"name": "Gehemmt", "text": "Lässt sich erst wieder aufhalten, wenn er gehandelt hat."},
+ "verbraucht": {"name": "Verbraucht", "text": "Nur einmal je Kampf."},
+ "zermuerbung": {"name": "Zermürbung", "text": "Dauert der Kampf zu lang, verliert das Dorf jede Runde mehr Leben."}
 }

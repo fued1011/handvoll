@@ -58,13 +58,16 @@ static func neuer_angreifer(k: Variant, id: String) -> Dictionary:
 	var z: int = int(muster[0]["zaehler"])
 	var uid: int = k.naechste_uid
 	k.naechste_uid += 1
+	# Spätere Abschnitte des Wegs machen dieselben Angreifer zäher und härter (content/zahlen.json).
+	var plus: Dictionary = Inhalt.zahl("abschnitt_staerke")[str(k.abschnitt)]
+	var leben: int = int(round(int(d["leben"]) * int(plus["leben"]) / 100.0))
 	return {
 		"uid": uid, "id": id, "seite": "feind", "name": d["name"], "bild": d["bild"],
-		"staerke": 0, "leben": int(d["leben"]), "leben_max": int(d["leben"]), "schild": 0,
+		"staerke": int(plus["angriff"]), "leben": leben, "leben_max": leben, "schild": 0,
 		"schlagworte": d.get("schlagworte", []).duplicate(), "zustaende": {},
 		"muster": muster, "muster_i": 0, "zaehler": z, "zaehler_max": z,
 		"hart": bool(d.get("hart", false)), "panzer": int(d.get("panzer", 0)), "dornen": int(d.get("dornen", 0)),
-		"phasen": d.get("phasen", []), "phase": 0, "bahn": -1, "weg": false,
+		"phasen": d.get("phasen", []), "phase": 0, "bahn": -1, "weg": false, "figur": bool(d.get("figur", false)),
 	}
 
 
@@ -112,6 +115,50 @@ static func ziel_uid(k: Variant, a: Dictionary) -> int:
 		"flaeche":
 			return 0 if menschen(k).is_empty() else -1
 	return -1
+
+
+## Alle, die die Absicht nach jetzigem Stand trifft (0 = Dorf), für Pfeile am Bildschirm.
+static func ziele_uids(k: Variant, a: Dictionary) -> Array:
+	var bahn: int = int(a["bahn"])
+	if bahn < 0:
+		return []
+	var ab: Dictionary = absicht(a)
+	var aus: Array = []
+	match str(ab["art"]):
+		"angriff":
+			var t: Variant = angriffsziel(k, bahn)
+			if t == null:
+				return [0]
+			aus.append(int(t["uid"]))
+			var haelt: int = int(t["leben"]) + int(t["schild"]) + mini(int(t["panzer"]), maxi(0, int(ab["wert"]) - 1))
+			if hat(a, "wucht") and int(ab["wert"]) > haelt:
+				aus.append(0)
+		"dorf", "stehlen":
+			aus.append(0)
+		"brand":
+			var m: Variant = k.bahnen[bahn]["mensch"]
+			aus.append(0 if m == null else int(m["uid"]))
+		"flaeche":
+			for o: Dictionary in menschen(k):
+				aus.append(int(o["uid"]))
+			if aus.is_empty():
+				aus.append(0)
+		"trommeln":
+			for o: Dictionary in angreifer_im_feld(k):
+				if o != a:
+					aus.append(int(o["uid"]))
+		"heilen":
+			for o: Dictionary in angreifer_im_feld(k):
+				if int(o["leben"]) < int(o["leben_max"]):
+					aus.append(int(o["uid"]))
+	return aus
+
+
+static func absicht_mit_zielen(k: Variant, a: Dictionary) -> Dictionary:
+	var ab: Dictionary = absicht(a)
+	ab["ziel"] = ziel_uid(k, a)
+	ab["ziele"] = ziele_uids(k, a)
+	return ab
 
 
 ## Zieht Schaden ab, ohne Ereignis und ohne Folgen. durch = an Panzer und Schild vorbei.
@@ -246,7 +293,14 @@ static func besiegt(k: Variant, a: Dictionary) -> bool:
 		a["muster_i"] = 0
 		a["zaehler"] = int(p["muster"][0]["zaehler"])
 		a["zaehler_max"] = a["zaehler"]
-		a["zustaende"] = {}
+		# Die neue Gestalt lässt sich nicht aufhalten, bis sie gehandelt hat, und zählt in der
+		# Runde des Wechsels nicht: Ihre Absicht steht eine volle Runde sichtbar da. Brand bleibt.
+		var brand: int = int(a["zustaende"].get("brand", 0))
+		a["zustaende"] = {"gehemmt": 1}
+		if brand > 0:
+			a["zustaende"]["brand"] = brand
+		if not k.im_feindzug:
+			a["zustaende"]["betaeubt"] = 1
 		k.e.append({"art": "phase", "uid": a["uid"], "phase": a["phase"], "name": a["name"], "einheit": k.einheit_ansicht(a)})
 		return false
 	a["weg"] = true
@@ -270,6 +324,35 @@ static func staerken(k: Variant, u: Dictionary, angriff: int, leben: int) -> voi
 	z["wut"] = int(z.get("wut", 0)) + angriff
 	k.e.append({"art": "staerkung", "auf": u["uid"], "angriff": angriff, "leben": leben,
 		"angriff_neu": k.einheit_ansicht(u)["angriff"], "leben_neu": u["leben"], "leben_max_neu": u["leben_max"]})
+
+
+## Zustand erhöhen. Brand ist gedeckelt.
+static func zustand_plus(k: Variant, u: Dictionary, name: String, wert: int) -> void:
+	var z: Dictionary = u["zustaende"]
+	var neu: int = int(z.get(name, 0)) + wert
+	if name == "brand":
+		neu = mini(neu, Inhalt.zahl_int("brand_max"))
+	z[name] = neu
+	k.e.append({"art": "zustand", "auf": u["uid"], "zustand": name, "wert": neu})
+
+
+## Aufhalten: wert 0 = betäuben (Zähler läuft diese Runde nicht), sonst Zähler +wert.
+## Wer schon gehemmt ist, lässt sich nicht noch einmal aufhalten, bis er gehandelt hat.
+## Standhafte werden nicht betäubt und nur um 1 verzögert.
+static func halte_auf(k: Variant, a: Dictionary, wert: int) -> void:
+	var z: Dictionary = a["zustaende"]
+	if a["weg"] or a["seite"] != "feind" or int(z.get("gehemmt", 0)) > 0:
+		return
+	if wert <= 0:
+		if hat(a, "standhaft"):
+			return
+		z["betaeubt"] = 1
+		k.e.append({"art": "zustand", "auf": a["uid"], "zustand": "betaeubt", "wert": 1})
+	else:
+		a["zaehler"] = int(a["zaehler"]) + (1 if hat(a, "standhaft") else wert)
+		k.e.append({"art": "zaehler", "uid": a["uid"], "zaehler": a["zaehler"]})
+	z["gehemmt"] = 1
+	k.e.append({"art": "zustand", "auf": a["uid"], "zustand": "gehemmt", "wert": 1})
 
 
 static func mische(k: Variant, liste: Array) -> void:

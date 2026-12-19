@@ -76,7 +76,14 @@ func eines(e: Dictionary) -> float:
 			return 0.16
 		"zustand":
 			var n: Control = f.einheit(int(e.auf))
-			if n != null:
+			if n != null and str(e.zustand) in n.EIGENSCHAFT:          # dauerhafte Eigenschaft mit Wert (Dornen +2 durch Hilfe)
+				var worte: Array = n.e.get("schlagworte", []).duplicate()
+				if not worte.has(str(e.zustand)):
+					worte.append(str(e.zustand))
+				n.aendere({str(e.zustand): int(e.wert), "schlagworte": worte})
+				w.zahl(f.mitte(int(e.auf)) + Vector2(-50, -50), str(int(e.wert)), n.EIGENSCHAFT[str(e.zustand)], 40, str(e.zustand))
+				_ring(n)
+			elif n != null:
 				var zs: Dictionary = n.e.get("zustaende", {}).duplicate()
 				if int(e.wert) > 0:
 					zs[str(e.zustand)] = int(e.wert)

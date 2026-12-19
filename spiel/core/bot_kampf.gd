@@ -7,19 +7,23 @@ const Regeln := preload("res://core/kampf_regeln.gd")
 const Runde := preload("res://core/kampf_runde.gd")
 const MAX_RUNDEN := 60
 
+## Messwerte über alle Bot-Kämpfe: Handkarten zu Rundenbeginn und wie viele davon unspielbar waren.
+static var mess: Dictionary = {"hand": 0, "tot": 0, "runden": 0}
+
+
+static func miss(k: RefCounted) -> void:
+	mess["runden"] += 1
+	for karte: Dictionary in k.hand:
+		mess["hand"] += 1
+		mess["tot"] += 0 if k.kann_spielen(int(karte["uid"])) else 1
+
 
 static func spiele(k: RefCounted, art: String, rng: RandomNumberGenerator) -> void:
 	k.beginne()
 	while not k.vorbei() and k.runde <= MAX_RUNDEN:
+		miss(k)
 		for schritt: int in 30:
-			var zug: Dictionary = {}
-			match art:
-				"zufall":
-					zug = _zufall(k, rng)
-				"faust":
-					zug = _faust(k)
-				_:
-					zug = _voraus(k)
+			var zug: Dictionary = naechster_zug(k, art, rng)
 			if zug.is_empty():
 				break
 			k.spiele(int(zug["uid"]), zug["ziel"])
@@ -28,6 +32,19 @@ static func spiele(k: RefCounted, art: String, rng: RandomNumberGenerator) -> vo
 		k.runde_beenden()
 	if not k.vorbei():
 		k.ausgang_ = "niederlage"   # Hänger zählt als verloren und fällt in der Auswertung auf
+
+
+## Der nächste Zug des Bots als {uid, ziel}. Leer heißt: Runde beenden.
+static func naechster_zug(k: RefCounted, art: String, rng: RandomNumberGenerator = null) -> Dictionary:
+	var zug: Dictionary = {}
+	match art:
+		"zufall":
+			zug = _zufall(k, rng)
+		"faust":
+			zug = _faust(k)
+		_:
+			zug = _voraus(k)
+	return {} if zug.is_empty() else {"uid": zug["uid"], "ziel": zug["ziel"]}
 
 
 static func moeglich(k: RefCounted) -> Array:
@@ -93,6 +110,16 @@ static func _faust(k: RefCounted) -> Dictionary:
 	var zuege: Array = moeglich(k)
 	var bester: Dictionary = {}
 	var best: float = 0.0
+	# Erste Faustregel: Zeigt die Warnung, dass jemand fällt, dann zuerst den Zug, der das verhindert.
+	if not (k.vorschau_runde()["faellt"] as Array).is_empty():
+		for zug: Dictionary in zuege:
+			var r: float = _rettet(k, zug)
+			if r > maxf(best, 12.0):
+				best = r
+				bester = zug
+		if not bester.is_empty():
+			return bester
+	best = 0.0
 	for zug: Dictionary in zuege:
 		var w: float = _faust_wert(k, zug)
 		if w > best:
@@ -118,7 +145,10 @@ static func _faust_wert(k: RefCounted, zug: Dictionary) -> float:
 	var karte: Dictionary = zug["karte"]
 	var w: Dictionary = Inhalt.werte(karte["id"], karte["plus"])
 	var ziel: Dictionary = zug["ziel"]
-	if w["art"] == "mensch":
+	if w["art"] == "mensch" and ziel["art"] == "abloesen":
+		var ab: float = _rettet(k, zug)
+		return 20.0 + ab if ab > 0.0 else 0.0
+	if w["art"] == "mensch" and ziel["art"] == "bahn":
 		var bahn: int = int(ziel["bahn"])
 		var wert: float = 50.0 + int(w["kosten"]) * 5.0
 		var a: Variant = k.bahnen[bahn]["angreifer"]
@@ -130,7 +160,9 @@ static func _faust_wert(k: RefCounted, zug: Dictionary) -> float:
 			wert += 5.0
 		return wert
 	var t: Variant = Regeln.finde(k, int(ziel.get("uid", -1)))
-	var erste: Dictionary = w["wirkungen"][0]
+	var wirk: Array = w["hilfe"]["wirkungen"] if w["art"] == "mensch" else w["wirkungen"]
+	var kosten: int = int(ziel["kosten"])
+	var erste: Dictionary = wirk[0]
 	var n: int = int(erste.get("wert", 0)) if typeof(erste.get("wert", 0)) != TYPE_STRING else 0
 	var leute: Array = Regeln.menschen(k)
 	var feinde: Array = Regeln.angreifer_im_feld(k)
@@ -150,16 +182,22 @@ static func _faust_wert(k: RefCounted, zug: Dictionary) -> float:
 				return 20.0 + int(t["angriff"]) + (8.0 if int(g["leben"]) <= int(t["angriff"]) else 0.0)
 			return 25.0 if leute.size() >= 2 else 0.0
 		"schaden":
+			if erste["ziel"] == "schwaechster":
+				return 21.0 if not feinde.is_empty() else 0.0
+			if erste["ziel"] == "gegenueber":
+				return 21.0 if k.bahnen[int(t["bahn"])]["angreifer"] != null else 0.0
 			if erste["ziel"] == "ziel":
 				return 22.0 + (8.0 if int(t["leben"]) + int(t["panzer"]) <= n else 0.0) - int(t["zaehler"]) - int(t["panzer"]) * 3.0
 			return 24.0 if feinde.size() >= 2 else 0.0
+		"betaeuben":
+			var bald: int = 0
+			for f: Dictionary in feinde:
+				if int(f["zaehler"]) <= 1 and int(f["zustaende"].get("gehemmt", 0)) == 0:
+					bald += 1 + (1 if int(Regeln.absicht(f)["wert"]) >= 5 else 0)
+			return 31.0 + bald if bald >= 2 else 0.0
+		"dornen":
+			return 17.0 if _bedroht(k, t) > 0 else 0.0
 		"zustand":
-			if erste["zustand"] == "betaeubt":
-				var bald: int = 0
-				for f: Dictionary in feinde:
-					if int(f["zaehler"]) <= 1 and int(f["zustaende"].get("betaeubt", 0)) == 0:
-						bald += 1 + (1 if int(Regeln.absicht(f)["wert"]) >= 5 else 0)
-				return 31.0 + bald if bald >= 2 else 0.0
 			return 15.0 + int(t["leben"]) + int(t["panzer"]) * 3.0 if int(t["leben"]) >= 4 else 0.0
 		"verzoegern":
 			return 28.0 + int(Regeln.absicht(t)["wert"]) if int(t["zaehler"]) <= 1 and int(Regeln.absicht(t)["wert"]) >= 4 else 0.0
@@ -167,15 +205,15 @@ static func _faust_wert(k: RefCounted, zug: Dictionary) -> float:
 			var fehlt: int = int(t["leben_max"]) - int(t["leben"])
 			return 18.0 + fehlt if fehlt >= 3 else 0.0
 		"staerken":
-			return 16.0 + int(t["leben"]) if k.bahnen[int(t["bahn"])]["angreifer"] != null else 0.0
+			return 16.0 + int(t["leben"]) if Regeln.schlagziel(k, t) != null else 0.0
 		"opfer":
 			if int(t["leben"]) < n + 3:
 				return 0.0
-			if w["wirkungen"][1]["tu"] == "kraft":
+			if wirk[1]["tu"] == "kraft":
 				return 12.0 + int(t["leben"]) + _zornig(t) if _teure_karte(k) or _zornig(t) > 0.0 else 0.0
 			return 14.0 + int(t["leben"]) + _zornig(t)
 		"ziehen":
-			return 10.0 if k.kraft >= int(w["kosten"]) + 1 else 0.0
+			return 10.0 if k.kraft >= kosten + 1 or kosten == 0 else 0.0
 		"kraft_naechste":
 			return 5.0
 		"zurueck":

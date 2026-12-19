@@ -57,8 +57,8 @@ static func dorf(l: Variant, wert: int, aus: Array) -> void:
 	l.dorf_leben = neu
 
 
-static func karte_neu(l: Variant, id: String, aus: Array) -> void:
-	var k: Dictionary = l.neue_karte(id)
+static func karte_neu(l: Variant, id: String, aus: Array, aufgewertet: bool = false) -> void:
+	var k: Dictionary = l.neue_karte(id, aufgewertet)
 	l.gewaehlt.append(id)
 	aus.append({"art": "karte_neu", "karte": Inhalt.ansicht_von(k)})
 

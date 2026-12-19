@@ -10,6 +10,7 @@ var _hiebe: Array = []                 # Hiebe: {p, w, f, t}
 var _blende := Color(0, 0, 0, 0)
 var _bebt: Control = null
 var _beben := 0.0
+var _zuletzt: Array = []              # {p, t}: wo gerade Zahlen aufgestiegen sind, damit sich die nächste nicht darüberlegt
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -21,6 +22,17 @@ func d(sek: float) -> float:
 
 ## Zahl oder kurzes Wort, das aufsteigt und verblasst.
 func zahl(p: Vector2, t: String, f: Color, groesse: int = 54, zeichen: String = "") -> void:
+	var jetzt := Time.get_ticks_msec()
+	_zuletzt = _zuletzt.filter(func(z: Dictionary) -> bool: return jetzt - int(z.t) < 450 / tempo)
+	var frei := false
+	while not frei:
+		frei = true
+		for z: Dictionary in _zuletzt:
+			if absf(z.p.x - p.x) < 96.0 and absf(z.p.y - p.y) < groesse * 0.7:
+				p += Vector2(54 if _zuletzt.size() % 2 == 0 else -54, -groesse * 0.75)
+				frei = false
+				break
+	_zuletzt.append({"p": p, "t": jetzt})
 	var l := Stil.zahl(t, groesse, f)
 	l.size = Vector2(300, groesse + 20)
 	l.position = p - l.size / 2.0
@@ -31,7 +43,7 @@ func zahl(p: Vector2, t: String, f: Color, groesse: int = 54, zeichen: String = 
 		var z := Zeichen.neu(zeichen, groesse * 0.7, f)
 		z.position = Vector2(150 - groesse * 0.55 - t.length() * groesse * 0.3, 10 + groesse * 0.15)
 		l.add_child(z)
-	var seite := randf_range(-26.0, 26.0)
+	var seite := randf_range(-10.0, 10.0)
 	var tw := l.create_tween()
 	tw.tween_property(l, "scale", Vector2(1.25, 1.25), d(0.09)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "scale", Vector2.ONE, d(0.08))

@@ -345,3 +345,70 @@ Keine Signatur und kein Feldname hat sich geändert. Neu oder anders im Verhalte
 23. **Bots:** `Bot.spiele_lauf(lauf, art, rng)` kennt zusätzlich die Bauweisen `"mauer"`, `"breit"`, `"stark"`, `"opfer"` (`core/bot_bau.gd`).
 24. **Prüfung:** `spiel/tools/check.sh [godot] [läufe]` → `PRUEFUNG BESTANDEN`.
 
+## Änderungen Runde 2
+
+Angelegt 15:19 (19.12.2026), **bevor** gebaut ist, damit der Bildschirm darauf bauen kann. Was hier steht, wird so geliefert; am Ende dieses Abschnitts steht jeweils, ob es schon im Kern ist ("Stand"). Alte Felder bleiben, alles ist zusätzlich.
+
+### R2-1 · Menschenkarten sind nie tot: Ziel auf besetzter Bahn
+
+Eine Menschenkarte kann auch auf eine **besetzte eigene Bahn** gezogen werden. **Entschieden 15:34: Es gilt "Hilfe"** (gemessen gegen "Ablösen", Begründung in `docs/ENTWURF_NEU_RUNDE2.md`): Die Karte wirkt einmal auf den Stehenden und geht auf die Ablage. `ziel.art` ist immer `"hilfe"`, `"abloesen"` kommt nicht vor.
+
+- `gueltige_ziele(uid)` liefert für Menschenkarten wie bisher `{"art": "bahn", "bahn": i}` für freie Bahnen und **zusätzlich** je stehendem eigenen Menschen einen Eintrag `{"art": "hilfe", "bahn": i, "uid": <uid des Stehenden>, "kosten": n}` . Eine Bahn ist entweder frei oder besetzt, `bahn` allein bestimmt also das Ziel.
+- **Jeder Zieleintrag jeder Karte trägt jetzt `"kosten"`** (Kraft für genau dieses Ziel). Bei Menschen kann das Ziel auf besetzter Bahn weniger kosten als das Ausspielen. `spielbar` der Handkarte heißt: mindestens ein Ziel ist bezahlbar. Der Bildschirm soll beim Ziehen nur Ziele leuchten lassen, deren `kosten` ≤ Kraft sind, und nicht selbst `karte.kosten` gegen die Kraft prüfen.
+- Kartenansicht eines Menschen bekommt `"hilfe": {"kosten": n, "text": "kurzer Text"}` (oder `null`). Der Text gehört als zweite Zeile unten auf die Karte (Vorschlag: kleines Hand-Zeichen davor). Schlagwort zum Erklären: `Inhalt.schlagwort("hilfe")`.
+- Ablauf beim Spielen auf besetzte Bahn: `karte_gespielt` (mit `ziel.art` = `"hilfe"`), `kraft`, dann die Folgen (z. B. `schild`, `staerkung`, `angriff`, `heilung`), die Karte liegt danach auf der Ablage. Kein `mensch_gesetzt`.
+
+### R2-2 · Standhaft und Aufhalten
+
+- Neues Schlagwort `standhaft` an harten Gegnern und am Hauptgegner (steht in `schlagworte` der Einheit): wird nicht betäubt (Fangnetz geht an ihm vorbei, kein Ereignis), Verzögerung zählt bei ihm nur +1.
+- Neuer Zustand `gehemmt` (in `zustaende`, Wert 1) an jedem Angreifer, der aufgehalten wurde (betäubt oder verzögert). Solange er `gehemmt` ist, wirkt weiteres Aufhalten nicht. Er verliert die Marke, sobald er gehandelt hat (`zustand`-Ereignis mit Wert 0). Karten, die nur aufhalten, haben gehemmte Angreifer nicht als gültiges Ziel.
+- Karten können `verbraucht` sein (Schlagwort `verbraucht`, z. B. Fangnetz): Nach dem Spielen sind sie für diesen Kampf weg. Neues Ereignis `verbraucht {"karte": uid}` direkt nach den Folgen der Karte; die Karte kommt **nicht** auf die Ablage. `ansicht()` bekommt `"verbraucht": n` (Zahl) und `"verbraucht_karten": [Kartenansicht]`.
+
+### R2-3 · Phasenwechsel
+
+Die neue Gestalt bekommt beim Wechsel die Zustände `betaeubt` und `gehemmt` (im `phase`-Ereignis in `einheit.zustaende` enthalten): Sie zählt in der Runde des Wechsels nicht herunter und zeigt ihre Absicht eine volle Runde, bevor sie handelt. Brand bleibt über den Wechsel erhalten.
+
+### R2-4 · Absicht mit allen Zielen, Wartende, Schlagziel
+
+- `absicht.ziele: [uid]` (zusätzlich zu `absicht.ziel`): alle, die die Absicht nach jetzigem Stand trifft, 0 = Dorf. Angriff: das Ziel, dazu 0, wenn Wucht übers Ziel hinaus aufs Dorf durchschlägt. Fläche: alle eigenen Menschen (oder `[0]`). Dorf, Stehlen: `[0]`. Brand: der Mensch gegenüber oder `[0]`. Trommeln, Heilen: die betroffenen Angreifer. Rufen, Stärken: `[]`. Auch im `handelt`- und `absicht`-Ereignis.
+- Angreifer in `ansicht()` bekommen `"wartet": bool`. Wartende zählen **nicht** herunter (`wartet` = true); der Zähler läuft erst, wenn sie in einer Bahn stehen. Bitte bei Wartenden weder pulsierenden Zähler noch Zielpfeil zeigen.
+- Eigene Menschen in `ansicht()` bekommen `"schlagziel": uid` und `"schlagziel_bahn": bahn` des Angreifers, den sie am Rundenende schlagen (auch schräg und Fernschuss). Kein Ziel oder schlägt nicht (frisch, Angriff 0): `schlagziel` = 0, `schlagziel_bahn` = −1.
+
+### R2-5 · Wünsche des Bildschirms
+
+- **Häuser:** jedes Haus hat ein eigenes `zeichen`: palisade `schild`, kornspeicher `sack`, esse `hammer`, wachturm `auge`, lazarett `kreuz`, halle `blitz`, kapelle `schaedel`, uebungsplatz `schwert`, backhaus `brot`, glockenturm `karte`, wall `hoch`, markt `hand`, brunnen `tropfen`. Neue Häuser bekommen ebenfalls eigene.
+- **Mahlzeit:** `mahlzeit_ansicht()` bekommt `"hungern": [uid]`: genau die Menschen, die `mahlzeit_essen()` verwunden wird (steht beim Eintritt in die Phase fest).
+- **Bot:** `BotKampf.naechster_zug(k, art, rng = null) -> Dictionary` mit `{"uid", "ziel"}`, leer = Runde beenden. `art`: `"zufall"` (braucht `rng`), `"faust"`, `"voraus"`.
+- **Prüfeinstieg:** `lauf.pruef_setze({"dorf_leben": n, "essen": n, "karten": [ids]})` (jeder Schlüssel freiwillig; `karten` werden hinzugefügt). Die Felder `lauf.dorf_leben`, `lauf.dorf_leben_max` und `lauf.neue_karte(id)` bleiben, wie sie sind.
+- **Schlagwort** `zermuerbung` (und `hilfe`, `standhaft`, `gehemmt`, `verbraucht`) über `Inhalt.schlagwort(id)`.
+
+### R2-6 · Lauf
+
+- Der Weg hat 14 Reihen (`weg_ansicht()["reihen"]` trotzdem nicht fest annehmen). Fest sind: Kampf in Reihe 0, 1, 3, harter Gegner in Reihe 5, Kampf in Reihe 7, 9, 11, Rast in Reihe 12, Hauptgegner in Reihe 13. Jeder Pfad hat mindestens drei normale Kämpfe vor und drei nach dem ersten harten Gegner. Dieselbe Begegnung folgt auf keinem Pfad zweimal aufeinander.
+- Karten in der Beute können schon aufgewertet angeboten werden (`aufgewertet` = true in der Kartenansicht, Name mit `+`; in Abschnitt 3 immer). Nach einem harten Gegner zeigt die Beute drei seltene Karten, darunter auch andere Anführer. Der Händler bietet weiter nur Grundfassungen.
+- Opfer (Blutzoll, Rasender Zorn) hat nur Menschen als Ziel, die es überleben.
+- Brand ist gedeckelt (höchstens 8 auf einer Einheit).
+- Der Startstapel hat 10 Karten (einmal Zuschlagen statt zweimal).
+- Dieselben Angreifer sind in späteren Abschnitten zäher und härter (Leben und Angriff stehen fertig gerechnet in `ansicht()`, der Bildschirm muss nichts tun).
+
+### R2-7 · Weitere neue Felder
+
+- Eigene Menschen und Angreifer in `ansicht()` tragen `"panzer": n` und `"dornen": n` (0 = keins), für Marken mit Wert an der Einheit. Die Hilfe "Dornen +2" meldet sich als `zustand`-Ereignis mit `zustand` = `"dornen"` und dem neuen Wert; `dornen` steht dann auch in `schlagworte` der Einheit.
+- `lauf.beute_ansicht()["karten"]` kann aufgewertete Karten enthalten.
+
+**Stand 15:34:** R2-1 bis R2-7 sind im Kern (Zahlen der Gegner werden noch gestellt, Feldnamen sind fest). Die Hilfe-Texte aller 20 Menschen stehen in `content/karten.json` unter `hilfe`.
+
+### R2-8 · Zwei weitere Wünsche des Bildschirms (16:41)
+
+- Angreifer in `ansicht()` (und in `einheit` der Ereignisse) tragen `"figur": bool`: true, wenn `bild` eine Figur zeigt (wolf, pluenderer, raubritter, hauptmann, winterheer, rammbock). Die Liste steht als `"figur": true` in `content/angreifer.json`; kommt ein neues Figurenbild, dort eintragen.
+- `ansicht()["stimmung"]` der Begegnung: `nacht`, `feuer`, `schnee`, `abend`, `wald` oder `seuche` (Feld `stimmung` in `content/begegnungen.json`).
+
+### R2-9 · Karten, die sich für den Bildschirm geändert haben
+
+- **Fangnetz:** 2 Kraft, Schlagworte `betaeubt` und `verbraucht`. **Stolperdraht:** "Zähler +1. Ziehe 1.", Schlagwort `verbraucht`.
+- **Raubritter:** kein Panzer mehr (Schlagworte `wucht`, `standhaft`).
+- **Ereignis "Der verlassene Hof", Antwort "Balken holen":** kostet 3 Essen (`preis` und `moeglich` in `ereignis_ansicht()` stimmen).
+- Viele Karten haben neue Zahlen und Texte; der Bildschirm liest sie wie bisher aus der Kartenansicht.
+
+**Stand 16:41:** R2-1 bis R2-9 sind im Kern und getestet. Feldnamen sind fest.
+

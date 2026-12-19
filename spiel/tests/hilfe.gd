@@ -88,3 +88,25 @@ static func gewinne(l: RefCounted) -> Dictionary:
 	l.kampf.wartende = []
 	l.kampf.runde_beenden()
 	return l.kampf_abschliessen()
+
+
+## Wert der i-ten Wirkung eines Befehls (aus den Daten, damit Tests nicht an Zahlen hängen).
+static func w(id: String, i: int = 0, plus: bool = false) -> int:
+	return int(Inhalt.werte(id, plus)["wirkungen"][i]["wert"])
+
+
+## Wert der i-ten Fähigkeit eines Menschen.
+static func f(id: String, i: int = 0) -> int:
+	return int(Inhalt.karte(id)["faehigkeiten"][i]["wert"])
+
+
+static func grund(id: String, feld: String) -> int:
+	return int(Inhalt.karte(id)[feld])
+
+
+## Macht die Angreifer in den Bahnen zu zähen Übungspuppen mit 100 Leben.
+static func puppen(k: RefCounted) -> void:
+	for b: Dictionary in k.bahnen:
+		if b["angreifer"] != null:
+			b["angreifer"]["leben"] = 100
+			b["angreifer"]["leben_max"] = 100

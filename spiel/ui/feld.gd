@@ -5,6 +5,8 @@ const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 const Einheit := preload("res://ui/einheit.gd")
 const Dorf := preload("res://ui/dorf.gd")
+const Szene := preload("res://ui/szene.gd")
+const Absichten := preload("res://ui/absichten.gd")
 
 const BAHN_Y: Array[float] = [222.0, 420.0, 618.0]
 const BAHN_HOEHE := 184.0
@@ -17,6 +19,10 @@ const WARTE_MASS := 0.6
 const FELD_ENDE := 740.0
 
 var dorf: Control
+var szene: Control
+var absichten: Control
+var _plaetze: Control
+var _leinwand: SubViewport
 var einheiten := {}                  # uid -> Einheit
 var hintergrund := ""
 var stufe := "kampf"
@@ -32,9 +38,29 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	szene = Szene.new()                                     # viel Zeichnung: einmal in ein Bild malen, nicht jedes Bild neu
+	_leinwand = SubViewport.new()
+	_leinwand.size = Vector2i(1920, 1080)
+	_leinwand.disable_3d = true
+	_leinwand.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_leinwand.add_child(szene)
+	add_child(_leinwand)
+	szene.neu_gemalt.connect(func() -> void: _leinwand.render_target_update_mode = SubViewport.UPDATE_ONCE)
+	var bild := TextureRect.new()
+	bild.texture = _leinwand.get_texture()
+	bild.size = Vector2(1920, 1080)
+	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bild)
+	add_child(szene.lebendig)
+	_plaetze = Control.new()
+	_plaetze.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plaetze.draw.connect(_male_plaetze)
+	add_child(_plaetze)
 	dorf = Dorf.new()
-	dorf.position = Vector2(34, 128)
+	dorf.position = Vector2(0, 96)
 	add_child(dorf)
+	absichten = Absichten.new(self)
+	add_child(absichten)
 	_ebene = Control.new()
 	_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_ebene)
@@ -49,7 +75,7 @@ func platz_wartend(i: int) -> Vector2:
 	return Vector2(WARTE_X[mini(i / 3, 1)], BAHN_Y[i % 3]) - Einheit.MASS / 2.0
 
 func mitte_dorf(bahn: int) -> Vector2:
-	return Vector2(dorf.position.x + dorf.size.x - 30, BAHN_Y[clampi(bahn, 0, 2)] if bahn >= 0 else dorf.position.y + dorf.size.y / 2.0)
+	return Vector2(290.0, BAHN_Y[clampi(bahn, 0, 2)] if bahn >= 0 else BAHN_Y[1])
 
 func einheit(uid: int) -> Control:
 	var n: Variant = einheiten.get(uid)
@@ -67,6 +93,7 @@ func neue_einheit(daten: Dictionary, feind: bool, pos: Vector2, mass: float = 1.
 	n.position = pos
 	n.heim = pos
 	n.scale = Vector2(mass, mass)
+	n.wartend = mass < 0.9
 	_ebene.add_child(n)
 	einheiten[int(daten.uid)] = n
 	return n
@@ -77,10 +104,19 @@ func entferne(uid: int) -> void:
 		n.queue_free()
 	einheiten.erase(uid)
 
+## Stimmung der Szene nach dem Bild der Begegnung.
+func setze_ort(bild: String, s: String) -> void:
+	stufe = s
+	if bild != hintergrund:
+		hintergrund = bild
+		szene.setze(bild)
+		dorf.ton = {"nacht": Color(0.6, 0.68, 0.95), "schnee": Color(0.82, 0.9, 1.0), "feuer": Color(1.0, 0.8, 0.7), "seuche": Color(0.85, 0.95, 0.75),
+			"wald": Color(0.85, 0.95, 0.85)}.get(Szene.ZU_STIMMUNG.get(bild.get_file().get_basename(), "abend"), Color.WHITE)
+		dorf.queue_redraw()
+
 ## Bringt das Feld ohne Bewegung auf den Stand von ansicht().
 func baue(a: Dictionary) -> void:
-	hintergrund = a.get("hintergrund", "")
-	stufe = a.get("stufe", "kampf")
+	setze_ort(a.get("hintergrund", ""), a.get("stufe", "kampf"))
 	dorf.setze(int(a.dorf_leben), int(a.dorf_leben_max))
 	var da := {}
 	for b: Dictionary in a.bahnen:
@@ -110,6 +146,7 @@ func _stelle(daten: Dictionary, feind: bool, pos: Vector2, mass: float) -> void:
 	n.position = pos
 	n.heim = pos
 	n.scale = Vector2(mass, mass)
+	n.wartend = mass < 0.9
 	n.rotation = 0.0
 	n.z_index = 0
 	n.visible = true
@@ -131,9 +168,10 @@ func setze_ziele(z: Array, zstufe: int = 0, bild: String = "") -> void:
 	dorf.ziel_glanz = 0.0
 	if zstufe == 0:
 		for zi: Dictionary in z:
-			if zi.get("art", "") in ["eigener", "angreifer", "eigener_bahn"]:
+			if zi.get("art", "") in ["eigener", "angreifer", "eigener_bahn", "hilfe", "abloesen"]:
 				var n := einheit(int(zi.uid))
 				if n != null:
+					n.ziel_zeichen = {"hilfe": "hand", "abloesen": "tausch"}.get(zi.get("art", ""), "")
 					n.ziel_glanz = 1.0
 	queue_redraw()
 
@@ -154,7 +192,7 @@ func ziel_bei(p: Vector2) -> Dictionary:
 		if ziel_stufe == 1:
 			if int(zi.get("nach", -1)) == bahn:
 				return zi
-		elif art == "bahn" and int(zi.bahn) == bahn and p.x < 1560.0:
+		elif art in ["bahn", "hilfe", "abloesen"] and int(zi.bahn) == bahn and p.x < 1560.0:
 			return zi
 		elif art in ["eigener", "eigener_bahn"] and int(zi.bahn) == bahn and p.x < 870.0:
 			return zi
@@ -198,32 +236,16 @@ func zeige_vorschau(v: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_zeit += delta
-	queue_redraw()
+	_plaetze.queue_redraw()
 
-func _draw() -> void:
-	var voll := Rect2(Vector2.ZERO, size)
-	draw_rect(voll, Stil.NACHT)
-	var t := Stil.weich(hintergrund)
-	if t != null:
-		Stil.male_ausschnitt(self, t, voll, 0.5, Color(0.7, 0.7, 0.76))
-	var schleier := Color(0.03, 0.045, 0.07)
-	if stufe == "hart":
-		schleier = Color(0.09, 0.03, 0.03)
-	elif stufe == "haupt":
-		schleier = Color(0.1, 0.02, 0.05)
-	draw_rect(voll, Color(schleier, 0.55))
-	for i in 10:                                              # oben und unten ins Dunkle
-		draw_rect(Rect2(0, i * 14.0, size.x, 14.0), Color(schleier, 0.6 * (1.0 - i / 10.0)))
-		draw_rect(Rect2(0, FELD_ENDE + i * 34.0, size.x, 34.0), Color(Stil.NACHT, minf(0.95, 0.12 * (i + 1))))
+## Standplätze auf den Wegen, leuchtende Ziele beim Ziehen.
+func _male_plaetze() -> void:
+	var c := _plaetze
 	var puls := 0.5 + 0.5 * sin(_zeit * 6.0)
 	var keins := false
 	for zi: Dictionary in ziele:
 		keins = keins or zi.get("art", "") == "keins"
 	for i in 3:
-		var r := Rect2(BAHN_X, BAHN_Y[i] - BAHN_HOEHE / 2.0, BAHN_ENDE - BAHN_X, BAHN_HOEHE)
-		draw_style_box(Stil.kasten(Color(0.02, 0.03, 0.045, 0.46), Color(1, 1, 1, 0.1), 2, 18), r)
-		draw_style_box(Stil.kasten(Color(1, 1, 1, 0.025), Color(0, 0, 0, 0), 0, 14), Rect2(r.position + Vector2(6, 6), Vector2(r.size.x - 12, r.size.y * 0.45)))
-		draw_line(Vector2((EIGEN_X + FEIND_X) / 2.0 - 30, r.position.y + 26), Vector2((EIGEN_X + FEIND_X) / 2.0 - 30, r.end.y - 26), Color(1, 1, 1, 0.06), 2.0)
 		var platz := Rect2(platz_eigen(i), Einheit.MASS)
 		var frei := true
 		var ziel_hier := false
@@ -236,45 +258,19 @@ func _draw() -> void:
 		for n: Control in einheiten.values():
 			if is_instance_valid(n) and not n.feind and n.heim.distance_to(platz.position) < 4.0:
 				frei = false
+		for x: float in [EIGEN_X, FEIND_X]:
+			c.draw_set_transform(Vector2(x, BAHN_Y[i] + 84), 0.0, Vector2(1.0, 0.22))
+			c.draw_circle(Vector2.ZERO, 104, Color(0, 0, 0, 0.3))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if ziel_hier:
-			draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.2 if ist_gewaehlt else 0.07), Color(Stil.GOLD, 1.0 if ist_gewaehlt else 0.45 + 0.4 * puls), 5 if ist_gewaehlt else 3, 16), platz.grow(8 if ist_gewaehlt else 4))
+			c.draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.25 if ist_gewaehlt else 0.1), Color(Stil.GOLD, 1.0 if ist_gewaehlt else 0.5 + 0.4 * puls), 5 if ist_gewaehlt else 3, 16), platz.grow(8 if ist_gewaehlt else 4))
 			if ist_gewaehlt and geist_bild != "" and frei:
-				Stil.male_ausschnitt(self, Stil.bild(geist_bild), platz.grow(-4), 0.1, Color(1, 1, 1, 0.55))
+				Stil.male_ausschnitt(c, Stil.bild(geist_bild), platz.grow(-4), 0.1, Color(1, 1, 1, 0.6))
 		elif frei:
-			draw_style_box(Stil.kasten(Color(1, 1, 1, 0.025), Color(1, 1, 1, 0.1), 2, 14), platz.grow(-6))
-	_male_drohungen(puls)
+			c.draw_style_box(Stil.kasten(Color(0, 0, 0, 0.14), Color(1, 1, 1, 0.16), 2, 14), platz.grow(-8))
 	if keins:
 		var alle := Rect2(BAHN_X - 10, BAHN_Y[0] - 104, BAHN_ENDE - BAHN_X + 20, BAHN_Y[2] - BAHN_Y[0] + 208)
 		var an := not gewaehlt.is_empty()
-		draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.1 if an else 0.03), Color(Stil.GOLD, 1.0 if an else 0.4 + 0.4 * puls), 5 if an else 3, 26), alle)
+		c.draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.1 if an else 0.03), Color(Stil.GOLD, 1.0 if an else 0.4 + 0.4 * puls), 5 if an else 3, 26), alle)
 	if mehr_wartende > 0:
-		Zeichen.schreibe(self, Vector2((WARTE_X[0] + WARTE_X[1]) / 2.0, BAHN_Y[2] + 108), "+%d" % mehr_wartende, 36, Stil.BEIN_MATT)
-
-## Wer als Nächster zuschlägt (Zähler 1), zeigt mit einem roten Pfeil auf sein Ziel: Mensch oder Dorf.
-func _male_drohungen(puls: float) -> void:
-	for n: Control in einheiten.values():
-		if not is_instance_valid(n) or not n.feind or n.scale.x < 0.9 or n.position.distance_to(n.heim) > 2.0:
-			continue
-		var ab: Dictionary = n.e.get("absicht", {})
-		if int(n.e.get("zaehler", 9)) > 1 or n.e.get("zustaende", {}).has("betaeubt") or not ab.get("art", "") in ["angriff", "dorf", "brand"]:
-			continue
-		var ziel_uid := int(ab.get("ziel", -1))
-		if ziel_uid < 0:
-			continue
-		var von: Vector2 = n.heim + Vector2(-66, Einheit.MASS.y / 2.0 + 34)
-		var nach := Vector2(dorf.position.x + dorf.size.x + 14, von.y)
-		var z := einheit(ziel_uid)
-		if ziel_uid != 0 and z != null:
-			nach = z.heim + Vector2(Einheit.MASS.x + 16, Einheit.MASS.y / 2.0 + 34)
-		var f := Color(Stil.ROT, 0.45 + 0.4 * puls)
-		var richtung: Vector2 = (nach - von).normalized()
-		var laenge: float = von.distance_to(nach)
-		var s := fmod(_zeit * 60.0, 30.0) - 30.0
-		while s < laenge - 22.0:
-			var a := maxf(0.0, s)
-			var b := minf(laenge - 22.0, s + 16.0)
-			if b > a:
-				draw_line(von + richtung * (laenge - a), von + richtung * (laenge - b), f, 6.0, true)
-			s += 30.0
-		var quer := Vector2(-richtung.y, richtung.x)
-		draw_colored_polygon(PackedVector2Array([nach, nach - richtung * 26.0 + quer * 15.0, nach - richtung * 26.0 - quer * 15.0]), f)
+		Zeichen.schreibe(c, Vector2((WARTE_X[0] + WARTE_X[1]) / 2.0, BAHN_Y[2] + 108), "+%d" % mehr_wartende, 36, Stil.BEIN)

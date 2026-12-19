@@ -18,12 +18,20 @@ static func einheit(k: Variant, u: Dictionary) -> Dictionary:
 	if u["seite"] == "eigen":
 		aus["angriff"] = u["angriff"]
 		aus["frisch"] = u["frisch"]
-		aus["schlaegt"] = not u["frisch"] and int(u["angriff"]) > 0 and Regeln.schlagziel(k, u) != null
+		var sz: Variant = Regeln.schlagziel(k, u) if not u["frisch"] and int(u["angriff"]) > 0 else null
+		aus["schlaegt"] = sz != null
+		aus["schlagziel"] = 0 if sz == null else int(sz["uid"])
+		aus["schlagziel_bahn"] = -1 if sz == null else int(sz["bahn"])
+		aus["dornen"] = u["dornen"]
+		aus["panzer"] = u["panzer"]
 		aus["verwundet"] = u["karte"]["wund"]
 		aus["aufgewertet"] = u["karte"]["plus"]
 	else:
-		var ab: Dictionary = Regeln.absicht(u)
-		ab["ziel"] = Regeln.ziel_uid(k, u)
+		var ab: Dictionary = Regeln.absicht_mit_zielen(k, u)
+		aus["wartet"] = int(u["bahn"]) < 0
+		aus["figur"] = u["figur"]
+		aus["dornen"] = u["dornen"]
+		aus["panzer"] = u["panzer"]
 		aus["angriff"] = _angriff_anzeige(u)
 		aus["zaehler"] = u["zaehler"]
 		aus["zaehler_max"] = u["zaehler_max"]
@@ -72,10 +80,11 @@ static func ansicht(k: Variant) -> Dictionary:
 	return {
 		"runde": k.runde, "kraft": k.kraft, "kraft_max": k.kraft_max, "kraft_naechste": k.kraft_naechste,
 		"dorf_leben": k.dorf_leben, "dorf_leben_max": k.dorf_leben_max, "essen": k.essen,
-		"name": b["name"], "hintergrund": b["hintergrund"], "stufe": b["stufe"],
+		"name": b["name"], "hintergrund": b["hintergrund"], "stufe": b["stufe"], "stimmung": b.get("stimmung", "abend"),
 		"hand": hand, "stapel": k.stapel.size(), "ablage": k.ablage.size(),
 		"stapel_karten": karten(k, k.stapel, true), "ablage_karten": karten(k, k.ablage, true),
 		"bahnen": bahnen, "wartende": wartende,
 		"zermuerbung": k.zermuerbung(),
+		"verbraucht": k.verbraucht.size(), "verbraucht_karten": karten(k, k.verbraucht, true),
 		"vorbei": k.ausgang_ != "", "ausgang": k.ausgang_,
 	}

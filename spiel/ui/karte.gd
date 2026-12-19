@@ -5,7 +5,7 @@ const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 const Daten := preload("res://ui/daten.gd")
 
-const MASS := Vector2(220, 310)
+const MASS := Vector2(220, 336)
 const BILD := Rect2(9, 9, 202, 160)
 const FELD := {"schwert": Color("7a2e22"), "schild": Color("2c4f6e"), "herz": Color("2f5e3a"), "pfeil": Color("5e4a22"), "horn": Color("6a4a1c"),
 	"brot": Color("6a5424"), "feuer": Color("7a3a14"), "tausch": Color("36506a"), "hand": Color("4a3f5e"), "blitz": Color("6a5a14"),
@@ -48,8 +48,8 @@ func setze(ansicht: Dictionary) -> void:
 	_text.add_theme_font_size_override("bold_font_size", gr)
 	_text.text = "[center]%s[/center]" % t
 	_text.position = Vector2(12, 206 if mensch else 204)
-	_text.size = Vector2(196, 58 if mensch else 96)
-	var h := Daten.zeilen(k.get("schlagworte", []))
+	_text.size = Vector2(196, 58 if mensch else 122)
+	var h := Daten.zeilen(k.get("schlagworte", []) + (["hilfe"] if k.get("hilfe") is Dictionary and not k.hilfe.is_empty() else []))
 	tooltip_text = h if h != "" else ""
 	queue_redraw()
 
@@ -102,8 +102,9 @@ func _draw() -> void:
 		Zeichen.schreibe(self, Vector2(MASS.x / 2.0, ny + 36), rolle.to_upper(), 14, Stil.BEIN_MATT, 0)
 	# Marken unten
 	if mensch:
-		_paar(Vector2(12, 268), "schwert", Stil.GOLD, str(k.get("angriff", 0)), Stil.BEIN)
-		_paar(Vector2(MASS.x - 12 - 82, 268), "herz", Stil.ROT, str(k.get("leben", 0)), Stil.ROT.lightened(0.35) if k.get("verwundet", false) else Stil.BEIN)
+		_paar(Vector2(12, 294), "schwert", Stil.GOLD, str(k.get("angriff", 0)), Stil.BEIN)
+		_hilfe()
+		_paar(Vector2(MASS.x - 12 - 82, 294), "herz", Stil.ROT, str(k.get("leben", 0)), Stil.ROT.lightened(0.35) if k.get("verwundet", false) else Stil.BEIN)
 	# Verwundet: Binde quer über die Bildecke
 	if k.get("verwundet", false):
 		var e := BILD.position + Vector2(BILD.size.x, 0)
@@ -119,3 +120,20 @@ func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color) -> void:
 	draw_style_box(Stil.kasten(Stil.TINTE, Stil.KANTE, 1, 15), Rect2(p, Vector2(82, 32)))
 	Zeichen.male(self, z, p + Vector2(21, 16), 22, zf)
 	Zeichen.schreibe(self, p + Vector2(55, 15), wert, 25, wf, 0)
+
+## Zweite Zeile eines Menschen: was die Karte tut, wenn man sie auf eine besetzte Bahn zieht (Hand-Zeichen, Kosten, kurzer Text).
+func _hilfe() -> void:
+	var h: Variant = k.get("hilfe")
+	if not (h is Dictionary) or h.is_empty():
+		return
+	var r := Rect2(10, 264, MASS.x - 20, 26)
+	draw_style_box(Stil.kasten(Color("27323f"), Stil.KANTE, 1, 8), r)
+	Zeichen.male(self, "hand", r.position + Vector2(15, 13), 18, Stil.GOLD)
+	draw_circle(r.position + Vector2(40, 13), 10, Stil.GOLD)
+	Zeichen.schreibe(self, r.position + Vector2(40, 12), str(int(h.get("kosten", 0))), 15, Stil.TINTE, 0)
+	var s := Stil.schrift(700)
+	var t: String = h.get("text", "")
+	var gr := 15
+	while gr > 10 and s.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > r.size.x - 62:
+		gr -= 1
+	draw_string(s, r.position + Vector2(56, 13 + gr * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Stil.BEIN)

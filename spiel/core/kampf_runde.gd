@@ -29,6 +29,7 @@ static func auftakt(k: Variant) -> void:
 
 static func neue_runde(k: Variant) -> void:
 	k.runde += 1
+	k.im_feindzug = false
 	k.menschen_runde = 0
 	k.kraft = k.kraft_max + k.kraft_naechste
 	if k.runde == 1 and k.bonus_wert("kraft_runde1") > 0:
@@ -68,6 +69,7 @@ static func beenden(k: Variant, nur_vorschau: bool) -> void:
 			Regeln.schlag_mensch(k, m)
 	if abschluss(k):
 		return
+	k.im_feindzug = true
 	for a: Dictionary in Regeln.angreifer_im_feld(k):
 		if a["weg"] or k.ausgang_ != "":
 			continue
@@ -131,10 +133,10 @@ static func _nachruecken(k: Variant) -> void:
 
 
 static func _handelt(k: Variant, a: Dictionary) -> void:
-	var ab: Dictionary = Regeln.absicht(a)
-	ab["ziel"] = Regeln.ziel_uid(k, a)
+	var ab: Dictionary = Regeln.absicht_mit_zielen(k, a)
 	var wert: int = int(ab["wert"])
 	var bahn: int = int(a["bahn"])
+	var gestalt: int = int(a["phase"])
 	k.e.append({"art": "handelt", "uid": a["uid"], "absicht": ab})
 	match str(ab["art"]):
 		"angriff":
@@ -171,9 +173,7 @@ static func _handelt(k: Variant, a: Dictionary) -> void:
 				k.e.append(_schlag_aufs_dorf(a, wert))
 				Regeln.dorf_schaden(k, wert, int(a["uid"]))
 			else:
-				var z: Dictionary = m2["zustaende"]
-				z["brand"] = int(z.get("brand", 0)) + wert
-				k.e.append({"art": "zustand", "auf": m2["uid"], "zustand": "brand", "wert": z["brand"]})
+				Regeln.zustand_plus(k, m2, "brand", wert)
 		"trommeln":
 			for o: Dictionary in Regeln.angreifer_im_feld(k):
 				if o != a and int(o["zaehler"]) > 1:
@@ -187,16 +187,17 @@ static func _handelt(k: Variant, a: Dictionary) -> void:
 					k.e.append({"art": "heilung", "auf": o["uid"], "wert": h, "leben": o["leben"]})
 		_:
 			push_error("Unbekannte Absicht: " + str(ab["art"]))
-	if a["weg"]:
+	if a["weg"] or int(a["phase"]) != gestalt:
 		return
+	if int(a["zustaende"].get("gehemmt", 0)) > 0:
+		a["zustaende"].erase("gehemmt")
+		k.e.append({"art": "zustand", "auf": a["uid"], "zustand": "gehemmt", "wert": 0})
 	var muster: Array = a["muster"]
 	a["muster_i"] = (int(a["muster_i"]) + 1) % muster.size()
 	a["zaehler"] = int(muster[int(a["muster_i"])]["zaehler"])
 	a["zaehler_max"] = a["zaehler"]
 	k.e.append({"art": "zaehler", "uid": a["uid"], "zaehler": a["zaehler"]})
-	var neu_ab: Dictionary = Regeln.absicht(a)
-	neu_ab["ziel"] = Regeln.ziel_uid(k, a)
-	k.e.append({"art": "absicht", "uid": a["uid"], "absicht": neu_ab})
+	k.e.append({"art": "absicht", "uid": a["uid"], "absicht": Regeln.absicht_mit_zielen(k, a)})
 
 
 static func _schlag_aufs_dorf(a: Dictionary, wert: int) -> Dictionary:

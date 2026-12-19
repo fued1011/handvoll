@@ -4,6 +4,7 @@ extends Control
 const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 const Grund := preload("res://ui/grund.gd")
+const Banner := preload("res://ui/banner.gd")
 const Ton := preload("res://ui/ton.gd")
 
 signal gegessen
@@ -13,6 +14,7 @@ var m: Dictionary = {}
 var leute: Array = []
 var gezeigt := 0                      # so viele Portionen sind schon verteilt
 var laeuft := false
+var hungrig := {}                     # Platz in der Liste -> hungert
 
 func _init() -> void:
 	size = Vector2(1920, 1080)
@@ -21,12 +23,17 @@ func _init() -> void:
 func setze(ansicht: Dictionary, menschen: Array) -> void:
 	m = ansicht
 	leute = menschen
-	add_child(Grund.neu("res://art/lagen/acker.jpg"))
-	var t := Stil.text("Mahlzeit", 54, Stil.BEIN, 900)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.position = Vector2(0, 150)
-	t.size = Vector2(1920, 70)
-	add_child(t)
+	var hungern: Array = m.get("hungern", []).map(func(u: Variant) -> int: return int(u))
+	hungrig = {}
+	for i in leute.size():                                   # der Kern nennt die Hungernden; ohne Angabe die letzten der Liste
+		if m.has("hungern"):
+			hungrig[i] = hungern.has(int(leute[i].get("uid", 0)))
+		else:
+			hungrig[i] = i >= leute.size() - int(m.fehlt)
+	var g: Control = Grund.neu("res://art/lagen/acker.jpg")
+	g.buehne = Vector2(300, 860)
+	add_child(g)
+	add_child(Banner.neu("Mahlzeit", Vector2(960, 170)))
 	var mal := Control.new()
 	mal.name = "Mal"
 	mal.size = size
@@ -34,7 +41,7 @@ func setze(ansicht: Dictionary, menschen: Array) -> void:
 	mal.draw.connect(_male.bind(mal))
 	add_child(mal)
 	knopf = Stil.knopf("Auftischen", true, 28)
-	knopf.position = Vector2(960 - 140, 900)
+	knopf.position = Vector2(960 - 140, 930)
 	knopf.size = Vector2(280, 72)
 	knopf.pressed.connect(_tische_auf)
 	add_child(knopf)
@@ -55,31 +62,55 @@ func _tische_auf() -> void:
 	await get_tree().create_timer(0.3).timeout
 	gegessen.emit()
 
+## Die Leute sitzen am langen Tisch, vor jedem Satten liegt ein Brot, vor Hungernden ein roter Tropfen.
 func _male(c: Control) -> void:
 	var n := leute.size()
-	var schritt := 118.0
-	var satt := int(m.portionen) - int(m.fehlt)
+	var je := 12
+	var zeilen := (n - 1) / je + 1
+	var satte := 0
 	for i in n:
-		var zeile := i / 12
-		var in_zeile := mini(12, n - zeile * 12)
-		var p := Vector2(960 + (i % 12 - (in_zeile - 1) / 2.0) * schritt, 400 + zeile * 150.0)
-		var hungert := i >= n - int(m.fehlt)
-		var hat := not hungert and satt > 0 and gezeigt * (n - int(m.fehlt)) >= (i + 1) * satt
-		c.draw_circle(p + Vector2(0, 5), 50, Color(0, 0, 0, 0.5))
-		c.draw_circle(p, 50, Stil.TINTE)
-		var r := Rect2(p - Vector2(42, 42), Vector2(84, 84))
-		Stil.male_ausschnitt(c, Stil.bild(str(leute[i].get("bild", ""))), r, 0.1, Color(1, 1, 1) if not hungert else Color(0.75, 0.5, 0.5))
-		c.draw_arc(p, 46, 0, TAU, 48, Stil.TINTE, 9.0, true)
-		c.draw_arc(p, 50, 0, TAU, 48, Stil.ROT if hungert else (Stil.GOLD if hat else Stil.KANTE), 3.0, true)
-		if hat:
-			Zeichen.male(c, "brot", p + Vector2(30, 34), 40, Stil.TINTE)
-			Zeichen.male(c, "brot", p + Vector2(30, 34), 32, Stil.GOLD)
-		elif hungert:
-			Zeichen.male(c, "wunde", p + Vector2(30, 34), 36, Stil.TINTE)
-			Zeichen.male(c, "wunde", p + Vector2(30, 34), 28, Stil.ROT)
-	var y := 400 + ((n - 1) / 12 + 1) * 150.0 + 70.0
+		satte += 0 if hungrig[i] else 1
+	var satt := int(m.portionen) - int(m.fehlt)
+	var nr := 0
+	for z in zeilen:
+		var in_zeile := mini(je, n - z * je)
+		var tisch_y := 470.0 + z * 190.0 - (zeilen - 1) * 60.0
+		var breite := in_zeile * 122.0 + 120.0
+		for i in in_zeile:
+			var idx := z * je + i
+			var p := Vector2(960 + (i - (in_zeile - 1) / 2.0) * 122.0, tisch_y - 58.0)
+			var hungert: bool = hungrig[idx]
+			if not hungert:
+				nr += 1
+			var hat: bool = not hungert and satt > 0 and gezeigt * satte >= nr * satt
+			c.draw_circle(p + Vector2(0, 5), 54, Color(0, 0, 0, 0.5))
+			c.draw_circle(p, 54, Stil.TINTE)
+			Stil.male_rund(c, Stil.bild(str(leute[idx].get("bild", ""))), p, 49, 0.08, Color(1, 1, 1) if not hungert else Color(0.8, 0.55, 0.55))
+			c.draw_arc(p, 51, 0, TAU, 48, Stil.ROT if hungert else (Stil.GOLD if hat else Stil.BEIN_MATT), 4.0, true)
+		Stil.male_brett(c, Rect2(960 - breite / 2.0, tisch_y, breite, 46))
+		for bein: float in [-1.0, 1.0]:
+			c.draw_rect(Rect2(960 + bein * (breite / 2.0 - 50) - 14, tisch_y + 46, 28, 60), Color("5e3916"))
+			c.draw_rect(Rect2(960 + bein * (breite / 2.0 - 50) - 14, tisch_y + 46, 28, 60), Stil.TINTE, false, 4.0)
+		nr -= 0
+		var zaehler := 0
+		for i in in_zeile:
+			var idx := z * je + i
+			var p := Vector2(960 + (i - (in_zeile - 1) / 2.0) * 122.0, tisch_y + 12.0)
+			if hungrig[idx]:
+				Zeichen.male(c, "wunde", p, 40, Stil.TINTE)
+				Zeichen.male(c, "wunde", p, 30, Stil.ROT)
+			else:
+				zaehler += 1
+				var vor := 0
+				for j in idx:
+					vor += 0 if hungrig[j] else 1
+				if satt > 0 and gezeigt * satte >= (vor + 1) * satt:
+					Zeichen.male(c, "brot", p, 54, Stil.TINTE)
+					Zeichen.male(c, "brot", p, 44, Stil.GOLD)
+	var y := 470.0 + (zeilen - 1) * 130.0 + 190.0
 	var rest := int(m.essen) - gezeigt
-	Zeichen.male(c, "brot", Vector2(880, y), 76, Stil.GOLD)
-	Zeichen.schreibe(c, Vector2(990, y - 2), str(rest), 72, Stil.BEIN)
+	c.draw_style_box(Stil.kasten(Color(0.04, 0.05, 0.07, 0.8), Stil.GOLD_TIEF, 3, 30), Rect2(960 - 190, y - 52, 380, 104))
+	Zeichen.male(c, "brot", Vector2(860, y), 76, Stil.GOLD)
+	Zeichen.schreibe(c, Vector2(970, y - 2), str(rest), 72, Stil.BEIN)
 	if not laeuft:
-		Zeichen.schreibe(c, Vector2(1110, y), "−%d" % int(m.portionen), 40, Stil.ROT.lightened(0.25) if int(m.fehlt) > 0 else Stil.BEIN_MATT)
+		Zeichen.schreibe(c, Vector2(1080, y), "−%d" % int(m.portionen), 40, Stil.ROT.lightened(0.25) if int(m.fehlt) > 0 else Stil.BEIN_MATT)

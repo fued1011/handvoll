@@ -4,6 +4,7 @@ extends Control
 const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 const Grund := preload("res://ui/grund.gd")
+const Banner := preload("res://ui/banner.gd")
 const Karte := preload("res://ui/karte.gd")
 const Haustafel := preload("res://ui/haustafel.gd")
 const Optionstafel := preload("res://ui/optionstafel.gd")
@@ -25,10 +26,17 @@ var _stapel: Callable
 
 func _init() -> void:
 	size = Vector2(1920, 1080)
-	add_child(Grund.neu("res://art/lagen/wanderhaendler.jpg"))
-	var t := Stil.text("Händler", 54, Stil.BEIN, 900)
-	t.position = Vector2(90, 104)
-	add_child(t)
+	var g: Control = Grund.neu("res://art/lagen/wanderhaendler.jpg")
+	g.buehne = Vector2(190, 990)
+	g.buehne_stark = 0.6
+	add_child(g)
+	add_child(Banner.neu("Händler", Vector2(250, 150)))
+	var bretter := Control.new()
+	bretter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bretter.draw.connect(func() -> void:
+		Stil.male_brett(bretter, Rect2(330, 190 + Karte.MASS.y * 0.98 + 2, 1260, 22))
+		Stil.male_brett(bretter, Rect2(480, 906, 960, 22)))
+	add_child(bretter)
 	weiter = Stil.knopf("Weiter", true, 28)
 	weiter.position = Vector2(1600, 960)
 	weiter.size = Vector2(240, 70)
@@ -51,10 +59,11 @@ func setze(a: Dictionary, stapel: Callable) -> void:
 	oben.alignment = BoxContainer.ALIGNMENT_CENTER
 	oben.position = Vector2(0, 190)
 	oben.size = Vector2(1920, 400)
+	oben.alignment = BoxContainer.ALIGNMENT_CENTER
 	_inhalt.add_child(oben)
 	var i := 0
 	for x: Dictionary in a.get("karten", []):
-		var f: Control = Wahlfeld.neu(Karte.neu(x.karte), 1.05, int(x.preis), x.bezahlbar)
+		var f: Control = Wahlfeld.neu(Karte.neu(x.karte), 0.98, int(x.preis), x.bezahlbar)
 		if x.verkauft:
 			f.setze_verkauft()
 		f.geklickt.connect(func() -> void: kaufe.emit("karte", i))
@@ -64,8 +73,8 @@ func setze(a: Dictionary, stapel: Callable) -> void:
 	var unten := HBoxContainer.new()
 	unten.add_theme_constant_override("separation", 44)
 	unten.alignment = BoxContainer.ALIGNMENT_CENTER
-	unten.position = Vector2(0, 610)
-	unten.size = Vector2(1920, 340)
+	unten.position = Vector2(0, 632)
+	unten.size = Vector2(1920, 350)
 	_inhalt.add_child(unten)
 	i = 0
 	for x: Dictionary in a.get("haeuser", []):

@@ -20,7 +20,7 @@ static func neu(knoten: Control, m: float = 1.0, p: int = -1, geht: bool = true)
 	w.mass = m
 	w.preis = p
 	w.moeglich = geht
-	w.custom_minimum_size = knoten.size * m + Vector2(0, 64 if p >= 0 else 0)
+	w.custom_minimum_size = knoten.size * m + Vector2(0, 76 if p >= 0 else 0)
 	w.size = w.custom_minimum_size
 	knoten.mouse_filter = Control.MOUSE_FILTER_PASS
 	knoten.pivot_offset = knoten.size / 2.0
@@ -66,7 +66,7 @@ func _gui_input(ev: InputEvent) -> void:
 func _draw() -> void:
 	if preis < 0 or verkauft:
 		return
-	var m := Vector2(size.x / 2.0, size.y - 26)
+	var m := Vector2(size.x / 2.0, size.y - 14)
 	var f := Stil.BEIN if moeglich else Stil.ROT.lightened(0.2)
 	draw_style_box(Stil.kasten(Stil.TINTE, Stil.GOLD_TIEF if moeglich else Stil.ROT_TIEF, 2, 22), Rect2(m + Vector2(-62, -22), Vector2(124, 44)))
 	Zeichen.male(self, "brot", m + Vector2(-28, 0), 30, Stil.GOLD if moeglich else Stil.KANTE)

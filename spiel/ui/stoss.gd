@@ -8,6 +8,7 @@ signal geklickt
 
 var anzahl := 0
 var ablage := false
+var verbraucht := 0                # Karten, die für diesen Kampf weg sind (kleine Flamme mit Zahl)
 var _drueber := false
 
 func _init() -> void:
@@ -45,3 +46,8 @@ func _draw() -> void:
 		if i == lagen - 1:
 			Zeichen.male(self, "haus" if not ablage else "kreuzchen", r.get_center() + Vector2(0, -16), 34, grund.lightened(0.3))
 	Zeichen.schreibe(self, Vector2(48, 92 - maxi(0, lagen - 1) * 4.0), str(anzahl), 34, Stil.BEIN if anzahl > 0 else Stil.KANTE)
+	if verbraucht > 0:
+		draw_circle(Vector2(-26, 96), 24, Stil.TINTE)
+		draw_circle(Vector2(-26, 96), 20, Stil.TAFEL)
+		Zeichen.male(self, "feuer", Vector2(-32, 96), 24, Stil.GLUT)
+		Zeichen.schreibe(self, Vector2(-14, 104), str(verbraucht), 20, Stil.BEIN)

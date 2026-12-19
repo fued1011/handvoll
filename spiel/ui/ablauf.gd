@@ -96,6 +96,13 @@ func _eines(e: Dictionary) -> float:
 			Ton.spiel("karte")
 			if k.get("art", "") == "mensch":
 				var z: Dictionary = e.get("ziel", {})
+				if z.get("art", "bahn") != "bahn":               # auf besetzte Bahn gespielt: die Karte geht in den Stehenden über
+					_fliege_weg(c, f.platz_eigen(int(z.get("bahn", 1))) + Vector2(88, 88), 0.2)
+					var steht: Control = f.einheit(int(z.get("uid", 0)))
+					if steht != null:
+						steht.ruf = 1.0
+						steht.create_tween().tween_property(steht, "ruf", 0.0, d(0.4))
+					return 0.2
 				_fliege_weg(c, f.platz_eigen(int(z.get("bahn", 1))) + Vector2(88, 88), 0.13)
 				return 0.1
 			_befehl_zeigen(c)
@@ -160,6 +167,12 @@ func _eines(e: Dictionary) -> float:
 				s.hand_ansichten.append(e.karte)
 				s.hand.setze(s.hand_ansichten, s.kraft.kraft, von)
 			return 0.2
+		"verbraucht":
+			s.ablage.verbraucht += 1
+			s.ablage.queue_redraw()
+			s.wirkung.splitter(s.ablage.mitte(), Stil.GLUT, 12, 260.0)
+			Ton.spiel("karte", 0.6)
+			return 0.12
 		"essen":
 			s.melde_essen(int(e.wert), int(e.essen))
 			Ton.spiel("essen" if int(e.wert) > 0 else "nein")

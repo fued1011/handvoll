@@ -36,7 +36,10 @@ static func ansicht(l: Variant, art: String) -> Dictionary:
 	var o: Dictionary = l.offen
 	match art:
 		"beute":
-			return {"essen": o.get("essen", 0), "essen_gesamt": l.essen, "karten": _ansichten(o.get("karten", []))}
+			var k: Array = []
+			for x: Dictionary in o.get("karten", []):
+				k.append(Inhalt.karten_ansicht(x["id"], x["plus"]))
+			return {"essen": o.get("essen", 0), "essen_gesamt": l.essen, "karten": k}
 		"haus":
 			var h: Array = []
 			for id: String in o.get("haeuser", []):
@@ -93,11 +96,16 @@ static func nach_kampf(l: Variant) -> Dictionary:
 	if l.kampf_stufe == "hart":
 		beute += Inhalt.zahl_int("hart_essen")
 	l.essen += beute
-	var gewicht: Dictionary = Inhalt.zahl("gewicht")
-	var karten: Array = Folgen.ziehe_karten(l, 1, "mensch", gewicht)
-	karten += Folgen.ziehe_karten(l, 1, "befehl", gewicht)
-	karten += Folgen.ziehe_karten(l, 1, "", gewicht, karten)
-	l.offen = {"essen": beute, "karten": karten, "hart": l.kampf_stufe == "hart"}
+	var hart: bool = l.kampf_stufe == "hart"
+	var gewicht: Dictionary = Inhalt.zahl("hart_gewicht") if hart else Inhalt.zahl("gewicht_abschnitt")[str(l.kampf_abschnitt)]
+	var ids: Array = Folgen.ziehe_karten(l, 1, "mensch", gewicht)
+	ids += Folgen.ziehe_karten(l, 1, "befehl", gewicht, ids)
+	ids += Folgen.ziehe_karten(l, 1, "", gewicht, ids)
+	var chance: int = int(Inhalt.zahl("beute_plus_chance")[str(l.kampf_abschnitt)])
+	var karten: Array = []
+	for id: String in ids:
+		karten.append({"id": id, "plus": l.rng.randi_range(1, 100) <= chance})
+	l.offen = {"essen": beute, "karten": karten, "hart": hart}
 	l.phase_ = "beute"
 	return l.antwort(folgen)
 
@@ -110,7 +118,7 @@ static func beute_waehle(l: Variant, index: int) -> Dictionary:
 		return l.nein("wahl")
 	var folgen: Array = []
 	if index >= 0:
-		Folgen.karte_neu(l, karten[index], folgen)
+		Folgen.karte_neu(l, karten[index]["id"], folgen, karten[index]["plus"])
 	var haeuser: Array = Folgen.freie_haeuser(l, 3) if l.offen["hart"] else []
 	l.offen = {"haeuser": haeuser}
 	l.phase_ = "mahlzeit" if haeuser.is_empty() else "haus"
@@ -137,9 +145,26 @@ static func portionen(l: Variant) -> int:
 	return maxi(0, summe - l.bonus_wert("portionen_minus"))
 
 
+## Wer bei dieser Mahlzeit hungert. Steht fest, sobald danach gefragt wird (solange sich
+## Essen und Portionen nicht ändern), damit die Ansicht zeigt, wen es wirklich trifft.
+static func hungernde(l: Variant) -> Array:
+	var p: int = portionen(l)
+	var fehlt: int = maxi(0, p - l.essen)
+	var merk: Dictionary = l.offen.get("hunger", {})
+	if merk.get("essen", -1) == l.essen and merk.get("portionen", -1) == p:
+		return merk["uids"]
+	var heil: Array = l.menschen().filter(func(k: Dictionary) -> bool: return not k["wund"])
+	var uids: Array = []
+	while uids.size() < fehlt and not heil.is_empty():
+		uids.append(int(heil.pop_at(l.rng.randi_range(0, heil.size() - 1))["uid"]))
+	l.offen["hunger"] = {"essen": l.essen, "portionen": p, "uids": uids}
+	return uids
+
+
 static func mahlzeit_ansicht(l: Variant) -> Dictionary:
 	var p: int = portionen(l)
-	return {"essen": l.essen, "portionen": p, "menschen": l.menschen().size(), "fehlt": maxi(0, p - l.essen)}
+	return {"essen": l.essen, "portionen": p, "menschen": l.menschen().size(), "fehlt": maxi(0, p - l.essen),
+		"hungern": hungernde(l).duplicate()}
 
 
 static func mahlzeit_essen(l: Variant) -> Dictionary:
@@ -147,11 +172,14 @@ static func mahlzeit_essen(l: Variant) -> Dictionary:
 		return l.nein("phase")
 	var p: int = portionen(l)
 	var fehlt: int = maxi(0, p - l.essen)
+	var uids: Array = hungernde(l)
 	var folgen: Array = []
 	Folgen.essen(l, -(p - fehlt), folgen)
-	if fehlt > 0:
-		var rest: int = Folgen.verwunden(l, fehlt, folgen)
-		Folgen.dorf(l, -rest * Inhalt.zahl_int("hunger_dorf"), folgen)
+	for uid: int in uids:
+		var k: Dictionary = l.finde_karte(uid)
+		k["wund"] = true
+		folgen.append({"art": "verwundet", "karte": Inhalt.ansicht_von(k)})
+	Folgen.dorf(l, -(fehlt - uids.size()) * Inhalt.zahl_int("hunger_dorf"), folgen)
 	return _weiter(l, folgen)
 
 

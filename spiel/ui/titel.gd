@@ -14,8 +14,10 @@ var ende: Button
 
 func _init() -> void:
 	size = Vector2(1920, 1080)
-	var g: Control = Grund.neu("res://art/lagen/belagerung.jpg", Color(0.035, 0.05, 0.075, 0.6))
-	g.helle = 0.75
+	var g: Control = Grund.neu("res://art/lagen/wache.jpg", Color(0, 0, 0, 0.1))
+	g.helle = 1.0
+	g.buehne = Vector2.ZERO
+	g.links_dunkel = 0.62
 	add_child(g)
 	var name_ := Stil.text("HANDVOLL", 150, Stil.BEIN, 900)
 	name_.label_settings.outline_size = 16
@@ -48,7 +50,7 @@ func _init() -> void:
 
 ## Drei Karten als Fächer rechts. ansichten: Kartenansichten (leer = keine Karten).
 func zeige_karten(ansichten: Array) -> void:
-	var lage := [[Vector2(1130, 410), -0.2, 1.4], [Vector2(1570, 380), 0.18, 1.4], [Vector2(1350, 350), -0.02, 1.7]]
+	var lage := [[Vector2(1180, 470), -0.2, 1.25], [Vector2(1580, 450), 0.18, 1.25], [Vector2(1380, 420), -0.02, 1.5]]
 	for i in mini(3, ansichten.size()):
 		var c: Control = Karte.neu(ansichten[i])
 		c.position = lage[i][0]

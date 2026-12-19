@@ -141,9 +141,14 @@ static func thema() -> Theme:
 		_thema.set_font("font", "TooltipLabel", schrift(600))
 		_thema.set_font_size("font_size", "TooltipLabel", 19)
 		for art in ["VScrollBar", "HScrollBar"]:
-			_thema.set_stylebox("scroll", art, kasten(Color(0, 0, 0, 0.3), Color(0, 0, 0, 0), 0, 6))
-			_thema.set_stylebox("grabber", art, kasten(KANTE, Color(0, 0, 0, 0), 0, 6))
-			_thema.set_stylebox("grabber_highlight", art, kasten(BEIN_MATT, Color(0, 0, 0, 0), 0, 6))
+			var bahn := kasten(Color(0, 0, 0, 0.45), Color(0, 0, 0, 0), 0, 7)
+			bahn.content_margin_left = 7
+			bahn.content_margin_right = 7
+			bahn.content_margin_top = 7
+			bahn.content_margin_bottom = 7
+			_thema.set_stylebox("scroll", art, bahn)
+			_thema.set_stylebox("grabber", art, kasten(BEIN_MATT, Color(0, 0, 0, 0), 0, 7))
+			_thema.set_stylebox("grabber_highlight", art, kasten(BEIN, Color(0, 0, 0, 0), 0, 6))
 			_thema.set_stylebox("grabber_pressed", art, kasten(GOLD, Color(0, 0, 0, 0), 0, 6))
 	return _thema
 
@@ -182,3 +187,30 @@ static func male_ausschnitt(c: CanvasItem, t: Texture2D, r: Rect2, oben: float =
 	var q := r.size / k
 	var src := Rect2(Vector2((ts.x - q.x) * seite, (ts.y - q.y) * oben), q)
 	c.draw_texture_rect_region(t, r, src, ton)
+
+## Rundes Bild (Porträt im Kreis) ohne überstehende Ecken.
+static func male_rund(c: CanvasItem, t: Texture2D, m: Vector2, r: float, oben: float = 0.1, ton: Color = Color.WHITE) -> void:
+	if t == null:
+		return
+	var ts := t.get_size()
+	var seite := minf(ts.x, ts.y)
+	var ecke := Vector2((ts.x - seite) * 0.5, (ts.y - seite) * oben)
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in 40:
+		var w := TAU * i / 40.0
+		var e := Vector2(cos(w), sin(w))
+		pts.append(m + e * r)
+		uvs.append((ecke + (e * 0.5 + Vector2(0.5, 0.5)) * seite) / ts)
+	c.draw_colored_polygon(pts, ton, uvs, t)
+
+## Holzbrett mit Tuschekontur (Regal, Tisch).
+static func male_brett(c: CanvasItem, r: Rect2) -> void:
+	c.draw_rect(Rect2(r.position + Vector2(0, 10), r.size), Color(0, 0, 0, 0.45))
+	c.draw_rect(r, Color("7a4a1e"))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.35)), Color("9a6226"))
+	var x := r.position.x + 70.0
+	while x < r.end.x - 40.0:
+		c.draw_line(Vector2(x, r.position.y + r.size.y * 0.55), Vector2(x + 90.0, r.position.y + r.size.y * 0.55), Color(TINTE, 0.35), 2.0)
+		x += 210.0
+	c.draw_rect(r, TINTE, false, 4.0)

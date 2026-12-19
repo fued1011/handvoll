@@ -1,51 +1,44 @@
 # Stand
 
-Diese Datei wird überschrieben, nicht verlängert. Die Geschichte der Entwurfsrunden steht in den Dokumenten `ENTWURF_*.md` und `VERSUCH_*.md` und in der Git-Geschichte.
+Diese Datei wird überschrieben, nicht verlängert. Die Geschichte steht in den Dokumenten `ENTWURF_*.md` und in der Git-Geschichte.
 
-## Wo wir stehen (19.12.2026, mittags)
+## Wo wir stehen (19.12.2026, abends)
 
-- **Drei Versuche in zwei Tagen sind durchgefallen:** der Frühling nach dem Tagesentwurf ("der Tag ist langweilig"), die Begegnung in Runden (Richtung gefiel nicht) und "Das Dorf ist die Maschine" (gespielt: "noch schlechter als davor").
-- **Rückmeldung zum Dorf-Versuch, wörtlich zusammengefasst:** fühlt sich nicht wie ein Deckbuilder an und nicht wie ein Roguelike, keine Spannung, keine Schwierigkeit, man merkt nicht einmal richtig, dass ein Angriff kommt. Davor: Es packt schon beim Ansehen nicht, sieht aus wie vorher.
-- **Ursache (Vermutung):** Alle Fassungen seit dem 14.12. sind Zuteilungsrätsel: Leute auf Ziele oder Plätze legen, dann abrechnen. Es fehlt das Gerüst des Genres: ein Gegner, der sichtbar handelt, Karten mit Kosten und eigener Wirkung, eine Belohnung nach jedem Kampf, ein Weg mit Abzweigungen, die Möglichkeit, wirklich zu verlieren. Dazu wurden die Versuche in je etwa einer Stunde gebaut und auf denselben Tisch mit denselben Karten gelegt.
-- **Woran eine Behebung erkannt würde:** Der Auftraggeber verliert einen Kampf und will ihn noch einmal spielen. Der Angriff des Gegners ist ohne Erklärung zu sehen. Nach jedem Kampf ändert sich der Stapel.
-- **Auftrag:** komplett neu, nur die Kernidee bleibt ("jede Karte ist ein Mensch deines Dorfes"). Regeln, Bildschirm, Aussehen und Code beginnen neu.
-- **Nächster Schritt:** Zusage zur vorgeschlagenen Grundform (Menschen als Einheiten mit Leben auf einem Feld gegen Überfälle, Weg mit Knoten, Belohnung nach jedem Kampf). Danach ein längerer Bau, keine Fassung zum Spielen vor einem Kampf, der die drei Merkmale oben hat.
+- **Neubau in `spiel/`**, komplett neu, nur die Kernidee ist geblieben ("jede Karte ist ein Mensch deines Dorfes"). Auftrag: `docs/ENTWURF_NEU.md`. Zweite Regelrunde nach unabhängiger Prüfung: `docs/ENTWURF_NEU_RUNDE2.md`.
+- **Das Spiel:** Drei Bahnen vor dem Dorf. Menschenkarten werden zu Einheiten mit Angriff und Leben, Befehle wirken einmal. Angreifer zeigen Zähler und Absicht, bei Rundenende schlagen erst die eigenen Leute, dann die Angreifer. Wer fällt, ist für den Lauf verwundet, beim zweiten Mal tot. Weg mit 14 Reihen und Abzweigungen, nach jedem Kampf Essen, eine Karte aus drei, Mahlzeit. Harte Gegner, Hauptgegner in drei Gestalten.
+- **Alles unter `game/` ist Archiv** der verworfenen Fassungen.
 
-Alles darunter beschreibt den Stand des Frühlings, wie er geprüft und abgegeben wurde.
+## Rückmeldung, Ursache, Erkennung (Regel 9)
 
-## Was in dieser Einheit gebaut wurde
-
-- Entwurfszweig nach `main`, altes Spiel auf dem Zweig `archiv/altes-spiel-24-tage`.
-- Neuer Regelkern in `game/core` (Lauf, Tag, Abend), Inhalte als Daten in `game/content` (8 Menschentypen, 8 Frühlingstage mit Abendregeln, Dinge, Häuser).
-- Neuer Bildschirm: Titel, Gründung (Hof und zwei Besondere), Tisch mit bis zu vier Zielen, Ziehen mit der Maus, Feuer und Scheune, Vorschau des Abends (auf einer Kopie durchgerechnet), Abend, Halt mit Zuzug und Wegwahl, Ergebnis, Neustart. "Tag neu beginnen" setzt den Tag zurück.
-- Senta ist dabei, mit dem vorhandenen Bild der Botin (`lene.jpg`). Ihr Schieben zieht man mit der Maus von Ziel zu Ziel.
+- **Beobachtung (Auftraggeber, 19.12. mittags):** fühlt sich nicht wie ein Deckbuilder und nicht wie ein Roguelike an, keine Spannung, keine Schwierigkeit, man merkt nicht, dass ein Angriff kommt, sieht aus wie vorher.
+- **Vermutete Ursache:** Alle Fassungen davor waren Zuteilungsrätsel ohne das Gerüst des Genres (sichtbar handelnder Gegner, Stapel, der sich nach jedem Kampf ändert, Weg mit Wahl, Kämpfe, die man verlieren kann), und sie standen alle auf demselben Tisch.
+- **Woran die Behebung erkannt wird:** Der Angriff ist ohne Erklärung zu sehen. Der Stapel ändert sich nach jedem Kampf und zählt. Der erste harte Gegner kann den Lauf beenden. Der Auftraggeber verliert und will noch einmal. Die ersten drei sind unten belegt, das vierte entscheidet nur er.
 
 ## Belege
 
-- `game/tools/check.sh`: `TESTS OK 1113/1113` (33 Regelprüfungen, 120 Startprüfungen, 960 Tage aus 120 Frühlingen des Rechenmodells, Tag für Tag gleich), `SIM OK laeufe=200`, `PRUEFUNG BESTANDEN`.
-- Durchlauf mit echten Mausereignissen, fester Startwert: `FOTOS OK 27`, `KLICKTEST zuege=26 schuebe=2 tage=12 fehler=0` (nach dem Umbau vom 18.12. erneut gelaufen). Ein Lauf mit dem schlichten Bot (er verliert bei diesem Startwert an Tag 8 gegen den Hauptmann), ein Lauf ohne Züge bis zur Niederlage. Bilder angesehen, Auswahl in `docs/bilder/`. Was der Durchlauf nicht klickt, steht in `AGENTS.md`.
-- Der schlichte Bot schafft 116 von 200 Frühlingen, der Sucher des Rechenmodells praktisch alle. Das sagt nichts über Spaß, nur: Wer planlos spielt, verliert den Frühling öfter.
-- **Unabhängige Abnahme** (frischer Kontext, kein Schreibrecht, Commit 4cf4cd5): **bestanden mit Mängeln.** Kern rechnet wie das Modell (eigene Randfälle, 22 von 26 absichtlichen Fehlern fallen in den Tests auf), Darstellungsboden eingehalten, erste Handlung ohne Vorwissen auffindbar. 13 Befunde, keiner verfälscht Regeln. Behoben: Vorschau und Text der Händlerwahl, Hinweis auf den zweiten Weg, Abend in der Reihenfolge des Geschehens, Legende für Kampf und Arbeit, Vorschau kennt Kuno, Brunnen und verlorene Ziele, "Morgen" rechnet die heute gesicherte Leine ein, Merker für Ottilie, Hängertest kann durchfallen, fester Startwert im Durchlauf, Zuzug wird im Kern gewürfelt, vier neue Prüfungen (Tod, Schutz vor Hunger, Händlerwahl, abgelehnter Zug). Nicht behoben: Fähigkeiten hängen im Kern an Buchstaben statt an Daten (Regel 7, beim Bau des Jahres), `table.gd` ist zu lang, Ortsbilder passen im Motiv nicht immer.
+- `spiel/tools/check.sh` (200 Läufe): `TESTS OK 1020/1020`, `SIM OK laeufe=200 bots=7`, `PRUEFUNG BESTANDEN` (Lauf des Kern-Agenten nach dem letzten Zahlendurchgang).
+- Bots: zufall 0,0 %, faust 26,0 %, voraus 47,0 %. Am ersten harten Gegner verliert faust 17,5 % und voraus 11,0 % der Läufe, im Mittel 1,4 bis 2,0 Verwundete dort.
+- Der Stapel zählt: "keine Beutekarte, kein Zuzug" gewinnt 5 % (vor der zweiten Runde 46 %). "Nie Menschen nehmen" 29 % gegen 48 % der normalen Wahl (vorher 76 % gegen 55 %). Unspielbare Handkarten zu Rundenbeginn rund 6 % (vorher rund 29 %).
+- Umfang: rund 8 Kämpfe und 7 Kartenwahlen je Lauf, 37 bis 38 Runden; Dauer geschätzt 20 bis 28 Minuten, nicht gemessen.
+- Durchlauf mit echten Mausereignissen gegen die letzten Regeln (eigener Lauf des leitenden Agenten): `KLICKTEST klicks=158 zuege=116 runden=48 fehler=0`, `FOTOS OK 53`, keine Fehlermarke. Geklickt auch Kartenkauf, Hauskauf, Fortschicken, Zuzug mit Kauf, Karte auf besetzte Bahn. Der Sieg darin ist ein Schonlauf und belegt nur den Ablauf. Bilder: `docs/bilder/neu/`.
+- **Unabhängige Prüfung** (frischer Kontext, kein Schreibrecht, Commit e765489): Regelkern fehlerfrei, Angriff sichtbar, keine Regelsätze; zehn Muss-Punkte, Liste in `docs/pruefung/BEFUNDE_1912.md`. Alle zehn sind in der zweiten Runde bearbeitet. **Die zweite Runde selbst ist nicht noch einmal unabhängig geprüft.**
 
-## Rückmeldung vom 18.12.2026: "nicht jede Regel hinschreiben"
-
-- **Beobachtung:** Der Auftraggeber hat die Zeile "Gelb: heute auf der Hand · hell: kommt noch · dunkel: war schon dran" in der Kopfleiste als Beispiel geschickt: So baut kein Spiel seine Oberfläche, Regeln gehören nicht als Sätze auf den Tisch.
-- **Ursache:** Ich habe die Säule "alles ist angekündigt" als "alles ist hingeschrieben" umgesetzt. Die ganze Klasse: Legenden, Regelsätze auf Feldern und Karten, ein Textkasten für die Folgen des Abends, Hinweiszeilen, Fülltext auf einfachen Karten.
-- **Behoben (Commit dieser Einheit):** Der Tisch zeigt Zahlen und gezeichnete Zeichen (`ui/icon.gd`): Tropfen je drohender Wunde auf der Gefahr und über "Tag beenden", Brot mit "Vorrat / Portionen", ein Feld je Dorfbewohner mit Marke für die Niederlage, Stapel und Ablage als Stapelzeichen mit Köpfen, Feuer als Flamme, Lohn als ein Wort, Häuser und Dinge als Namensschild. Jeder Regelsatz steht nur noch im Hinweis beim Darüberfahren (im Stil des Spiels). Einfache Karten sind Bild und Name. Geblieben ist ein einziger Satz: "Zieh einen Menschen auf ein Ziel." am ersten Morgen, bis zum ersten Zug.
-- **Woran die Behebung erkannt wird:** Auf den Bildern in `docs/bilder/` steht am Tisch kein erklärender Satz mehr außer den Fähigkeiten der Besonderen. Ob der Tisch ohne die Sätze verständlich bleibt, zeigt nur die Probe.
-- **Regel für künftige Bildschirme:** Zustand zeigen (Zahl, Zeichen, Farbe, Platz), Regel in den Hinweis, kein Satz am Tisch.
-
-## Was offen ist (bewusst, nicht vergessen)
+## Was offen ist
 
 | Punkt | Stand |
 |---|---|
-| Wer eine frei verteilte Wunde bekommt | Das Spiel wählt den Entbehrlichsten (wie das Modell). Der Auftraggeber fand die freie Wahl früher seltsam. Entscheidung nach der Probe |
-| Brunnen, Fährfrau | lösen von selbst aus (Brunnen am ersten Abend mit Verwundeten, Fährfrau wenn Essen fehlt oder an Tag 7) |
-| Fährhaus | im Frühling nie nutzbar (ab Tag 4 liegt nie mehr als eine Arbeit). Regel steckt im Kern, am Tisch gibt es noch keinen Knopf |
-| Bilder | Orte leihen sich vorhandene Bilder, Senta das der Botin. Aufträge in [BILDAUFTRAEGE.md](BILDAUFTRAEGE.md) |
-| Ottilie | im Modell weiter die schwächste erste Wahl (64 %). Erst die Probe am Tisch, dann die Zahl |
-| Sommer, Herbst, Winter, Märkte, 19 Bauten | Schritt 3b, erst nach dem Urteil zum Frühling |
+| Bauweisen | Breit 35,5 %, Opfer 26,5 %, Stark 17,0 %, Mauer 16,0 % bei 26 % des Faustregel-Bots. Mauer und Stark sind zu schwach |
+| Menschen sammeln | 41 % gegen 48 % der normalen Wahl, also noch leicht im Nachteil |
+| Verzögerungskarten | gezieltes Sammeln bringt nichts mehr (49 % gegen 48 %); das Maß "Läufe mit zwei solchen Karten" ist bei der Stichprobe nicht belastbar |
+| Späte Abschnitte | dieselben Angreifer mit mehr Leben und Angriff. Eigene Angreifer wären sauberer |
+| Die Bahn bedeutet wenig | eigene Leute schlagen schräg, eine leere Bahn ist oft richtig. Nicht angefasst |
+| Gegnerbilder | acht Arten sind Wappen statt Figuren. Aufträge in `docs/BILDAUFTRAEGE.md` |
+| Echter Bildschirm | Ton, Bildrate, Hinweis-Verzögerung nur unter xvfb gesehen |
+| Dateigrößen | `core/kampf_regeln.gd` 392 Zeilen, `tools/fotolauf.gd` 577 Zeilen |
+| `docs/ENTWURF_NEU_RUNDE2.md` | nennt die Zahlen vor dem letzten Durchgang (Raubritter 22 Leben, Abschnitt 3 ×2,8). Es gelten die Daten in `spiel/content` und die Zahlen oben |
+| `docs/LEITBLATT.md`, `docs/STUFEN.md` | beschreiben noch den Tagesentwurf. Neu schreiben, wenn der Auftraggeber die Grundform bestätigt |
+| Browser-Fassung für den Arbeitslaptop | offen, Wahl des Hostings steht aus |
 
 ## Nächster Schritt
 
-Der Auftraggeber spielt den Frühling (`./spielen.sh`, 10 bis 15 Minuten) und schickt die Aufzeichnung (`./probe_senden.sh`). Danach: Aufzeichnung lesen, Urteil zum Tag am Tisch, dann entweder den Tag überarbeiten oder Schritt 3b nach [PLAN_GODOT.md](PLAN_GODOT.md) bauen.
+Der Auftraggeber spielt einen Lauf (`git pull`, `./spielen.sh`) und schickt die Aufzeichnung (`./probe_senden.sh`). Danach: erst die Aufzeichnung lesen, dann sein Urteil zu den vier Erkennungsmerkmalen.

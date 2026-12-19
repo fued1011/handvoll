@@ -3,6 +3,8 @@ const Inhalt := preload("res://core/inhalt.gd")
 const Stationen := preload("res://core/stationen.gd")
 const H := preload("res://tests/hilfe.gd")
 
+var N: int = (Inhalt.zahl("startstapel") as Array).size()   # Karten vor der Wahl des Anführers
+
 
 func _an(startwert: int, art: String, essen: int = 20) -> RefCounted:
 	var l: RefCounted = H.lauf(startwert)
@@ -27,10 +29,10 @@ func _zuzug(t: Variant) -> void:
 	var angebot: Array = z["angebot"]
 	t.ok("Zuzug: drei verschiedene Menschen mit Preis", angebot.size() == 3 and angebot[0]["karte"]["art"] == "mensch" and int(angebot[0]["preis"]) >= 1 and angebot[0]["karte"]["id"] != angebot[1]["karte"]["id"])
 	var a: Dictionary = l.zuzug_waehle(0)
-	t.ok("Zuzug: kostet Essen, bringt die Karte", a["ok"] and l.essen == 20 - int(angebot[0]["preis"]) and l.karten.size() == 12 and a["phase"] == "weg")
+	t.ok("Zuzug: kostet Essen, bringt die Karte", a["ok"] and l.essen == 20 - int(angebot[0]["preis"]) and l.karten.size() == N + 2 and a["phase"] == "weg")
 	l = _an(1, "zuzug", 0)
 	t.ok("Zuzug: nicht bezahlbar", not l.zuzug_ansicht()["angebot"][0]["bezahlbar"] and l.zuzug_waehle(0)["grund"] == "essen" and l.phase() == "zuzug")
-	t.ok("Zuzug: niemand", l.zuzug_waehle(-1)["phase"] == "weg" and l.karten.size() == 11)
+	t.ok("Zuzug: niemand", l.zuzug_waehle(-1)["phase"] == "weg" and l.karten.size() == N + 1)
 	l = H.lauf(1)
 	l.haeuser = ["markt"]
 	l.essen = 20
@@ -42,12 +44,12 @@ func _zuzug(t: Variant) -> void:
 func _schmiede(t: Variant) -> void:
 	var l: RefCounted = _an(1, "schmiede")
 	var s: Array = l.schmiede_ansicht()["karten"]
-	t.ok("Schmiede: alle Karten mit Vorschau", s.size() == 11 and s[0]["danach"]["aufgewertet"] and s[0]["danach"]["uid"] == s[0]["karte"]["uid"])
+	t.ok("Schmiede: alle Karten mit Vorschau", s.size() == N + 1 and s[0]["danach"]["aufgewertet"] and s[0]["danach"]["uid"] == s[0]["karte"]["uid"])
 	var uid: int = s[0]["karte"]["uid"]
 	var a: Dictionary = l.schmiede_waehle(uid)
 	t.ok("Schmiede: Karte ist aufgewertet", a["folgen"][0]["art"] == "aufgewertet" and l.finde_karte(uid)["plus"] and a["phase"] == "weg")
 	Stationen.oeffne(l, "schmiede")
-	t.gleich("Schmiede: Aufgewertete fehlen in der Liste", (l.schmiede_ansicht()["karten"] as Array).size(), 10)
+	t.gleich("Schmiede: Aufgewertete fehlen in der Liste", (l.schmiede_ansicht()["karten"] as Array).size(), N)
 	t.ok("Schmiede: zweimal geht nicht", not l.schmiede_waehle(uid)["ok"])
 	t.ok("Schmiede: nichts tun", l.schmiede_waehle(0)["phase"] == "weg")
 
@@ -110,7 +112,7 @@ func _haendler(t: Variant) -> void:
 	var h: Dictionary = l.haendler_ansicht()
 	t.ok("Händler: vier Karten, zwei Häuser, Entfernen", (h["karten"] as Array).size() == 4 and (h["haeuser"] as Array).size() == 2 and h["entfernen"]["bezahlbar"])
 	var a: Dictionary = l.haendler_kaufe("karte", 0)
-	t.ok("Händler: Karte gekauft, bleibt offen", a["ok"] and a["phase"] == "haendler" and l.karten.size() == 12 and l.essen == 60 - int(h["karten"][0]["preis"]))
+	t.ok("Händler: Karte gekauft, bleibt offen", a["ok"] and a["phase"] == "haendler" and l.karten.size() == N + 2 and l.essen == 60 - int(h["karten"][0]["preis"]))
 	t.ok("Händler: verkauft ist verkauft", l.haendler_ansicht()["karten"][0]["verkauft"] and not l.haendler_kaufe("karte", 0)["ok"])
 	a = l.haendler_kaufe("haus", 1)
 	t.ok("Händler: Haus gekauft", a["ok"] and l.haeuser_ansicht().size() == 1 and l.haeuser_ansicht()[0]["id"] == h["haeuser"][1]["haus"]["id"])

@@ -4,6 +4,7 @@ extends Control
 const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 const Grund := preload("res://ui/grund.gd")
+const Banner := preload("res://ui/banner.gd")
 const Wahlfeld := preload("res://ui/wahlfeld.gd")
 const Ton := preload("res://ui/ton.gd")
 
@@ -19,15 +20,16 @@ func _init() -> void:
 
 ## inhalte: Knoten je Angebot. preise: leer oder je Angebot {preis, bezahlbar}. beigabe: Zeichen+Zahl neben dem Titel (z. B. Essen der Beute).
 func setze(bild: String, titel: String, inhalte: Array, mass: float, preise: Array = [], auslassen_text: String = "", beigabe: Dictionary = {}) -> void:
-	add_child(Grund.neu(bild))
-	var t := Stil.text(titel, 54, Stil.BEIN, 900)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.position = Vector2(0, 140)
-	t.size = Vector2(1920, 70)
-	add_child(t)
+	var g: Control = Grund.neu(bild)
+	g.buehne = Vector2(270, 900)
+	add_child(g)
+	add_child(Banner.neu(titel, Vector2(960, 170)))
+	var brett := Control.new()
+	brett.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(brett)
 	if not beigabe.is_empty():
 		kopfzeile = Control.new()
-		kopfzeile.position = Vector2(960, 232)
+		kopfzeile.position = Vector2(960, 246)
 		add_child(kopfzeile)
 		var z := Zeichen.neu(str(beigabe.zeichen), 44, Stil.GOLD)
 		z.position = Vector2(-70, 0)
@@ -53,9 +55,18 @@ func setze(bild: String, titel: String, inhalte: Array, mass: float, preise: Arr
 		var tw := f.create_tween()
 		tw.tween_interval(0.08 * i)
 		tw.tween_property(f, "modulate:a", 1.0, 0.2)
+	var breite := 56.0 * (felder.size() - 1)
+	var karten_hoehe := 0.0
+	var feld_hoehe := 0.0
+	for f in felder:
+		breite += f.size.x
+		karten_hoehe = maxf(karten_hoehe, f.inhalt.size.y * f.mass)
+		feld_hoehe = maxf(feld_hoehe, f.size.y)
+	var brett_r := Rect2(960 - breite / 2.0 - 90, 580 - feld_hoehe / 2.0 + karten_hoehe + 2, breite + 180, 24)
+	brett.draw.connect(func() -> void: Stil.male_brett(brett, brett_r))
 	if auslassen_text != "":
 		auslassen = Stil.knopf(auslassen_text, false, 24)
-		auslassen.position = Vector2(960 - 130, 930)
+		auslassen.position = Vector2(960 - 130, 950)
 		auslassen.size = Vector2(260, 60)
 		auslassen.pressed.connect(_nimm.bind(-1))
 		add_child(auslassen)

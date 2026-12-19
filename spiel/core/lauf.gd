@@ -54,6 +54,16 @@ func neue_karte(id: String, aufgewertet: bool = false) -> Dictionary:
 	return k
 
 
+## Nur für Prüfläufe: Dorfleben, Essen setzen und Karten hinzufügen (jeder Schlüssel freiwillig).
+func pruef_setze(werte: Dictionary) -> void:
+	if werte.has("dorf_leben"):
+		dorf_leben = clampi(int(werte["dorf_leben"]), 1, dorf_leben_max)
+	if werte.has("essen"):
+		essen = maxi(0, int(werte["essen"]))
+	for id: String in werte.get("karten", []):
+		neue_karte(id)
+
+
 func finde_karte(uid: int) -> Variant:
 	for k: Dictionary in karten:
 		if int(k["uid"]) == uid:
@@ -209,7 +219,7 @@ func starte_kampf(begegnung: String, abschnitt: int) -> void:
 	kampf_abschnitt = abschnitt if int(b["abschnitt"]) > 0 else 0
 	letzter_gegner = b["name"]
 	kampf = Kampf.new()
-	kampf.richte_ein(karten, begegnung, dorf_leben, dorf_leben_max, essen, bonus(), hash([startwert, ort, kaempfe]))
+	kampf.richte_ein(karten, begegnung, dorf_leben, dorf_leben_max, essen, bonus(), hash([startwert, ort, kaempfe]), int(b["abschnitt"]))
 	phase_ = "kampf"
 
 

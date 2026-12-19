@@ -9,6 +9,7 @@ const Ton := preload("res://ui/ton.gd")
 const WORT := {"karte_neu": ["NEU IM DORF", Stil.GOLD, "karte"], "aufgewertet": ["GESCHMIEDET", Stil.GRUEN, "meister"], "verwundet": ["VERWUNDET", Stil.ROT, "wunde"],
 	"geheilt": ["GEPFLEGT", Stil.GRUEN, "essen"], "tod": ["TOT", Stil.BEIN_MATT, "tod"], "karte_weg": ["FORTGESCHICKT", Stil.BEIN_MATT, "karte"], "haus": ["NEUES HAUS", Stil.GOLD, "meister"]}
 
+static var halte_mal := 1.0            # der Durchlauf verlängert die Standzeit, um die Meldung zu fotografieren
 var _weiter := false
 
 func _init() -> void:
@@ -86,6 +87,7 @@ func _gruppe(art: String, eintraege: Array, satz: String, ziel: Vector2) -> void
 	var halten := 1.0 if art != "" else 1.8
 	if satz != "":
 		halten += 0.9
+	halten *= halte_mal
 	while zeit < halten and not _weiter and is_inside_tree():
 		await get_tree().process_frame
 		zeit += get_process_delta_time()

@@ -7,11 +7,12 @@ const Regeln := preload("res://core/kampf_regeln.gd")
 const Runde := preload("res://core/kampf_runde.gd")
 const Wirkungen := preload("res://core/wirkungen.gd")
 const Ansicht := preload("res://core/kampf_ansicht.gd")
+const Ziele := preload("res://core/kampf_ziele.gd")
 
 const FELDER: Array[String] = ["runde", "kraft", "kraft_max", "kraft_naechste", "dorf_leben", "dorf_leben_max",
 	"essen", "stapel", "hand", "ablage", "bahnen", "wartende", "bonus", "begegnung_id", "verwundet", "tot",
 	"gefallen", "dorfschaden", "menschen_gespielt", "menschen_runde", "ausgang_", "ende_gemeldet",
-	"naechste_uid", "hand_groesse", "hand_max", "wartende_max", "begonnen"]
+	"naechste_uid", "hand_groesse", "hand_max", "wartende_max", "begonnen", "verbraucht", "im_feindzug", "abschnitt"]
 
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var runde: int = 0
@@ -41,12 +42,16 @@ var hand_groesse: int = 5
 var hand_max: int = 10
 var wartende_max: int = 6
 var begonnen: bool = false
+var abschnitt: int = 1          # Abschnitt des Wegs, stellt die Stärke der Angreifer
+var verbraucht: Array = []      # Karten, die für diesen Kampf weg sind
+var im_feindzug: bool = false   # die Angreifer sind in dieser Runde schon dran
 var e: Array = []
 
 
 ## karten: Karten des Laufs ({uid, id, plus, wund}), werden kopiert. bonus_: Summe der Häuser.
-func richte_ein(karten: Array, begegnung: String, leben: int, leben_max: int, essen_: int, bonus_: Dictionary, startwert: int) -> void:
+func richte_ein(karten: Array, begegnung: String, leben: int, leben_max: int, essen_: int, bonus_: Dictionary, startwert: int, abschnitt_: int = -1) -> void:
 	rng.seed = startwert
+	abschnitt = abschnitt_ if abschnitt_ >= 0 else int(Inhalt.begegnung(begegnung)["abschnitt"])
 	stapel = karten.duplicate(true)
 	begegnung_id = begegnung
 	dorf_leben = leben
@@ -115,54 +120,14 @@ func gueltige_ziele(karten_uid: int) -> Array:
 	var karte: Variant = _handkarte(karten_uid)
 	if karte == null or ausgang_ != "":
 		return []
-	var w: Dictionary = Inhalt.werte(karte["id"], karte["plus"])
-	var art: String = "bahn" if w["art"] == "mensch" else str(w.get("ziel_art", "keins"))
-	var aus: Array = []
-	if art == "keins":
-		return [{"art": "keins"}]
-	for i: int in 3:
-		var m: Variant = bahnen[i]["mensch"]
-		var a: Variant = bahnen[i]["angreifer"]
-		match art:
-			"bahn":
-				if m == null:
-					aus.append({"art": "bahn", "bahn": i})
-			"eigener":
-				if m != null and (not _ist_schlagbefehl(w) or (int(m["angriff"]) > 0 and Regeln.schlagziel(self, m) != null)):
-					aus.append({"art": "eigener", "bahn": i, "uid": m["uid"]})
-			"angreifer":
-				if a != null:
-					aus.append({"art": "angreifer", "bahn": i, "uid": a["uid"]})
-			"eigener_bahn":
-				if m != null:
-					for j: int in 3:
-						if j != i:
-							aus.append({"art": "eigener_bahn", "bahn": i, "uid": m["uid"], "nach": j})
-	return aus
-
-
-## Befehle, die nur einen Schlag auslösen, brauchen einen Menschen mit Gegner.
-func _ist_schlagbefehl(w: Dictionary) -> bool:
-	var wirk: Array = w.get("wirkungen", [])
-	return wirk.size() == 1 and wirk[0]["tu"] == "schlag" and wirk[0]["ziel"] == "ziel"
+	return Ziele.gueltige(self, karte)
 
 
 func kann_spielen(karten_uid: int) -> bool:
-	var karte: Variant = _handkarte(karten_uid)
-	if karte == null or ausgang_ != "":
-		return false
-	if kraft < int(Inhalt.werte(karte["id"], karte["plus"])["kosten"]):
-		return false
-	return not gueltige_ziele(karten_uid).is_empty()
-
-
-func _passendes_ziel(karten_uid: int, ziel: Dictionary) -> Dictionary:
 	for z: Dictionary in gueltige_ziele(karten_uid):
-		if z["art"] == "keins":
-			return z
-		if int(z["bahn"]) == int(ziel.get("bahn", -1)) and int(z.get("nach", -1)) == int(ziel.get("nach", -1)):
-			return z
-	return {}
+		if int(z["kosten"]) <= kraft:
+			return true
+	return false
 
 
 func spiele(karten_uid: int, ziel: Dictionary = {}) -> Array:
@@ -172,28 +137,52 @@ func spiele(karten_uid: int, ziel: Dictionary = {}) -> Array:
 	if karte == null:
 		return [{"art": "ungueltig", "grund": "karte"}]
 	var w: Dictionary = Inhalt.werte(karte["id"], karte["plus"])
-	if kraft < int(w["kosten"]):
-		return [{"art": "ungueltig", "grund": "kraft"}]
-	var z: Dictionary = _passendes_ziel(karten_uid, ziel)
+	var z: Dictionary = Ziele.passend(self, karte, ziel)
 	if z.is_empty():
 		return [{"art": "ungueltig", "grund": "ziel"}]
+	if kraft < int(z["kosten"]):
+		return [{"art": "ungueltig", "grund": "kraft"}]
 	e = []
-	kraft -= int(w["kosten"])
+	kraft -= int(z["kosten"])
 	hand.erase(karte)
 	e.append({"art": "karte_gespielt", "karte": Inhalt.ansicht_von(karte), "ziel": z})
 	e.append({"art": "kraft", "kraft": kraft, "kraft_max": kraft_max})
 	if w["art"] == "mensch":
-		_setze_mensch(karte, int(z["bahn"]))
+		_spiele_mensch(karte, w, z)
 	else:
 		for wi: Dictionary in w["wirkungen"]:
 			if ausgang_ != "":
 				break
 			Wirkungen.wirke(self, wi, {}, z)
-		ablage.append(karte)
+		if w.get("einmalig", false):
+			verbraucht.append(karte)
+			e.append({"art": "verbraucht", "karte": karte["uid"]})
+		else:
+			ablage.append(karte)
 		for m: Dictionary in Regeln.menschen(self):
 			ausloesen(m, "befehl_gespielt")
 	Runde.abschluss(self)
 	return e
+
+
+func _spiele_mensch(karte: Dictionary, w: Dictionary, z: Dictionary) -> void:
+	var bahn: int = int(z["bahn"])
+	match str(z["art"]):
+		"hilfe":
+			var stehender: Dictionary = bahnen[bahn]["mensch"]
+			for wi: Dictionary in w["hilfe"]["wirkungen"]:
+				if ausgang_ == "":
+					Wirkungen.wirke(self, wi, stehender, z)
+			ablage.append(karte)
+		"abloesen":
+			var alt: Dictionary = bahnen[bahn]["mensch"]
+			alt["weg"] = true
+			bahnen[bahn]["mensch"] = null
+			ablage.append(alt["karte"])
+			e.append({"art": "abgeloest", "uid": alt["uid"], "bahn": bahn})
+			_setze_mensch(karte, bahn)
+		_:
+			_setze_mensch(karte, bahn)
 
 
 func _setze_mensch(karte: Dictionary, bahn: int) -> void:

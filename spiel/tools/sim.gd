@@ -5,6 +5,8 @@ extends SceneTree
 const Inhalt := preload("res://core/inhalt.gd")
 const Lauf := preload("res://core/lauf.gd")
 const Bot := preload("res://core/bot.gd")
+const BotKampf := preload("res://core/bot_kampf.gd")
+const Politik := preload("res://tools/sim_politik.gd")
 const BOTS: Array[String] = ["zufall", "faust", "voraus", "mauer", "breit", "stark", "opfer"]
 
 
@@ -13,8 +15,13 @@ func _init() -> void:
 	var laeufe: int = int(args[0]) if args.size() > 0 else 300
 	var bots: Array = [args[1]] if args.size() > 1 else BOTS
 	var haenger: int = 0
+	if args.size() > 1 and args[1] == "politik":
+		bots = []
+		haenger += Politik.miss(laeufe)
 	for art: String in bots:
 		haenger += _bot(art, laeufe)
+	if args.size() <= 1:
+		haenger += Politik.miss(mini(laeufe, 100))
 	if haenger == 0:
 		print("SIM OK laeufe=%d bots=%d" % [laeufe, bots.size()])
 	else:
@@ -37,6 +44,8 @@ func _bot(art: String, laeufe: int) -> int:
 	var lang: int = 0
 	var kaempfe: int = 0
 	var frueh: Array = [0, 0, 0]              # Reihen 0 bis 3: Läufe, Dorfleben danach, Verwundungen
+	BotKampf.mess = {"hand": 0, "tot": 0, "runden": 0}
+	var summe: Array = [0, 0, 0]              # Kämpfe, Runden, Kartenwahlen über alle Läufe
 	for i: int in laeufe:
 		var l: RefCounted = Lauf.new()
 		l.beginne(1000 + i)
@@ -48,6 +57,9 @@ func _bot(art: String, laeufe: int) -> int:
 			continue
 		var e: Dictionary = l.ende_ansicht()
 		var sieg: bool = e["sieg"]
+		summe[0] += int(e["kaempfe"])
+		summe[1] += int(e["runden"])
+		summe[2] += l.gewaehlt.size()
 		siege += 1 if sieg else 0
 		if not sieg:
 			var s: String = "%02d %s" % [int(e["reihe"]), e["knoten_art"]]
@@ -94,6 +106,8 @@ func _bot(art: String, laeufe: int) -> int:
 	for stufe: String in runden:
 		zeile += "%s %.1f (n=%d)  " % [stufe, float(runden[stufe][0]) / runden[stufe][1], runden[stufe][1]]
 	print(zeile)
+	print("Je Lauf: Kämpfe %.1f · Runden %.1f · neue Karten %.1f · unspielbare Handkarten zu Rundenbeginn: %.1f %%" % [
+		summe[0] / n, summe[1] / n, summe[2] / n, 100.0 * BotKampf.mess["tot"] / maxf(1.0, BotKampf.mess["hand"])])
 	print("Erste vier Reihen: Dorfleben danach %.1f (n=%d), Gefallene je Lauf %.2f · Kämpfe mit Zermürbung: %.1f %%" % [
 		frueh[1] / maxf(1.0, frueh[0]), frueh[0], frueh[2] / n, 100.0 * lang / maxf(1.0, kaempfe)])
 	if erster_hart[0] > 0:
