@@ -1,0 +1,21 @@
+{
+ "rudel": {"name": "Wolfsrudel", "hintergrund": "res://art/lagen/woelfe.jpg", "abschnitt": 1, "stufe": "kampf", "bahnen": ["wolf", "wolf", "wolf"], "wartende": ["wolf", "wolf"]},
+ "strauchdiebe": {"name": "Strauchdiebe", "hintergrund": "res://art/lagen/pluenderer.jpg", "abschnitt": 1, "stufe": "kampf", "bahnen": ["pluenderer", "wolf", "pluenderer"], "wartende": ["wolf"]},
+ "wilderer": {"name": "Wilderer am Waldrand", "hintergrund": "res://art/lagen/jagd.jpg", "abschnitt": 1, "stufe": "kampf", "bahnen": ["schuetze", "wolf", "schuetze"], "wartende": ["wolf", "wolf"]},
+ "brandnacht": {"name": "Brandnacht", "hintergrund": "res://art/lagen/brand.jpg", "abschnitt": 1, "stufe": "kampf", "bahnen": ["brandstifter", "pluenderer", "wolf"], "wartende": ["wolf"]},
+ "eisenfaust": {"name": "Die Eisenfaust", "hintergrund": "res://art/lagen/raubritter.jpg", "abschnitt": 2, "stufe": "kampf", "bahnen": ["geharnischter", "wolf", "schuetze"], "wartende": ["wolf"]},
+ "trommeln": {"name": "Trommeln im Nebel", "hintergrund": "res://art/lagen/hauptmann.jpg", "abschnitt": 2, "stufe": "kampf", "bahnen": ["pluenderer", "trommler", "pluenderer"], "wartende": []},
+ "grosses_rudel": {"name": "Das große Rudel", "hintergrund": "res://art/lagen/woelfe.jpg", "abschnitt": 2, "stufe": "kampf", "bahnen": ["wolf", "leitwolf", "wolf"], "wartende": ["wolf"]},
+ "seuchenzug": {"name": "Seuchenzug", "hintergrund": "res://art/lagen/seuche.jpg", "abschnitt": 2, "stufe": "kampf", "bahnen": ["seuchentraeger", "brandstifter", "wundarzt"], "wartende": ["pluenderer"]},
+ "sturmbock": {"name": "Der Sturmbock", "hintergrund": "res://art/lagen/belagerung.jpg", "abschnitt": 2, "stufe": "kampf", "bahnen": ["schuetze", "rammbock", null], "wartende": ["wolf", "wolf"]},
+ "belagerung": {"name": "Belagerung", "hintergrund": "res://art/lagen/belagerung.jpg", "abschnitt": 3, "stufe": "kampf", "bahnen": ["geharnischter", "rammbock", "trommler"], "wartende": ["wolf", "wolf"]},
+ "vorhut": {"name": "Vorhut des Winters", "hintergrund": "res://art/lagen/frost.jpg", "abschnitt": 3, "stufe": "kampf", "bahnen": ["winterkrieger", "schuetze", "winterkrieger"], "wartende": ["brandstifter"]},
+ "hungerwinter": {"name": "Hungerwinter", "hintergrund": "res://art/lagen/frost.jpg", "abschnitt": 3, "stufe": "kampf", "bahnen": ["leitwolf", "seuchentraeger", "geharnischter"], "wartende": ["wolf"]},
+ "raubzug": {"name": "Raubzug", "hintergrund": "res://art/lagen/pluenderer.jpg", "abschnitt": 3, "stufe": "kampf", "bahnen": ["pluenderer", "trommler", "winterkrieger"], "wartende": ["wundarzt", "pluenderer"]},
+ "raubritter": {"name": "Der Raubritter", "hintergrund": "res://art/lagen/raubritter.jpg", "abschnitt": 2, "stufe": "hart", "bahnen": ["pluenderer", "raubritter", "wolf"], "wartende": ["wolf"]},
+ "hauptmann": {"name": "Der Hauptmann", "hintergrund": "res://art/lagen/hauptmann.jpg", "abschnitt": 2, "stufe": "hart", "bahnen": ["schuetze", "hauptmann", "schuetze"], "wartende": ["wolf"]},
+ "raubritter_gefolge": {"name": "Raubritter mit Gefolge", "hintergrund": "res://art/lagen/raubritter.jpg", "abschnitt": 3, "stufe": "hart", "bahnen": ["geharnischter", "raubritter", "brandstifter"], "wartende": []},
+ "hauptmann_heer": {"name": "Hauptmann mit Heer", "hintergrund": "res://art/lagen/hauptmann.jpg", "abschnitt": 3, "stufe": "hart", "bahnen": ["trommler", "hauptmann", "wundarzt"], "wartende": ["pluenderer"]},
+ "winterheer": {"name": "Das Winterheer", "hintergrund": "res://art/lagen/winterheer.jpg", "abschnitt": 4, "stufe": "haupt", "bahnen": ["wolf", "winterheer", "winterkrieger"], "wartende": []},
+ "faehrte": {"name": "Wölfe auf der Fährte", "hintergrund": "res://art/lagen/woelfe.jpg", "abschnitt": 0, "stufe": "kampf", "bahnen": ["wolf", "wolf", "wolf"], "wartende": ["wolf"]}
+}

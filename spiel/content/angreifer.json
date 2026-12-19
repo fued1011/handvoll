@@ -1,0 +1,16 @@
+{
+ "wolf": {"name": "Wolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 4, "muster": [{"art": "angriff", "wert": 2, "zaehler": 1}]},
+ "pluenderer": {"name": "Plünderer", "bild": "res://art/lagen/pluenderer.jpg", "leben": 7, "muster": [{"art": "stehlen", "wert": 3, "zaehler": 2}, {"art": "angriff", "wert": 5, "zaehler": 1}]},
+ "schuetze": {"name": "Wilderer", "bild": "res://art/lagen/jagd.jpg", "leben": 5, "muster": [{"art": "dorf", "wert": 4, "zaehler": 2}]},
+ "geharnischter": {"name": "Geharnischter", "bild": "res://art/lagen/raubritter.jpg", "leben": 9, "panzer": 2, "schlagworte": ["panzer"], "muster": [{"art": "angriff", "wert": 7, "zaehler": 2}]},
+ "brandstifter": {"name": "Brandstifter", "bild": "res://art/lagen/brand.jpg", "leben": 6, "muster": [{"art": "brand", "wert": 3, "zaehler": 2}]},
+ "trommler": {"name": "Trommler", "bild": "res://art/lagen/hauptmann.jpg", "leben": 6, "muster": [{"art": "trommeln", "wert": 1, "zaehler": 2}, {"art": "angriff", "wert": 3, "zaehler": 2}]},
+ "rammbock": {"name": "Rammbock", "bild": "res://art/lagen/belagerung.jpg", "leben": 16, "muster": [{"art": "dorf", "wert": 12, "zaehler": 3}]},
+ "seuchentraeger": {"name": "Seuchenträger", "bild": "res://art/lagen/seuche.jpg", "leben": 7, "muster": [{"art": "flaeche", "wert": 2, "zaehler": 2}]},
+ "winterkrieger": {"name": "Winterkrieger", "bild": "res://art/lagen/frost.jpg", "leben": 8, "muster": [{"art": "angriff", "wert": 5, "zaehler": 2}, {"art": "staerken", "wert": 2, "zaehler": 1}]},
+ "leitwolf": {"name": "Leitwolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 9, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "wolf"}, {"art": "angriff", "wert": 4, "zaehler": 1}]},
+ "wundarzt": {"name": "Feldscher", "bild": "res://art/lagen/fremder.jpg", "leben": 6, "muster": [{"art": "heilen", "wert": 3, "zaehler": 2}]},
+ "raubritter": {"name": "Raubritter", "bild": "res://art/lagen/raubritter.jpg", "hart": true, "leben": 24, "panzer": 1, "schlagworte": ["panzer", "wucht"], "muster": [{"art": "angriff", "wert": 7, "zaehler": 1}, {"art": "flaeche", "wert": 2, "zaehler": 1}, {"art": "angriff", "wert": 7, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}]},
+ "hauptmann": {"name": "Hauptmann", "bild": "res://art/lagen/hauptmann.jpg", "hart": true, "leben": 22, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "pluenderer"}, {"art": "angriff", "wert": 6, "zaehler": 1}, {"art": "trommeln", "wert": 1, "zaehler": 1}, {"art": "angriff", "wert": 6, "zaehler": 1}]},
+ "winterheer": {"name": "Die Vorhut", "bild": "res://art/lagen/winterheer.jpg", "hart": true, "leben": 10, "muster": [{"art": "rufen", "wert": 2, "zaehler": 1, "wen": "wolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}, {"art": "angriff", "wert": 7, "zaehler": 1}], "phasen": [{"name": "Das Winterheer", "leben": 12, "muster": [{"art": "flaeche", "wert": 4, "zaehler": 1}, {"art": "angriff", "wert": 9, "zaehler": 1}]}, {"name": "Der Wolfspelz", "leben": 14, "panzer": 1, "schlagworte": ["panzer", "wucht"], "muster": [{"art": "dorf", "wert": 8, "zaehler": 1}, {"art": "angriff", "wert": 11, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}]}]}
+}

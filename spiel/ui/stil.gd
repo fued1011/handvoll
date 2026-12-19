@@ -1,0 +1,184 @@
+extends RefCounted
+## Farben, Schrift, Rahmen und der Hinweis beim Darüberfahren. Alle Bildschirme nehmen ihr Aussehen von hier.
+
+const NACHT := Color("0c1016")
+const GRUND := Color("141a22")
+const TAFEL := Color("1c232d")
+const TAFEL_HELL := Color("2a3441")
+const KANTE := Color("3b4757")
+const BEIN := Color("efe6d2")
+const BEIN_MATT := Color("a9a493")
+const GOLD := Color("f0b545")
+const GOLD_TIEF := Color("9a6a1c")
+const ROT := Color("e2492f")
+const ROT_TIEF := Color("7a1f14")
+const GRUEN := Color("7cc46a")
+const STAHL := Color("7fb6e0")
+const GIFT := Color("a3d04a")
+const GLUT := Color("ff8a2a")
+const TINTE := Color("0a0c10")
+const SELTEN := {"start": Color("6b7684"), "gewoehnlich": Color("b9b29c"), "selten": Color("5fa8e6"), "anfuehrer": Color("f0b545")}
+
+static var _schrift := {}
+static var _bild := {}
+static var _weich := {}
+static var _thema: Theme = null
+
+static func schrift(gewicht: int = 700) -> Font:
+	if not _schrift.has(gewicht):
+		var fv := FontVariation.new()
+		fv.base_font = load("res://fonts/Bitter.ttf")
+		fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): gewicht}
+		_schrift[gewicht] = fv
+	return _schrift[gewicht]
+
+static func bild(pfad: String) -> Texture2D:
+	if pfad == "" or not ResourceLoader.exists(pfad):
+		return null
+	if not _bild.has(pfad):
+		_bild[pfad] = load(pfad)
+	return _bild[pfad]
+
+## Stark verkleinerte Fassung eines Bildes: gestreckt gezeichnet wirkt sie wie ein weicher, unscharfer Hintergrund.
+static func weich(pfad: String) -> Texture2D:
+	if not _weich.has(pfad):
+		var t := bild(pfad)
+		if t == null:
+			return null
+		var im := t.get_image()
+		if im.is_compressed():
+			im.decompress()
+		var h := im.get_height() / float(im.get_width())
+		im.resize(40, int(40.0 * h), Image.INTERPOLATE_LANCZOS)
+		im.resize(160, int(160.0 * h), Image.INTERPOLATE_CUBIC)
+		im.resize(960, int(960.0 * h), Image.INTERPOLATE_CUBIC)
+		_weich[pfad] = ImageTexture.create_from_image(im)
+	return _weich[pfad]
+
+static func text(t: String, groesse: int, farbe: Color = BEIN, gewicht: int = 700) -> Label:
+	var l := Label.new()
+	l.text = t
+	var ls := LabelSettings.new()
+	ls.font = schrift(gewicht)
+	ls.font_size = groesse
+	ls.font_color = farbe
+	l.label_settings = ls
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+## Text mit Umriss, für Zahlen über Bildern.
+static func zahl(t: String, groesse: int, farbe: Color = BEIN) -> Label:
+	var l := text(t, groesse, farbe, 900)
+	l.label_settings.outline_size = maxi(4, groesse / 5)
+	l.label_settings.outline_color = TINTE
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+static func kasten(grund: Color, rand: Color = KANTE, breite: int = 2, rund: int = 10) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = grund
+	sb.border_color = rand
+	sb.set_border_width_all(breite)
+	sb.set_corner_radius_all(rund)
+	sb.anti_aliasing = true
+	return sb
+
+static func tafel(grund: Color = TAFEL, rand: Color = KANTE, breite: int = 2, rund: int = 10) -> Panel:
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", kasten(grund, rand, breite, rund))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+## Knopf im Stil des Spiels. stark = die eine Haupthandlung des Bildschirms.
+static func knopf(t: String, stark: bool = false, groesse: int = 26) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_override("font", schrift(800))
+	b.add_theme_font_size_override("font_size", groesse)
+	var grund := GOLD if stark else TAFEL_HELL
+	var schriftfarbe := TINTE if stark else BEIN
+	for z in ["normal", "hover", "pressed", "disabled"]:
+		var sb := kasten(grund, GOLD_TIEF if stark else KANTE, 2, 8)
+		if z == "hover":
+			sb.bg_color = grund.lightened(0.18)
+			sb.border_color = BEIN
+		elif z == "pressed":
+			sb.bg_color = grund.darkened(0.2)
+		elif z == "disabled":
+			sb.bg_color = TAFEL
+			sb.border_color = TAFEL_HELL
+		sb.content_margin_left = 28
+		sb.content_margin_right = 28
+		sb.content_margin_top = 12
+		sb.content_margin_bottom = 14
+		sb.shadow_color = Color(0, 0, 0, 0.45)
+		sb.shadow_size = 6
+		sb.shadow_offset = Vector2(0, 3)
+		b.add_theme_stylebox_override(z, sb)
+	b.add_theme_color_override("font_color", schriftfarbe)
+	b.add_theme_color_override("font_hover_color", schriftfarbe)
+	b.add_theme_color_override("font_pressed_color", schriftfarbe)
+	b.add_theme_color_override("font_disabled_color", KANTE)
+	return b
+
+## Thema für die ganze Oberfläche: Schrift und der Hinweis beim Darüberfahren.
+static func thema() -> Theme:
+	if _thema == null:
+		_thema = Theme.new()
+		_thema.default_font = schrift(600)
+		_thema.default_font_size = 20
+		var sb := kasten(Color("10151cf4"), GOLD_TIEF, 2, 8)
+		sb.content_margin_left = 16
+		sb.content_margin_right = 16
+		sb.content_margin_top = 10
+		sb.content_margin_bottom = 12
+		sb.shadow_color = Color(0, 0, 0, 0.6)
+		sb.shadow_size = 10
+		_thema.set_stylebox("panel", "TooltipPanel", sb)
+		_thema.set_color("font_color", "TooltipLabel", BEIN)
+		_thema.set_font("font", "TooltipLabel", schrift(600))
+		_thema.set_font_size("font_size", "TooltipLabel", 19)
+		for art in ["VScrollBar", "HScrollBar"]:
+			_thema.set_stylebox("scroll", art, kasten(Color(0, 0, 0, 0.3), Color(0, 0, 0, 0), 0, 6))
+			_thema.set_stylebox("grabber", art, kasten(KANTE, Color(0, 0, 0, 0), 0, 6))
+			_thema.set_stylebox("grabber_highlight", art, kasten(BEIN_MATT, Color(0, 0, 0, 0), 0, 6))
+			_thema.set_stylebox("grabber_pressed", art, kasten(GOLD, Color(0, 0, 0, 0), 0, 6))
+	return _thema
+
+## Inhalt eines Hinweises: Zeilen der Form "Schlagwort|Erklärung" (Schlagwort golden) oder einfacher Text.
+static func hinweis(t: String) -> Control:
+	var rt := RichTextLabel.new()
+	rt.bbcode_enabled = true
+	rt.fit_content = true
+	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var breit := 0.0
+	for zeile in t.split("\n", false):
+		breit = maxf(breit, schrift(900).get_string_size(zeile.replace("|", "  "), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x)
+	rt.custom_minimum_size = Vector2(minf(400.0, breit + 12.0), 0)
+	rt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rt.add_theme_font_override("normal_font", schrift(600))
+	rt.add_theme_font_override("bold_font", schrift(900))
+	rt.add_theme_font_size_override("normal_font_size", 19)
+	rt.add_theme_font_size_override("bold_font_size", 19)
+	rt.add_theme_color_override("default_color", BEIN)
+	var teile: PackedStringArray = []
+	for zeile in t.split("\n", false):
+		var p := zeile.split("|")
+		if p.size() == 2:
+			teile.append("[b][color=#f0b545]%s[/color][/b]  %s" % [p[0], p[1]])
+		else:
+			teile.append(zeile)
+	rt.text = "\n".join(teile)
+	return rt
+
+## Füllt ein Rechteck mit einem Bildausschnitt (Seitenverhältnis bleibt, Überstand wird abgeschnitten).
+static func male_ausschnitt(c: CanvasItem, t: Texture2D, r: Rect2, oben: float = 0.5, ton: Color = Color.WHITE, seite: float = 0.5) -> void:
+	if t == null:
+		return
+	var ts := t.get_size()
+	var k := maxf(r.size.x / ts.x, r.size.y / ts.y)
+	var q := r.size / k
+	var src := Rect2(Vector2((ts.x - q.x) * seite, (ts.y - q.y) * oben), q)
+	c.draw_texture_rect_region(t, r, src, ton)

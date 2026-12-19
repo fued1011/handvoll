@@ -1,0 +1,121 @@
+extends Control
+## Eine Karte: Kosten oben links, Bild groß, Name, kurzer Text, Angriff und Leben als Marken unten.
+
+const Stil := preload("res://ui/stil.gd")
+const Zeichen := preload("res://ui/zeichen.gd")
+const Daten := preload("res://ui/daten.gd")
+
+const MASS := Vector2(220, 310)
+const BILD := Rect2(9, 9, 202, 160)
+const FELD := {"schwert": Color("7a2e22"), "schild": Color("2c4f6e"), "herz": Color("2f5e3a"), "pfeil": Color("5e4a22"), "horn": Color("6a4a1c"),
+	"brot": Color("6a5424"), "feuer": Color("7a3a14"), "tausch": Color("36506a"), "hand": Color("4a3f5e"), "blitz": Color("6a5a14"),
+	"schaedel": Color("4e1f2a"), "hammer": Color("3d4652"), "auge": Color("27545a"), "karte": Color("3a4a5e")}
+
+var k: Dictionary = {}
+var matt := false          # nicht spielbar: abgedunkelt
+var teuer := false         # Kosten nicht bezahlbar: Kostenzahl rot
+var glanz := 0.0           # 0..1 goldener Schein (darüber, wählbar)
+var _text: RichTextLabel
+
+static func neu(ansicht: Dictionary) -> Control:
+	var c: Control = load("res://ui/karte.gd").new()
+	c.setze(ansicht)
+	return c
+
+func _init() -> void:
+	custom_minimum_size = MASS
+	size = MASS
+	pivot_offset = MASS / 2.0
+	_text = RichTextLabel.new()
+	_text.bbcode_enabled = true
+	_text.scroll_active = false
+	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_text.add_theme_font_override("normal_font", Stil.schrift(600))
+	_text.add_theme_font_override("bold_font", Stil.schrift(900))
+	_text.add_theme_color_override("default_color", Stil.BEIN)
+	_text.add_theme_constant_override("line_separation", -2)
+	add_child(_text)
+
+func setze(ansicht: Dictionary) -> void:
+	k = ansicht
+	var t: String = k.get("text", "")
+	for n in Daten.namen(k.get("schlagworte", [])):
+		t = t.replace(n, "[b][color=#f0b545]%s[/color][/b]" % n)
+	var mensch: bool = k.get("art", "mensch") == "mensch"
+	var roh: String = k.get("text", "")
+	var gr := 19 if roh.length() <= 26 else (17 if roh.length() <= 48 else 15)
+	_text.add_theme_font_size_override("normal_font_size", gr)
+	_text.add_theme_font_size_override("bold_font_size", gr)
+	_text.text = "[center]%s[/center]" % t
+	_text.position = Vector2(12, 206 if mensch else 204)
+	_text.size = Vector2(196, 58 if mensch else 96)
+	var h := Daten.zeilen(k.get("schlagworte", []))
+	tooltip_text = h if h != "" else ""
+	queue_redraw()
+
+func setze_glanz(g: float) -> void:
+	if not is_equal_approx(g, glanz):
+		glanz = g
+		queue_redraw()
+
+func _make_custom_tooltip(t: String) -> Object:
+	return Stil.hinweis(t)
+
+func _draw() -> void:
+	if k.is_empty():
+		return
+	var mensch: bool = k.get("art", "mensch") == "mensch"
+	var rand: Color = Stil.SELTEN.get(k.get("seltenheit", "start"), Stil.KANTE)
+	var voll := Rect2(Vector2.ZERO, MASS)
+	if glanz > 0.0:
+		draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.0), Color(Stil.GOLD, 0.55 * glanz), 6, 18), voll.grow(7))
+	var schatten := Stil.kasten(Color(0, 0, 0, 0.0), Color(0, 0, 0, 0), 0, 14)
+	schatten.shadow_color = Color(0, 0, 0, 0.5)
+	schatten.shadow_size = 14
+	schatten.shadow_offset = Vector2(0, 6)
+	draw_style_box(schatten, voll.grow(-4))
+	draw_style_box(Stil.kasten(Stil.TAFEL if mensch else Color("1a2530"), rand.darkened(0.15), 3, 14), voll)
+	# Bild oder Zeichenfeld
+	if mensch:
+		draw_rect(BILD, Color("e9dcc0"))
+		Stil.male_ausschnitt(self, Stil.bild(k.get("bild", "")), BILD, 0.08)
+	else:
+		var fa: Color = FELD.get(k.get("zeichen", ""), Stil.TAFEL_HELL)
+		var feld := Rect2(BILD.position, Vector2(BILD.size.x, 146))
+		draw_rect(feld, fa.darkened(0.35))
+		draw_circle(feld.get_center(), 64, fa)
+		draw_circle(feld.get_center(), 64, Color(1, 1, 1, 0.06))
+		draw_arc(feld.get_center(), 64, 0, TAU, 40, fa.lightened(0.3), 2.0, true)
+		Zeichen.male(self, k.get("zeichen", ""), feld.get_center(), 80, Stil.BEIN)
+	draw_rect(Rect2(BILD.position, Vector2(BILD.size.x, BILD.size.y if mensch else 146)), Stil.TINTE, false, 2.0)
+	# Name
+	var ny := 188.0 if mensch else 180.0
+	var name_farbe := Stil.GRUEN.lerp(Stil.BEIN, 0.25) if k.get("aufgewertet", false) else Stil.BEIN
+	var s := Stil.schrift(800)
+	var nm: String = k.get("name", "")
+	var gr := 23
+	while gr > 13 and s.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > 196:
+		gr -= 1
+	Zeichen.schreibe(self, Vector2(MASS.x / 2.0, ny), nm, gr, name_farbe, 0)
+	var rolle: String = k.get("rolle", "")
+	if rolle != "" and k.get("text", "") == "":
+		Zeichen.schreibe(self, Vector2(MASS.x / 2.0, ny + 36), rolle.to_upper(), 14, Stil.BEIN_MATT, 0)
+	# Marken unten
+	if mensch:
+		_paar(Vector2(12, 268), "schwert", Stil.GOLD, str(k.get("angriff", 0)), Stil.BEIN)
+		_paar(Vector2(MASS.x - 12 - 82, 268), "herz", Stil.ROT, str(k.get("leben", 0)), Stil.ROT.lightened(0.35) if k.get("verwundet", false) else Stil.BEIN)
+	# Verwundet: Binde quer über die Bildecke
+	if k.get("verwundet", false):
+		var e := BILD.position + Vector2(BILD.size.x, 0)
+		draw_colored_polygon(PackedVector2Array([e + Vector2(-78, 0), e + Vector2(-46, 0), e + Vector2(0, 46), e + Vector2(0, 78)]), Stil.ROT_TIEF)
+		Zeichen.male(self, "wunde", e + Vector2(-22, 24), 26, Stil.BEIN)
+	# Kosten
+	var bezahlbar := not teuer
+	Zeichen.marke(self, Vector2(22, 22), 22, Stil.GOLD if bezahlbar else Stil.ROT_TIEF, str(k.get("kosten", 0)), Stil.TINTE if bezahlbar else Stil.BEIN, Stil.TINTE)
+	if matt:
+		draw_style_box(Stil.kasten(Color(0.03, 0.04, 0.06, 0.5), Color(0, 0, 0, 0), 0, 14), voll)
+
+func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color) -> void:
+	draw_style_box(Stil.kasten(Stil.TINTE, Stil.KANTE, 1, 15), Rect2(p, Vector2(82, 32)))
+	Zeichen.male(self, z, p + Vector2(21, 16), 22, zf)
+	Zeichen.schreibe(self, p + Vector2(55, 15), wert, 25, wf, 0)

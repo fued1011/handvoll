@@ -1,0 +1,186 @@
+extends Control
+## Ein Mensch oder Angreifer auf dem Schlachtfeld: Bild, Angriff, Leben, Schild, Zustände, beim Angreifer Zähler und Absicht.
+
+const Stil := preload("res://ui/stil.gd")
+const Zeichen := preload("res://ui/zeichen.gd")
+const Daten := preload("res://ui/daten.gd")
+
+const MASS := Vector2(176, 176)
+const ZUSTAND_FARBE := {"brand": Stil.GLUT, "gift": Stil.GIFT, "betaeubt": Stil.STAHL, "wut": Stil.ROT}
+
+var e: Dictionary = {}
+var feind := false
+var uid := 0
+var heim := Vector2.ZERO                       # Ruheplatz; Schläge und Wackeln kehren dorthin zurück
+var blitz := 0.0: set = _setze_blitz            # 0..1 weißes Aufblitzen beim Treffer
+var ruf := 0.0: set = _setze_ruf                # 0..1 goldener Ring (Fähigkeit, Handeln)
+var ziel_glanz := 0.0: set = _setze_ziel        # 0..1 gültiges Ziel beim Ziehen
+var vorschau_leben := -1                        # >= 0: Lebensmarke zeigt "alt › neu"
+var vorschau_ende := false                      # fiele bei dieser Handlung
+var warnung := false                            # fiele bei "Runde beenden"
+var _zeit := 0.0
+
+static func neu(daten: Dictionary, ist_feind: bool) -> Control:
+	var n: Control = load("res://ui/einheit.gd").new()
+	n.feind = ist_feind
+	n.setze(daten)
+	return n
+
+func _init() -> void:
+	custom_minimum_size = MASS
+	size = MASS
+	pivot_offset = MASS / 2.0
+
+func setze(daten: Dictionary) -> void:
+	e = daten.duplicate(true)
+	uid = int(e.get("uid", 0))
+	var z: PackedStringArray = ["%s|" % e.get("name", "")]
+	if feind and e.has("absicht"):
+		var s := Daten.schlagwort("absicht_" + str(e.absicht.get("art", "")))
+		if not s.is_empty():
+			z.append("%s|%s" % [s.get("name", ""), s.get("text", "")])
+	var w := Daten.zeilen(e.get("schlagworte", []))
+	if w != "":
+		z.append(w)
+	w = Daten.zeilen(e.get("zustaende", {}).keys())
+	if w != "":
+		z.append(w)
+	tooltip_text = "\n".join(z)
+	queue_redraw()
+
+func aendere(felder: Dictionary) -> void:
+	for f: String in felder:
+		e[f] = felder[f]
+	queue_redraw()
+
+func zeige_vorschau(leben: int, ende: bool) -> void:
+	if leben != vorschau_leben or ende != vorschau_ende:
+		vorschau_leben = leben
+		vorschau_ende = ende
+		queue_redraw()
+
+func _setze_blitz(v: float) -> void:
+	blitz = v
+	queue_redraw()
+
+func _setze_ruf(v: float) -> void:
+	ruf = v
+	queue_redraw()
+
+func _setze_ziel(v: float) -> void:
+	ziel_glanz = v
+	queue_redraw()
+
+func _make_custom_tooltip(t: String) -> Object:
+	return Stil.hinweis(t)
+
+func _dringend() -> bool:
+	return feind and int(e.get("zaehler", 9)) <= 1 and not e.get("zustaende", {}).has("betaeubt")
+
+func _process(delta: float) -> void:
+	if _dringend() or warnung or ziel_glanz > 0.0:
+		_zeit += delta
+		queue_redraw()
+
+func _draw() -> void:
+	if e.is_empty():
+		return
+	var voll := Rect2(Vector2.ZERO, MASS)
+	var hart: bool = e.get("hart", false)
+	var rand := (Stil.ROT if not hart else Stil.GOLD) if feind else Stil.BEIN
+	var puls := 0.5 + 0.5 * sin(_zeit * 7.0)
+	if ziel_glanz > 0.0:
+		draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.08 * ziel_glanz), Color(Stil.GOLD, (0.5 + 0.4 * puls) * ziel_glanz), 5, 20), voll.grow(10))
+	if ruf > 0.0:
+		draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Color(Stil.GOLD, ruf), 6, 22), voll.grow(8 + 14 * (1.0 - ruf)))
+	if _dringend():
+		draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Color(Stil.ROT, 0.35 + 0.5 * puls), 5, 20), voll.grow(5 + 4 * puls))
+	var schatten := Stil.kasten(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 14)
+	schatten.shadow_color = Color(0, 0, 0, 0.55)
+	schatten.shadow_size = 16
+	schatten.shadow_offset = Vector2(0, 8)
+	draw_style_box(schatten, voll.grow(-6))
+	draw_rect(voll.grow(-4), Color("e9dcc0"))
+	var ton := Color.WHITE
+	if not feind and e.get("frisch", false):
+		ton = Color(0.86, 0.87, 0.92)
+	Stil.male_ausschnitt(self, Stil.bild(e.get("bild", "")), voll.grow(-4), 0.1 if not feind else 0.3, ton)
+	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Stil.TINTE, 7, 14), voll)
+	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), rand.darkened(0.1), 3, 12), voll.grow(-2))
+	if hart:
+		Zeichen.male(self, "krone", Vector2(MASS.x / 2.0, -6), 44, Stil.TINTE)
+		Zeichen.male(self, "krone", Vector2(MASS.x / 2.0, -8), 36, Stil.GOLD)
+	if blitz > 0.0:
+		draw_style_box(Stil.kasten(Color(1, 1, 1, blitz * 0.85), Color(1, 1, 1, blitz), 3, 12), voll)
+	# Angriff und Leben
+	var a := int(e.get("angriff", 0))
+	var schlaegt: bool = feind or e.get("schlaegt", false) or not e.has("schlaegt")
+	_paar(Vector2(-10, MASS.y - 26), "schwert", Stil.GOLD if schlaegt else Stil.KANTE, str(a), Stil.BEIN if schlaegt else Stil.BEIN_MATT, 86)
+	var leben := int(e.get("leben", 0))
+	var verletzt := leben < int(e.get("leben_max", leben))
+	if vorschau_leben >= 0 and vorschau_leben != leben:
+		_paar(Vector2(MASS.x - 108, MASS.y - 26), "herz", Stil.ROT, "%d›%d" % [leben, vorschau_leben], Stil.GOLD, 120)
+	else:
+		_paar(Vector2(MASS.x - 76, MASS.y - 26), "herz", Stil.ROT, str(leben), Stil.ROT.lightened(0.4) if verletzt else Stil.BEIN, 86)
+	# Schild
+	var schild := int(e.get("schild", 0))
+	if schild > 0:
+		var m := Vector2(MASS.x - 6, 18) if not feind else Vector2(MASS.x - 6, 18)
+		Zeichen.male(self, "schild", m + Vector2(0, 2), 62, Stil.TINTE)
+		Zeichen.male(self, "schild", m, 52, Stil.STAHL)
+		Zeichen.schreibe(self, m + Vector2(0, -3), str(schild), 26, Stil.BEIN)
+	# Zustände als kleine Marken
+	var y := 62.0 if schild > 0 else 14.0
+	var zs: Dictionary = e.get("zustaende", {})
+	for zn: String in zs:
+		var m := Vector2(MASS.x - 4, y + 14)
+		draw_circle(m, 21, Stil.TINTE)
+		draw_circle(m, 18, ZUSTAND_FARBE.get(zn, Stil.KANTE).darkened(0.45))
+		Zeichen.male(self, zn, m, 22, ZUSTAND_FARBE.get(zn, Stil.BEIN))
+		Zeichen.schreibe(self, m + Vector2(13, 12), str(int(zs[zn])), 19, Stil.BEIN)
+		y += 44.0
+	if not feind and e.get("verwundet", false):
+		Zeichen.male(self, "wunde", Vector2(20, 22), 30, Stil.TINTE)
+		Zeichen.male(self, "wunde", Vector2(20, 22), 24, Stil.ROT)
+	if feind:
+		_zaehler(puls)
+	if vorschau_ende:
+		draw_style_box(Stil.kasten(Color(Stil.ROT_TIEF, 0.55), Stil.ROT, 3, 12), voll.grow(-2))
+		Zeichen.male(self, "schaedel", MASS / 2.0 + Vector2(0, -8), 84, Stil.BEIN)
+	elif warnung:                                             # fiele bei "Runde beenden": roter Rand, kleiner Schädel
+		draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Color(Stil.ROT, 0.5 + 0.5 * puls), 5, 14), voll.grow(1))
+		var w := Vector2(8, 8)
+		draw_circle(w, 27, Stil.TINTE)
+		draw_circle(w, 23, Stil.ROT_TIEF.lerp(Stil.ROT, puls))
+		Zeichen.male(self, "schaedel", w, 30, Stil.BEIN)
+
+## Zähler groß oben links, darunter die Absicht (Zeichen und Wert).
+func _zaehler(puls: float) -> void:
+	var z := int(e.get("zaehler", 0))
+	var betaeubt: bool = e.get("zustaende", {}).has("betaeubt")
+	var m := Vector2(-14, 26)
+	var grund := Stil.ROT_TIEF
+	if betaeubt:
+		grund = Stil.KANTE
+	elif z <= 1:
+		grund = Stil.ROT.lerp(Stil.GLUT, puls * 0.5)
+	var r := 36.0 + (3.0 * puls if z <= 1 and not betaeubt else 0.0)
+	Zeichen.marke(self, m, r, grund, str(z), Stil.BEIN, Stil.TINTE)
+	var ab: Dictionary = e.get("absicht", {})
+	if ab.is_empty():
+		return
+	var gleich := z <= 1 and not betaeubt                    # handelt bei diesem Rundenende: Absicht größer und rot unterlegt
+	var p := Vector2(-74, 70) if gleich else Vector2(-58, 74)
+	var mass := Vector2(124, 54) if gleich else Vector2(92, 42)
+	draw_style_box(Stil.kasten(Stil.ROT_TIEF.lerp(Stil.TINTE, 0.35 - 0.35 * puls) if gleich else Stil.TINTE, Stil.ROT.lerp(Stil.BEIN, puls * 0.5) if gleich else Stil.KANTE, 3 if gleich else 2, 26), Rect2(p, mass))
+	var art: String = ab.get("art", "angriff")
+	var zf := Stil.ROT.lightened(0.25) if not gleich else Stil.BEIN
+	if art in ["stehlen", "rufen", "staerken", "trommeln", "heilen"]:
+		zf = Stil.GOLD
+	Zeichen.male(self, art, p + Vector2(mass.y * 0.62, mass.y / 2.0), mass.y * 0.66, zf)
+	Zeichen.schreibe(self, p + Vector2(mass.x * 0.68, mass.y / 2.0 - 1), str(int(ab.get("wert", 0))), 36 if gleich else 28, Stil.BEIN, 0)
+
+func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color, breit: float) -> void:
+	draw_style_box(Stil.kasten(Stil.TINTE, Stil.KANTE, 2, 20), Rect2(p, Vector2(breit, 42)))
+	Zeichen.male(self, z, p + Vector2(24, 21), 26, zf)
+	Zeichen.schreibe(self, p + Vector2(24 + (breit - 24) / 2.0, 20), wert, 30, wf, 0)

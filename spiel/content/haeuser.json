@@ -1,0 +1,15 @@
+{
+ "palisade": {"name": "Palisade", "text": "Jeder Treffer aufs Dorf: 1 weniger.", "zeichen": "schild", "bild": "", "preis": 12, "bonus": {"dorfschaden_minus": 1}},
+ "kornspeicher": {"name": "Kornspeicher", "text": "Nach jedem Kampf +3 Essen.", "zeichen": "brot", "bild": "res://art/lagen/acker.jpg", "preis": 12, "bonus": {"beute_essen": 3}},
+ "esse": {"name": "Esse", "text": "Dein erster Mensch im Kampf: +2 Angriff.", "zeichen": "hammer", "bild": "res://art/lagen/schmiede.jpg", "preis": 10, "bonus": {"erster_mensch_angriff": 2}},
+ "wachturm": {"name": "Wachturm", "text": "Angreifer beginnen mit Zähler +1.", "zeichen": "auge", "bild": "res://art/lagen/wache.jpg", "preis": 12, "bonus": {"zaehler_start": 1}},
+ "lazarett": {"name": "Siechenhaus", "text": "Nach jedem Kampf: Ein Verwundeter wird gepflegt.", "zeichen": "herz", "bild": "", "preis": 12, "bonus": {"kampf_pflegt": 1}},
+ "halle": {"name": "Halle", "text": "Erste Runde: +2 Kraft.", "zeichen": "blitz", "bild": "res://art/lagen/hof.jpg", "preis": 10, "bonus": {"kraft_runde1": 2}},
+ "kapelle": {"name": "Kapelle", "text": "Fällt jemand: alle anderen +1 Angriff.", "zeichen": "schaedel", "bild": "", "preis": 10, "bonus": {"fall_staerke": 1}},
+ "uebungsplatz": {"name": "Übungsplatz", "text": "Der erste Mensch jeder Runde ist eilig.", "zeichen": "schwert", "bild": "", "preis": 12, "bonus": {"erster_eilig": 1}},
+ "backhaus": {"name": "Backhaus", "text": "Mahlzeit: 2 Portionen weniger.", "zeichen": "brot", "bild": "", "preis": 10, "bonus": {"portionen_minus": 2}},
+ "glockenturm": {"name": "Glockenturm", "text": "Ziehe jede Runde 1 Karte mehr.", "zeichen": "karte", "bild": "", "preis": 12, "bonus": {"hand_plus": 1}},
+ "wall": {"name": "Erdwall", "text": "Jeder Mensch kommt mit 3 Schild.", "zeichen": "schild", "bild": "", "preis": 10, "bonus": {"ausspiel_schild": 3}},
+ "markt": {"name": "Markt", "text": "Alles kostet 2 Essen weniger.", "zeichen": "hand", "bild": "res://art/lagen/wanderhaendler.jpg", "preis": 8, "bonus": {"preis_minus": 2}},
+ "brunnen": {"name": "Brunnen", "text": "Nach jedem Kampf: Dorf +2 Leben.", "zeichen": "herz", "bild": "res://art/lagen/fischgrund.jpg", "preis": 10, "bonus": {"kampf_dorfheilung": 2}}
+}

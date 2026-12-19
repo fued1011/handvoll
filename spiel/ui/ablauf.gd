@@ -1,0 +1,243 @@
+extends Node
+## Spielt eine Ereignisliste des Kerns der Reihe nach als Bewegung ab. Ein Klick während des Ablaufs beschleunigt ihn stark.
+
+const Stil := preload("res://ui/stil.gd")
+const Ton := preload("res://ui/ton.gd")
+const Schlaege := preload("res://ui/ablauf_schlaege.gd")
+
+const LEISE: Array[String] = ["zaehler", "schild_weg", "absicht", "kraft"]   # laufen gebündelt, ohne Pause dazwischen
+
+var s: Control                        # Kampfbildschirm: feld, hand, wirkung, kraft, stoesse, kopf
+var laeuft := false
+var eilig := false
+var gegner_soll := 0.0                # Summe der vorgesehenen Pausen der letzten Gegnerrunde (unabhängig von der Bildrate)
+var gegner_sek := 0.0                 # Dauer der letzten Gegnerrunde (erster Zähler bis Abwerfen), nur ohne Überspringen gültig
+var _schlaege: RefCounted
+
+func _init(schirm: Control) -> void:
+	s = schirm
+	_schlaege = Schlaege.new(schirm, self)
+
+func d(sek: float) -> float:
+	return sek / (7.0 if eilig else 1.0)
+
+func warte(sek: float) -> void:
+	if sek > 0.0:
+		await get_tree().create_timer(d(sek)).timeout
+
+func spiele(ereignisse: Array) -> void:
+	laeuft = true
+	eilig = false
+	s.wirkung.tempo = 1.0
+	var gegner_ab := -1
+	for i in ereignisse.size():
+		if not is_inside_tree():
+			return
+		var e: Dictionary = ereignisse[i]
+		var art: String = e.get("art", "")
+		if art == "zaehler" and gegner_ab < 0:
+			gegner_ab = Time.get_ticks_msec()
+			gegner_soll = 0.0
+		elif art in ["nachruecken", "schild_weg", "abwerfen", "runde", "sieg", "niederlage"] and gegner_ab > 0:
+			gegner_sek = (Time.get_ticks_msec() - gegner_ab) / 1000.0 if not eilig else 0.0
+			gegner_ab = 0
+		var dauer: float = _eines(e)
+		if art in LEISE and i + 1 < ereignisse.size() and ereignisse[i + 1].get("art", "") in LEISE:
+			dauer = 0.0
+		s.wirkung.tempo = 7.0 if eilig else 1.0
+		if gegner_ab > 0:
+			gegner_soll += dauer
+		await warte(dauer)
+	laeuft = false
+	eilig = false
+	s.wirkung.tempo = 1.0
+
+func _eines(e: Dictionary) -> float:
+	var f: Control = s.feld
+	match e.get("art", ""):
+		"runde":
+			s.runde = int(e.runde)
+			s.zeige_runde()
+			return 0.12
+		"kraft":
+			s.kraft.setze(int(e.kraft), int(e.kraft_max))
+			return 0.05
+		"kraft_naechste":
+			s.kraft.naechste = int(e.get("kraft_naechste", 0))
+			s.kraft.queue_redraw()
+			s.wirkung.zahl(s.kraft.position + Vector2(150, 0), "+%d" % int(e.get("wert", 0)), Stil.GOLD, 40, "blitz")
+			return 0.12
+		"ziehen":
+			var n := 0
+			for k: Dictionary in e.karten:
+				s.hand_ansichten.append(k)
+				get_tree().create_timer(d(0.07 * n)).timeout.connect(_zieh_eine.bind(s.hand_ansichten.duplicate(), int(e.stapel) + e.karten.size() - n - 1))
+				n += 1
+			s.ablage.setze(int(e.ablage))
+			return 0.07 * n + 0.12
+		"mischen":
+			s.ablage.setze(0)
+			s.stapel.setze(int(e.stapel))
+			s.stapel.hupf()
+			Ton.spiel("karte", 0.7)
+			return 0.18
+		"abwerfen":
+			for uid: Variant in e.karten:
+				_fliege_weg(s.hand.nimm(int(uid)), s.ablage.mitte())
+				_aus_hand(int(uid))
+			s.ablage.setze(int(e.ablage))
+			if not e.karten.is_empty():
+				Ton.spiel("karte", 0.8, -12.0)
+			return 0.16 if not e.karten.is_empty() else 0.0
+		"karte_gespielt":
+			var k: Dictionary = e.karte
+			var c: Control = s.hand.nimm(int(k.uid))
+			_aus_hand(int(k.uid))
+			Ton.spiel("karte")
+			if k.get("art", "") == "mensch":
+				var z: Dictionary = e.get("ziel", {})
+				_fliege_weg(c, f.platz_eigen(int(z.get("bahn", 1))) + Vector2(88, 88), 0.13)
+				return 0.1
+			_befehl_zeigen(c)
+			return 0.22
+		"mensch_gesetzt":
+			var n: Control = f.neue_einheit(e.einheit, false, f.platz_eigen(int(e.bahn)))
+			_plopp(n)
+			Ton.spiel("erledigt", 1.1, -10.0)
+			return 0.16
+		"angreifer_erscheint":
+			var n: Control = f.neue_einheit(e.einheit, true, f.platz_feind(int(e.bahn)) + Vector2(420, 0))
+			n.modulate.a = 0.0
+			n.heim = f.platz_feind(int(e.bahn))
+			var tw := n.create_tween().set_parallel()
+			tw.tween_property(n, "position", f.platz_feind(int(e.bahn)), d(0.3)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(n, "modulate:a", 1.0, d(0.15))
+			Ton.spiel("gegner", 1.0, -8.0)
+			return 0.14
+		"wartet":
+			var platz := int(e.get("platz", s.warteliste.size()))
+			s.warteliste.insert(clampi(platz, 0, s.warteliste.size()), int(e.uid))
+			var ziel: Vector2 = f.platz_wartend(mini(platz, 5))
+			var n: Control = f.neue_einheit(e.einheit, true, ziel + Vector2(300, 0), f.WARTE_MASS)
+			n.modulate.a = 0.0
+			n.heim = ziel
+			n.visible = platz < 6
+			var tw := n.create_tween().set_parallel()
+			tw.tween_property(n, "position", ziel, d(0.25)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(n, "modulate:a", 1.0, d(0.15))
+			_reihe_ordnen()
+			return 0.06
+		"nachruecken":
+			s.warteliste.erase(int(e.uid))
+			var n: Control = f.einheit(int(e.uid))
+			if n == null:
+				n = f.neue_einheit(e.einheit, true, f.platz_wartend(0), f.WARTE_MASS)
+			n.visible = true
+			n.setze(e.einheit)
+			n.heim = f.platz_feind(int(e.bahn))
+			var tw := n.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(n, "position", f.platz_feind(int(e.bahn)), d(0.24))
+			tw.tween_property(n, "scale", Vector2.ONE, d(0.24))
+			_reihe_ordnen()
+			Ton.spiel("gegner", 1.15, -12.0)
+			return 0.24
+		"tausch":
+			var a := _eigener_in(int(e.bahn_a))
+			var b := _eigener_in(int(e.bahn_b))
+			if a != null:
+				a.heim = f.platz_eigen(int(e.bahn_b))
+				a.create_tween().tween_property(a, "position", f.platz_eigen(int(e.bahn_b)), d(0.2)).set_trans(Tween.TRANS_CUBIC)
+			if b != null:
+				b.heim = f.platz_eigen(int(e.bahn_a))
+				b.create_tween().tween_property(b, "position", f.platz_eigen(int(e.bahn_a)), d(0.2)).set_trans(Tween.TRANS_CUBIC)
+			Ton.spiel("karte", 1.2)
+			return 0.22
+		"zurueck":
+			var n: Control = f.einheit(int(e.uid))
+			var von: Vector2 = f.mitte(int(e.uid))
+			f.entferne(int(e.uid))
+			if n != null:
+				s.hand_ansichten.append(e.karte)
+				s.hand.setze(s.hand_ansichten, s.kraft.kraft, von)
+			return 0.2
+		"essen":
+			s.melde_essen(int(e.wert), int(e.essen))
+			Ton.spiel("essen" if int(e.wert) > 0 else "nein")
+			return 0.2
+		"haus":
+			s.melde_haus(str(e.id))
+			return 0.1
+		"sieg":
+			Ton.spiel("sieg")
+			s.wirkung.blende(Color(Stil.GOLD, 0.25), 0.6)
+			s.wirkung.moment("SIEG", Stil.GOLD, "", 0.75)
+			return 1.15
+		"niederlage":
+			Ton.spiel("niederlage")
+			f.dorf.blitz = 1.0
+			s.wirkung.blende(Color(Stil.ROT, 0.55), 1.2)
+			s.wirkung.beben(s, 34.0)
+			s.wirkung.splitter(f.dorf.position + f.dorf.size / 2.0, Stil.BEIN_MATT, 40, 700.0)
+			s.wirkung.moment("DAS DORF FÄLLT", Stil.ROT, "", 1.1)
+			return 1.5
+		"ungueltig":
+			Ton.spiel("nein")
+			return 0.0
+	return _schlaege.eines(e)
+
+func _zieh_eine(ansichten: Array, stapel_rest: int) -> void:
+	if not is_inside_tree():
+		return
+	s.hand.setze(ansichten, s.kraft.kraft, s.stapel.mitte())
+	s.stapel.setze(stapel_rest)
+	Ton.spiel("karte", 1.1, -10.0)
+
+func _aus_hand(uid: int) -> void:
+	s.hand_ansichten = s.hand_ansichten.filter(func(k: Dictionary) -> bool: return int(k.get("uid", 0)) != uid)
+
+func _fliege_weg(c: Control, ziel: Vector2, dauer: float = 0.18) -> void:
+	if c == null:
+		return
+	c.z_index = 30
+	var tw := c.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(c, "position", ziel - c.size / 2.0, d(dauer))
+	tw.tween_property(c, "scale", Vector2(0.25, 0.25), d(dauer))
+	tw.tween_property(c, "modulate:a", 0.2, d(dauer))
+	tw.chain().tween_callback(c.queue_free)
+
+## Ein Befehl leuchtet kurz groß auf, bevor er zur Ablage geht.
+func _befehl_zeigen(c: Control) -> void:
+	if c == null:
+		return
+	c.z_index = 30
+	c.matt = false
+	c.setze_glanz(1.0)
+	var tw := c.create_tween()
+	tw.tween_property(c, "scale", Vector2(1.05, 1.05), d(0.1)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(c, "rotation", 0.0, d(0.1))
+	tw.tween_interval(d(0.12))
+	tw.tween_callback(_fliege_weg.bind(c, s.ablage.mitte(), 0.2))
+
+func _plopp(n: Control) -> void:
+	n.scale = Vector2(0.55, 0.55)
+	n.create_tween().tween_property(n, "scale", Vector2.ONE, d(0.2)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	n.ruf = 0.8
+	n.create_tween().tween_property(n, "ruf", 0.0, d(0.3))
+
+func _eigener_in(bahn: int) -> Control:
+	var p: Vector2 = s.feld.platz_eigen(bahn)
+	for n: Control in s.feld.einheiten.values():
+		if is_instance_valid(n) and not n.feind and n.heim.distance_to(p) < 30.0:
+			return n
+	return null
+
+func _reihe_ordnen() -> void:
+	for i in s.warteliste.size():
+		var n: Control = s.feld.einheit(int(s.warteliste[i]))
+		if n == null:
+			continue
+		n.visible = i < 6
+		n.heim = s.feld.platz_wartend(mini(i, 5))
+		n.create_tween().tween_property(n, "position", s.feld.platz_wartend(mini(i, 5)), d(0.22)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	s.feld.mehr_wartende = maxi(0, s.warteliste.size() - 6)
+	s.feld.queue_redraw()

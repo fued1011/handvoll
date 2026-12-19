@@ -1,0 +1,469 @@
+extends Node
+## Durchlauf mit echten Mausereignissen und Bildschirmfotos. Start: godot --path spiel -- --fotos <ordner>
+## Lauf 1: niemand spielt Karten (Dorf wird getroffen, Niederlage, Neustart). Danach Läufe mit dem Bot des Kerns,
+## bis jede Station bedient wurde. Erfolgsmarken: KLICKTEST ... fehler=0 und FOTOS OK n.
+
+const BotKampf := preload("res://core/bot_kampf.gd")
+const Einheit := preload("res://ui/einheit.gd")
+const Karte := preload("res://ui/karte.gd")
+const Kampf := preload("res://ui/kampf.gd")
+const Raster := preload("res://ui/raster.gd")
+const Vorfuehrung := preload("res://ui/vorfuehrung.gd")
+const Inhalt := preload("res://core/inhalt.gd")
+
+const ALLE: Array[String] = ["anfuehrer", "weg", "kampf", "beute", "haus", "mahlzeit", "zuzug", "schmiede", "rast", "ereignis", "haendler", "ende"]
+
+var haupt: Control
+var ordner := ""
+var fotos := 0
+var fehler := 0
+var gesehen := {}                     # Namen schon gemachter Fotos
+var bedient := {}                     # Phase -> wie oft bedient
+var arten := {}                       # Knotenarten, die betreten wurden
+var zuege := 0
+var runden := 0
+var klicks := 0
+var bis := 0                          # > 0: nach so vielen Fotos abbrechen (schnelle Sichtprüfung, kein Erfolg)
+var ziel_arten := {}                  # Zielarten von Karten, die schon mit der Maus gespielt wurden
+var laengste_gegner := 0.0           # längste Gegnerrunde allein (erster Zähler bis Abwerfen)
+var gegner_soll: Array = []           # vorgesehene Dauer jeder nicht übersprungenen Gegnerrunde
+var gestalt := ""                     # Name der Gestalt des Hauptgegners, um den Phasenwechsel zu erwischen
+var laengste_runde := 0.0            # längste nicht übersprungene Gegnerrunde in Sekunden
+var schonen := false                  # Dorf vor jedem Kampf auffüllen, damit der Lauf weit kommt (nur für die Abdeckung)
+
+func _ready() -> void:
+	name = "Fotolauf"
+	DirAccess.make_dir_recursive_absolute(ordner)
+	var args := OS.get_cmdline_user_args()
+	for i in args.size():
+		if args[i] == "--bis" and i + 1 < args.size():
+			bis = int(args[i + 1])
+	_lauf.call_deferred()
+
+func warte(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func foto(n: String, einmal: bool = true, ruhe: int = 24) -> void:
+	if einmal and gesehen.has(n):
+		return
+	gesehen[n] = true
+	await warte(ruhe)
+	await RenderingServer.frame_post_draw
+	fotos += 1
+	get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [ordner, fotos, n])
+	print("FOTO %02d_%s" % [fotos, n])
+	if bis > 0 and fotos >= bis:
+		print("ABBRUCH nach %d Fotos (--bis)" % fotos)
+		get_tree().quit()
+
+func _maus(pos: Vector2, gedrueckt: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = gedrueckt
+	e.position = pos
+	e.global_position = pos
+	Input.parse_input_event(e)
+
+func _bewege(pos: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = pos
+	e.global_position = pos
+	Input.parse_input_event(e)
+
+func klick(pos: Vector2) -> void:
+	klicks += 1
+	_bewege(pos)
+	await warte(3)
+	_maus(pos, true)
+	await warte(2)
+	_maus(pos, false)
+	await warte(4)
+
+func zieh(a: Vector2, b: Vector2, bild: String = "") -> void:
+	_bewege(a)
+	await warte(4)
+	_maus(a, true)
+	await warte(2)
+	for i in 6:
+		_bewege(a.lerp(b, (i + 1) / 6.0))
+		await warte(1)
+	if bild != "":
+		await foto(bild, true, 10)
+	_maus(b, false)
+	await warte(3)
+
+func mitte(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+func pruefe(b: bool, was: String) -> void:
+	if not b:
+		fehler += 1
+		print("FEHLER ", was)
+
+## Wartet, bis die Folgen einer Wahl gezeigt sind. Eine Meldung wird einmal fotografiert und dann weggeklickt.
+func ruhig() -> void:
+	for i in 600:
+		await warte(2)
+		if haupt.meldung != null and is_instance_valid(haupt.meldung):
+			await warte(14)
+			await foto("meldung_%d" % mini(3, gesehen.keys().filter(func(k: String) -> bool: return k.begins_with("meldung")).size()), true, 2)
+			await klick(Vector2(960, 1000))
+			continue
+		if not haupt.beschaeftigt:
+			return
+	pruefe(false, "Bildschirm bleibt beschäftigt")
+
+func _lauf() -> void:
+	var beginn := Time.get_ticks_msec()
+	await warte(30)
+	await foto("titel")
+	await _schau()
+	await klick(mitte(haupt.schirm.start))
+	await warte(12)
+	pruefe(haupt.phase == "anfuehrer", "Titelknopf öffnet die Anführerwahl nicht")
+	await _spiele(true)
+	if haupt.phase == "ende" and fehler == 0:
+		await klick(mitte(haupt.schirm.nochmal))
+		await warte(12)
+		pruefe(haupt.phase == "anfuehrer", "Neuer Lauf startet nicht")
+	schonen = true
+	for versuch in 3:
+		if fehler > 0 or haupt.phase != "anfuehrer":
+			break
+		await _spiele(false)
+		var fehlt := ALLE.filter(func(p: String) -> bool: return not bedient.has(p))
+		if fehlt.is_empty() and arten.has("haupt"):
+			break
+		if haupt.phase == "ende":
+			haupt.fester_startwert += 1
+			await klick(mitte(haupt.schirm.nochmal))
+			await warte(12)
+	var offen := ALLE.filter(func(p: String) -> bool: return not bedient.has(p))
+	pruefe(offen.is_empty(), "nicht bedient: %s" % ", ".join(offen))
+	pruefe(arten.has("hart"), "kein harter Gegner erreicht")
+	pruefe(arten.has("haupt"), "Hauptgegner nicht erreicht")
+	for za: String in ["bahn", "eigener", "angreifer", "keins", "eigener_bahn"]:
+		pruefe(ziel_arten.has(za), "keine Karte mit Zielart '%s' gezogen" % za)
+	print("STATIONEN ", bedient)
+	print("RUNDENZEIT ganze_runde=%.2f s gegnerrunde=%.2f s (nicht übersprungen, bei %d Bildern je Sekunde)" % [laengste_runde, laengste_gegner, int(Engine.get_frames_per_second())])
+	gegner_soll.sort()
+	if not gegner_soll.is_empty():
+		print("GEGNERRUNDE vorgesehen: mittel=%.2f s laengste=%.2f s ueber_2_5=%d von %d" % [gegner_soll[gegner_soll.size() / 2], gegner_soll[-1], gegner_soll.filter(func(x: float) -> bool: return x > 2.5).size(), gegner_soll.size()])
+	print("ZEIT sek=%d bilder_je_sek=%.1f" % [(Time.get_ticks_msec() - beginn) / 1000, Engine.get_frames_per_second()])
+	print("KLICKTEST klicks=%d zuege=%d runden=%d fehler=%d" % [klicks, zuege, runden, fehler])
+	if fehler == 0:
+		print("FOTOS OK ", fotos)
+	get_tree().quit()
+
+## Spielt einen Lauf bis zum Ende. faul = keine Karten spielen, nur Runden beenden.
+func _spiele(faul: bool) -> void:
+	for schritt in 400:
+		await ruhig()
+		if fehler > 3:
+			return
+		var p: String = haupt.phase
+		var s: Control = haupt.schirm
+		bedient[p] = int(bedient.get(p, 0)) + 1
+		var vorher: int = s.get_instance_id()
+		match p:
+			"anfuehrer":
+				await foto("anfuehrer")
+				await klick(mitte(s.felder[1 if faul else 2]))
+				if schonen:                                       # je eine Karte jeder Zielart, damit jede Art zu ziehen geprüft wird
+					for id: String in ["platzwechsel", "steinwurf", "kriegsrat"]:
+						haupt.lauf.neue_karte(id)
+					print("SCHONLAUF Karten zugesteckt: platzwechsel, steinwurf, kriegsrat")
+			"weg":
+				await foto("weg")
+				await _weg(s)
+			"kampf":
+				await _kampf(s, faul)
+			"beute":
+				await foto("beute")
+				if int(bedient[p]) % 4 == 0:
+					await klick(mitte(s.auslassen))
+				else:
+					await klick(mitte(s.felder[int(bedient[p]) % s.felder.size()]))
+			"haus":
+				await foto("haus")
+				await klick(mitte(s.felder[0]))
+			"mahlzeit":
+				await foto("mahlzeit")
+				await klick(mitte(s.knopf))
+				await warte(20)
+				await foto("mahlzeit_gegessen", true, 2)
+			"zuzug":
+				await foto("zuzug")
+				var ziel: Control = s.auslassen
+				for f: Control in s.felder:
+					if f.moeglich and ziel == s.auslassen:
+						ziel = f
+				await klick(mitte(ziel))
+			"schmiede":
+				await _bewege_ueber(s.raster.felder[mini(2, s.raster.felder.size() - 1)])
+				await foto("schmiede")
+				await klick(mitte(s.raster.felder[mini(2, s.raster.felder.size() - 1)]))
+			"rast":
+				await foto("rast")
+				var ziel: Control = null
+				for f: Control in s.felder:
+					if f.moeglich and ziel == null:
+						ziel = f
+				await klick(mitte(ziel))
+			"ereignis":
+				await foto("ereignis")
+				var ziel: Control = null
+				for a: Control in s.antworten:
+					if a.a.get("moeglich", true) and ziel == null:
+						ziel = a
+				await klick(mitte(ziel))
+			"haendler":
+				await _haendler(s)
+			"ende":
+				await warte(30)
+				await foto("ende_sieg" if haupt.lauf.ende_ansicht().sieg else "ende_niederlage")
+				print("ERGEBNIS sieg=%s reihe=%d" % [haupt.lauf.ende_ansicht().sieg, int(haupt.lauf.ende_ansicht().reihe)])
+				return
+		await ruhig()
+		await warte(4)
+		var neu: bool = haupt.schirm == null or haupt.schirm.get_instance_id() != vorher
+		pruefe(neu, "Bildschirm '%s' reagiert nicht auf den Klick" % p)
+		if not neu:
+			return
+
+func _bewege_ueber(c: Control) -> void:
+	_bewege(mitte(c))
+	await warte(6)
+
+func _weg(s: Control) -> void:
+	var l: RefCounted = haupt.lauf
+	var wahl := -1
+	var beste := -1.0
+	var merk := {}
+	for id: int in l.moegliche_knoten():
+		var wert := _aussicht(s, id, merk)
+		if wert > beste:
+			beste = wert
+			wahl = id
+	var art: String = s.knoten[wahl].k.art
+	if not gesehen.has("weg_hinweis"):
+		_bewege(mitte(s.knoten[wahl]))
+		await warte(50)
+		await foto("weg_hinweis", true, 2)
+	arten[art] = true
+	if schonen and art in ["kampf", "hart", "haupt"]:
+		l.dorf_leben = l.dorf_leben_max
+		print("SCHONLAUF Dorf vor dem Kampf aufgefüllt (", art, ")")
+	await klick(mitte(s.knoten[wahl]))
+	await warte(10)
+	pruefe(haupt.phase != "weg" or int(l.weg_ansicht().ort) == wahl, "Knoten %d reagiert nicht" % wahl)
+	print("WEG ", art)
+
+## Wie viele noch nicht betretene Knotenarten liegen auf dem besten Weg ab diesem Knoten?
+func _aussicht(s: Control, id: int, merk: Dictionary) -> float:
+	if merk.has(id):
+		return merk[id]
+	var k: Dictionary = s.knoten[id].k
+	var wert := 0.0
+	if not arten.has(k.art):
+		wert = 10.0
+	elif not k.art in ["kampf", "hart"]:
+		wert = 0.5
+	var weiter := 0.0
+	for nach: Variant in k.nach:
+		weiter = maxf(weiter, _aussicht(s, int(nach), merk))
+	merk[id] = wert + weiter
+	return wert + weiter
+
+## Ein Zug mit einer Zielart, die noch nie mit der Maus gespielt wurde (Bahn, eigener, Angreifer, keins, zwei Schritte).
+func _ungepruefter_zug(k: RefCounted) -> Dictionary:
+	for karte: Dictionary in k.ansicht().hand:
+		if ziel_arten.has(karte.ziel_art) or not k.kann_spielen(int(karte.uid)):
+			continue
+		var ziele: Array = k.gueltige_ziele(int(karte.uid))
+		if not ziele.is_empty():
+			return {"uid": int(karte.uid), "ziel": ziele[0], "karte": karte}
+	return {}
+
+func _stand(k: RefCounted) -> Array:
+	var a: Dictionary = k.ansicht()
+	return [a.kraft, a.runde, a.hand.map(func(x: Dictionary) -> int: return int(x.uid)), a.ablage]
+
+func _bereit(s: Control) -> void:
+	for i in 900:
+		if not is_instance_valid(s) or not s.gesperrt or s.kampf.vorbei():
+			return
+		await warte(1)
+
+func _kampf(s: Control, faul: bool) -> void:
+	var k: RefCounted = haupt.lauf.kampf
+	var stufe: String = k.ansicht().get("stufe", "kampf")
+	await warte(8)
+	if stufe != "kampf":
+		await foto("kampf_auftakt_" + stufe, true, 2)
+	await _bereit(s)
+	await foto("kampf_rundenanfang" if stufe == "kampf" else "kampf_" + stufe)
+	if haupt.schau == null and not gesehen.has("stapel"):
+		await klick(mitte(haupt.kopf.leute))
+		await warte(10)
+		pruefe(haupt.schau != null, "Stapelansicht öffnet nicht")
+		await foto("stapel")
+		if haupt.schau != null:
+			await klick(mitte(haupt.schau.zurueck))
+			await warte(8)
+			pruefe(haupt.schau == null, "Stapelansicht schließt nicht")
+	while not k.vorbei():
+		if fehler > 3:
+			return
+		for zug_nr in 12:
+			if faul or k.vorbei():
+				break
+			var zug: Dictionary = _ungepruefter_zug(k)
+			if zug.is_empty():
+				zug = BotKampf._voraus(k)
+			if zug.is_empty():
+				break
+			await _zug(s, k, zug)
+			await _bereit(s)
+		if k.vorbei():
+			break
+		if s.feld.einheiten.size() >= 5:
+			await foto("kampf_voll")
+		_bewege(mitte(s.knopf))
+		await warte(8)
+		await foto("kampf_vorschau_runde", true, 4)
+		var vor := _stand(k)
+		await klick(mitte(s.knopf))
+		runden += 1
+		pruefe(_stand(k) != vor or k.vorbei(), "Runde beenden reagiert nicht")
+		var genau: bool = runden <= 3 or not gesehen.has("angriff_dorf") or not gesehen.has("angriff_mensch") or runden % 7 == 0 or stufe != "kampf"
+		var t0 := Time.get_ticks_msec()
+		for i in 900:                                         # Angriff im Sprung erwischen
+			if not s.gesperrt or k.vorbei():
+				break
+			for n: Control in s.feld.einheiten.values():
+				if is_instance_valid(n) and n.feind and n.scale.x > 0.9 and n.position.distance_to(n.heim) > 90.0:
+					await foto("angriff_dorf" if int(n.e.get("absicht", {}).get("ziel", 0)) == 0 else "angriff_mensch", true, 0)
+				if is_instance_valid(n) and n.feind and n.e.get("hart", false) and stufe == "haupt" and n.e.get("name", "") != gestalt:
+					if gestalt != "":
+						await foto("phase_" + str(n.e.name).to_lower().replace(" ", "_"), true, 3)
+					gestalt = n.e.get("name", "")
+				if is_instance_valid(n) and not n.feind and n.position.distance_to(n.heim) > 70.0 and absf(n.position.y - n.heim.y) > 40.0:
+					await foto("schlag_schraeg", true, 0)
+			if not genau and i == 6:
+				await klick(Vector2(1500, 760))                # Rest der Runde überspringen
+			await warte(1)
+		await _bereit(s)
+		if genau and not k.vorbei():
+			laengste_runde = maxf(laengste_runde, (Time.get_ticks_msec() - t0) / 1000.0)
+			laengste_gegner = maxf(laengste_gegner, s.ablauf.gegner_sek)
+			gegner_soll.append(snappedf(s.ablauf.gegner_soll, 0.01))
+		if stufe != "kampf" and k.ansicht().runde in [3, 5]:
+			await foto("kampf_%s_runde%d" % [stufe, int(k.ansicht().runde)])
+	await foto("kampf_ende_" + k.ausgang(), true, 12)
+	for i in 300:
+		if haupt.phase != "kampf" or haupt.meldung != null:
+			break
+		await warte(1)
+
+## Spielt einen Zug des Bots mit der Maus: Karte greifen, aufs Ziel ziehen, loslassen.
+func _zug(s: Control, k: RefCounted, zug: Dictionary) -> void:
+	var c: Control = s.hand.knoten(int(zug.uid))
+	pruefe(c != null, "Karte %d liegt nicht in der Hand" % int(zug.uid))
+	if c == null:
+		return
+	var z: Dictionary = zug.ziel
+	var ziel := Vector2(820, 420)
+	match z.get("art", "keins"):
+		"bahn":
+			ziel = s.feld.platz_eigen(int(z.bahn)) + Einheit.MASS / 2.0
+		"eigener", "angreifer", "eigener_bahn":
+			ziel = s.feld.mitte(int(z.uid))
+	var vor := _stand(k)
+	var von: Vector2 = c.position + Karte.MASS / 2.0
+	var bild := ""
+	ziel_arten[c.k.ziel_art] = true
+	if z.get("art", "") == "keins" and not gesehen.has("ziehen_keins"):
+		bild = "ziehen_keins"
+	if z.get("art", "") == "bahn" and not gesehen.has("ziehen_mensch"):
+		bild = "ziehen_mensch"
+	elif z.get("art", "") in ["angreifer", "eigener"] and not gesehen.has("ziehen_befehl"):
+		bild = "ziehen_befehl"
+	await zieh(von, ziel, bild)
+	if z.get("art", "") == "eigener_bahn":
+		await foto("zweite_wahl", true, 6)
+		await klick(s.feld.platz_eigen(int(z.nach)) + Einheit.MASS / 2.0)
+	zuege += 1
+	pruefe(_stand(k) != vor or k.vorbei(), "Zug %s kam nicht an" % str(zug.get("karte", {}).get("id", zug.uid)))
+	if zuege == 2:
+		await foto("kampf_nach_zug", true, 30)
+
+func _haendler(s: Control) -> void:
+	await foto("haendler")
+	var l: RefCounted = haupt.lauf
+	var a: Dictionary = l.haendler_ansicht()
+	for i in a.karten.size():
+		if a.karten[i].bezahlbar and not a.karten[i].verkauft:
+			var n: int = l.stapel_ansicht().size()
+			await klick(mitte(s.karten[i]))
+			await ruhig()
+			pruefe(l.stapel_ansicht().size() == n + 1, "Kauf beim Händler kam nicht an")
+			break
+	s = haupt.schirm
+	a = l.haendler_ansicht()
+	if a.entfernen.bezahlbar and not a.entfernen.verbraucht:
+		await klick(mitte(s.fort))
+		await warte(10)
+		pruefe(s.auswahl != null, "Fortschicken öffnet keine Auswahl")
+		if s.auswahl != null:
+			await foto("haendler_fortschicken")
+			var n: int = l.stapel_ansicht().size()
+			var r: ScrollContainer = s.auswahl.get_node("Raster")
+			await klick(mitte(r.felder[r.felder.size() - 1]) if r.felder.size() <= 16 else mitte(r.felder[0]))
+			await ruhig()
+			pruefe(l.stapel_ansicht().size() == n - 1, "Fortschicken kam nicht an")
+	await foto("haendler_danach")
+	await klick(mitte(haupt.schirm.weiter))
+
+## Sichtprüfung mit erfundenen Ständen: volles Feld mit Wartenden, acht Handkarten, lange Namen, alle Karten des Spiels.
+func _schau() -> void:
+	var k: Control = Kampf.new()
+	haupt.add_child(k)
+	var a: Dictionary = Vorfuehrung.ansicht()
+	k.feld.baue(a)
+	k.feld.einheit(2).warnung = true
+	k.feld.dorf.drohung = 3
+	k.feld.dorf.zermuerbung = 2
+	k.hand.setze(a.hand, 2)
+	k.kraft.naechste = 1
+	k.kraft.setze(2, 4)
+	k.stapel.setze(14)
+	k.ablage.setze(9)
+	await warte(30)
+	await foto("schau_volles_feld")
+	_bewege(k.hand.karten[1].position + Karte.MASS / 2.0)
+	await warte(20)
+	await foto("schau_karte_gehoben", true, 4)
+	_bewege(k.feld.mitte(1001))
+	await warte(60)
+	await foto("schau_hinweis_angreifer", true, 2)
+	_bewege(Vector2(960, 760))
+	k.queue_free()
+	var alle: Array = Inhalt.alle_karten()
+	for seite in 2:
+		var r: ScrollContainer = Raster.new()
+		r.size = Vector2(1920, 1080)
+		var hinten := ColorRect.new()
+		hinten.color = Color("141a22")
+		hinten.size = Vector2(1920, 1080)
+		haupt.add_child(hinten)
+		haupt.add_child(r)
+		var karten: Array = []
+		for i in range(seite * 24, mini(alle.size(), seite * 24 + 24)):
+			karten.append(Inhalt.karten_ansicht(alle[i], seite == 1 and i % 2 == 0))
+		r.setze(karten, 8, 0.95, false)
+		await foto("schau_karten_%d" % seite)
+		r.queue_free()
+		hinten.queue_free()
+	await warte(4)

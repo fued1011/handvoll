@@ -1,0 +1,52 @@
+extends RefCounted
+## Erfundene Kampfstände in der Form von ansicht(): volle Hand, drei Bahnen, viele Wartende, Zustände, Verwundete.
+## Nur für die Sichtprüfung im Durchlauf, nicht im Spiel erreichbar.
+
+const Inhalt := preload("res://core/inhalt.gd")
+
+static func _mensch(uid: int, id: String, felder: Dictionary = {}) -> Dictionary:
+	var k: Dictionary = Inhalt.karten_ansicht(id)
+	var m := {"uid": uid, "id": id, "name": k.name, "bild": k.bild, "angriff": k.angriff, "leben": k.leben, "leben_max": k.leben, "schild": 0,
+		"schlagworte": k.schlagworte, "zustaende": {}, "frisch": false, "schlaegt": true, "verwundet": false, "aufgewertet": false}
+	m.merge(felder, true)
+	return m
+
+static func _feind(uid: int, name: String, bild: String, a: int, l: int, z: int, absicht: Dictionary, felder: Dictionary = {}) -> Dictionary:
+	var f := {"uid": uid, "id": "x", "name": name, "bild": "res://art/lagen/%s.jpg" % bild, "angriff": a, "leben": l, "leben_max": l + 3, "schild": 0, "schlagworte": [],
+		"zustaende": {}, "zaehler": z, "zaehler_max": 3, "absicht": absicht, "hart": false}
+	f.merge(felder, true)
+	return f
+
+## Hand aus acht Karten: alle Karten des Spiels der Reihe nach, ab "ab".
+static func hand(ab: int) -> Array:
+	var ids: Array = Inhalt.alle_karten()
+	var aus: Array = []
+	for i in 8:
+		var k: Dictionary = Inhalt.karten_ansicht(ids[(ab + i) % ids.size()], i % 3 == 2, i % 4 == 3)
+		k["uid"] = 500 + ab + i
+		k["spielbar"] = i != 5
+		aus.append(k)
+	aus[1]["name"] = "Schwester Ottilie von Hohenau"
+	return aus
+
+static func ansicht() -> Dictionary:
+	return {"runde": 7, "kraft": 2, "kraft_max": 4, "kraft_naechste": 1, "dorf_leben": 9, "dorf_leben_max": 30, "essen": 5,
+		"name": "Das Winterheer", "hintergrund": "res://art/lagen/winterheer.jpg", "stufe": "haupt", "hand": hand(0), "stapel": 14, "ablage": 9,
+		"stapel_karten": [], "ablage_karten": [],
+		"bahnen": [
+			{"bahn": 0, "mensch": _mensch(1, "kuno", {"schild": 5, "leben": 3, "verwundet": true}),
+				"angreifer": _feind(1001, "Heerführer", "winterheer", 7, 38, 1, {"art": "angriff", "wert": 7, "ziel": 1}, {"hart": true, "schild": 4, "zustaende": {"wut": 3}})},
+			{"bahn": 1, "mensch": _mensch(2, "ilse", {"zustaende": {"brand": 2}, "frisch": true, "schlaegt": false}),
+				"angreifer": _feind(1002, "Brandstifter", "brand", 0, 6, 2, {"art": "brand", "wert": 3, "ziel": 2}, {"zustaende": {"gift": 2, "betaeubt": 1}})},
+			{"bahn": 2, "mensch": _mensch(3, "hedda", {"angriff": 5, "aufgewertet": true}),
+				"angreifer": _feind(1003, "Schütze", "jagd", 3, 4, 1, {"art": "dorf", "wert": 3, "ziel": 0})}],
+		"wartende": [
+			_feind(1004, "Wolf", "woelfe", 3, 4, 1, {"art": "angriff", "wert": 3, "ziel": -1}),
+			_feind(1005, "Plünderer", "pluenderer", 4, 7, 2, {"art": "stehlen", "wert": 3, "ziel": -1}),
+			_feind(1006, "Trommler", "hauptmann", 1, 5, 2, {"art": "trommeln", "wert": 1, "ziel": -1}),
+			_feind(1007, "Rammbock", "belagerung", 9, 14, 4, {"art": "dorf", "wert": 9, "ziel": 0}),
+			_feind(1008, "Raubritter", "raubritter", 6, 12, 3, {"art": "flaeche", "wert": 2, "ziel": -1}),
+			_feind(1009, "Seuche", "seuche", 0, 5, 2, {"art": "heilen", "wert": 3, "ziel": -1}),
+			_feind(1010, "Wolf", "woelfe", 3, 4, 1, {"art": "rufen", "wert": 2, "ziel": -1}),
+			_feind(1011, "Wolf", "woelfe", 3, 4, 1, {"art": "staerken", "wert": 2, "ziel": -1})],
+		"vorbei": false, "ausgang": ""}
