@@ -1,7 +1,7 @@
 extends RefCounted
 ## Politiken für die Kartenwahl (aus der unabhängigen Prüfung, docs/pruefung/meinsim.gd).
 ## Der Kampf läuft wie der starke Bot, nur die Wahl der Karten folgt einer festen Regel:
-## basis (wie der Bot), menschen (nimmt den Menschen, solange Essen für alle und 4 Reserve da ist), befehle (nie Menschen),
+## basis (wie der Bot), menschen (nimmt jeden Menschen), befehle (nie Menschen),
 ## nichts (keine Beutekarte, kein Zuzug), verz (sammelt Verzögerungskarten).
 
 const Lauf := preload("res://core/lauf.gd")
@@ -35,9 +35,8 @@ static func lauf(startwert: int, regel: String) -> Dictionary:
 						wahl = i
 			if wahl == -2 and regel == "befehle":
 				wahl = 1 if k[1]["art"] == "befehl" else -1
-			if regel == "menschen":   # nimmt den Menschen, solange das Dorf ihn ernähren kann
-				var m: Dictionary = l.mahlzeit_ansicht()
-				wahl = 0 if k[0]["art"] == "mensch" and int(m["essen"]) >= int(m["portionen"]) + 4 else -2
+			if regel == "menschen":   # nimmt jeden Menschen, der angeboten wird
+				wahl = 0 if k[0]["art"] == "mensch" else -2
 			if regel == "nichts":
 				wahl = -1
 			if wahl != -2:

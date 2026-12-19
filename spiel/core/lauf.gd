@@ -37,7 +37,7 @@ func beginne(startwert_: int, stufe_: int = 0) -> void:
 	startwert = startwert_
 	stufe = clampi(stufe_, 0, Inhalt.stufen().size() - 1)
 	rng.seed = startwert_
-	dorf_leben_max = Inhalt.zahl_int("dorf_leben")
+	dorf_leben_max = Inhalt.zahl_int("dorf_leben") - int(Inhalt.stufen_bonus(stufe).get("dorf_leben_minus", 0))
 	dorf_leben = dorf_leben_max
 	essen = Inhalt.zahl_int("essen")
 	for id: String in Inhalt.zahl("startstapel"):
@@ -79,6 +79,26 @@ func finde_karte(uid: int) -> Variant:
 
 func menschen() -> Array:
 	return karten.filter(func(k: Dictionary) -> bool: return Inhalt.karte(k["id"])["art"] == "mensch")
+
+
+## Die Familie, auf die der Stapel baut: die häufigste unter den Menschen (Anführer zählt doppelt).
+func hauptfamilie() -> String:
+	var zahl: Dictionary = familien_gewicht()
+	var beste: String = ""
+	for f: String in zahl:
+		if beste == "" or int(zahl[f]) > int(zahl[beste]):
+			beste = f
+	return beste
+
+
+func familien_gewicht() -> Dictionary:
+	var zahl: Dictionary = {}
+	for k: Dictionary in menschen():
+		var karte: Dictionary = Inhalt.karte(k["id"])
+		var f: String = karte.get("familie", "")
+		if f != "":
+			zahl[f] = int(zahl.get(f, 0)) + (2 if karte.get("seltenheit", "") == "anfuehrer" else 1)
+	return zahl
 
 
 func bonus() -> Dictionary:

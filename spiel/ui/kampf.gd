@@ -67,7 +67,7 @@ func _init() -> void:
 	add_child(knopf)
 	zeile = Stil.text("", 24, Stil.BEIN, 700)
 	zeile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	zeile.position = Vector2(460, 84)
+	zeile.position = Vector2(460, 100)
 	zeile.size = Vector2(1000, 34)
 	add_child(zeile)
 	hand = Hand.new()
@@ -84,7 +84,7 @@ func starte(k: RefCounted, kopfleiste: Control = null, erster: bool = false) -> 
 	erster_kampf = erster
 	var ereignisse: Array = kampf.beginne()
 	var a: Dictionary = kampf.ansicht()
-	feld.setze_ort(a.get("hintergrund", ""), a.get("stufe", "kampf"))
+	feld.setze_ort(a.get("hintergrund", ""), a.get("stufe", "kampf"), a.get("stimmung", ""))
 	feld.dorf.setze(int(a.dorf_leben), int(a.dorf_leben_max))
 	kraft.setze(0, int(a.kraft_max))
 	stapel.setze(int(a.stapel) + a.hand.size())
@@ -261,10 +261,36 @@ func _fuehre(p: Vector2) -> void:
 	if z.hash() == _vorschau_ziel.hash():
 		return
 	_vorschau_ziel = z
+	feld.geist_werte = {}
 	if z.is_empty() or z.get("art", "") == "eigener_bahn":
 		feld.loesche_vorschau()
 	else:
-		feld.zeige_vorschau(kampf.vorschau(int(zieht.k.uid), z))
+		var v: Dictionary = kampf.vorschau(int(zieht.k.uid), z)
+		feld.zeige_vorschau(v)
+		if zieht.k.get("art", "") == "mensch":
+			feld.geist_werte = _geist(v, int(z.get("bahn", 0)))
+
+## Werte des Menschen, wie er nach dem Ausspielen in der Bahn stünde: aus den Ereignissen der Vorschau (Antritt, Erbe, Häuser).
+func _geist(v: Dictionary, bahn: int) -> Dictionary:
+	var uid := int(zieht.k.uid)
+	var aus := {}
+	for e: Dictionary in v.get("ereignisse", []):
+		match e.get("art", ""):
+			"mensch_gesetzt":
+				if int(e.uid) == uid:
+					aus = {"bahn": bahn, "angriff": int(e.einheit.angriff), "leben": int(e.einheit.leben), "schild": int(e.einheit.get("schild", 0)), "mehr": false}
+			"staerkung":
+				if int(e.auf) == uid and not aus.is_empty():
+					aus.angriff = int(e.angriff_neu)
+					aus.leben = int(e.leben_neu)
+					aus.mehr = true
+			"schild":
+				if int(e.auf) == uid and not aus.is_empty():
+					aus.schild = int(e.schild)
+					aus.mehr = true
+	if not aus.is_empty() and (int(aus.angriff) != int(zieht.k.get("angriff", 0)) or int(aus.leben) != int(zieht.k.get("leben", 0))):
+		aus.mehr = true
+	return aus
 
 ## Die gehaltene Karte zieht weich nach und neigt sich in Zugrichtung.
 func _process(delta: float) -> void:
@@ -295,6 +321,7 @@ func _lasse_los(p: Vector2) -> void:
 	_spiele(int(c.k.uid), z)
 
 func _abbrechen() -> void:
+	feld.geist_werte = {}
 	zieht = null
 	zweit = {}
 	_vorschau_ziel = {}
@@ -304,6 +331,7 @@ func _abbrechen() -> void:
 	feld.loesche_vorschau()
 
 func _spiele(uid: int, z: Dictionary) -> void:
+	feld.geist_werte = {}
 	feld.setze_ziele([])
 	feld.loesche_vorschau()
 	zweit = {}

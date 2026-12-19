@@ -28,6 +28,11 @@ static func schritt_tun(l: RefCounted, art_: String, rng: RandomNumberGenerator)
 		"anfuehrer":
 			var karten: Array = l.anfuehrer_ansicht()["karten"]
 			var wahl: int = rng.randi_range(0, karten.size() - 1)
+			if stark and familie == "":
+				for id: String in BotBau.LIEBSTE_ANFUEHRER:
+					for i: int in karten.size():
+						if karten[i]["id"] == id:
+							wahl = i
 			for i: int in karten.size():
 				if familie != "" and karten[i].get("familie", "") == familie:
 					wahl = i
@@ -46,6 +51,9 @@ static func schritt_tun(l: RefCounted, art_: String, rng: RandomNumberGenerator)
 				var haupt: String = BotBau.hauptfamilie(l)
 				for i: int in haeuser.size():
 					if (Inhalt.tabelle("haeuser")[haeuser[i]["id"]].get("passt", []) as Array).has(haupt):
+						h = i
+				for i: int in haeuser.size():
+					if BotBau.IMMER_GUTE_HAEUSER.has(haeuser[i]["id"]):
 						h = i
 			l.haus_waehle(h)
 		"mahlzeit":

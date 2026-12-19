@@ -45,7 +45,7 @@ static func neuer_mensch(karte: Dictionary, bahn: int) -> Dictionary:
 	var worte: Array = w.get("schlagworte", []).duplicate()
 	var ausdauer: int = int(w.get("ausdauer", Inhalt.zahl_int("ausdauer_standard")))
 	return {
-		"ausdauer": ausdauer, "ausdauer_max": ausdauer, "familie": str(w.get("familie", "")), "tat": false,
+		"ausdauer": ausdauer, "ausdauer_max": ausdauer, "familie": str(w.get("familie", "")), "ausgeloest": {},
 		"uid": int(karte["uid"]), "id": karte["id"], "seite": "eigen", "name": w["name"], "bild": w["bild"],
 		"angriff": int(w.get("angriff", 0)), "leben": leben, "leben_max": leben, "schild": 0,
 		"schlagworte": worte, "zustaende": {}, "frisch": false,
@@ -60,8 +60,8 @@ static func neuer_angreifer(k: Variant, id: String) -> Dictionary:
 	var z: int = int(muster[0]["zaehler"])
 	var uid: int = k.naechste_uid
 	k.naechste_uid += 1
-	# Spätere Abschnitte des Wegs machen dieselben Angreifer zäher und härter (content/zahlen.json).
-	var plus: Dictionary = Inhalt.zahl("abschnitt_staerke")[str(k.abschnitt)]
+	# Die Grundarten (Wolf, Plünderer ...) wachsen mit dem Abschnitt mit; alle anderen haben eigene Zahlen.
+	var plus: Dictionary = Inhalt.zahl("abschnitt_staerke")[str(k.abschnitt)] if d.get("grund", false) else {"leben": 100, "angriff": 0}
 	var leben: int = int(round(int(d["leben"]) * int(plus["leben"]) / 100.0))
 	return {
 		"uid": uid, "id": id, "seite": "feind", "name": d["name"], "bild": d["bild"],
@@ -114,8 +114,6 @@ static func nach_schaden(k: Variant, ziel: Dictionary, verlust: int) -> bool:
 			faellt(k, ziel)
 			return true
 		return besiegt(k, ziel)
-	if ziel["seite"] == "eigen":
-		ziel["tat"] = true
 	if verlust > 0 and ziel["seite"] == "eigen":
 		k.ausloesen(ziel, "getroffen")
 	return false
@@ -155,7 +153,6 @@ static func schlag_mensch(k: Variant, m: Dictionary) -> void:
 		if t == null:
 			return
 		var kraft: int = int(m["angriff"]) + (int(m["schild"]) if hat(m, "schildschlag") else 0)
-		m["tat"] = true
 		var r: Dictionary = nimm(t, kraft, false)
 		k.e.append({"art": "angriff", "von": m["uid"], "auf": t["uid"], "von_bahn": m["bahn"], "auf_bahn": t["bahn"],
 			"seite": "eigen", "schaden": kraft, "geblockt": r["geblockt"], "verlust": r["verlust"],
@@ -179,6 +176,13 @@ static func faellt(k: Variant, m: Dictionary) -> void:
 	if karte["wund"]:
 		k.tot.append(int(m["uid"]))
 		k.e.append({"art": "tod", "uid": m["uid"], "name": m["name"]})
+		# Jeder Tote kostet das Dorf dauerhaft Höchstleben: Verwundete sind keine Wegwerfblocker.
+		var preis: int = Inhalt.zahl_int("tod_dorf_max")
+		k.dorf_leben_max = maxi(1, k.dorf_leben_max - preis)
+		k.dorf_leben = maxi(0, k.dorf_leben - preis)
+		k.e.append({"art": "dorf_max", "wert": -preis, "dorf_leben_max": k.dorf_leben_max, "dorf_leben": k.dorf_leben})
+		if k.dorf_leben <= 0:
+			k.ausgang_ = "niederlage"
 	else:
 		karte["wund"] = true
 		k.verwundet.append(int(m["uid"]))
@@ -187,7 +191,7 @@ static func faellt(k: Variant, m: Dictionary) -> void:
 	k.ausloesen(m, "fall")
 	var staerke: int = k.bonus_wert("fall_staerke")
 	for o: Dictionary in menschen(k):
-		k.ausloesen(o, "freund_faellt")
+		k.ausloesen(o, "freund_faellt", m)
 		if staerke > 0 and not o["weg"]:
 			staerken(k, o, staerke, 0)
 	if staerke > 0:
@@ -209,14 +213,13 @@ static func besiegt(k: Variant, a: Dictionary) -> bool:
 		a["muster_i"] = 0
 		a["zaehler"] = int(p["muster"][0]["zaehler"])
 		a["zaehler_max"] = a["zaehler"]
-		# Die neue Gestalt lässt sich nicht aufhalten, bis sie gehandelt hat, und zählt in der
-		# Runde des Wechsels nicht: Ihre Absicht steht eine volle Runde sichtbar da. Brand bleibt.
-		var brand: int = int(a["zustaende"].get("brand", 0))
-		a["zustaende"] = {"gehemmt": 1}
-		if brand > 0:
-			a["zustaende"]["brand"] = brand
-		if not k.im_feindzug:
-			a["zustaende"]["betaeubt"] = 1
+		# Die neue Gestalt handelt ohne Pause mit ihrer ersten Absicht; die Ansicht zeigt sie vorher
+		# (naechste_gestalt). Ein Wechsel im eigenen Zug schenkt keine Runde. Brand und Markierung bleiben.
+		var bleibt: Dictionary = {}
+		for z: String in ["brand", "markiert"]:
+			if int(a["zustaende"].get(z, 0)) > 0:
+				bleibt[z] = a["zustaende"][z]
+		a["zustaende"] = bleibt
 		k.e.append({"art": "phase", "uid": a["uid"], "phase": a["phase"], "name": a["name"], "einheit": k.einheit_ansicht(a)})
 		return false
 	a["weg"] = true

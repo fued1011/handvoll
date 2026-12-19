@@ -19,7 +19,7 @@
  "brand": {"name": "Brand", "text": "Verliert am Rundenende so viel Leben. Dann 1 weniger."},
  "betaeubt": {"name": "Betäubt", "text": "Der Zähler läuft diese Runde nicht."},
  "wut": {"name": "Wut", "text": "Im Kampf dazugewonnener Angriff."},
- "verwundet": {"name": "Verwundet", "text": "2 Leben weniger, bis eine Rast ihn pflegt. Fällt er noch einmal, ist er tot."},
+ "verwundet": {"name": "Verwundet", "text": "2 Leben weniger, bis eine Rast ihn pflegt. Fällt er noch einmal, ist er tot, und das Dorf verliert 3 Höchstleben."},
  "zaehler": {"name": "Zähler", "text": "Läuft am Rundenende um 1 herunter. Bei 0 handelt der Angreifer."},
  "absicht_angriff": {"name": "Angriff", "text": "Trifft den Menschen gegenüber. Steht keiner da, das Dorf."},
  "absicht_dorf": {"name": "Beschuss", "text": "Trifft das Dorf, egal wer davorsteht."},
@@ -40,7 +40,7 @@
  "jede_runde": {"name": "Jede Runde", "text": "Wirkt am Ende jeder Runde, bevor deine Leute zuschlagen."},
  "abloesen": {"name": "Ablösen", "text": "Auf eine besetzte Bahn gespielt: Der Stehende tritt ab, der Neue tritt an."},
  "nachfolger": {"name": "Nachfolger", "text": "Wer als Nächster in dieser Bahn antritt."},
- "markiert": {"name": "Markiert", "text": "Jeder Treffer macht so viel mehr Schaden."},
+ "markiert": {"name": "Markiert", "text": "Jeder Treffer macht so viel mehr Schaden. Höchstens 6."},
  "schildschlag": {"name": "Schildschlag", "text": "Schlägt mit Angriff plus seinem Schild."},
  "brecher": {"name": "Brecher", "text": "Steht ihm niemand gegenüber, trifft er das Dorf doppelt."},
  "schuetzt": {"name": "Deckt", "text": "Solange er steht, nehmen die Angreifer neben ihm 2 weniger Schaden."},
@@ -49,5 +49,6 @@
  "jaeger": {"name": "Jäger", "text": "Markieren Angreifer und treffen aus der Ferne."},
  "schmiede": {"name": "Schmiede", "text": "Schild, Dornen und langer Atem."},
  "bauern": {"name": "Bauern", "text": "Billig. Kommen und gehen, und jedes Gehen bringt etwas."},
- "raufbolde": {"name": "Raufbolde", "text": "Stark und kurz. Bluten für mehr Kraft."}
+ "raufbolde": {"name": "Raufbolde", "text": "Stark und kurz. Bluten für mehr Kraft."},
+ "erschoepft": {"name": "Erschöpft", "text": "Tritt in dieser Runde nicht noch einmal an."}
 }

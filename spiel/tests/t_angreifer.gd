@@ -60,7 +60,9 @@ func laufe(t: Variant) -> void:
 	H.stelle(k, 2, 1)
 	_bald(k, 0)
 	k.runde_beenden()
-	t.gleich("trommeln: andere zählen schneller", H.feind(k, 1)["zaehler"], 1)
+	t.gleich("trommeln: der Getrommelte zählt in derselben Runde nicht noch selbst", H.feind(k, 1)["zaehler"], 2)
+	k.runde_beenden()
+	t.gleich("trommeln: in der nächsten Runde zählt er normal", H.feind(k, 1)["zaehler"], 1)
 	k = H.kampf(["tageloehner"], ["wolf", "rammbock", null])
 	H.setze(k, 1, 0)
 	H.feind(k, 0)["muster"] = [{"art": "heilen", "wert": 3, "zaehler": 1}]

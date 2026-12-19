@@ -7,6 +7,7 @@ const Einheit := preload("res://ui/einheit.gd")
 const Dorf := preload("res://ui/dorf.gd")
 const Szene := preload("res://ui/szene.gd")
 const Absichten := preload("res://ui/absichten.gd")
+const Hinweisknoten := preload("res://ui/hinweisknoten.gd")
 
 const BAHN_Y: Array[float] = [222.0, 420.0, 618.0]
 const BAHN_HOEHE := 184.0
@@ -23,6 +24,10 @@ var szene: Control
 var absichten: Control
 var _plaetze: Control
 var _leinwand: SubViewport
+var erbe: Array = [[], [], []]         # je Bahn: was der Nächste dort bekommt (kurze Texte)
+var erbe_marken: Array[Control] = []
+var geist_werte := {}                 # Vorschau beim Ziehen eines Menschen: {bahn, angriff, leben, schild} mit Erbe eingerechnet
+var _oben: Control
 var einheiten := {}                  # uid -> Einheit
 var hintergrund := ""
 var stufe := "kampf"
@@ -61,9 +66,21 @@ func _init() -> void:
 	add_child(dorf)
 	absichten = Absichten.new(self)
 	add_child(absichten)
+	for i in 3:                                               # Erbe-Marke links oben in der Bahn, mit Hinweis
+		var marke: Control = Hinweisknoten.new()
+		marke.position = Vector2(298, BAHN_Y[i] - 86)
+		marke.size = Vector2(150, 40)
+		marke.visible = false
+		marke.draw.connect(_male_erbe.bind(marke, i))
+		add_child(marke)
+		erbe_marken.append(marke)
 	_ebene = Control.new()
 	_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_ebene)
+	_oben = Control.new()
+	_oben.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_oben.draw.connect(_male_geist)
+	add_child(_oben)
 
 func platz_eigen(bahn: int) -> Vector2:
 	return Vector2(EIGEN_X, BAHN_Y[bahn]) - Einheit.MASS / 2.0
@@ -105,22 +122,23 @@ func entferne(uid: int) -> void:
 	einheiten.erase(uid)
 
 ## Stimmung der Szene nach dem Bild der Begegnung.
-func setze_ort(bild: String, s: String) -> void:
+func setze_ort(bild: String, s: String, stimmung: String = "") -> void:
 	stufe = s
-	if bild != hintergrund:
-		hintergrund = bild
-		szene.setze(bild)
+	if bild + stimmung != hintergrund:
+		hintergrund = bild + stimmung
+		szene.setze(bild, stimmung)
 		dorf.ton = {"nacht": Color(0.6, 0.68, 0.95), "schnee": Color(0.82, 0.9, 1.0), "feuer": Color(1.0, 0.8, 0.7), "seuche": Color(0.85, 0.95, 0.75),
-			"wald": Color(0.85, 0.95, 0.85)}.get(Szene.ZU_STIMMUNG.get(bild.get_file().get_basename(), "abend"), Color.WHITE)
+			"wald": Color(0.85, 0.95, 0.85)}.get(stimmung if stimmung != "" else Szene.ZU_STIMMUNG.get(bild.get_file().get_basename(), "abend"), Color.WHITE)
 		dorf.queue_redraw()
 
 ## Bringt das Feld ohne Bewegung auf den Stand von ansicht().
 func baue(a: Dictionary) -> void:
-	setze_ort(a.get("hintergrund", ""), a.get("stufe", "kampf"))
+	setze_ort(a.get("hintergrund", ""), a.get("stufe", "kampf"), a.get("stimmung", ""))
 	dorf.setze(int(a.dorf_leben), int(a.dorf_leben_max))
 	var da := {}
 	for b: Dictionary in a.bahnen:
 		var i := int(b.bahn)
+		setze_erbe(i, b.get("erbe", []))
 		if b.get("mensch") != null:
 			_stelle(b.mensch, false, platz_eigen(i), 1.0)
 			da[int(b.mensch.uid)] = true
@@ -246,6 +264,10 @@ func zeige_vorschau(v: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_zeit += delta
 	_plaetze.queue_redraw()
+	_oben.queue_redraw()
+	for marke in erbe_marken:
+		if marke.visible:
+			marke.queue_redraw()
 	for n: Control in einheiten.values():                    # nichts steht still: leichtes Wiegen, wer gleich handelt, beugt sich vor und zittert
 		if not is_instance_valid(n) or n.get_meta("starr", false):
 			continue
@@ -291,3 +313,42 @@ func _male_plaetze() -> void:
 		c.draw_style_box(Stil.kasten(Color(Stil.GOLD, 0.1 if an else 0.03), Color(Stil.GOLD, 1.0 if an else 0.4 + 0.4 * puls), 5 if an else 3, 26), alle)
 	if mehr_wartende > 0:
 		Zeichen.schreibe(c, Vector2((WARTE_X[0] + WARTE_X[1]) / 2.0, BAHN_Y[2] + 108), "+%d" % mehr_wartende, 36, Stil.BEIN)
+
+## Was in der Bahn auf den Nächsten wartet.
+func setze_erbe(bahn: int, texte: Array) -> void:
+	erbe[bahn] = texte.duplicate()
+	var marke := erbe_marken[bahn]
+	marke.visible = not texte.is_empty()
+	var breit := 0.0
+	for t: String in texte:
+		breit = maxf(breit, Stil.schrift(800).get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x)
+	marke.size = Vector2(52.0 + breit, 12.0 + 26.0 * maxi(1, texte.size()))
+	marke.tooltip_text = "Erbe|Wer als Nächster in diese Bahn tritt, bekommt das:\n" + "\n".join(texte)
+	marke.queue_redraw()
+
+func _male_erbe(marke: Control, _bahn: int) -> void:
+	var puls := 0.5 + 0.5 * sin(_zeit * 4.0)
+	var r := Rect2(Vector2.ZERO, marke.size)
+	marke.draw_style_box(Stil.kasten(Color("2a2010"), Stil.GOLD.lerp(Stil.BEIN, puls * 0.5), 3, 12), r)
+	marke.draw_circle(Vector2(22, r.size.y / 2.0), 15, Stil.GOLD)
+	Zeichen.male(marke, "hoch", Vector2(22, r.size.y / 2.0), 18, Stil.TINTE)
+	var s := Stil.schrift(800)
+	var texte: Array = erbe[_bahn]
+	for i in texte.size():
+		marke.draw_string(s, Vector2(44, 26 + 26 * i), str(texte[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Stil.BEIN)
+
+## Beim Ziehen eines Menschen über eine Bahn: seine Werte, wie er dort stünde (Erbe und Antritt eingerechnet).
+func _male_geist() -> void:
+	if geist_werte.is_empty() or gewaehlt.is_empty() or int(gewaehlt.get("bahn", -1)) != int(geist_werte.get("bahn", -2)):
+		return
+	var p := platz_eigen(int(geist_werte.bahn)) + Vector2(0, Einheit.MASS.y - 30)
+	var teile: Array = [["schwert", Stil.GOLD, int(geist_werte.get("angriff", 0))], ["herz", Stil.ROT, int(geist_werte.get("leben", 0))]]
+	if int(geist_werte.get("schild", 0)) > 0:
+		teile.append(["schild", Stil.STAHL, int(geist_werte.schild)])
+	var breit := 78.0 * teile.size() + 8.0
+	var r := Rect2(p + Vector2((Einheit.MASS.x - breit) / 2.0, 0), Vector2(breit, 48))
+	_oben.draw_style_box(Stil.kasten(Stil.TINTE, Stil.GOLD, 3, 22), r)
+	for i in teile.size():
+		var m := r.position + Vector2(30 + i * 78.0, 24)
+		Zeichen.male(_oben, teile[i][0], m, 26, teile[i][1])
+		Zeichen.schreibe(_oben, m + Vector2(34, -1), str(teile[i][2]), 30, Stil.GOLD if geist_werte.get("mehr", false) else Stil.BEIN, 0)

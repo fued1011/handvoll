@@ -12,7 +12,7 @@ static func zustand_plus(k: Variant, u: Dictionary, name: String, wert: int) -> 
 	if name == "brand":
 		neu = mini(neu, Inhalt.zahl_int("brand_max"))
 	if name == "markiert" and wert > 0:
-		neu += k.bonus_wert("markiert_plus")
+		neu = mini(neu + k.bonus_wert("markiert_plus"), Inhalt.zahl_int("markiert_max"))
 	z[name] = neu
 	k.e.append({"art": "zustand", "auf": u["uid"], "zustand": name, "wert": neu})
 

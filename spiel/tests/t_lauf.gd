@@ -113,7 +113,7 @@ func _kampf_und_danach(t: Variant) -> void:
 	var a: Dictionary = H.gewinne(l)
 	t.gleich("nach dem Sieg: Beute", a["phase"], "beute")
 	var b: Dictionary = l.beute_ansicht()
-	t.ok("Beute: Essen gutgeschrieben, drei Karten", b["essen"] >= 7 and b["essen_gesamt"] == 8 + int(b["essen"]) and (b["karten"] as Array).size() == 3)
+	t.ok("Beute: Essen gutgeschrieben, drei Karten", b["essen"] >= int(Inhalt.zahl("beute_essen")["0"][0]) and b["essen_gesamt"] == Inhalt.zahl_int("essen") + int(b["essen"]) and (b["karten"] as Array).size() == 3)
 	t.ok("Beute: ein Mensch und ein Befehl dabei", b["karten"][0]["art"] == "mensch" and b["karten"][1]["art"] == "befehl")
 	t.ok("Beute: falsche Wahl", not l.beute_waehle(7)["ok"])
 	a = l.beute_waehle(0)
@@ -137,12 +137,13 @@ func _kampf_und_danach(t: Variant) -> void:
 	t.gleich("Mahlzeit: fehlt", l.mahlzeit_ansicht()["fehlt"], 2)
 	a = l.mahlzeit_essen()
 	t.ok("Hunger: zwei Verwundete, Essen 0", l.essen == 0 and l.kopf()["verwundete"] == 2 and a["folgen"].filter(func(f: Dictionary) -> bool: return f["art"] == "verwundet").size() == 2)
+	t.gleich("Hunger kostet immer auch Dorfleben (2 je fehlender Portion)", l.dorf_leben, 30 - 2 * Inhalt.zahl_int("hunger_dorf"))
 	for k: Dictionary in l.menschen():
 		k["wund"] = true
 	l.phase_ = "mahlzeit"
 	l.essen = 6
 	a = l.mahlzeit_essen()
-	t.gleich("Hunger ohne Gesunde: Dorf leidet", l.dorf_leben, 28)
+	t.gleich("Hunger ohne Gesunde: Dorf leidet weiter", l.dorf_leben, 30 - 3 * Inhalt.zahl_int("hunger_dorf"))
 	# Wunden und Tote aus dem Kampf
 	l = H.lauf(3)
 	l.betrete(l.moegliche_knoten()[0])
@@ -167,7 +168,7 @@ func _kampf_und_danach(t: Variant) -> void:
 	l.betrete(l.moegliche_knoten()[0]) if ["kampf"].has(l.knoten[l.moegliche_knoten()[0]]["art"]) else l.starte_kampf("rudel", 1)
 	a = H.gewinne(l)
 	t.ok("Brunnen heilt, Siechenhaus pflegt", l.dorf_leben == 23 and l.kopf()["verwundete"] == 0)
-	t.ok("Kornspeicher: mehr Beute", int(l.beute_ansicht()["essen"]) >= 10)
+	t.ok("Kornspeicher: mehr Beute", int(l.beute_ansicht()["essen"]) >= int(Inhalt.zahl("beute_essen")["0"][0]) + 3)
 
 
 func _ende(t: Variant) -> void:

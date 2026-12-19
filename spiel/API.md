@@ -486,8 +486,53 @@ Vier Familien: `jaeger`, `schmiede`, `bauern`, `raufbolde`. Grundkarten (Knecht,
 - **Neue Begegnungen:** drei Lehrkämpfe für die Reihen 0 und 1 (`streuner`, `wilddieb`, `landstreicher`), `kopfgeld`, `kriegstrommeln`. Jede Begegnung trägt weiter `stimmung`.
 - **Neue Karten:** Befehle `zeichen` (markiert), `dornenhemd`, `durchhalten` (+Ausdauer), `feierabend` (alle treten ab). Entfallen ist keine Karte; fast alle haben neue Texte.
 - **Neue Häuser** mit eigenem Zeichen: `jagdhuette` (`klauen`), `kate` (`mensch`), `schaenke` (`krone`). `haus`-Ereignisse im Kampf nennen diese ids, wenn ihr Vorteil auslöst (`kate` beim ersten Abtritt der Runde, `esse` beim Antritt eines Schmieds, `uebungsplatz` beim Schlag des ersten Menschen der Runde).
-- **Stufen** (`Inhalt.stufen()`): 0 Grundspiel, 1 Verstärkung (ein Wartender mehr), 2 Magere Zeit (3 Essen weniger Beute), 3 Kurzer Atem (1 Ausdauer weniger), 4 Keine Ruhe (Rast bessert das Dorf nicht aus; `rast_ansicht()` meldet "Ausbessern" dann als nicht möglich).
+- **Stufen** (`Inhalt.stufen()`): 0 Grundspiel, 1 Verstärkung (ein Wartender mehr), 2 Magere Zeit (3 Essen weniger Beute), 3 Keine Ruhe (Rast bessert das Dorf nicht aus; `rast_ansicht()` meldet "Ausbessern" dann als nicht möglich), 4 Knappe Hand (eine Karte weniger je Runde). Stand Runde 3b.
 - **`faehigkeit.schlagwort`** kann jetzt sein: `antritt`, `abtritt`, `jede_runde`, `rundenbeginn`, `toetet`, `getroffen`, `rache`, `gesellig`, `befehlston`, `sieg`.
 - **Wacht** gibt es weiter (Kuno). **Panzer** trägt kein eigener Mensch mehr.
 - Die Bots: `"zufall"`, `"faust"`, `"voraus"`, `"stark"`, und für Läufe `"stark:<familie>"`. Die Bauweisen `mauer`, `breit`, `opfer` und die alte Bauweise `stark` gibt es nicht mehr.
 
+## Änderungen Runde 3b
+
+Angelegt 21:44 (19.12.2026), nach der unabhängigen Prüfung (`docs/pruefung/BEFUNDE_1912_RUNDE3.md`), vor dem Bau. Alles hier wird so geliefert. Am Ende dieses Abschnitts steht die Zeile "Kern fertig" mit Uhrzeit, sobald alles im Kern und `check.sh` grün ist.
+
+### 3b-1 · Phasenwechsel ohne geschenkte Runde
+
+- Stirbt eine Gestalt, tritt die nächste **sofort mit ihrer eigenen ersten Absicht** an und handelt wie jeder andere Angreifer am Ende der Runde (kein `betaeubt`, kein `gehemmt` mehr beim Wechsel). Brand bleibt.
+- Damit das absehbar ist, trägt jeder Angreifer mit weiteren Gestalten in `ansicht()` das Feld `"naechste_gestalt": {"name", "leben", "absicht": {"art", "wert"}}` (sonst `null`). Bitte am Angreifer klein zeigen (zum Beispiel als zweite, blassere Absicht hinter der aktuellen), damit der Spieler sieht, was ihn nach dem Wechsel erwartet.
+
+### 3b-2 · Tod kostet das Dorf
+
+- Stirbt ein Mensch (Verwundeter fällt), verliert das Dorf **dauerhaft Höchstleben** (3, Zahl in `content/zahlen.json`) und ebenso viel Leben. Neues Ereignis direkt nach `tod`: `dorf_max {"wert": -3, "dorf_leben_max", "dorf_leben"}`. `ansicht()["dorf_leben_max"]` sinkt entsprechend, der Lauf übernimmt es.
+
+### 3b-3 · Schleifen sind zu
+
+- **Jede Karte tritt höchstens einmal je Runde an.** Kommt ein Mensch in derselben Runde zurück auf die Hand, ist die Karte bis zur nächsten Runde **erschöpft**: Handkarte mit `"erschoepft": true`, `spielbar` = false, keine gültigen Ziele. Schlagwort `erschoepft`.
+- **Jede Fähigkeit löst je Runde höchstens dreimal aus** (Zahl in `zahlen.json`). Darüber hinaus passiert nichts, auch kein `faehigkeit`-Ereignis.
+- **Rückzug löst keine Abtritts-Wirkung mehr aus:** Ablauf `karte_gespielt`, `kraft`, `zurueck`. Kein `abtritt`-Ereignis. Der Grund `"befehl"` kommt bei `abtritt` nur noch von Feierabend.
+- **Keine Karte vermehrt Kraft in derselben Runde.** Oswin kostet 0 und gibt keine Kraft mehr, Blutzoll zieht Karten, Rückzug+ zieht eine Karte.
+- "Tritt jemand ab"-Wirkungen hängen nicht mehr an der Bahnreihenfolge: Treten mehrere zugleich ab (Feierabend, Rundenende), zählt jeder Abtritt für jeden, der vorher stand, auch für die Mitgehenden.
+
+### 3b-4 · Kleinere Änderungen, die der Bildschirm sieht
+
+- **Handkarten im Kampf zeigen die geltende Ausdauer** (Stufe "Kurzer Atem", Schänke eingerechnet). Außerhalb des Kampfes steht weiter der Grundwert.
+- **Trommeln:** Wer in dieser Runde getrommelt wurde, zählt in derselben Runde nicht noch selbst herunter. Der Zähler nach dem `zaehler`-Ereignis des Trommelns ist also der Stand für die nächste Runde.
+- **Abtritts-Ziehen am Rundenende:** Reihenfolge am Rundenende ist jetzt … Angreifer → Brand → Zermürbung → `abwerfen` → `ausdauer` und `abtritt` samt Folgen → Nachrücken → `schild_weg` → `runde`, `kraft`, `ziehen`. Karten, die ein Abtritt zieht, liegen damit in der nächsten Hand.
+- **Markierung** ist gedeckelt (höchstens 6).
+- **Wachturm** wirkt nur noch auf Nachrückende und Gerufene (Zähler +1), nicht auf die Angreifer zu Kampfbeginn.
+- **Handgrenze** 12 statt 10. Karten, die nur ziehen, sind bei voller Hand nicht spielbar.
+- Begegnungen wiederholen sich innerhalb eines Laufs nicht, kein harter Gegner kommt zweimal. Es gibt mehr Begegnungen und neue Namen; `stimmung` und `hintergrund` wie gehabt.
+- Die Beute bevorzugt die Familie des Anführers und schon gesammelte Familien.
+- Viele Karten haben neue Texte (Familienbindung). Keine neue Zielart, keine neue Absichtsart.
+
+### 3b-5 · Nachträge aus dem Bau
+
+- Jede Fähigkeit löst je Runde höchstens **dreimal** aus (nicht zweimal).
+- Beim Phasenwechsel bleiben **Brand und Markierung** erhalten.
+- Stufen neu: 2 Magere Zeit (1 Essen weniger Beute), 3 Keine Ruhe, 4 Morsche Palisade (Dorf 5 Höchstleben weniger; `kopf()["dorf_leben_max"]` zeigt es von Beginn an). "Kurzer Atem" und "Knappe Hand" gibt es nicht.
+- Neue Begegnungen (mindestens acht je Abschnitt, vier Lehrkämpfe): `zuendler`, `viehdiebe`, `hinterhalt`, `soeldnerhaufen`, `schildreihe`, `nachtjagd`, `eisnacht`, `fackelzug`, `riesenschritt`. Alle tragen `stimmung`.
+- Die Grundarten (Wolf, Plünderer, Wilderer, Brandstifter, Trommler) wachsen mit dem Abschnitt mit; ihre Zahlen stehen fertig gerechnet in `ansicht()`.
+- Geänderte Karten: Oswin kostet 0; Rückzug "Zurück auf die Hand. Ziehe 1."; Blutzoll "Opfer 2: Ziehe 2."; Zeichen geben kostet 1; Ilse markiert den Schwächsten; Kuno, Yrsa, Bolko, Oswin zählen ihre Familie. Keine Aufwertung kostet mehr 0, außer die Karte kostet schon vorher 0.
+- Häuser, die nur einer Familie nützen (Jagdhütte, Schänke, Esse, Gesindehaus), werden nur angeboten, wenn der Stapel diese Familie hat.
+
+**Kern fertig: 23:21** (19.12.2026, letzter Stand nach der Hungerregel und den Stufen). `check.sh`: `TESTS OK 1370/1370`, `SIM OK laeufe=100 bots=4`, `PRUEFUNG BESTANDEN`. Regeln und Felder sind fest.
+- **Mahlzeit (Nachtrag):** Jede fehlende Portion kostet jetzt immer 2 Dorfleben, zusätzlich zur Verwundung. `mahlzeit_essen()` liefert dann neben `verwundet` auch eine Folge `dorf`. `mahlzeit_ansicht()` bleibt gleich (`fehlt` mal 2 ist der Dorfschaden).

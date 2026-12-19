@@ -138,3 +138,31 @@ Laufdauer, geschätzt: Ein voller Lauf hat rund 34 Runden. Der Auftraggeber brau
 - **Der Auftraggeber spielt besser als der starke Bot.** Ob 35 % für den Bot für ihn "verlieren können" heißt, zeigt erst die nächste Probe.
 - Variante B und D sind gemessen, C nur als Teil der gewählten Lösung. Kraft 4 und Hand 6 sind gegen Kraft 3 und Hand 5 nur an den Karten je Runde gemessen, nicht an den Siegquoten.
 - Ob das Spaß macht, entscheidet nur der spielende Mensch.
+
+## 6 · Runde 3b: nach der unabhängigen Prüfung
+
+19.12.2026, nachts · Anlass: `docs/pruefung/BEFUNDE_1912_RUNDE3.md`. Der Prüfer hat drei Handläufe im ersten Versuch gewonnen. Schichtwechsel und Runden tragen, aber es war zu leicht, und es gab Fehler und Schlupflöcher. Dieser Abschnitt hält fest, was geändert wurde. Zahlen stehen im Bericht des Kern-Agenten und in `spiel/API.md`, Abschnitt "Änderungen Runde 3b".
+
+**Der Maßstab war falsch.** Der starke Bot aus Runde 3 gewann auf dem geprüften Stand 35 bis 38 %, der Prüfer drei von drei. Ursache war vor allem die Wertung: Der Bot scheute Wunden viel stärker, als sie im Lauf kosten, und suchte zu flach für Ablösen-Ketten. Mit nüchterner Wundenwertung, tieferer Suche (Breite 6, Tiefe 7), bevorzugtem Wachturm und der Wahl der stärksten Anführer gewinnt derselbe Bot auf dem geprüften Stand 81,7 % (60 Läufe). Damit ist er dem Prüfer vergleichbar, und die Grundstufe wurde an ihm neu geeicht.
+
+**Regeln, die sich geändert haben**
+
+- **Phasenwechsel:** Die neue Gestalt handelt ohne Pause mit ihrer ersten Absicht. Die Ansicht zeigt diese Absicht schon vorher an der alten Gestalt. Ein Wechsel im eigenen Zug schenkt keine Runde mehr. Brand und Markierung bleiben.
+- **Schleifen:** Jede Karte tritt höchstens einmal je Runde an (danach erschöpft). Jede Fähigkeit löst höchstens dreimal je Runde aus. Rückzug löst keine Abtritts-Wirkung aus. Keine Karte vermehrt Kraft in derselben Runde.
+- **Gleichzeitige Abtritte** (Feierabend, Rundenende) zählen für alle, die vorher standen, unabhängig von der Bahn.
+- **Tod:** Stirbt ein Mensch, verliert das Dorf dauerhaft 3 Höchstleben. Verwundete sind damit keine Wegwerfblocker mehr.
+- **Hunger:** Jede fehlende Portion kostet immer 2 Dorfleben, zusätzlich zur Verwundung.
+- **Rundenende:** erst abwerfen, dann Abtritte. Was ein Abtritt zieht, liegt in der nächsten Hand.
+- **Trommeln:** Wer getrommelt wurde, zählt in derselben Runde nicht noch selbst.
+- **Wachturm** wirkt nur noch auf Nachrückende. **Markierung** ist bei 6 gedeckelt. **Übungsplatz** gilt einmal je Kampf.
+- **Weg:** Auf keinem Pfad kommt eine Begegnung oder ein harter Gegner zweimal vor. Mindestens acht Begegnungen je Abschnitt.
+- **Grundarten wachsen mit:** Wolf, Plünderer, Wilderer, Brandstifter und Trommler sind in jedem späteren Abschnitt mindestens so stark wie im früheren.
+
+**Familien geschärft**
+
+- Die Beute bevorzugt die Familie des Stapels (sechsfach) und schon gesammelte Familien (dreifach). Häuser, die nur einer Familie nützen, kommen nur, wenn der Stapel sie hat.
+- Karten, die in jedem Stapel gut waren, zählen jetzt ihre Familie: Oswin (+1 Angriff je anderem Bauern), Yrsa und Bolko (je anderem Raufbold), Kuno (Dornen je anderem Schmied). Ilse markiert, worauf sie schießt.
+- Berta trifft weiter bei jedem Abtritt, ist aber durch die Obergrenze je Runde und die Erschöpfung begrenzt.
+
+**Stufen neu:** 1 Verstärkung, 2 Magere Zeit (1 Essen weniger), 3 Keine Ruhe, 4 Morsche Palisade (5 Höchstleben weniger). "Kurzer Atem" entfällt, weil er für den Bot nicht zu gewinnen war.
+

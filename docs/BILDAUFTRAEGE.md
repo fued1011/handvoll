@@ -110,6 +110,13 @@ Querformat 3:2 wie die bisherigen Ortsbilder, Dateien nach `game/art/lagen/`, da
 
 ## Angreifer des Neubaus (19.12.2026, dringend für das Aussehen)
 
+**Reihenfolge nach Dringlichkeit (Stand Runde 3b).** Die Nummern verweisen auf die Aufträge unten. Solange ein Bild fehlt, zeichnet das Spiel eine Figur im Code (`spiel/ui/figur.gd`); das ist ein Behelf, kein Ersatz.
+
+1. Zuerst (stehen in fast jedem Lauf früh auf dem Feld, vom Prüfer ausdrücklich genannt): **Eiswolf** (12), **Winterkrieger** (4), **Söldner** (9), **Wilderer** (1).
+2. Danach (häufig in Abschnitt 1 und 2): Brandstifter (2), Trommler (6), Schildknecht (10), Kopfjäger (11), Leitwolf (8).
+3. Dann (Abschnitt 3 und seltener): Frostriese (13), Fackelträger (14), Henker (15), Eisenwand (16), Kriegstrommler (17), Geharnischter (7), Seuchenträger (3), Feldscher (5).
+4. Zuletzt (haben heute ein brauchbares Bild, teilen es sich aber): einzelner Wolf, einzelner Plünderer, Schwarzer Ritter, Feldherr, Vorhut, Wolfspelz, Tor.
+
 Im Neubau (`spiel/`) stehen Angreifer als Figur auf dem Schlachtfeld. Sechs Arten haben ein passendes Figurenbild (Wolf, Plünderer, Raubritter, Hauptmann, Winterheer, Rammbock). Für die übrigen acht zeigt das Spiel bis dahin ein gezeichnetes Wappen (`spiel/ui/wappen.gd`: Bogen, Fackel, Helm ...). Sobald ein Bild unten geliefert ist: unter `spiel/art/gegner/<name>.jpg` ablegen, in `spiel/content/angreifer.json` als `bild` eintragen und die id in `FIGUR` in `spiel/ui/wappen.gd` aufnehmen.
 
 Bei jedem Auftrag `spiel/art/menschen/oswin.jpg` mit hochladen und davor setzen: "Exakt der Stil des angehängten Bildes: gleiche dicke unregelmäßige schwarze Tuschekontur, gleiche kräftige, flache erdige Farbflächen, gleiche Sättigung, wenig Schraffur."

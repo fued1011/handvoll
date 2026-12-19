@@ -41,6 +41,15 @@ func eines(e: Dictionary) -> float:
 			Ton.spiel("dorf", 1.0, -6.0 + minf(6.0, wert * 0.8))
 			w.stopp(0.08)
 			return 0.22
+		"dorf_max":                                              # ein Toter kostet das Dorf dauerhaft Höchstleben
+			f.dorf.leben_max = int(e.dorf_leben_max)
+			f.dorf.treffer(int(e.dorf_leben))
+			w.zahl(f.dorf.position + Vector2(150, 330), "%+d" % int(e.wert), Stil.BEIN, 64, "herz")
+			w.zittere(f.dorf, 14.0)
+			w.rand_blitz(Stil.TINTE, 0.9)
+			s.melde_dorf(int(e.dorf_leben))
+			Ton.spiel("dorf", 0.7, -8.0)
+			return 0.3
 		"dorfheilung":
 			f.dorf.heile(int(e.dorf_leben))
 			w.zahl(f.dorf.position + Vector2(f.dorf.size.x / 2.0, 200), "+%d" % int(e.wert), Stil.GRUEN, 72)

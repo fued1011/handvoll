@@ -2,6 +2,7 @@ extends Control
 ## Die Hand als Fächer am unteren Rand. Ordnet die Karten, hebt die Karte unter der Maus, gibt Karten zum Ziehen her.
 
 const Karte := preload("res://ui/karte.gd")
+const Stil := preload("res://ui/stil.gd")
 
 const MITTE := Vector2(960, 898)
 const MASS := 0.9
@@ -10,6 +11,8 @@ const BREITE := 960.0
 var karten: Array[Control] = []       # in Reihenfolge der Hand
 var gezogen: Control = null           # wird gerade mit der Maus gehalten, nimmt nicht am Fächer teil
 var schwebt: Control = null           # Karte unter der Maus
+var _maus := Vector2(-1, -1)          # letzte Mausstelle aus den Ereignissen (auch bei eingespeisten Ereignissen richtig)
+var _erklaerung: Control = null       # Tafel mit den Erklärungen neben der angehobenen Karte
 var gesperrt := false                 # während ein Ablauf spielt: keine Hervorhebung
 
 func _init() -> void:
@@ -22,10 +25,19 @@ func knoten(uid: int) -> Control:
 			return c
 	return null
 
+## Schritt zwischen zwei Karten: bis sechs Karten locker gefächert, ab sieben so, dass keine die Nachbarin verdeckt.
+func _schritt(n: int) -> float:
+	if n <= 1:
+		return 0.0
+	return minf(178.0, BREITE / (n - 1.0)) if n < 7 else minf(172.0, 1170.0 / (n - 1.0))
+
+func _mass(n: int) -> float:
+	return MASS if n < 7 else clampf((_schritt(n) - 4.0) / Karte.MASS.x, 0.44, 0.78)
+
 func _platz(i: int, n: int) -> Dictionary:
-	var schritt := minf(178.0, (BREITE if n < 7 else 1010.0) / maxf(1.0, n - 1.0)) if n > 1 else 0.0
 	var ab := i - (n - 1) / 2.0
-	return {"pos": MITTE + Vector2(ab * schritt, ab * ab * 1.8) - Karte.MASS / 2.0, "dreh": deg_to_rad(ab * 1.8)}
+	var mitte := MITTE if n < 7 else Vector2(915, MITTE.y + 10)
+	return {"pos": mitte + Vector2(ab * _schritt(n), ab * ab * (1.8 if n < 7 else 0.9)) - Karte.MASS / 2.0, "dreh": deg_to_rad(ab * (1.8 if n < 7 else 1.0))}
 
 ## Bringt die Hand auf den Stand der Ansicht. Neue Karten erscheinen an "von" und gleiten an ihren Platz.
 func setze(ansichten: Array, kraft: int, von: Vector2 = Vector2(-1, -1)) -> void:
@@ -41,6 +53,8 @@ func setze(ansichten: Array, kraft: int, von: Vector2 = Vector2(-1, -1)) -> void
 			c.scale = Vector2(MASS, MASS)
 			c.position = (von if von.x >= 0 else MITTE + Vector2(0, 300)) - Karte.MASS / 2.0
 			c.mouse_filter = Control.MOUSE_FILTER_PASS
+			c.ohne_hinweis = true
+			c.tooltip_text = ""
 			add_child(c)
 		else:
 			alt.erase(uid)
@@ -78,12 +92,12 @@ func ordne(dauer: float = 0.18) -> void:
 		var c := liegend[i]
 		var p := _platz(i, liegend.size())
 		var hoch := c == schwebt and not gesperrt
-		var pos: Vector2 = p.pos + (Vector2(0, -78 - absf(p.pos.y + Karte.MASS.y / 2.0 - MITTE.y)) if hoch else Vector2.ZERO)
+		var pos: Vector2 = Vector2(clampf(p.pos.x, 120.0, 1580.0), 840.0 - Karte.MASS.y / 2.0) if hoch else p.pos   # angehoben: ganz im Bild, ganz lesbar
 		c.z_index = 20 if hoch else i
 		var t := c.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		t.tween_property(c, "position", pos, dauer)
 		t.tween_property(c, "rotation", 0.0 if hoch else float(p.dreh), dauer)
-		t.tween_property(c, "scale", Vector2.ONE * (1.16 if hoch else (MASS if liegend.size() < 7 else 0.78)), dauer)
+		t.tween_property(c, "scale", Vector2.ONE * (1.3 if hoch else _mass(liegend.size())), dauer)
 		c.setze_glanz(1.0 if hoch and not c.matt else 0.0)
 
 ## Oberste Karte unter dem Punkt (die schwebende zuerst).
@@ -98,15 +112,52 @@ func karte_bei(p: Vector2) -> Control:
 func _trifft(c: Control, p: Vector2) -> bool:
 	var m := c.position + Karte.MASS / 2.0
 	var h := Karte.MASS * c.scale / 2.0
-	return absf(p.x - m.x) <= h.x and absf(p.y - m.y) <= h.y + (40.0 if c == schwebt else 0.0)
+	if c == schwebt:                                          # die angehobene Karte hält, solange die Maus über ihrem Platz in der Hand bleibt
+		return absf(p.x - m.x) <= _schritt(karten.size()) * 0.5 + 6.0 and p.y >= m.y - h.y
+	return absf(p.x - m.x) <= h.x and absf(p.y - m.y) <= h.y
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouse:
+		_maus = ev.position
 
 func _process(_delta: float) -> void:
 	if gezogen != null or gesperrt:
 		if schwebt != null:
 			schwebt = null
 			ordne()
+			_zeige_erklaerung()
 		return
-	var k := karte_bei(get_viewport().get_mouse_position())
+	if not (is_instance_valid(schwebt) and karten.has(schwebt)):   # ein freigegebenes Objekt gilt als null: eigens prüfen
+		schwebt = null
+		if _erklaerung != null:
+			_zeige_erklaerung()
+	var k := karte_bei(_maus)
 	if k != schwebt:
 		schwebt = k
 		ordne(0.12)
+		_zeige_erklaerung()
+
+## Erklärungen zu Familie und Schlagworten als Tafel neben der angehobenen Karte (verdeckt die Karte nicht).
+func _zeige_erklaerung() -> void:
+	if _erklaerung != null:
+		_erklaerung.queue_free()
+		_erklaerung = null
+	if schwebt == null or not is_instance_valid(schwebt) or schwebt.hinweis_text == "":
+		return
+	var tafel := PanelContainer.new()
+	tafel.add_theme_stylebox_override("panel", Stil.thema().get_stylebox("panel", "TooltipPanel"))
+	tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tafel.z_index = 30
+	tafel.add_child(Stil.hinweis(schwebt.hinweis_text))
+	add_child(tafel)
+	_erklaerung = tafel
+	tafel.modulate.a = 0.0
+	await get_tree().process_frame
+	if not is_instance_valid(tafel) or schwebt == null or not is_instance_valid(schwebt):
+		return
+	var i := karten.find(schwebt)
+	var mitte_x: float = clampf(_platz(i, karten.size()).pos.x, 120.0, 1580.0) + Karte.MASS.x / 2.0
+	var halb := Karte.MASS.x * 1.3 / 2.0 + 14.0
+	var x := mitte_x + halb if mitte_x + halb + tafel.size.x < 1900.0 else mitte_x - halb - tafel.size.x
+	tafel.position = Vector2(x, 640.0)
+	tafel.create_tween().tween_property(tafel, "modulate:a", 1.0, 0.1)

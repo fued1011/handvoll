@@ -35,11 +35,11 @@ static func ansicht() -> Dictionary:
 		"name": "Das Winterheer", "hintergrund": "res://art/lagen/winterheer.jpg", "stufe": "haupt", "hand": hand(0), "stapel": 14, "ablage": 9,
 		"stapel_karten": [], "ablage_karten": [],
 		"bahnen": [
-			{"bahn": 0, "mensch": _mensch(1, "kuno", {"schild": 5, "leben": 3, "verwundet": true, "schlagziel": 1001}),
-				"angreifer": _feind(1001, "Heerführer", "winterheer", 7, 38, 1, {"art": "angriff", "wert": 7, "ziel": 1}, {"id": "winterheer", "hart": true, "schild": 4, "zustaende": {"wut": 3}, "schlagworte": ["panzer", "wucht", "standhaft"]})},
+			{"bahn": 0, "erbe": ["+2 Angriff", "3 Schild"], "mensch": _mensch(1, "kuno", {"schild": 5, "leben": 3, "verwundet": true, "schlagziel": 1001}),
+				"angreifer": _feind(1001, "Heerführer", "winterheer", 7, 38, 1, {"art": "angriff", "wert": 7, "ziel": 1}, {"id": "winterheer", "hart": true, "naechste_gestalt": {"name": "Der Wolfspelz", "leben": 30, "absicht": {"art": "dorf", "wert": 8}}, "schild": 4, "zustaende": {"wut": 3}, "schlagworte": ["panzer", "wucht", "standhaft"]})},
 			{"bahn": 1, "mensch": _mensch(2, "ilse", {"zustaende": {"brand": 2}, "ausdauer": 1, "tritt_ab": true}),
 				"angreifer": _feind(1002, "Brandstifter", "brand", 0, 6, 2, {"art": "brand", "wert": 3, "ziel": 2}, {"id": "brandstifter", "zustaende": {"gift": 2, "betaeubt": 1, "gehemmt": 1}})},
-			{"bahn": 2, "mensch": _mensch(3, "runa", {"angriff": 5, "aufgewertet": true, "schlagziel": 1003}),
+			{"bahn": 2, "erbe": ["+1 Ausdauer"], "mensch": _mensch(3, "runa", {"angriff": 5, "aufgewertet": true, "schlagziel": 1003}),
 				"angreifer": _feind(1003, "Wilderer", "jagd", 3, 4, 1, {"art": "dorf", "wert": 3, "ziel": 0}, {"id": "schuetze"})}],
 		"wartende": [
 			_feind(1004, "Wolf", "woelfe", 3, 4, 1, {"art": "angriff", "wert": 3, "ziel": -1}, {"id": "wolf"}),

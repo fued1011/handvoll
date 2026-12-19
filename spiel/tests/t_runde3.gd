@@ -1,6 +1,7 @@
 extends RefCounted
 ## Regeln der dritten Runde: Schichtwechsel im Zusammenspiel, Aufgaben der Angreifer, Stufen, Familien im Lauf, starker Bot.
 const Inhalt := preload("res://core/inhalt.gd")
+const Kampf := preload("res://core/kampf.gd")
 const Lauf := preload("res://core/lauf.gd")
 const Bot := preload("res://core/bot.gd")
 const BotKampf := preload("res://core/bot_kampf.gd")
@@ -28,14 +29,15 @@ func _schicht(t: Variant) -> void:
 	var ev: Array = H.auf(k, 3, 0)
 	t.ok("Durchhalten: +Ausdauer, Ereignis ausdauer", H.mensch(k, 0)["ausdauer"] == H.grund("knecht", "ausdauer") + H.w("durchhalten") and H.finde(ev, "ausdauer")["ausdauer"] == H.mensch(k, 0)["ausdauer"])
 	ev = H.auf(k, 2, 0)
-	t.ok("Rückzug: tritt ab (Grund befehl) und kommt auf die Hand", H.finde(ev, "abtritt")["grund"] == "befehl" and H.hat(ev, "zurueck") and H.mensch(k, 0) == null and k.hand.any(func(c: Dictionary) -> bool: return c["uid"] == 1))
+	t.ok("Rückzug: zurück auf die Hand, ohne Abtritt", not H.hat(ev, "abtritt") and H.hat(ev, "zurueck") and H.mensch(k, 0) == null and k.hand.any(func(c: Dictionary) -> bool: return c["uid"] == 1))
+	k.angetreten = []
 	H.setze(k, 1, 0)
-	t.ok("wer abtritt, kommt mit vollem Leben und voller Ausdauer wieder", H.mensch(k, 0)["leben"] == 3 and H.mensch(k, 0)["ausdauer"] == H.grund("knecht", "ausdauer"))
+	t.ok("wer zurückkommt, tritt mit vollem Leben und voller Ausdauer wieder an", H.mensch(k, 0)["leben"] == 3 and H.mensch(k, 0)["ausdauer"] == H.grund("knecht", "ausdauer"))
 	H.setze(k, 4, 1)
 	var vor: int = H.feind(k, 1)["leben"]
 	ev = H.erstes(k, 5)
 	t.ok("Feierabend: alle treten ab, Abtritts-Wirkungen lösen aus, Karten gezogen", H.arten(ev).count("abtritt") == 2 and H.mensch(k, 0) == null and H.mensch(k, 1) == null and H.feind(k, 1)["leben"] < vor and H.hat(ev, "ziehen"))
-	t.gleich("Abtritte werden gezählt", k.abtritte, 3)
+	t.gleich("Abtritte werden gezählt (Rückzug zählt nicht)", k.abtritte, 2)
 	k = H.kampf(["knecht", "knecht"], ["rammbock", null, null])
 	H.setze(k, 1, 0)
 	H.mensch(k, 0)["ausdauer"] = 1
@@ -96,14 +98,25 @@ func _aufgaben(t: Variant) -> void:
 				spaet = spaet and f != "wolf" and f != "pluenderer"
 	t.ok("Abschnitt 3 kommt ohne Wölfe und Plünderer aus", spaet)
 	var st: Dictionary = Inhalt.zahl("abschnitt_staerke")
-	t.ok("Abschnitte 2, 3 und Hauptgegner ohne Stellrad (eigene Zahlen)", ["2", "3", "4"].all(func(i: String) -> bool: return int(st[i]["leben"]) == 100 and int(st[i]["angriff"]) == 0))
+	t.ok("Grundarten wachsen mit: Abschnitt 2 nie schwächer als Abschnitt 1", int(st["2"]["leben"]) >= int(st["1"]["leben"]) and int(st["2"]["angriff"]) >= int(st["1"]["angriff"]) and int(st["3"]["leben"]) >= int(st["2"]["leben"]))
+	var k1: RefCounted = Kampf.new()
+	k1.richte_ein([], "rudel", 30, 30, 5, {}, 1, 1)
+	k1.beginne()
+	var k2: RefCounted = Kampf.new()
+	k2.richte_ein([], "eisenfaust", 30, 30, 5, {}, 1)
+	k2.beginne()
+	var w1: Dictionary = k1.ansicht()["bahnen"][0]["angreifer"]
+	var w2: Dictionary = k2.ansicht()["wartende"][0]
+	t.ok("derselbe Wolf ist in Abschnitt 2 mindestens so stark wie in Abschnitt 1", w2["id"] == "wolf" and int(w2["leben"]) >= int(w1["leben"]) and int(w2["angriff"]) >= int(w1["angriff"]))
+	t.gleich("eigene Arten haben ihre eigenen Zahlen", k2.ansicht()["bahnen"][1]["angreifer"]["leben"], int(Inhalt.angreifer("soeldner")["leben"]))
 
 
 func _stufen(t: Variant) -> void:
 	var stufen: Array = Inhalt.stufen()
 	var l: RefCounted = Lauf.new()
 	l.beginne(5, 4)
-	t.ok("Stufe steht im Kopf, Regeln im Bonus", l.kopf()["stufe"] == 4 and l.bonus_wert("wartende_plus") == 1 and l.bonus_wert("beute_essen") == -3 and l.bonus_wert("ausdauer_minus") == 1 and l.bonus_wert("rast_dorf_aus") == 1)
+	t.ok("Stufe steht im Kopf, Regeln im Bonus", l.kopf()["stufe"] == 4 and l.bonus_wert("wartende_plus") == 1 and l.bonus_wert("beute_essen") == -1 and l.bonus_wert("dorf_leben_minus") == 5 and l.bonus_wert("rast_dorf_aus") == 1)
+	t.gleich("Stufe Morsche Palisade: weniger Höchstleben", l.kopf()["dorf_leben_max"], Inhalt.zahl_int("dorf_leben") - 5)
 	l.waehle_anfuehrer(0)
 	l.starte_kampf("streuner", 0)
 	var ev: Array = l.kampf.beginne()
@@ -114,7 +127,7 @@ func _stufen(t: Variant) -> void:
 	l.kampf.runde_beenden()
 	l.kampf_abschliessen()
 	var spanne: Array = Inhalt.zahl("beute_essen")["0"]
-	t.ok("Stufe Magere Zeit: weniger Essen", int(l.beute_ansicht()["essen"]) <= int(spanne[1]) - 3)
+	t.ok("Stufe Magere Zeit: weniger Essen", int(l.beute_ansicht()["essen"]) <= int(spanne[1]) - 1)
 	l.beute_waehle(-1)
 	l.mahlzeit_essen()
 	l.dorf_leben = 10

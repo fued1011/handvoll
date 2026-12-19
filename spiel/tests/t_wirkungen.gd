@@ -30,7 +30,7 @@ func _ausloeser(t: Variant) -> void:
 	var vor: int = H.feind(k, 0)["leben"]
 	var mark: int = H.feind(k, 0)["zustaende"]["markiert"]
 	ev = k.runde_beenden()
-	t.gleich("Abtritt: Runas Falle trifft gegenüber (Markierung zählt mit)", H.feind(k, 0)["leben"], vor - (1 + mark) - (H.f("runa", 1) + mark))
+	t.gleich("Abtritt: Runas Falle trifft gegenüber (Markierung zählt mit)", H.feind(k, 0)["leben"], vor - (H.grund("runa", "angriff") + mark) - (H.f("runa", 1) + mark))
 	t.ok("Abtritt: Lene zieht eine Karte, Ereignis nennt abtritt", ev.any(func(x: Dictionary) -> bool: return x["art"] == "faehigkeit" and x["schlagwort"] == "abtritt") and H.arten(ev).count("abtritt") == 2)
 	# Nachfolger
 	k = H.kampf(["rik", "knecht", "ansgar", "knecht"], ["rammbock", "rammbock", null])
@@ -97,13 +97,15 @@ func _ausloeser(t: Variant) -> void:
 	H.puppen(k)
 	H.stelle(k, 1, 0)
 	H.stelle(k, 2, 1)
-	H.stelle(k, 3, 2)
-	t.gleich("Wacht: Absicht des Nachbarn zeigt auf den Wächter", k.ansicht()["bahnen"][2]["angreifer"]["absicht"]["ziel"], 2)
 	H.feind(k, 2)["leben"] = 90
+	H.stelle(k, 3, 2)
+	t.gleich("Ilse markiert, worauf sie schießt (den Schwächsten)", H.feind(k, 2)["zustaende"].get("markiert", 0), H.f("ilse"))
+	t.gleich("Wacht: Absicht des Nachbarn zeigt auf den Wächter", k.ansicht()["bahnen"][2]["angreifer"]["absicht"]["ziel"], 2)
+	t.gleich("Kuno: Dornen wachsen mit jedem anderen Schmied", H.mensch(k, 1)["dornen"], H.grund("kuno", "dornen") + 2)
 	k.runde_beenden()
 	t.gleich("Schildschlag: Tam schlägt mit Angriff plus Schild", H.feind(k, 0)["leben"], 100 - H.grund("tam", "angriff") - H.f("tam"))
 	t.gleich("Wacht: Kuno nimmt beide Schläge", H.mensch(k, 1)["leben"], H.grund("kuno", "leben") - 2 * H.a("wolf"))
-	t.ok("Dornen treffen beide Schläger, Fernschuss den Schwächsten", H.feind(k, 1)["leben"] == 100 - H.grund("kuno", "angriff") - H.grund("kuno", "dornen") and H.feind(k, 2)["leben"] <= 90 - H.grund("kuno", "dornen") - H.grund("ilse", "angriff"))
+	t.ok("Dornen treffen beide Schläger, Fernschuss den Schwächsten", H.feind(k, 1)["leben"] == 100 - H.grund("kuno", "angriff") - int(H.mensch(k, 1)["dornen"]) and H.feind(k, 2)["leben"] <= 90 - int(H.mensch(k, 1)["dornen"]) - H.grund("ilse", "angriff"))
 	k = H.kampf(["berta", "knecht", "hieb", "hieb"], ["wolf", null, null])
 	H.setze(k, 1, 1)
 	H.setze(k, 2, 0)
@@ -116,7 +118,7 @@ func _ausloeser(t: Variant) -> void:
 	H.feind(k, 0)["zaehler"] = 1
 	var leben: int = H.feind(k, 0)["leben"]
 	ev = k.runde_beenden()
-	t.ok("Wer fällt, tritt nicht ab: keine Abtritts-Wirkung", H.hat(ev, "fall") and not H.hat(ev, "abtritt") and H.feind(k, 0)["leben"] == leben - 1)
+	t.ok("Wer fällt, tritt nicht ab: keine Abtritts-Wirkung", H.hat(ev, "fall") and not H.hat(ev, "abtritt") and H.feind(k, 0)["leben"] == leben - maxi(1, H.grund("runa", "angriff") + H.f("runa") - 2))
 
 
 func _befehle(t: Variant) -> void:
@@ -162,7 +164,7 @@ func _befehle(t: Variant) -> void:
 	H.setze(k, 2, 1)
 	H.auf(k, 8, 0)
 	H.auf(k, 3, 0)
-	t.ok("opfer geht am Schild vorbei, gibt Kraft", H.mensch(k, 0)["leben"] == 5 - H.w("blutzoll") and H.mensch(k, 0)["schild"] == H.w("deckung") and k.kraft == 7 + H.w("blutzoll", 1))
+	t.ok("opfer geht am Schild vorbei, Blutzoll gibt keine Kraft mehr", H.mensch(k, 0)["leben"] == 5 - H.w("blutzoll") and H.mensch(k, 0)["schild"] == H.w("deckung") and k.kraft == 7)
 	H.auf(k, 4, 1)
 	t.ok("Rasender Zorn: Opfer und Angriff", H.mensch(k, 1)["leben"] == 3 - H.w("zorn") and H.mensch(k, 1)["angriff"] == 2 + H.w("zorn", 1))
 	t.ok("Opfer nur, wer es überlebt", k.gueltige_ziele(9).all(func(z: Dictionary) -> bool: return int(H.mensch(k, z["bahn"])["leben"]) > H.w("blutzoll")) and k.gueltige_ziele(9).size() == 1)
@@ -196,13 +198,16 @@ func _befehle(t: Variant) -> void:
 	H.mensch(k, 1)["leben"] = 1
 	ev = H.auf(k, 5, 1)
 	t.ok("zurueck: Karte wieder auf der Hand", H.mensch(k, 1) == null and H.hat(ev, "zurueck") and k.hand.any(func(c: Dictionary) -> bool: return c["uid"] == 1))
+	t.ok("zurueck: Karte ist erschöpft, tritt diese Runde nicht noch einmal an", k.gueltige_ziele(1).is_empty() and k.ansicht()["hand"].any(func(c: Dictionary) -> bool: return c["uid"] == 1 and c["erschoepft"] and not c["spielbar"]))
+	t.ok("zurueck löst keinen Abtritt aus", not H.hat(ev, "abtritt"))
+	k.angetreten = []
 	H.setze(k, 1, 0)
-	t.gleich("zurueck: kommt mit vollem Leben wieder", H.mensch(k, 0)["leben"], 3)
+	t.gleich("zurueck: kommt in der nächsten Runde mit vollem Leben wieder", H.mensch(k, 0)["leben"], 3)
 	k = H.kampf(["knecht", "hieb"], [null, null, null])
 	H.setze(k, 1, 0)
 	t.ok("Zuschlagen ohne Angreifer ist nicht spielbar", k.gueltige_ziele(2).is_empty() and not k.kann_spielen(2))
 	k = H.kampf(["hieb+", "deckung+"], [null, null, null])
-	t.ok("Aufwertung ändert Kosten und Text", k.ansicht()["hand"][0]["kosten"] == 0 and k.ansicht()["hand"][1]["text"] == Inhalt.werte("deckung", true)["text"] and k.ansicht()["hand"][1]["text"] != Inhalt.werte("deckung")["text"])
+	t.ok("Aufwertung ändert den Text, nicht die Kosten auf 0", k.ansicht()["hand"][0]["kosten"] == 1 and k.ansicht()["hand"][0]["text"] != Inhalt.werte("hieb")["text"] and k.ansicht()["hand"][1]["text"] == Inhalt.werte("deckung", true)["text"] and k.ansicht()["hand"][1]["text"] != Inhalt.werte("deckung")["text"])
 
 
 func _vokabular(t: Variant) -> void:

@@ -7,44 +7,67 @@ const Regeln := preload("res://core/kampf_regeln.gd")
 const Stapel := preload("res://core/kampf_stapel.gd")
 
 
-## Mensch verlässt die Bahn. grund: "ausdauer", "abgeloest", "befehl". auf_hand: Karte zurück auf die Hand.
-static func abtritt(k: Variant, m: Dictionary, grund: String, auf_hand: bool = false) -> void:
+## Ein Mensch tritt ab. grund: "ausdauer", "abgeloest", "befehl".
+static func abtritt(k: Variant, m: Dictionary, grund: String) -> void:
+	abtritt_gruppe(k, [m], grund)
+
+
+## Mehrere treten zugleich ab (Rundenende, Feierabend). Jeder Abtritt zählt für alle, die vorher
+## standen, auch für die Mitgehenden: Die Bahnreihenfolge spielt keine Rolle.
+static func abtritt_gruppe(k: Variant, leute: Array, grund: String) -> void:
+	var gehen: Array = leute.filter(func(m: Dictionary) -> bool: return not m["weg"] and m["seite"] == "eigen")
+	if gehen.is_empty():
+		return
+	var zeugen: Array = Regeln.menschen(k)
+	for m: Dictionary in gehen:
+		var bahn: int = int(m["bahn"])
+		m["weg"] = true
+		k.bahnen[bahn]["mensch"] = null
+		k.ablage.append(m["karte"])
+		k.e.append({"art": "abtritt", "uid": m["uid"], "bahn": bahn, "grund": grund, "karte": Inhalt.ansicht_von(m["karte"])})
+		k.abtritte += 1
+	for m: Dictionary in gehen:
+		k.ausloesen(m, "abtritt")
+	for m: Dictionary in gehen:
+		for o: Dictionary in zeugen:
+			if o != m:
+				k.ausloesen(o, "freund_abtritt", m)
+		if k.bonus_wert("abtritt_ziehen") > 0 and k.abtritte_runde == 0 and k.ausgang_ == "":
+			k.e.append({"art": "haus", "id": "kate"})
+			Stapel.ziehen(k, k.bonus_wert("abtritt_ziehen"))
+		k.abtritte_runde += 1
+
+
+## Rückzug: zurück auf die Hand, ohne Abtritts-Wirkung. Die Karte ist bis zur nächsten Runde erschöpft.
+static func zurueck(k: Variant, m: Dictionary) -> void:
 	if m["weg"] or m["seite"] != "eigen":
 		return
 	var bahn: int = int(m["bahn"])
 	m["weg"] = true
 	k.bahnen[bahn]["mensch"] = null
-	var karte: Dictionary = m["karte"]
-	k.e.append({"art": "abtritt", "uid": m["uid"], "bahn": bahn, "grund": grund, "karte": Inhalt.ansicht_von(karte)})
-	if auf_hand:
-		k.hand.append(karte)
-		k.e.append({"art": "zurueck", "uid": m["uid"], "bahn": bahn, "karte": Inhalt.ansicht_von(karte)})
-	else:
-		k.ablage.append(karte)
-	k.abtritte += 1
-	k.ausloesen(m, "abtritt")
-	for o: Dictionary in Regeln.menschen(k):
-		k.ausloesen(o, "freund_abtritt")
-	if k.bonus_wert("abtritt_ziehen") > 0 and k.abtritte_runde == 0 and k.ausgang_ == "":
-		k.e.append({"art": "haus", "id": "kate"})
-		Stapel.ziehen(k, k.bonus_wert("abtritt_ziehen"))
-	k.abtritte_runde += 1
+	k.hand.append(m["karte"])
+	if not k.angetreten.has(int(m["uid"])):
+		k.angetreten.append(int(m["uid"]))
+	k.e.append({"art": "zurueck", "uid": m["uid"], "bahn": bahn, "karte": Inhalt.ansicht_von(m["karte"])})
 
 
-## Rundenende: Ausdauer sinkt, wer bei 0 ist, tritt ab.
+## Rundenende: Ausdauer sinkt, wer bei 0 ist, tritt ab (alle zugleich).
 static func rundenende(k: Variant) -> void:
 	var gehen: Array = []
 	for m: Dictionary in Regeln.menschen(k):
-		if str(Inhalt.zahl("ausdauer_modus")) == "tat" and not m.get("tat", false):
-			continue
-		m["tat"] = false
 		m["ausdauer"] = int(m["ausdauer"]) - 1
 		k.e.append({"art": "ausdauer", "uid": m["uid"], "ausdauer": m["ausdauer"]})
 		if int(m["ausdauer"]) <= 0:
 			gehen.append(m)
-	for m: Dictionary in gehen:
-		if k.ausgang_ == "":
-			abtritt(k, m, "ausdauer")
+	if k.ausgang_ == "":
+		abtritt_gruppe(k, gehen, "ausdauer")
+
+
+## Ausdauer, mit der diese Karte jetzt antreten würde (Häuser und Stufen eingerechnet).
+static func geltende_ausdauer(k: Variant, w: Dictionary) -> int:
+	var grund: int = int(w.get("ausdauer", Inhalt.zahl_int("ausdauer_standard")))
+	var mehr: int = (k.bonus_wert("raufbolde_ausdauer") if w.get("familie", "") == "raufbolde" else 0) - k.bonus_wert("ausdauer_minus")
+	return maxi(1, grund + mehr)
 
 
 static func ausdauer_plus(k: Variant, m: Dictionary, wert: int) -> void:

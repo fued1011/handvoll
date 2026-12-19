@@ -238,6 +238,6 @@ func _haeuser(t: Variant) -> void:
 	k.stapel = [k.hand[2], k.hand[3]]
 	k.hand = k.hand.slice(0, 2)
 	H.setze(k, 1, 0)
-	t.gleich("Stufe Kurzer Atem: eine Ausdauer weniger", H.mensch(k, 0)["ausdauer"], H.grund("knecht", "ausdauer") - 1)
+	t.gleich("eine Ausdauer weniger (Zusatzregel ausdauer_minus)", H.mensch(k, 0)["ausdauer"], H.grund("knecht", "ausdauer") - 1)
 	var ev: Array = H.setze(k, 2, 0)
 	t.ok("Gesindehaus: der erste Abtritt der Runde zieht eine Karte", H.hat(ev, "ziehen") and k.hand.size() == 1)

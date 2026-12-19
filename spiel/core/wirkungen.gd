@@ -9,7 +9,9 @@ extends RefCounted
 ## Ziele: selbst, ziel, gegenueber, nachbarn, alle_eigenen, andere_eigene, alle_angreifer,
 ##   schwaechster, verletzter, nachfolger (wer als Nächster in dieser Bahn antritt), keins.
 ## Wert: Zahl oder "angriff" (Angriff der Quelle), "gefallene", "eigene", "fehlt" (fehlendes Leben),
-##   "schild", "abtritte" (Abtritte in diesem Kampf), "markierte", "familie:<id>" (Stehende der Familie).
+##   "schild", "abtritte" (Abtritte in diesem Kampf), "markierte", "familie:<id>" (Stehende der Familie),
+##   "andere:<id>" (Stehende der Familie außer der Quelle). "mal": n vervielfacht den Wert.
+## "nur_familie": id an einer Fähigkeit: zählt nur, wenn der andere Mensch zu dieser Familie gehört.
 
 const Inhalt := preload("res://core/inhalt.gd")
 const Regeln := preload("res://core/kampf_regeln.gd")
@@ -18,14 +20,24 @@ const Stapel := preload("res://core/kampf_stapel.gd")
 const WORT: Dictionary = {"freund_faellt": "rache", "freund_antritt": "gesellig", "freund_abtritt": "gesellig", "befehl_gespielt": "befehlston"}
 
 
-static func ausloesen(k: Variant, u: Dictionary, wenn: String) -> void:
+## anlass: der andere Mensch, um den es geht (bei freund_antritt, freund_abtritt, freund_faellt).
+## Jede Fähigkeit löst je Runde höchstens zahlen.ausloesen_max-mal aus (gegen Schleifen).
+static func ausloesen(k: Variant, u: Dictionary, wenn: String, anlass: Dictionary = {}) -> void:
 	if k.ausgang_ == "niederlage":
 		return
-	if u["weg"] and wenn != "fall" and wenn != "abtritt":
+	if u["weg"] and not ["fall", "abtritt", "freund_abtritt"].has(wenn):
 		return
-	for f: Dictionary in u["faehigkeiten"]:
+	var faeh: Array = u["faehigkeiten"]
+	for i: int in faeh.size():
+		var f: Dictionary = faeh[i]
 		if f["wenn"] != wenn:
 			continue
+		if f.has("nur_familie") and anlass.get("familie", "") != f["nur_familie"]:
+			continue
+		var zaehler: Dictionary = u["ausgeloest"]
+		if int(zaehler.get(i, 0)) >= Inhalt.zahl_int("ausloesen_max"):
+			continue
+		zaehler[i] = int(zaehler.get(i, 0)) + 1
 		k.e.append({"art": "faehigkeit", "uid": u["uid"], "schlagwort": WORT.get(wenn, wenn)})
 		wirke(k, f, u, {})
 
@@ -35,7 +47,7 @@ static func wirke(k: Variant, w: Dictionary, quelle: Dictionary, ziel: Dictionar
 		Schicht.vererbe(k, int(quelle["bahn"]), w)
 		return
 	var ziele: Array = _ziele(k, str(w.get("ziel", "keins")), quelle, ziel)
-	var wert: int = _wert(k, w.get("wert", 0), quelle)
+	var wert: int = _wert(k, w.get("wert", 0), quelle) * int(w.get("mal", 1))
 	var befehl: bool = quelle.is_empty()
 	match str(w["tu"]):
 		"schaden":
@@ -74,10 +86,9 @@ static func wirke(k: Variant, w: Dictionary, quelle: Dictionary, ziel: Dictionar
 			_tausche(k, int(ziel["bahn"]), int(ziel["nach"]))
 		"zurueck":
 			for t: Dictionary in ziele:
-				Schicht.abtritt(k, t, "befehl", true)
+				Schicht.zurueck(k, t)
 		"abtreten":
-			for t: Dictionary in ziele:
-				Schicht.abtritt(k, t, "befehl")
+			Schicht.abtritt_gruppe(k, ziele, "befehl")
 		"ausdauer":
 			for t: Dictionary in ziele:
 				Schicht.ausdauer_plus(k, t, wert)
@@ -128,6 +139,9 @@ static func _wert(k: Variant, roh: Variant, quelle: Dictionary) -> int:
 			return k.abtritte
 		"markierte":
 			return Regeln.angreifer_im_feld(k).filter(func(a: Dictionary) -> bool: return int(a["zustaende"].get("markiert", 0)) > 0).size()
+	if str(roh).begins_with("andere:"):
+		var f2: String = str(roh).trim_prefix("andere:")
+		return Regeln.menschen(k).filter(func(m: Dictionary) -> bool: return m["familie"] == f2 and m != quelle).size()
 	if str(roh).begins_with("familie:"):
 		var fam: String = str(roh).trim_prefix("familie:")
 		return Regeln.menschen(k).filter(func(m: Dictionary) -> bool: return m["familie"] == fam).size()

@@ -65,6 +65,7 @@ static func _ansichten(ids: Array) -> Array:
 static func nach_kampf(l: Variant) -> Dictionary:
 	var r: Dictionary = l.kampf.ergebnis()
 	var folgen: Array = []
+	l.dorf_leben_max = int(r.get("dorf_leben_max", l.dorf_leben_max))
 	l.dorf_leben = int(r["dorf_leben"])
 	l.essen = int(r["essen"])
 	l.kaempfe += 1
@@ -179,7 +180,8 @@ static func mahlzeit_essen(l: Variant) -> Dictionary:
 		var k: Dictionary = l.finde_karte(uid)
 		k["wund"] = true
 		folgen.append({"art": "verwundet", "karte": Inhalt.ansicht_von(k)})
-	Folgen.dorf(l, -(fehlt - uids.size()) * Inhalt.zahl_int("hunger_dorf"), folgen)
+	# Hunger trifft immer auch das Dorf: Jede fehlende Portion kostet Dorfleben.
+	Folgen.dorf(l, -fehlt * Inhalt.zahl_int("hunger_dorf"), folgen)
 	return _weiter(l, folgen)
 
 

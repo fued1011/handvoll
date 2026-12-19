@@ -16,6 +16,7 @@ var rechts: Label
 var haeuser: HBoxContainer
 var _haus := {}
 var familien: HBoxContainer
+var stufe: Control
 var _familie := {}
 
 func _init() -> void:
@@ -35,16 +36,24 @@ func _init() -> void:
 	leute.geklickt.connect(func() -> void: stapel_gewuenscht.emit())
 	for w: Control in [dorf, essen, leute]:
 		reihe.add_child(w)
+	stufe = Wert.neu("krone", Stil.ROT.lightened(0.2), "", 30)
+	stufe.visible = false
+	reihe.add_child(stufe)
 	familien = HBoxContainer.new()
-	familien.add_theme_constant_override("separation", 2)
+	familien.add_theme_constant_override("separation", 10)
 	reihe.add_child(familien)
-	haeuser = HBoxContainer.new()
-	haeuser.add_theme_constant_override("separation", 10)
-	reihe.add_child(haeuser)
-	titel = Stil.text("", 26, Stil.BEIN, 800)
+	haeuser = HBoxContainer.new()                           # Häuser rechtsbündig vor den Ton-Schaltern, nie unter dem Titel
+	haeuser.add_theme_constant_override("separation", 0)
+	haeuser.alignment = BoxContainer.ALIGNMENT_END
+	haeuser.position = Vector2(1090, 12)
+	haeuser.size = Vector2(700, 52)
+	add_child(haeuser)
+	titel = Stil.text("", 26, Stil.BEIN, 800)               # Name des Kampfs: eigene Zeile unter der Leiste, im Himmel des Schlachtfelds
+	titel.label_settings.outline_size = 8
+	titel.label_settings.outline_color = Stil.TINTE
 	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titel.position = Vector2(560, 18)
-	titel.size = Vector2(800, 40)
+	titel.position = Vector2(460, 66)
+	titel.size = Vector2(1000, 40)
 	add_child(titel)
 	rechts = Stil.text("", 24, Stil.BEIN_MATT, 700)
 	rechts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -67,17 +76,30 @@ func setze(k: Dictionary, h: Array = []) -> void:
 		var anzahl := int(k.familien[id])
 		if not _familie.has(id):
 			var fam: Dictionary = Daten.familie(id)
-			var w: Control = Wert.neu(str(fam.get("zeichen", "mensch")), Stil.FAMILIE.get(id, Stil.BEIN), "%s|%s" % [fam.get("name", id), fam.get("text", "")], 24)
+			var w: Control = Wert.neu(str(fam.get("zeichen", "mensch")), Stil.FAMILIE.get(id, Stil.BEIN), "%s|%s" % [fam.get("name", id), fam.get("text", "")], 30)
+			w.scheibe = true
 			familien.add_child(w)
 			_familie[id] = w
 		_familie[id].visible = anzahl > 0
 		_familie[id].setze(str(anzahl))
+	var st := int(k.get("stufe", 0))                         # Stufe des Laufs mit allen Regeln bis dorthin im Hinweis
+	stufe.visible = st > 0
+	if st > 0:
+		stufe.setze(str(st))
+		var zeilen: PackedStringArray = []
+		var i: Variant = Daten.inhalt()
+		if i != null and i.has_method("stufen"):
+			for s: Dictionary in i.stufen():
+				if int(s.get("stufe", 0)) >= 1 and int(s.get("stufe", 0)) <= st:
+					zeilen.append("%s|%s" % [s.get("name", "Stufe %d" % int(s.stufe)), s.get("text", "")])
+		stufe.tooltip_text = "\n".join(zeilen) if not zeilen.is_empty() else "Stufe %d|" % st
 	var da := {}
 	for haus: Dictionary in h:
 		da[haus.id] = true
 		if not _haus.has(haus.id):
 			var z := Wert.neu(str(haus.get("zeichen", "haus")) if haus.get("zeichen", "") != "" else "haus", Stil.GOLD, "%s|%s" % [haus.get("name", ""), haus.get("text", "")], 30)
-			z.custom_minimum_size = Vector2(46, 48)
+			z.custom_minimum_size = Vector2(43, 48)
+			z.size = z.custom_minimum_size
 			haeuser.add_child(z)
 			_haus[haus.id] = z
 	for id: String in _haus.keys():

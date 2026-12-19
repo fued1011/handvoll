@@ -3,7 +3,7 @@ extends SceneTree
 ## Erfolgsmarke: TESTS OK n/n
 
 const TEILE: Array[String] = ["res://tests/t_inhalt.gd", "res://tests/t_kampf.gd", "res://tests/t_wirkungen.gd",
-	"res://tests/t_angreifer.gd", "res://tests/t_lauf.gd", "res://tests/t_stationen.gd", "res://tests/t_runde2.gd", "res://tests/t_runde3.gd"]
+	"res://tests/t_angreifer.gd", "res://tests/t_lauf.gd", "res://tests/t_stationen.gd", "res://tests/t_runde2.gd", "res://tests/t_runde3.gd", "res://tests/t_runde3b.gd"]
 
 var gesamt: int = 0
 var gut: int = 0

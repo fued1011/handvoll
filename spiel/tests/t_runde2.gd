@@ -19,41 +19,39 @@ func _handelt(ev: Array, uid: int) -> bool:
 
 
 func _phasen(t: Variant) -> void:
-	# Wechsel im eigenen Zug: Die neue Gestalt setzt diese Runde aus und zeigt ihre Absicht.
+	# Wechsel im eigenen Zug schenkt keine Runde: Die neue Gestalt handelt am Ende derselben Runde
+	# mit ihrer ersten Absicht, und die war vorher zu sehen.
 	var k: RefCounted = H.kampf(["tageloehner", "hieb", "brandpfeil"], [null, "winterheer", null])
-	H.setze(k, 1, 1)
+	H.stelle(k, 1, 1)
 	H.auf(k, 3, 1)
 	var brand: int = H.feind(k, 1)["zustaende"]["brand"]
+	var angesagt: Dictionary = k.ansicht()["bahnen"][1]["angreifer"]["naechste_gestalt"]
+	var roh: Dictionary = Inhalt.angreifer("winterheer")["phasen"][0]
+	t.ok("Ansicht zeigt die erste Absicht der nächsten Gestalt", angesagt["name"] == roh["name"] and angesagt["leben"] == int(roh["leben"]) and angesagt["absicht"]["art"] == roh["muster"][0]["art"] and angesagt["absicht"]["wert"] == int(roh["muster"][0]["wert"]))
 	H.feind(k, 1)["leben"] = 1
 	var ev: Array = H.auf(k, 2, 1)
 	var uid: int = H.feind(k, 1)["uid"]
 	var z: Dictionary = H.feind(k, 1)["zustaende"]
-	t.ok("Phasenwechsel: neue Gestalt setzt aus und ist nicht aufzuhalten", z.get("betaeubt", 0) == 1 and z.get("gehemmt", 0) == 1)
+	t.ok("Phasenwechsel: weder betäubt noch gehemmt", not z.has("betaeubt") and not z.has("gehemmt"))
 	t.gleich("Phasenwechsel: Brand bleibt", z.get("brand", 0), brand)
-	t.ok("Phasenwechsel: Ereignis trägt die Zustände", H.finde(ev, "phase")["einheit"]["zustaende"].has("betaeubt"))
-	var absicht: String = k.ansicht()["bahnen"][1]["angreifer"]["absicht"]["art"]
+	t.gleich("neue Gestalt zeigt die angesagte Absicht", k.ansicht()["bahnen"][1]["angreifer"]["absicht"]["art"], angesagt["absicht"]["art"])
 	ev = k.runde_beenden()
-	t.ok("Runde des Wechsels: die neue Gestalt handelt nicht", not _handelt(ev, uid))
-	t.gleich("ihre Absicht steht die ganze nächste Runde da", k.ansicht()["bahnen"][1]["angreifer"]["absicht"]["art"], absicht)
-	ev = k.runde_beenden()
-	t.ok("eine Runde später handelt sie mit der gezeigten Absicht", _handelt(ev, uid) and ev.any(func(x: Dictionary) -> bool: return x["art"] == "handelt" and x["absicht"]["art"] == absicht))
-	# Wechsel durch den Schlag am Rundenende: handelt ebenfalls nicht sofort.
+	t.ok("Wechsel im eigenen Zug: die neue Gestalt handelt noch in dieser Runde", ev.any(func(x: Dictionary) -> bool: return x["art"] == "handelt" and int(x["uid"]) == uid and x["absicht"]["art"] == angesagt["absicht"]["art"]))
+	t.ok("letzte Gestalt hat keine nächste", Inhalt.angreifer("wolf").get("phasen", []).is_empty() and H.kampf([], ["wolf", null, null]).ansicht()["bahnen"][0]["angreifer"]["naechste_gestalt"] == null)
+	# Wechsel durch den Schlag am Rundenende: handelt ebenfalls in derselben Runde.
 	k = H.kampf(["tageloehner"], [null, "winterheer", null])
-	H.setze(k, 1, 1)
-	H.mensch(k, 1)["frisch"] = false
+	H.stelle(k, 1, 1)
 	H.feind(k, 1)["leben"] = 1
 	ev = k.runde_beenden()
-	t.ok("Wechsel durch den Schlag am Rundenende: keine Handlung in derselben Runde", H.hat(ev, "phase") and not _handelt(ev, H.feind(k, 1)["uid"]))
-	ev = k.runde_beenden()
-	t.ok("danach handelt sie", _handelt(ev, H.feind(k, 1)["uid"]))
+	t.ok("Wechsel durch den Schlag am Rundenende: handelt in derselben Runde", H.hat(ev, "phase") and _handelt(ev, H.feind(k, 1)["uid"]))
 	# Wechsel durch Brand nach der Handlung: das Muster der neuen Gestalt beginnt vorn.
 	k = H.kampf(["tageloehner"], [null, "winterheer", null])
-	H.setze(k, 1, 1)
+	H.stelle(k, 1, 1)
 	H.mensch(k, 1)["angriff"] = 0
 	H.feind(k, 1)["leben"] = 1
 	H.feind(k, 1)["zustaende"]["brand"] = 2
 	ev = k.runde_beenden()
-	t.ok("Wechsel durch Brand: neue Gestalt beginnt ihr Muster vorn, nicht betäubt", H.hat(ev, "phase") and H.feind(k, 1)["muster_i"] == 0 and not H.feind(k, 1)["zustaende"].has("betaeubt"))
+	t.ok("Wechsel durch Brand: neue Gestalt beginnt ihr Muster vorn", H.hat(ev, "phase") and H.feind(k, 1)["muster_i"] == 0)
 	var rr: Dictionary = Inhalt.angreifer("raubritter")
 	t.ok("Raubritter: kein Panzer mehr, bleibt standhaft mit Wucht", int(rr.get("panzer", 0)) == 0 and (rr["schlagworte"] as Array).has("wucht"))
 

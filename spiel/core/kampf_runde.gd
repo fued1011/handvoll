@@ -44,6 +44,9 @@ static func neue_runde(k: Variant) -> void:
 	k.runde += 1
 	k.im_feindzug = false
 	k.abtritte_runde = 0
+	k.angetreten = []
+	for m: Dictionary in Regeln.menschen(k):
+		m["ausgeloest"] = {}
 	k.menschen_runde = 0
 	k.kraft = k.kraft_max + k.kraft_naechste
 	if k.runde == 1 and k.bonus_wert("kraft_runde1") > 0:
@@ -88,6 +91,8 @@ static func beenden(k: Variant, nur_vorschau: bool) -> void:
 		if a["weg"] or k.ausgang_ != "":
 			continue
 		var z: Dictionary = a["zustaende"]
+		if int(a.get("getrommelt", -1)) == k.runde:
+			continue   # wer getrommelt wurde, zählt in dieser Runde nicht noch selbst
 		if int(z.get("betaeubt", 0)) > 0:
 			z.erase("betaeubt")
 			k.e.append({"art": "zustand", "auf": a["uid"], "zustand": "betaeubt", "wert": 0})
@@ -102,6 +107,14 @@ static func beenden(k: Variant, nur_vorschau: bool) -> void:
 		Regeln.dorf_schaden(k, zermuerbung(k), -1)
 	if abschluss(k):
 		return
+	# Erst abwerfen, dann die Abtritte: Was ein Abtritt zieht, liegt in der nächsten Hand.
+	var weg: Array = []
+	for karte: Dictionary in k.hand:
+		weg.append(karte["uid"])
+		k.ablage.append(karte)
+	k.hand = []
+	if not weg.is_empty():
+		k.e.append({"art": "abwerfen", "karten": weg, "ablage": k.ablage.size()})
 	Schicht.rundenende(k)
 	if abschluss(k) or nur_vorschau:
 		return
@@ -110,13 +123,6 @@ static func beenden(k: Variant, nur_vorschau: bool) -> void:
 		if int(u["schild"]) > 0:
 			u["schild"] = 0
 			k.e.append({"art": "schild_weg", "auf": u["uid"]})
-	var weg: Array = []
-	for karte: Dictionary in k.hand:
-		weg.append(karte["uid"])
-		k.ablage.append(karte)
-	k.hand = []
-	if not weg.is_empty():
-		k.e.append({"art": "abwerfen", "karten": weg, "ablage": k.ablage.size()})
 	neue_runde(k)
 
 
@@ -144,6 +150,7 @@ static func _nachruecken(k: Variant) -> void:
 		if k.bahnen[i]["angreifer"] == null and not k.wartende.is_empty():
 			var a: Dictionary = k.wartende.pop_front()
 			a["bahn"] = i
+			a["zaehler"] = int(a["zaehler"]) + k.bonus_wert("nachruecken_zaehler")
 			k.bahnen[i]["angreifer"] = a
 			k.e.append({"art": "nachruecken", "uid": a["uid"], "bahn": i, "einheit": k.einheit_ansicht(a)})
 	Regeln.schutz_neu(k)
@@ -197,6 +204,7 @@ static func _handelt(k: Variant, a: Dictionary) -> void:
 			for o: Dictionary in Regeln.angreifer_im_feld(k):
 				if o != a and int(o["zaehler"]) > 1:
 					o["zaehler"] = maxi(1, int(o["zaehler"]) - wert)
+					o["getrommelt"] = k.runde
 					k.e.append({"art": "zaehler", "uid": o["uid"], "zaehler": o["zaehler"]})
 		"heilen":
 			for o: Dictionary in Regeln.angreifer_im_feld(k):

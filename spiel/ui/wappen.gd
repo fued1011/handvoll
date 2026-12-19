@@ -4,6 +4,7 @@ extends RefCounted
 const Stil := preload("res://ui/stil.gd")
 const Zeichen := preload("res://ui/zeichen.gd")
 const Daten := preload("res://ui/daten.gd")
+const Figur := preload("res://ui/figur.gd")
 
 ## id -> [Zeichen, Grundfarbe, Farbe des Zeichens]
 const WAPPEN := {
@@ -39,6 +40,9 @@ static func hat_figur(e: Dictionary) -> bool:
 	return figur and Stil.bild(e.get("bild", "")) != null
 
 static func male(c: CanvasItem, e: Dictionary, r: Rect2) -> void:
+	if Figur.kennt(e.get("id", "")):
+		Figur.male(c, e.get("id", ""), r)
+		return
 	var w: Array = WAPPEN.get(e.get("id", ""), [])
 	if w.is_empty():
 		var muster: Array = []                                   # unbekannte Art: Zeichen nach ihrem ersten Vorhaben, Farbe fest aus der id

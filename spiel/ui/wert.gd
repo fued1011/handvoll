@@ -12,6 +12,7 @@ var farbe := Stil.BEIN
 var zeichen_farbe := Stil.GOLD
 var groesse := 30
 var klickbar := false
+var scheibe := false                   # Zeichen auf farbiger Scheibe (Familien)
 var _drueber := false
 var _stoss := 0.0
 
@@ -53,6 +54,11 @@ func _draw() -> void:
 	if klickbar:
 		draw_style_box(Stil.kasten(Stil.TAFEL_HELL if _drueber else Stil.TAFEL, Stil.BEIN if _drueber else Stil.KANTE, 2, 10), Rect2(Vector2(-6, 0), size + Vector2(8, 0)))
 	var g := groesse * (1.0 + 0.35 * _stoss)
-	Zeichen.male(self, zeichen, Vector2(groesse * 0.75, size.y / 2.0), g * 1.05, zeichen_farbe)
+	if scheibe:
+		draw_circle(Vector2(groesse * 0.75, size.y / 2.0), groesse * 0.72, Stil.TINTE)
+		draw_circle(Vector2(groesse * 0.75, size.y / 2.0), groesse * 0.6, zeichen_farbe)
+		Zeichen.male(self, zeichen, Vector2(groesse * 0.75, size.y / 2.0), g * 0.72, Stil.TINTE)
+	else:
+		Zeichen.male(self, zeichen, Vector2(groesse * 0.75, size.y / 2.0), g * 1.05, zeichen_farbe)
 	var s := Stil.schrift(900)
 	draw_string(s, Vector2(groesse * 1.5 + 4, size.y / 2.0 + groesse * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse, farbe.lerp(Stil.GOLD, _stoss))

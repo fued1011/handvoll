@@ -35,6 +35,11 @@ static func einheit(k: Variant, u: Dictionary) -> Dictionary:
 	else:
 		var ab: Dictionary = Absicht.absicht_mit_zielen(k, u)
 		aus["wartet"] = int(u["bahn"]) < 0
+		aus["naechste_gestalt"] = null
+		if int(u["phase"]) < (u["phasen"] as Array).size():
+			var p: Dictionary = u["phasen"][int(u["phase"])]
+			aus["naechste_gestalt"] = {"name": p.get("name", u["name"]), "leben": int(p["leben"]),
+				"absicht": {"art": p["muster"][0]["art"], "wert": int(p["muster"][0]["wert"])}}
 		aus["figur"] = u["figur"]
 		aus["dornen"] = u["dornen"]
 		aus["panzer"] = u["panzer"]
@@ -61,6 +66,9 @@ static func karten(k: Variant, liste: Array, sortiert: bool) -> Array:
 	for karte: Dictionary in liste:
 		var a: Dictionary = Inhalt.ansicht_von(karte)
 		a["spielbar"] = false
+		a["erschoepft"] = k.angetreten.has(int(karte["uid"]))
+		if a["art"] == "mensch":
+			a["ausdauer"] = Schicht.geltende_ausdauer(k, Inhalt.werte(karte["id"], karte["plus"]))
 		aus.append(a)
 	if sortiert:
 		aus.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:

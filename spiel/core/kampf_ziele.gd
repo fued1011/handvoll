@@ -12,6 +12,8 @@ static func gueltige(k: Variant, karte: Dictionary) -> Array:
 	var aus: Array = []
 	if w["art"] == "mensch":
 		var modus: String = str(Inhalt.zahl("mensch_auf_besetzt"))
+		if k.angetreten.has(int(karte["uid"])):
+			return []   # erschöpft: jede Karte tritt höchstens einmal je Runde an
 		for i: int in 3:
 			var m: Variant = k.bahnen[i]["mensch"]
 			if m == null:
@@ -26,6 +28,8 @@ static func gueltige(k: Variant, karte: Dictionary) -> Array:
 	if art == "keins":
 		if _nur_aufhalten(wirk, "alle_angreifer") and not Regeln.angreifer_im_feld(k).any(_frei):
 			return []
+		if wirk.all(func(x: Dictionary) -> bool: return x["tu"] == "ziehen") and k.hand.size() - 1 >= k.hand_max:
+			return []   # nur ziehen bei voller Hand wäre verschenkt
 		return [{"art": "keins", "kosten": kosten}]
 	for i: int in 3:
 		var m: Variant = k.bahnen[i]["mensch"]

@@ -50,6 +50,10 @@ func setze(daten: Dictionary) -> void:
 		var s := Daten.schlagwort("absicht_" + str(e.absicht.get("art", "")))
 		if not s.is_empty():
 			z.append("%s|%s" % [s.get("name", ""), s.get("text", "")])
+	var danach: Variant = e.get("naechste_gestalt")
+	if feind and danach is Dictionary and not danach.is_empty():
+		var sa := Daten.schlagwort("absicht_" + str(danach.get("absicht", {}).get("art", "")))
+		z.append("Danach|%s (%d Leben), beginnt mit %s %d" % [danach.get("name", ""), int(danach.get("leben", 0)), sa.get("name", ""), int(danach.get("absicht", {}).get("wert", 0))])
 	var w := Daten.zeilen(e.get("schlagworte", []))
 	if w != "":
 		z.append(w)
@@ -208,6 +212,13 @@ func _zaehler(puls: float) -> void:
 		zf = Stil.GOLD
 	Zeichen.male(self, art, p + Vector2(mass.y * 0.62, mass.y / 2.0), mass.y * 0.66, zf)
 	Zeichen.schreibe(self, p + Vector2(mass.x * 0.68, mass.y / 2.0 - 1), str(int(ab.get("wert", 0))), 36 if gleich else 28, Stil.BEIN, 0)
+	var danach: Variant = e.get("naechste_gestalt")             # was die nächste Gestalt als Erstes tut: blasser, kleiner, dahinter
+	if danach is Dictionary and not danach.is_empty():
+		var q := Vector2(-52, p.y + mass.y + 4)
+		draw_style_box(Stil.kasten(Color(Stil.TINTE, 0.85), Stil.KANTE, 2, 16), Rect2(q, Vector2(96, 32)))
+		Zeichen.male(self, "weiter", q + Vector2(14, 16), 14, Stil.BEIN_MATT)
+		Zeichen.male(self, str(danach.get("absicht", {}).get("art", "angriff")), q + Vector2(40, 16), 20, Stil.BEIN_MATT)
+		Zeichen.schreibe(self, q + Vector2(72, 15), str(int(danach.get("absicht", {}).get("wert", 0))), 22, Stil.BEIN_MATT, 0)
 
 func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color, breit: float) -> void:
 	draw_style_box(Stil.kasten(Stil.TINTE, Stil.KANTE, 2, 20), Rect2(p, Vector2(breit, 42)))

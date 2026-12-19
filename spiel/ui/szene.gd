@@ -42,9 +42,9 @@ func _init() -> void:
 	lebendig.draw.connect(_malelebendig)
 
 ## bild = Hintergrundbild der Begegnung (nur der Name bestimmt die Stimmung).
-func setze(bild: String) -> void:
+func setze(bild: String, stimmung: String = "") -> void:
 	var name_ := bild.get_file().get_basename()
-	s = STIMMUNG[ZU_STIMMUNG.get(name_, "abend")]
+	s = STIMMUNG[stimmung] if STIMMUNG.has(stimmung) else STIMMUNG[ZU_STIMMUNG.get(name_, "abend")]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(name_) + 7
 	_wege = []

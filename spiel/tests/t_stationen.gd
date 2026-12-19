@@ -136,7 +136,7 @@ func _haus(t: Variant) -> void:
 	l.kampf.wartende = []
 	l.kampf.runde_beenden()
 	l.kampf_abschliessen()
-	t.ok("harter Kampf: mehr Essen", int(l.beute_ansicht()["essen"]) >= 12)
+	t.ok("harter Kampf: mehr Essen", int(l.beute_ansicht()["essen"]) >= int(Inhalt.zahl("beute_essen")["2"][0]) + Inhalt.zahl_int("hart_essen"))
 	var a: Dictionary = l.beute_waehle(-1)
 	t.gleich("nach hartem Kampf: Haus", a["phase"], "haus")
 	var h: Array = l.haus_ansicht()["haeuser"]

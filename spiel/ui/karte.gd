@@ -12,6 +12,8 @@ const FELD := {"schwert": Color("7a2e22"), "schild": Color("2c4f6e"), "herz": Co
 	"schaedel": Color("4e1f2a"), "hammer": Color("3d4652"), "auge": Color("27545a"), "karte": Color("3a4a5e")}
 
 var k: Dictionary = {}
+var hinweis_text := ""                  # Erklärungen zu Familie und Schlagworten
+var ohne_hinweis := false              # in der Hand zeigt die Hand die Erklärung neben der Karte statt als Fenster an der Maus
 var matt := false          # nicht spielbar: abgedunkelt
 var teuer := false         # Kosten nicht bezahlbar: Kostenzahl rot
 var blitz := 0.0: set = _setze_blitz   # weißes Aufblitzen beim Ausspielen
@@ -51,10 +53,13 @@ func setze(ansicht: Dictionary) -> void:
 	_text.position = Vector2(12, 206 if mensch else 204)
 	_text.size = Vector2(196, 58 if mensch else 122)
 	var h := Daten.zeilen(k.get("schlagworte", []) + (["hilfe"] if k.get("hilfe") is Dictionary and not k.hilfe.is_empty() else []))
+	if k.get("erschoepft", false):
+		h = Daten.zeilen(["erschoepft"]) + (("\n" + h) if h != "" else "")
 	var fam: Dictionary = Daten.familie(k.get("familie", ""))
 	if not fam.is_empty():
 		h = "%s|%s%s" % [fam.get("name", ""), fam.get("text", ""), ("\n" + h) if h != "" else ""]
-	tooltip_text = h
+	hinweis_text = h
+	tooltip_text = h if not ohne_hinweis else ""
 	queue_redraw()
 
 func setze_glanz(g: float) -> void:
@@ -141,6 +146,9 @@ func _draw() -> void:
 		draw_style_box(Stil.kasten(Color(1, 1, 1, 0.8 * blitz), Color(1, 1, 1, blitz), 3, 14), voll)
 	if matt:
 		draw_style_box(Stil.kasten(Color(0.03, 0.04, 0.06, 0.5), Color(0, 0, 0, 0), 0, 14), voll)
+	if k.get("erschoepft", false):                           # war diese Runde schon auf dem Feld
+		draw_circle(BILD.get_center(), 50, Color(Stil.TINTE, 0.8))
+		Zeichen.male(self, "uhr", BILD.get_center(), 56, Stil.STAHL)
 
 ## Motiv eines Befehls: Strahlen in der Farbe seiner Art, darauf groß das getuschte Zeichen über einem Schlagschatten.
 func _motiv(feld: Rect2) -> void:

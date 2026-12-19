@@ -205,6 +205,16 @@ func _eines(e: Dictionary) -> float:
 			if n != null:
 				n.aendere({"ausdauer": int(e.ausdauer), "tritt_ab": int(e.ausdauer) <= 1})
 			return 0.1
+		"erbe":                                                  # die Bahn merkt sich etwas für den Nächsten, oder gibt es ihm gerade
+			var bahn := int(e.get("bahn", 0))
+			var neu: Array = e.get("erbe", [])
+			f.setze_erbe(bahn, neu)
+			var ort: Vector2 = f.erbe_marken[bahn].position + Vector2(60, 20)
+			s.wirkung.ring(ort, Stil.GOLD, 70.0)
+			if not neu.is_empty() and str(e.get("text", "")) != "":
+				s.wirkung.zahl(ort + Vector2(40, -30), str(e.text), Stil.GOLD, 30)
+			Ton.spiel("stark", 1.2 if neu.is_empty() else 0.9, -10.0)
+			return 0.12
 		"verbraucht":
 			s.ablage.verbraucht += 1
 			s.ablage.queue_redraw()

@@ -28,7 +28,7 @@ func _init() -> void:
 	for art: String in bots:
 		haenger += _bot(art, laeufe)
 	if args.size() <= 1:
-		haenger += Politik.miss(mini(laeufe, 60))
+		haenger += Politik.miss(mini(laeufe, 40))
 	if haenger == 0:
 		print("SIM OK laeufe=%d bots=%d" % [laeufe, bots.size()])
 	else:

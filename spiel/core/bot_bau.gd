@@ -3,28 +3,21 @@ extends RefCounted
 ## nimmt Seltenes lieber, lehnt ab, was den Stapel verwässert oder das Dorf nicht ernähren kann.
 
 const Inhalt := preload("res://core/inhalt.gd")
+## Reihenfolge, in der der starke Bot Anführer nimmt (der letzte Treffer gewinnt), aus den Messungen je Familie.
+const LIEBSTE_ANFUEHRER: Array[String] = ["falk", "ilse", "berta", "hedda"]
+## Häuser, die er immer nimmt, wenn sie zur Wahl stehen.
+const IMMER_GUTE_HAEUSER: Array[String] = ["wachturm"]
 
 
-## Die Familie, auf die der Stapel baut: die häufigste unter den Menschen (bei Gleichstand die des Anführers).
 static func hauptfamilie(l: RefCounted) -> String:
-	var zahl: Dictionary = {}
-	for k: Dictionary in l.menschen():
-		var karte: Dictionary = Inhalt.karte(k["id"])
-		var f: String = karte.get("familie", "")
-		if f != "":
-			zahl[f] = int(zahl.get(f, 0)) + (2 if karte.get("seltenheit", "") == "anfuehrer" else 1)
-	var beste: String = ""
-	for f: String in zahl:
-		if beste == "" or int(zahl[f]) > int(zahl[beste]):
-			beste = f
-	return beste
+	return l.hauptfamilie()
 
 
-## Wie gern der Bot diese Karte (Kartenansicht) nähme. Bis 1,9 lehnt er ab.
+## Wie gern der Bot diese Karte (Kartenansicht) nähme. Bis 1,6 lehnt er ab.
 static func wunsch(l: RefCounted, karte: Dictionary, reserve: int, preis: int = 0) -> float:
 	var kopf: Dictionary = l.kopf()
 	var roh: Dictionary = Inhalt.karte(karte["id"])
-	var w: float = 2.0 + (1.5 if ["selten", "anfuehrer"].has(karte["seltenheit"]) else 0.0) + (0.5 if karte["aufgewertet"] else 0.0)
+	var w: float = 2.0 + (2.0 if ["selten", "anfuehrer"].has(karte["seltenheit"]) else 0.0) + (0.7 if karte["aufgewertet"] else 0.0)
 	var haupt: String = hauptfamilie(l)
 	var fam: String = karte.get("familie", "")
 	var passt: Array = roh.get("passt", [])
@@ -37,7 +30,7 @@ static func wunsch(l: RefCounted, karte: Dictionary, reserve: int, preis: int = 
 	elif not passt.is_empty():
 		w -= 1.5
 	if karte["art"] == "mensch":
-		w -= maxf(0.0, int(kopf["menschen"]) - 9) * 1.5
+		w -= maxf(0.0, int(kopf["menschen"]) - 10) * 1.5
 		if int(kopf["essen"]) - preis < reserve + int(roh.get("portionen", 1)):
 			w -= 4.0
 	else:
@@ -47,7 +40,7 @@ static func wunsch(l: RefCounted, karte: Dictionary, reserve: int, preis: int = 
 
 static func beste(l: RefCounted, karten: Array, reserve: int, preise: Array = []) -> int:
 	var best: int = -1
-	var wert: float = 1.9
+	var wert: float = 1.6
 	for i: int in karten.size():
 		var preis: int = int(preise[i]) if i < preise.size() else 0
 		if preis > int(l.essen) - reserve:

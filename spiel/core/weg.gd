@@ -96,32 +96,38 @@ static func abschnitt(reihe: int) -> int:
 	return bis.size()
 
 
-## Verteilt die Begegnungen. Entlang keines Pfades folgt dieselbe Begegnung zweimal aufeinander
-## (auch nicht mit Stationen dazwischen).
+## Verteilt die Begegnungen. Auf keinem Pfad kommt dieselbe Begegnung zweimal vor
+## (also auch kein harter Gegner doppelt).
 static func _begegnungen(rng: RandomNumberGenerator, knoten: Array, _cfg: Dictionary) -> void:
 	var alle: Dictionary = Inhalt.tabelle("begegnungen")
-	var davor: Dictionary = {}     # Knoten-id -> Begegnungen der letzten Kämpfe auf den Wegen hierher
+	var davor: Dictionary = {}     # Knoten-id -> alle Begegnungen auf den Wegen hierher
 	for k: Dictionary in knoten:
 		var vor: Dictionary = {}
 		for o: Dictionary in knoten:
 			if (o["nach"] as Array).has(k["id"]):
 				for id: String in davor[o["id"]]:
 					vor[id] = true
+		davor[k["id"]] = vor
 		if not ["kampf", "hart", "haupt"].has(k["art"]):
-			davor[k["id"]] = vor
 			continue
 		var ab: int = abschnitt(int(k["reihe"]))
-		var wahl: Array = []
-		var alles: Array = []
-		for id: String in alle:
-			var b: Dictionary = alle[id]
-			if b["stufe"] == "hart" and k["art"] == "hart":
-				ab = maxi(2, ab)
-			if b["stufe"] == k["art"] and not b.get("nur_ereignis", false) and (k["art"] == "haupt" or int(b["abschnitt"]) == ab):
-				alles.append(id)
-				if not vor.has(id):
-					wahl.append(id)
+		var wahl: Array = _frei(alle, k["art"], ab, vor)
+		if wahl.is_empty() and k["art"] == "hart":
+			k["art"] = "kampf"      # alle harten Gegner dieses Abschnitts sind auf dem Weg hierher verbraucht
+			wahl = _frei(alle, "kampf", ab, vor)
 		if wahl.is_empty():
-			wahl = alles
+			wahl = _frei(alle, k["art"], ab, {})
 		k["begegnung"] = wahl[rng.randi_range(0, wahl.size() - 1)]
-		davor[k["id"]] = {k["begegnung"]: true}
+		vor = vor.duplicate()
+		vor[k["begegnung"]] = true
+		davor[k["id"]] = vor
+
+
+static func _frei(alle: Dictionary, art: String, ab: int, vor: Dictionary) -> Array:
+	var aus: Array = []
+	for id: String in alle:
+		var b: Dictionary = alle[id]
+		var passt: bool = int(b["abschnitt"]) == (maxi(2, ab) if art == "hart" else ab) or art == "haupt"
+		if b["stufe"] == art and not b.get("nur_ereignis", false) and passt and not vor.has(id):
+			aus.append(id)
+	return aus

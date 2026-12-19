@@ -5,8 +5,8 @@ extends RefCounted
 const Inhalt := preload("res://core/inhalt.gd")
 const Regeln := preload("res://core/kampf_regeln.gd")
 const Runde := preload("res://core/kampf_runde.gd")
-const BREITE := 4          # Folgen, die je Tiefe weiterverfolgt werden
-const TIEFE := 5           # Karten je Runde, über die gesucht wird
+const BREITE := 6          # Folgen, die je Tiefe weiterverfolgt werden
+const TIEFE := 7           # Karten je Runde, über die gesucht wird (lang genug für Ablösen-Ketten)
 const NAH := 6.0           # Abstand in Wertung, bis zu dem zwei Folgen als gleich gut gelten (unter 1 Dorfleben)
 
 static var plaene: Dictionary = {}     # Kampf -> {"zuege": [...], "sig": erwarteter Stand}
@@ -45,18 +45,27 @@ static func _sig(k: RefCounted) -> String:
 	return str(teile)
 
 
+## Wertung eines Stands nach dem Rundenende. Wunden und Tote wiegen so viel, wie sie im Lauf kosten,
+## nicht mehr: Ein Verwundeter als Blocker ist oft der richtige Zug.
 static func wertung(k: RefCounted) -> float:
 	if k.ausgang_ == "niederlage":
 		return -100000.0
 	var s: float = k.dorf_leben * 8.0 + k.essen * 2.0 + k.kraft_naechste * 2.0
-	s -= k.gefallen.size() * 45.0 + k.tot.size() * 80.0
+	s -= k.gefallen.size() * 16.0 + k.tot.size() * (20.0 + 8.0 * float(k.bonus_wert("tod_dorf_max")))
 	if k.ausgang_ == "sieg":
 		return s + 5000.0
 	for m: Dictionary in Regeln.menschen(k):
 		s += int(m["angriff"]) * 2.0 + int(m["leben"]) * 1.0 + 3.0 + int(m.get("ausdauer", 0)) * 1.5
 	for a: Dictionary in Regeln.angreifer_im_feld(k) + k.wartende:
 		s -= int(a["leben"]) * 2.5 + 6.0 + int(a["staerke"]) * 3.0
-		s += int(a["zustaende"].get("brand", 0)) * 1.5 + int(a["zustaende"].get("markiert", 0)) * 2.0
+		s += int(a["zustaende"].get("brand", 0)) * 1.5 + int(a["zustaende"].get("markiert", 0)) * 1.5
+	# Was nächste Runde auf leere Bahnen oder das Dorf zukommt, zählt schon jetzt ein wenig.
+	for i: int in 3:
+		var g: Variant = k.bahnen[i]["angreifer"]
+		if g != null and int(g["zaehler"]) <= 1 and k.bahnen[i]["mensch"] == null:
+			var m2: Dictionary = g["muster"][int(g["muster_i"])]
+			if ["angriff", "dorf", "jagd"].has(m2["art"]):
+				s -= (int(m2["wert"]) + int(g["staerke"])) * 1.5
 	return s
 
 

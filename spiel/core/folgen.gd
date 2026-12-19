@@ -97,7 +97,7 @@ static func ziehe_karten(l: Variant, anzahl: int, art: String, gewicht: Dictiona
 	var gew: Array = []
 	for id: String in Inhalt.alle_karten():
 		var k: Dictionary = Inhalt.karte(id)
-		var g: int = int(gewicht.get(k.get("seltenheit", "gewoehnlich"), 0))
+		var g: int = int(gewicht.get(k.get("seltenheit", "gewoehnlich"), 0)) * familien_faktor(l, k)
 		if g > 0 and (art == "" or k["art"] == art) and not ausser.has(id):
 			ids.append(id)
 			gew.append(g)
@@ -117,11 +117,40 @@ static func ziehe_karten(l: Variant, anzahl: int, art: String, gewicht: Dictiona
 	return aus
 
 
+## Wie viel häufiger eine Karte angeboten wird: die Familie des Stapels kommt öfter, Fremdes seltener.
+static func familien_faktor(l: Variant, k: Dictionary) -> int:
+	var haupt: String = l.hauptfamilie()
+	var da: Dictionary = l.familien_gewicht()
+	var fam: String = k.get("familie", "")
+	var passt: Array = k.get("passt", [])
+	if fam != "":
+		return 6 if fam == haupt else (3 if da.has(fam) else 1)
+	if passt.is_empty():
+		return 2
+	if passt.has(haupt):
+		return 6
+	for f: String in passt:
+		if da.has(f):
+			return 3
+	return 1
+
+
 static func freie_haeuser(l: Variant, anzahl: int, ausser: Array = []) -> Array:
 	var frei: Array = []
+	var fremd: Array = []
+	var da: Dictionary = l.familien_gewicht()
 	for id: String in Inhalt.tabelle("haeuser"):
 		if not l.haeuser.has(id) and not ausser.has(id):
-			frei.append(id)
+			var passt: Array = Inhalt.tabelle("haeuser")[id].get("passt", [])
+			var nuetzt: bool = passt.is_empty() or not Inhalt.tabelle("haeuser")[id].get("nur_familie", false)
+			for f: String in passt:
+				nuetzt = nuetzt or da.has(f)
+			if nuetzt:
+				frei.append(id)
+			else:
+				fremd.append(id)
+	if frei.size() < anzahl:
+		frei += fremd
 	var aus: Array = []
 	while aus.size() < anzahl and not frei.is_empty():
 		aus.append(frei.pop_at(l.rng.randi_range(0, frei.size() - 1)))

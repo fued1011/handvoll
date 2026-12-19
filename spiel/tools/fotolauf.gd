@@ -516,7 +516,9 @@ func _zug(s: Control, k: RefCounted, zug: Dictionary) -> void:
 		bild = "ziehen_auf_besetzte_bahn"
 	if z.get("art", "") == "keins" and not gesehen.has("ziehen_keins"):
 		bild = "ziehen_keins"
-	if z.get("art", "") == "bahn" and not gesehen.has("ziehen_mensch"):
+	if z.get("art", "") in ["bahn", "abloesen"] and not s.feld.erbe[int(z.bahn)].is_empty() and not gesehen.has("ziehen_mit_erbe"):
+		bild = "ziehen_mit_erbe"
+	elif z.get("art", "") == "bahn" and not gesehen.has("ziehen_mensch"):
 		bild = "ziehen_mensch"
 	elif z.get("art", "") in ["angreifer", "eigener"] and not gesehen.has("ziehen_befehl"):
 		bild = "ziehen_befehl"
@@ -584,14 +586,26 @@ func _schau() -> void:
 	k.ablage.setze(9)
 	await warte(30)
 	await foto("schau_volles_feld")
-	_bewege(k.hand.karten[1].position + Karte.MASS / 2.0)
-	await warte(20)
+	var ruhe: Vector2 = k.hand.karten[2].position
+	_bewege(k.hand.karten[2].position + Karte.MASS * 0.39)
+	await warte(30)
+	pruefe(k.hand.schwebt == k.hand.karten[2] and k.hand.karten[2].position.y < ruhe.y - 60.0 and k.hand.karten[2].scale.x > 1.2, "Karte hebt sich beim Darüberfahren nicht")
 	await foto("schau_karte_gehoben", true, 4)
+	for n in [7, 12]:                                         # sieben und zehn Karten: nichts verdeckt, nichts abgeschnitten
+		var hand: Array = Vorfuehrung.hand(8).slice(0, 7) if n == 7 else Vorfuehrung.hand(0) + Vorfuehrung.hand(20).slice(0, 4)
+		_bewege(Vector2(960, 300))
+		k.hand.setze(hand, 2)
+		await warte(30)
+		for c: Control in k.hand.karten:
+			pruefe(c.position.y + Karte.MASS.y / 2.0 + Karte.MASS.y * c.scale.y / 2.0 <= 1080.0, "Handkarte ragt unten aus dem Bild (%d Karten)" % n)
+		await foto("schau_hand_%d" % n)
+	k.hand.setze(a.hand, 2)
 	_bewege(k.feld.mitte(1001))
 	await warte(60)
 	await foto("schau_hinweis_angreifer", true, 2)
 	_bewege(Vector2(960, 760))
 	k.queue_free()
+	await _schau_rest()
 	var alle: Array = Inhalt.alle_karten()
 	for seite in 2:
 		var r: ScrollContainer = Raster.new()
@@ -675,3 +689,50 @@ func _folgen() -> void:
 		await warte(1)
 	print("FOLGEN OK %d fehler=%d" % [fotos, fehler])
 	get_tree().quit()
+
+## Kopfleiste im Höchstfall, alle Angreifer als Einheiten, alle Häuser als Tafeln.
+func _schau_rest() -> void:
+	var hinten := ColorRect.new()
+	hinten.color = Color("1a2330")
+	hinten.size = Vector2(1920, 1080)
+	haupt.add_child(hinten)
+	var kopf: Control = load("res://ui/kopf.gd").new()
+	hinten.add_child(kopf)
+	var haeuser: Array = []
+	for id: String in Inhalt.tabelle("haeuser"):
+		haeuser.append(Inhalt.haus(id))
+	kopf.setze({"dorf_leben": 100, "dorf_leben_max": 100, "essen": 188, "menschen": 18, "befehle": 12, "verwundete": 3, "stufe": 4,
+		"familien": {"jaeger": 12, "schmiede": 10, "bauern": 11, "raufbolde": 10}}, haeuser)
+	kopf.titel.text = "Raubritter mit großem Gefolge  ·  Runde 12"
+	await warte(10)
+	var ende_links: float = kopf.familien.get_global_rect().end.x
+	var anfang_rechts := 1920.0
+	for z: Control in kopf.haeuser.get_children():
+		anfang_rechts = minf(anfang_rechts, z.get_global_rect().position.x)
+	pruefe(ende_links < anfang_rechts, "Kopfleiste: Familien (%d) und Häuser (%d) überlappen" % [int(ende_links), int(anfang_rechts)])
+	pruefe(kopf.haeuser.get_global_rect().end.x <= 1800.0, "Kopfleiste: Häuser reichen in die Ton-Schalter")
+	print("KOPFLEISTE haeuser=%d links_bis=%d haeuser_ab=%d" % [haeuser.size(), int(ende_links), int(anfang_rechts)])
+	var alle: Array = Inhalt.tabelle("angreifer").keys()
+	for i in alle.size():
+		var roh: Dictionary = Inhalt.angreifer(alle[i])
+		var muster: Dictionary = roh.muster[0]
+		var e: Control = Einheit.neu({"uid": 2000 + i, "id": alle[i], "name": roh.name, "bild": roh.get("bild", ""), "leben": int(roh.leben), "leben_max": int(roh.leben), "schild": 0,
+			"schlagworte": roh.get("schlagworte", []), "zustaende": {}, "zaehler": int(muster.get("zaehler", 2)), "zaehler_max": 2, "hart": roh.get("hart", false),
+			"absicht": {"art": muster.art, "wert": int(muster.get("wert", 0)), "ziel": -1}}, true)
+		e.position = Vector2(110 + (i % 9) * 200, 150 + (i / 9) * 236)
+		hinten.add_child(e)
+		var n: Label = load("res://ui/stil.gd").text(roh.name, 18)
+		n.position = e.position + Vector2(0, 194)
+		hinten.add_child(n)
+	await foto("schau_kopfleiste_und_angreifer")
+	for c in hinten.get_children():
+		if c != kopf:
+			c.queue_free()
+	for i in haeuser.size():
+		var tafel: Control = load("res://ui/haustafel.gd").neu(haeuser[i])
+		tafel.scale = Vector2(0.88, 0.88)
+		tafel.position = Vector2(50 + (i % 8) * 230, 130 + (i / 8) * 300)
+		hinten.add_child(tafel)
+	await foto("schau_haeuser")
+	hinten.queue_free()
+	await warte(4)
