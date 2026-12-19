@@ -1,0 +1,212 @@
+{"art":"start","dt":0.0,"fassung":"neu","stand":"a28fb1d","startwert":704066,"t":0.0,"zeit":"2026-12-19T19:14:26"}
+{"art":"anfuehrer","befehle":3,"dorf_leben":30,"dt":10.7,"essen":8,"menschen":7,"reihe":-1,"t":10.7,"tote":0,"verwundete":0,"wahl":"falk"}
+{"art":"weg","befehle":3,"dorf_leben":30,"dt":21.5,"essen":8,"knoten":1,"menschen":7,"name":"Wegelagerer","reihe":0,"t":32.2,"tote":0,"verwundete":0,"ziel":"kampf"}
+{"art":"kampf","befehle":3,"dorf_leben":30,"dt":0.0,"essen":8,"gegner":"Wegelagerer","menschen":7,"reihe":0,"t":32.2,"tote":0,"verwundete":0}
+{"art":"karte","dt":18.9,"karte":"falk","t":51.0,"ziel":{"art":"bahn","bahn":0,"kosten":2}}
+{"art":"karte","dt":8.8,"karte":"tageloehner","t":59.8,"ziel":{"art":"bahn","bahn":2,"kosten":1}}
+{"art":"runde","bahnen":[["falk 4/4","pluenderer 5/3 z1"],["","pluenderer 5/7 z2"],["tageloehner 1/5","schuetze 0/5 z1"]],"dorf_leben":30,"dt":2.9,"essen":8,"hand":["tageloehner","deckung","knecht","deckung","knecht"],"runde":2,"t":62.7,"wartende":0}
+{"art":"karte","dt":3.5,"karte":"knecht","t":66.2,"ziel":{"art":"bahn","bahn":1,"kosten":1}}
+{"art":"karte","dt":7.9,"karte":"deckung","t":74.1,"ziel":{"art":"eigener","bahn":2,"kosten":1,"uid":5}}
+{"art":"karte","dt":2.5,"karte":"knecht","t":76.6,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":2}}
+{"art":"runde","bahnen":[["falk 5/4",""],["knecht 3/3","pluenderer 5/7 z1"],["tageloehner 1/5","schuetze 0/4 z2"]],"dorf_leben":26,"dt":2.9,"essen":8,"hand":["hieb","deckung","deckung","knecht","knecht"],"runde":3,"t":79.5,"wartende":0}
+{"art":"karte","dt":8.0,"karte":"deckung","t":87.5,"ziel":{"art":"eigener","bahn":2,"kosten":1,"uid":5}}
+{"art":"karte","dt":1.9,"karte":"hieb","t":89.4,"ziel":{"art":"eigener","bahn":0,"kosten":1,"uid":10}}
+{"art":"karte","dt":2.7,"karte":"deckung","t":92.1,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":2}}
+{"art":"runde","bahnen":[["falk 6/4",""],["knecht 3/3",""],["tageloehner 1/5",""]],"dorf_leben":26,"dt":1.1,"essen":8,"hand":["knecht","knecht"],"runde":3,"t":93.2,"wartende":0}
+{"art":"kampfende","dorfschaden":4,"dt":3.1,"runden":3,"sieg":true,"t":96.3,"tot":0,"verwundet":0}
+{"angebot":["berta","kriegsrat","mila"],"art":"beute","befehle":3,"dorf_leben":26,"dt":9.8,"essen":19,"menschen":8,"reihe":0,"t":106.1,"tote":0,"verwundete":0,"wahl":"berta"}
+{"art":"mahlzeit","befehle":3,"dorf_leben":26,"dt":3.6,"essen":11,"fehlt":0,"menschen":8,"portionen":8,"reihe":0,"t":109.6,"tote":0,"verwundete":0}
+{"art":"weg","befehle":3,"dorf_leben":26,"dt":2.3,"essen":11,"knoten":4,"menschen":8,"name":"Trommeln am Waldrand","reihe":1,"t":111.9,"tote":0,"verwundete":0,"ziel":"kampf"}
+{"art":"kampf","befehle":3,"dorf_leben":26,"dt":0.0,"essen":11,"gegner":"Trommeln am Waldrand","menschen":8,"reihe":1,"t":111.9,"tote":0,"verwundete":0}
+{"art":"karte","dt":8.2,"karte":"falk","t":120.1,"ziel":{"art":"bahn","bahn":2,"kosten":2}}
+{"art":"karte","dt":5.0,"karte":"knecht","t":125.1,"ziel":{"art":"bahn","bahn":0,"kosten":1}}
+{"art":"runde","bahnen":[["knecht 2/1","wolf 2/4 z1"],["","trommler 3/6 z1"],["falk 5/4","wolf 2/4 z1"]],"dorf_leben":26,"dt":1.3,"essen":11,"hand":["knecht","hieb","deckung","deckung","knecht"],"runde":2,"t":126.5,"wartende":0}
+{"art":"karte","dt":8.6,"karte":"deckung","t":135.1,"ziel":{"art":"eigener","bahn":0,"kosten":1,"uid":2}}
+{"art":"karte","dt":2.0,"karte":"hieb","t":137.1,"ziel":{"art":"eigener","bahn":2,"kosten":1,"uid":10}}
+{"art":"karte","dt":3.6,"karte":"knecht","t":140.7,"ziel":{"art":"bahn","bahn":1,"kosten":1}}
+{"art":"runde","bahnen":[["knecht 2/1","wolf 2/2 z1"],["knecht 2/3",""],["falk 7/4",""]],"dorf_leben":26,"dt":1.5,"essen":11,"hand":["knecht","knecht","deckung","hieb","tageloehner"],"runde":3,"t":142.2,"wartende":0}
+{"art":"karte","dt":10.3,"karte":"hieb","t":152.5,"ziel":{"art":"eigener","bahn":2,"kosten":1,"uid":10}}
+{"art":"kampfende","dorfschaden":0,"dt":2.5,"runden":3,"sieg":true,"t":155.0,"tot":0,"verwundet":0}
+{"angebot":["mila","platzwechsel","wenzel"],"art":"beute","befehle":3,"dorf_leben":26,"dt":10.0,"essen":21,"menschen":9,"reihe":1,"t":164.9,"tote":0,"verwundete":0,"wahl":"wenzel"}
+{"art":"mahlzeit","befehle":3,"dorf_leben":26,"dt":3.4,"essen":12,"fehlt":0,"menschen":9,"portionen":9,"reihe":1,"t":168.3,"tote":0,"verwundete":0}
+{"art":"weg","befehle":3,"dorf_leben":26,"dt":2.0,"essen":12,"knoten":6,"menschen":9,"name":"","reihe":2,"t":170.3,"tote":0,"verwundete":0,"ziel":"rast"}
+{"art":"rast","befehle":3,"dorf_leben":30,"dt":4.9,"essen":12,"menschen":9,"reihe":2,"t":175.2,"tote":0,"verwundete":0,"wahl":"dorf"}
+{"art":"weg","befehle":3,"dorf_leben":30,"dt":2.5,"essen":12,"knoten":9,"menschen":9,"name":"Feuerteufel","reihe":3,"t":177.7,"tote":0,"verwundete":0,"ziel":"kampf"}
+{"art":"kampf","befehle":3,"dorf_leben":30,"dt":0.0,"essen":12,"gegner":"Feuerteufel","menschen":9,"reihe":3,"t":177.7,"tote":0,"verwundete":0}
+{"art":"karte","dt":4.9,"karte":"falk","t":182.6,"ziel":{"art":"bahn","bahn":1,"kosten":2}}
+{"art":"karte","dt":2.8,"karte":"deckung","t":185.5,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":10}}
+{"art":"runde","bahnen":[["","brandstifter 0/6 z1"],["falk 5/4",""],["","brandstifter 0/6 z1"]],"dorf_leben":30,"dt":1.3,"essen":12,"hand":["wenzel","knecht","berta","tageloehner","tageloehner"],"runde":2,"t":186.7,"wartende":0}
+{"art":"karte","dt":4.6,"karte":"wenzel","t":191.3,"ziel":{"art":"bahn","bahn":2,"kosten":2}}
+{"art":"karte","dt":3.5,"karte":"berta","t":194.9,"ziel":{"art":"bahn","bahn":0,"kosten":1}}
+{"art":"runde","bahnen":[["berta 1/2","brandstifter 0/1 z2"],["falk 5/4",""],["wenzel 2/3","brandstifter 0/6 z2"]],"dorf_leben":30,"dt":0.9,"essen":12,"hand":["knecht","hieb","tageloehner","knecht","deckung"],"runde":3,"t":195.8,"wartende":0}
+{"art":"karte","dt":9.1,"karte":"knecht","t":204.9,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":12}}
+{"art":"karte","dt":2.3,"karte":"hieb","t":207.2,"ziel":{"art":"eigener","bahn":2,"kosten":1,"uid":12}}
+{"art":"karte","dt":4.9,"karte":"tageloehner","t":212.0,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":10}}
+{"art":"runde","bahnen":[["berta 1/2",""],["falk 5/4",""],["wenzel 3/3",""]],"dorf_leben":30,"dt":0.8,"essen":16,"hand":["knecht","deckung"],"runde":3,"t":212.8,"wartende":0}
+{"art":"kampfende","dorfschaden":0,"dt":2.3,"runden":3,"sieg":true,"t":215.1,"tot":0,"verwundet":0}
+{"angebot":["runa","stolperdraht","schildwall"],"art":"beute","befehle":3,"dorf_leben":30,"dt":11.1,"essen":26,"menschen":10,"reihe":3,"t":226.2,"tote":0,"verwundete":0,"wahl":"runa"}
+{"art":"mahlzeit","befehle":3,"dorf_leben":30,"dt":3.4,"essen":16,"fehlt":0,"menschen":10,"portionen":10,"reihe":3,"t":229.6,"tote":0,"verwundete":0}
+{"art":"weg","befehle":3,"dorf_leben":30,"dt":1.3,"essen":16,"knoten":13,"menschen":10,"name":"","reihe":4,"t":230.9,"tote":0,"verwundete":0,"ziel":"ereignis"}
+{"art":"ereignis","befehle":3,"dorf_leben":36,"dt":4.9,"essen":12,"id":"acker","menschen":10,"reihe":4,"t":235.8,"tote":0,"verwundete":0,"wahl":"Siedler dalassen"}
+{"art":"weg","befehle":3,"dorf_leben":36,"dt":3.3,"essen":12,"knoten":15,"menschen":10,"name":"Der Hauptmann","reihe":5,"t":239.2,"tote":0,"verwundete":0,"ziel":"hart"}
+{"art":"kampf","befehle":3,"dorf_leben":36,"dt":0.0,"essen":12,"gegner":"Der Hauptmann","menschen":10,"reihe":5,"t":239.2,"tote":0,"verwundete":0}
+{"art":"karte","dt":34.2,"karte":"runa","t":273.4,"ziel":{"art":"bahn","bahn":1,"kosten":1}}
+{"art":"karte","dt":7.6,"karte":"wenzel","t":280.9,"ziel":{"art":"bahn","bahn":2,"kosten":2}}
+{"art":"runde","bahnen":[["","schuetze 0/8 z1"],["runa 2/5","hauptmann 9/39 z1"],["wenzel 2/6","schuetze 0/8 z1"]],"dorf_leben":36,"dt":1.9,"essen":12,"hand":["hieb","deckung","knecht","falk","knecht"],"runde":2,"t":282.9,"wartende":3}
+{"art":"karte","dt":12.6,"karte":"falk","t":295.4,"ziel":{"art":"bahn","bahn":0,"kosten":2}}
+{"art":"karte","dt":1.1,"karte":"deckung","t":296.5,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":13}}
+{"art":"runde","bahnen":[["falk 4/4","schuetze 0/4 z2"],["runa 2/1","hauptmann 9/33 z1"],["wenzel 2/6","schuetze 0/3 z2"]],"dorf_leben":28,"dt":2.1,"essen":12,"hand":["knecht","deckung","knecht","knecht","deckung"],"runde":3,"t":298.6,"wartende":3}
+{"art":"karte","dt":16.4,"karte":"knecht","t":315.1,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":12}}
+{"art":"karte","dt":5.5,"karte":"knecht","t":320.5,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"karte","dt":2.0,"karte":"knecht","t":322.6,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"runde","bahnen":[["falk 5/4","wolf 3/6 z1"],["runa 4/1","hauptmann 9/29 z1"],["wenzel 3/6","pluenderer 6/11 z2"]],"dorf_leben":28,"dt":1.4,"essen":12,"hand":["knecht","tageloehner","hieb","tageloehner","berta"],"runde":4,"t":324.0,"wartende":1}
+{"art":"karte","dt":7.6,"karte":"berta","t":331.6,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"karte","dt":6.3,"karte":"tageloehner","t":337.9,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"karte","dt":2.5,"karte":"tageloehner","t":340.4,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"runde","bahnen":[["falk 5/1","wolf 3/1 z1"],["runa 4/2","hauptmann 9/21 z1"],["wenzel 3/6","pluenderer 6/8 z1"]],"dorf_leben":28,"dt":1.6,"essen":12,"hand":["knecht","knecht","berta","knecht","knecht"],"runde":5,"t":342.0,"wartende":1}
+{"art":"karte","dt":9.4,"karte":"berta","t":351.4,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":10}}
+{"art":"karte","dt":3.7,"karte":"knecht","t":355.1,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"karte","dt":1.2,"karte":"knecht","t":356.3,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"runde","bahnen":[["falk 6/4","pluenderer 6/11 z2"],["runa 6/2","hauptmann 9/15 z1"],["wenzel 3/6","pluenderer 6/5 z1"]],"dorf_leben":28,"dt":1.2,"essen":9,"hand":["tageloehner","tageloehner","hieb","deckung","deckung"],"runde":6,"t":357.5,"wartende":1}
+{"art":"karte","dt":10.8,"karte":"hieb","t":368.4,"ziel":{"art":"eigener","bahn":0,"kosten":1,"uid":10}}
+{"art":"karte","dt":5.0,"karte":"deckung","t":373.4,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":13}}
+{"art":"karte","dt":2.8,"karte":"deckung","t":376.2,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":13}}
+{"art":"runde","bahnen":[["falk 7/4","pluenderer 6/11 z2"],["runa 6/2","hauptmann 9/2 z1"],["wenzel 3/6",""]],"dorf_leben":28,"dt":1.4,"essen":9,"hand":["berta","knecht","deckung","knecht","tageloehner"],"runde":7,"t":377.6,"wartende":0}
+{"art":"karte","dt":9.9,"karte":"berta","t":387.5,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"karte","dt":3.9,"karte":"knecht","t":391.4,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"karte","dt":1.3,"karte":"knecht","t":392.7,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":13}}
+{"art":"runde","bahnen":[["falk 7/4","pluenderer 6/1 z1"],["runa 8/5",""],["wenzel 3/6",""]],"dorf_leben":28,"dt":1.3,"essen":9,"hand":["hieb","deckung","tageloehner","knecht","knecht"],"runde":8,"t":394.1,"wartende":0}
+{"art":"karte","dt":4.9,"karte":"hieb","t":399.0,"ziel":{"art":"eigener","bahn":0,"kosten":1,"uid":10}}
+{"art":"kampfende","dorfschaden":8,"dt":2.6,"runden":8,"sieg":true,"t":401.6,"tot":0,"verwundet":0}
+{"angebot":["falk","netz","wenzel"],"art":"beute","befehle":3,"dorf_leben":28,"dt":22.3,"essen":23,"menschen":11,"reihe":5,"t":423.9,"tote":0,"verwundete":0,"wahl":"wenzel"}
+{"art":"haus","befehle":3,"dorf_leben":28,"dt":12.6,"essen":23,"menschen":11,"reihe":5,"t":436.5,"tote":0,"verwundete":0,"wahl":"wachturm"}
+{"art":"mahlzeit","befehle":3,"dorf_leben":28,"dt":3.6,"essen":12,"fehlt":0,"menschen":11,"portionen":11,"reihe":5,"t":440.2,"tote":0,"verwundete":0}
+{"art":"weg","befehle":3,"dorf_leben":28,"dt":2.8,"essen":12,"knoten":18,"menschen":11,"name":"","reihe":6,"t":442.9,"tote":0,"verwundete":0,"ziel":"zuzug"}
+{"art":"zuzug","befehle":3,"dorf_leben":28,"dt":9.0,"essen":8,"menschen":12,"reihe":6,"t":451.9,"tote":0,"verwundete":0,"wahl":"jorn"}
+{"art":"weg","befehle":3,"dorf_leben":28,"dt":2.5,"essen":8,"knoten":21,"menschen":12,"name":"Trommeln im Nebel","reihe":7,"t":454.4,"tote":0,"verwundete":0,"ziel":"kampf"}
+{"art":"kampf","befehle":3,"dorf_leben":28,"dt":0.0,"essen":8,"gegner":"Trommeln im Nebel","menschen":12,"reihe":7,"t":454.4,"tote":0,"verwundete":0}
+{"art":"karte","dt":5.5,"karte":"runa","t":459.8,"ziel":{"art":"bahn","bahn":0,"kosten":1}}
+{"art":"karte","dt":2.2,"karte":"knecht","t":462.0,"ziel":{"art":"bahn","bahn":1,"kosten":1}}
+{"art":"karte","dt":1.1,"karte":"knecht","t":463.1,"ziel":{"art":"bahn","bahn":2,"kosten":1}}
+{"art":"runde","bahnen":[["runa 2/5","pluenderer 6/11 z2"],["knecht 2/3","trommler 4/9 z2"],["knecht 2/3","pluenderer 6/11 z2"]],"dorf_leben":28,"dt":1.0,"essen":8,"hand":["knecht","knecht","falk","wenzel","jorn"],"runde":2,"t":464.1,"wartende":0}
+{"art":"karte","dt":14.8,"karte":"falk","t":478.9,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":3}}
+{"art":"karte","dt":5.2,"karte":"wenzel","t":484.1,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":3}}
+{"art":"karte","dt":2.6,"karte":"knecht","t":486.7,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":3}}
+{"art":"runde","bahnen":[["runa 2/5","pluenderer 6/9 z1"],["knecht 2/3","trommler 4/7 z1"],["knecht 3/3",""]],"dorf_leben":28,"dt":0.8,"essen":8,"hand":["hieb","deckung","tageloehner","berta","wenzel"],"runde":3,"t":487.5,"wartende":0}
+{"art":"karte","dt":8.1,"karte":"wenzel","t":495.6,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":13}}
+{"art":"karte","dt":6.9,"karte":"hieb","t":502.5,"ziel":{"art":"eigener","bahn":0,"kosten":1,"uid":13}}
+{"art":"karte","dt":6.8,"karte":"berta","t":509.3,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":1}}
+{"art":"runde","bahnen":[["runa 2/5","pluenderer 6/1 z1"],["knecht 2/3","trommler 4/2 z2"],["knecht 3/3",""]],"dorf_leben":28,"dt":0.8,"essen":5,"hand":["falk","wenzel","wenzel","knecht","berta"],"runde":4,"t":510.1,"wartende":0}
+{"art":"karte","dt":14.3,"karte":"wenzel","t":524.5,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":1}}
+{"art":"karte","dt":1.5,"karte":"wenzel","t":525.9,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":13}}
+{"art":"kampfende","dorfschaden":0,"dt":2.0,"runden":4,"sieg":true,"t":528.0,"tot":0,"verwundet":0}
+{"angebot":["ottilie","kriegsrat","ilse"],"art":"beute","befehle":3,"dorf_leben":28,"dt":4.9,"essen":17,"menschen":13,"reihe":7,"t":532.9,"tote":0,"verwundete":0,"wahl":"ilse"}
+{"art":"mahlzeit","befehle":3,"dorf_leben":28,"dt":3.1,"essen":4,"fehlt":0,"menschen":13,"portionen":13,"reihe":7,"t":536.0,"tote":0,"verwundete":0}
+{"art":"weg","befehle":3,"dorf_leben":28,"dt":2.5,"essen":4,"knoten":25,"menschen":13,"name":"","reihe":8,"t":538.4,"tote":0,"verwundete":0,"ziel":"schmiede"}
+{"art":"schmiede","befehle":3,"dorf_leben":28,"dt":6.9,"essen":4,"menschen":13,"reihe":8,"t":545.4,"tote":0,"uid":7,"verwundete":0}
+{"art":"weg","befehle":3,"dorf_leben":28,"dt":2.5,"essen":4,"knoten":28,"menschen":13,"name":"Vorhut des Winters","reihe":9,"t":547.9,"tote":0,"verwundete":0,"ziel":"kampf"}
+{"art":"kampf","befehle":3,"dorf_leben":28,"dt":0.0,"essen":4,"gegner":"Vorhut des Winters","menschen":13,"reihe":9,"t":547.9,"tote":0,"verwundete":0}
+{"art":"karte","dt":8.3,"karte":"runa","t":556.2,"ziel":{"art":"bahn","bahn":0,"kosten":1}}
+{"art":"karte","dt":4.9,"karte":"knecht","t":561.1,"ziel":{"art":"bahn","bahn":1,"kosten":1}}
+{"art":"karte","dt":1.3,"karte":"knecht","t":562.4,"ziel":{"art":"bahn","bahn":2,"kosten":1}}
+{"art":"karte","dt":3.8,"karte":"hieb","t":566.2,"ziel":{"art":"eigener","bahn":2,"kosten":0,"uid":2}}
+{"art":"runde","bahnen":[["runa 2/5","winterkrieger 8/18 z2"],["knecht 2/3","schuetze 0/11 z2"],["knecht 2/3","winterkrieger 8/16 z2"]],"dorf_leben":28,"dt":0.9,"essen":4,"hand":["ilse","deckung","tageloehner","knecht","knecht"],"runde":2,"t":567.1,"wartende":1}
+{"art":"karte","dt":16.6,"karte":"ilse","t":583.7,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":1}}
+{"art":"karte","dt":5.7,"karte":"knecht","t":589.5,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":1}}
+{"art":"karte","dt":2.0,"karte":"knecht","t":591.4,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":2}}
+{"art":"runde","bahnen":[["runa 2/5","winterkrieger 8/16 z1"],["knecht 3/3","schuetze 0/3 z1"],["knecht 3/3","winterkrieger 8/13 z1"]],"dorf_leben":28,"dt":1.0,"essen":4,"hand":["wenzel","berta","falk","deckung","wenzel"],"runde":3,"t":592.5,"wartende":1}
+{"art":"karte","dt":10.4,"karte":"falk","t":602.8,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":1}}
+{"art":"karte","dt":8.3,"karte":"deckung","t":611.1,"ziel":{"art":"eigener","bahn":0,"kosten":1,"uid":13}}
+{"art":"karte","dt":4.8,"karte":"wenzel","t":615.9,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":13}}
+{"art":"runde","bahnen":[["runa 2/2","winterkrieger 8/3 z1"],["knecht 3/3","brandstifter 0/13 z2"],["","winterkrieger 8/7 z1"]],"dorf_leben":28,"dt":1.1,"essen":4,"hand":["jorn","falk","tageloehner","knecht","wenzel"],"runde":4,"t":617.0,"wartende":0}
+{"art":"karte","dt":14.2,"karte":"falk","t":631.2,"ziel":{"art":"bahn","bahn":2,"kosten":2}}
+{"art":"karte","dt":3.1,"karte":"wenzel","t":634.3,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":10}}
+{"art":"runde","bahnen":[["runa 2/2","winterkrieger 10/1 z2"],["knecht 3/3","brandstifter 0/10 z1"],["falk 5/4",""]],"dorf_leben":28,"dt":1.5,"essen":4,"hand":["deckung","ilse","deckung","hieb","tageloehner"],"runde":5,"t":635.8,"wartende":0}
+{"art":"karte","dt":4.9,"karte":"ilse","t":640.7,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":13}}
+{"art":"karte","dt":3.8,"karte":"hieb","t":644.5,"ziel":{"art":"eigener","bahn":2,"kosten":0,"uid":10}}
+{"art":"karte","dt":1.4,"karte":"tageloehner","t":645.9,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":10}}
+{"art":"runde","bahnen":[["runa 2/2",""],["knecht 3/3",""],["falk 5/4",""]],"dorf_leben":28,"dt":0.7,"essen":4,"hand":["deckung","deckung"],"runde":5,"t":646.5,"wartende":0}
+{"art":"kampfende","dorfschaden":0,"dt":2.3,"runden":5,"sieg":true,"t":648.8,"tot":0,"verwundet":1}
+{"angebot":["berta","blutzoll","ilse"],"art":"beute","befehle":4,"dorf_leben":28,"dt":11.8,"essen":17,"menschen":13,"reihe":9,"t":660.6,"tote":0,"verwundete":1,"wahl":"blutzoll"}
+{"art":"mahlzeit","befehle":4,"dorf_leben":28,"dt":3.0,"essen":4,"fehlt":0,"menschen":13,"portionen":13,"reihe":9,"t":663.6,"tote":0,"verwundete":1}
+{"art":"weg","befehle":4,"dorf_leben":28,"dt":11.2,"essen":4,"knoten":31,"menschen":13,"name":"","reihe":10,"t":674.8,"tote":0,"verwundete":1,"ziel":"ereignis"}
+{"art":"ereignis","befehle":5,"dorf_leben":28,"dt":6.3,"essen":4,"id":"fremder","menschen":13,"reihe":10,"t":681.1,"tote":0,"verwundete":1,"wahl":"Ausfragen"}
+{"art":"weg","befehle":5,"dorf_leben":28,"dt":2.5,"essen":4,"knoten":33,"menschen":13,"name":"Hungerwinter","reihe":11,"t":683.6,"tote":0,"verwundete":1,"ziel":"kampf"}
+{"art":"kampf","befehle":5,"dorf_leben":28,"dt":0.0,"essen":4,"gegner":"Hungerwinter","menschen":13,"reihe":11,"t":683.6,"tote":0,"verwundete":1}
+{"art":"karte","dt":4.6,"karte":"stolperdraht","t":688.2,"ziel":{"art":"angreifer","bahn":1,"kosten":1,"uid":1002}}
+{"art":"karte","dt":21.8,"karte":"falk","t":709.9,"ziel":{"art":"bahn","bahn":1,"kosten":2}}
+{"art":"runde","bahnen":[["","leitwolf 7/20 z1"],["falk 4/4","seuchentraeger 0/11 z3"],["","geharnischter 10/20 z2"]],"dorf_leben":28,"dt":1.4,"essen":4,"hand":["tageloehner","wenzel","runa","jorn","knecht"],"runde":2,"t":711.3,"wartende":1}
+{"art":"karte","dt":7.7,"karte":"jorn","t":719.0,"ziel":{"art":"bahn","bahn":0,"kosten":2}}
+{"art":"karte","dt":3.6,"karte":"runa","t":722.6,"ziel":{"art":"bahn","bahn":2,"kosten":1}}
+{"art":"runde","bahnen":[["jorn 3/7","leitwolf 7/20 z1"],["falk 4/4","seuchentraeger 0/7 z2"],["runa 2/5","geharnischter 10/20 z1"]],"dorf_leben":28,"dt":1.0,"essen":4,"hand":["blutzoll","knecht","hieb","knecht","tageloehner"],"runde":3,"t":723.5,"wartende":2}
+{"art":"karte","dt":5.8,"karte":"blutzoll","t":729.3,"ziel":{"art":"eigener","bahn":1,"kosten":0,"uid":10}}
+{"art":"karte","dt":9.0,"karte":"tageloehner","t":738.3,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":15}}
+{"art":"karte","dt":2.1,"karte":"hieb","t":740.3,"ziel":{"art":"eigener","bahn":1,"kosten":0,"uid":10}}
+{"art":"karte","dt":6.4,"karte":"knecht","t":746.8,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":15}}
+{"art":"karte","dt":1.4,"karte":"knecht","t":748.2,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":15}}
+{"art":"runde","bahnen":[["jorn 7/3","leitwolf 7/15 z1"],["falk 5/3","wolf 5/9 z1"],["","geharnischter 10/17 z2"]],"dorf_leben":28,"dt":0.8,"essen":4,"hand":["deckung","ilse","berta","tageloehner","tageloehner"],"runde":4,"t":748.9,"wartende":1}
+{"art":"karte","dt":9.1,"karte":"ilse","t":758.0,"ziel":{"art":"bahn","bahn":2,"kosten":2}}
+{"art":"karte","dt":6.8,"karte":"deckung","t":764.9,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":10}}
+{"art":"runde","bahnen":[["jorn 7/3","leitwolf 7/8 z1"],["falk 5/3","wolf 5/4 z1"],["ilse 4/4","geharnischter 10/17 z1"]],"dorf_leben":28,"dt":1.6,"essen":4,"hand":["wenzel","knecht","blutzoll","knecht","knecht"],"runde":5,"t":766.4,"wartende":2}
+{"art":"karte","dt":8.2,"karte":"wenzel","t":774.7,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":10}}
+{"art":"karte","dt":5.6,"karte":"knecht","t":780.3,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":15}}
+{"art":"karte","dt":1.2,"karte":"knecht","t":781.5,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":15}}
+{"art":"karte","dt":2.2,"karte":"blutzoll","t":783.7,"ziel":{"art":"eigener","bahn":2,"kosten":0,"uid":16}}
+{"art":"runde","bahnen":[["jorn 9/3","wolf 5/9 z1"],["falk 5/3","wolf 5/9 z1"],["","geharnischter 10/12 z2"]],"dorf_leben":28,"dt":2.6,"essen":4,"hand":["wenzel","deckung","knecht","hieb","tageloehner"],"runde":6,"t":786.3,"wartende":0}
+{"art":"karte","dt":7.4,"karte":"hieb","t":793.7,"ziel":{"art":"eigener","bahn":1,"kosten":0,"uid":10}}
+{"art":"karte","dt":1.5,"karte":"wenzel","t":795.3,"ziel":{"art":"bahn","bahn":2,"kosten":2}}
+{"art":"karte","dt":1.7,"karte":"deckung","t":797.0,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":10}}
+{"art":"runde","bahnen":[["jorn 9/3",""],["falk 6/3",""],["wenzel 2/6","geharnischter 10/11 z1"]],"dorf_leben":28,"dt":1.9,"essen":4,"hand":["wenzel","blutzoll","knecht","deckung","knecht"],"runde":7,"t":798.8,"wartende":0}
+{"art":"karte","dt":4.7,"karte":"deckung","t":803.6,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":10}}
+{"art":"karte","dt":3.3,"karte":"wenzel","t":806.9,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":12}}
+{"art":"karte","dt":1.5,"karte":"knecht","t":808.3,"ziel":{"art":"hilfe","bahn":2,"kosten":1,"uid":12}}
+{"art":"karte","dt":2.1,"karte":"blutzoll","t":810.5,"ziel":{"art":"eigener","bahn":2,"kosten":0,"uid":12}}
+{"art":"runde","bahnen":[["jorn 9/3",""],["falk 6/3",""],["wenzel 3/5",""]],"dorf_leben":28,"dt":1.1,"essen":4,"hand":["knecht"],"runde":7,"t":811.6,"wartende":0}
+{"art":"kampfende","dorfschaden":0,"dt":0.8,"runden":7,"sieg":true,"t":812.4,"tot":0,"verwundet":2}
+{"angebot":["yrsa","platzwechsel","tam"],"art":"beute","befehle":5,"dorf_leben":28,"dt":18.0,"essen":15,"menschen":14,"reihe":11,"t":830.4,"tote":0,"verwundete":3,"wahl":"tam"}
+{"art":"mahlzeit","befehle":5,"dorf_leben":28,"dt":4.7,"essen":1,"fehlt":0,"menschen":14,"portionen":14,"reihe":11,"t":835.1,"tote":0,"verwundete":3}
+{"art":"weg","befehle":5,"dorf_leben":28,"dt":1.5,"essen":1,"knoten":36,"menschen":14,"name":"","reihe":12,"t":836.6,"tote":0,"verwundete":3,"ziel":"rast"}
+{"art":"rast","befehle":5,"dorf_leben":28,"dt":3.7,"essen":7,"menschen":14,"reihe":12,"t":840.3,"tote":0,"verwundete":3,"wahl":"vorrat"}
+{"art":"weg","befehle":5,"dorf_leben":28,"dt":1.5,"essen":7,"knoten":37,"menschen":14,"name":"Das Winterheer","reihe":13,"t":841.8,"tote":0,"verwundete":3,"ziel":"haupt"}
+{"art":"kampf","befehle":5,"dorf_leben":28,"dt":0.0,"essen":7,"gegner":"Das Winterheer","menschen":14,"reihe":13,"t":841.8,"tote":0,"verwundete":3}
+{"art":"karte","dt":6.3,"karte":"tam","t":848.1,"ziel":{"art":"bahn","bahn":1,"kosten":1}}
+{"art":"karte","dt":4.8,"karte":"knecht","t":852.9,"ziel":{"art":"bahn","bahn":2,"kosten":1}}
+{"art":"karte","dt":6.2,"karte":"blutzoll","t":859.0,"ziel":{"art":"eigener","bahn":1,"kosten":0,"uid":19}}
+{"art":"karte","dt":4.1,"karte":"tageloehner","t":863.2,"ziel":{"art":"bahn","bahn":0,"kosten":1}}
+{"art":"runde","bahnen":[["tageloehner 1/5","wolf 5/9 z1"],["tam 3/9","winterheer 10/23 z1"],["knecht 2/3","winterkrieger 8/18 z2"]],"dorf_leben":28,"dt":0.7,"essen":7,"hand":["jorn","knecht","wenzel","wenzel","stolperdraht"],"runde":2,"t":863.9,"wartende":0}
+{"art":"karte","dt":4.7,"karte":"wenzel","t":868.5,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":5}}
+{"art":"karte","dt":2.0,"karte":"stolperdraht","t":870.5,"ziel":{"art":"angreifer","bahn":1,"kosten":1,"uid":1002}}
+{"art":"karte","dt":7.2,"karte":"jorn","t":877.7,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"runde","bahnen":[["tageloehner 1/5","wolf 5/4 z1"],["tam 5/9","winterheer 10/18 z1"],["knecht 2/3","winterkrieger 8/16 z1"]],"dorf_leben":28,"dt":2.3,"essen":7,"hand":["tageloehner","knecht","runa","ilse","berta"],"runde":3,"t":880.0,"wartende":0}
+{"art":"karte","dt":4.8,"karte":"runa","t":884.8,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"karte","dt":5.7,"karte":"tageloehner","t":890.5,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"karte","dt":1.8,"karte":"ilse","t":892.4,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"runde","bahnen":[["tageloehner 1/5","wolf 5/9 z1"],["tam 5/4","winterheer 10/12 z1"],["knecht 2/3","winterkrieger 8/11 z1"]],"dorf_leben":28,"dt":1.5,"essen":7,"hand":["hieb","deckung","knecht","ilse","knecht"],"runde":4,"t":893.8,"wartende":1}
+{"art":"karte","dt":7.5,"karte":"hieb","t":901.4,"ziel":{"art":"eigener","bahn":1,"kosten":0,"uid":19}}
+{"art":"karte","dt":1.5,"karte":"deckung","t":902.8,"ziel":{"art":"eigener","bahn":1,"kosten":1,"uid":19}}
+{"art":"karte","dt":1.3,"karte":"ilse","t":904.1,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"karte","dt":1.6,"karte":"knecht","t":905.7,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"runde","bahnen":[["tageloehner 1/5","wolf 5/5 z1"],["tam 6/4","winterheer 12/12 z1"],["knecht 2/3","winterkrieger 10/9 z2"]],"dorf_leben":28,"dt":1.0,"essen":7,"hand":["wenzel","falk","deckung","wenzel","runa"],"runde":5,"t":906.6,"wartende":1}
+{"art":"karte","dt":6.9,"karte":"runa","t":913.5,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"karte","dt":1.6,"karte":"wenzel","t":915.2,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"karte","dt":3.0,"karte":"falk","t":918.1,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":19}}
+{"art":"runde","bahnen":[["tageloehner 1/5","wolf 5/9 z1"],["","winterheer 14/9 z1"],["knecht 2/3","winterkrieger 10/7 z1"]],"dorf_leben":28,"dt":2.5,"essen":7,"hand":["knecht","tageloehner","jorn","blutzoll","berta"],"runde":6,"t":920.6,"wartende":0}
+{"art":"karte","dt":6.1,"karte":"jorn","t":926.7,"ziel":{"art":"bahn","bahn":1,"kosten":2}}
+{"art":"karte","dt":1.8,"karte":"tageloehner","t":928.5,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":15}}
+{"art":"karte","dt":1.2,"karte":"blutzoll","t":929.7,"ziel":{"art":"eigener","bahn":0,"kosten":0,"uid":5}}
+{"art":"karte","dt":2.6,"karte":"knecht","t":932.3,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":15}}
+{"art":"runde","bahnen":[["","wolf 5/8 z1"],["jorn 4/7","winterheer 14/9 z1"],["","winterkrieger 10/5 z1"]],"dorf_leben":20,"dt":0.8,"essen":7,"hand":["tageloehner","wenzel","hieb","knecht","knecht"],"runde":7,"t":933.1,"wartende":0}
+{"art":"karte","dt":24.8,"karte":"hieb","t":957.9,"ziel":{"art":"eigener","bahn":1,"kosten":0,"uid":15}}
+{"art":"karte","dt":1.4,"karte":"wenzel","t":959.3,"ziel":{"art":"hilfe","bahn":1,"kosten":1,"uid":15}}
+{"art":"karte","dt":2.0,"karte":"knecht","t":961.3,"ziel":{"art":"bahn","bahn":0,"kosten":1}}
+{"art":"karte","dt":1.1,"karte":"knecht","t":962.4,"ziel":{"art":"bahn","bahn":2,"kosten":1}}
+{"art":"runde","bahnen":[["","wolf 5/8 z1"],["jorn 4/7",""],["knecht 2/3","winterkrieger 12/5 z2"]],"dorf_leben":20,"dt":1.0,"essen":7,"hand":["knecht","deckung","deckung","runa","ilse"],"runde":8,"t":963.4,"wartende":0}
+{"art":"karte","dt":6.3,"karte":"ilse","t":969.7,"ziel":{"art":"bahn","bahn":0,"kosten":2}}
+{"art":"karte","dt":2.9,"karte":"runa","t":972.6,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":16}}
+{"art":"runde","bahnen":[["","wolf 5/5 z1"],["jorn 4/7",""],["knecht 2/3",""]],"dorf_leben":20,"dt":1.3,"essen":7,"hand":["blutzoll","falk","berta","wenzel","deckung"],"runde":9,"t":973.9,"wartende":0}
+{"art":"karte","dt":4.2,"karte":"falk","t":978.1,"ziel":{"art":"bahn","bahn":0,"kosten":2}}
+{"art":"karte","dt":0.8,"karte":"wenzel","t":978.9,"ziel":{"art":"hilfe","bahn":0,"kosten":1,"uid":10}}
+{"art":"karte","dt":1.5,"karte":"blutzoll","t":980.4,"ziel":{"art":"eigener","bahn":0,"kosten":0,"uid":10}}
+{"art":"runde","bahnen":[["falk 5/3",""],["jorn 4/7",""],["knecht 2/3",""]],"dorf_leben":20,"dt":0.6,"essen":7,"hand":["berta","deckung"],"runde":9,"t":981.0,"wartende":0}
+{"art":"kampfende","dorfschaden":8,"dt":0.8,"runden":9,"sieg":true,"t":981.9,"tot":2,"verwundet":3}
+{"art":"ende","befehle":5,"dauer":984.3,"dorf_leben":20,"dt":2.4,"essen":7,"gegner":"Das Winterheer","kaempfe":8,"menschen":12,"reihe":13,"runden":42,"sieg":true,"t":984.3,"tote":2,"verwundete":4}
