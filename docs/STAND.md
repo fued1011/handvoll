@@ -2,12 +2,14 @@
 
 Diese Datei wird überschrieben, nicht verlängert. Die Geschichte der Entwurfsrunden steht in den Dokumenten `ENTWURF_*.md` und `VERSUCH_*.md` und in der Git-Geschichte.
 
-## Wo wir stehen (19.12.2026)
+## Wo wir stehen (19.12.2026, mittags)
 
-- **Der Tagesentwurf ist durchgefallen** (Probe vom 18.12.: nach drei Tagen aufgehört, "der Tag ist langweilig"). Der Versuch "Begegnung in Runden" ([ENTWURF_TAG.md](ENTWURF_TAG.md)) ist gebaut, die Richtung gefiel dem Auftraggeber aber nicht mehr. Eine Aufzeichnung dazu kam nicht an.
-- **Neue Richtung, vom Auftraggeber gewählt:** "Das Dorf ist die Maschine" ([ENTWURF_MASCHINE.md](ENTWURF_MASCHINE.md)). Menschen bleiben Karten, sie werden auf Plätze der Häuser gesetzt. Entwurfsrunde mit Alternativen und Beispieltag liegt vor. Nichts gebaut.
-- **Gebaut (19.12.):** der Versuch mit drei Überfällen, der Titel startet ihn. `DORF OK`, Durchlauf mit echten Klicks `fehler=0` ([ENTWURF_MASCHINE.md](ENTWURF_MASCHINE.md), Abschnitt 9).
-- **Nächster Schritt:** Der Auftraggeber spielt den Versuch (`./spielen.sh`, etwa fünfzehn Minuten) und schickt die Aufzeichnung. Leitblatt und Stufen werden erst angepasst, wenn der Versuch gespielt ist.
+- **Drei Versuche in zwei Tagen sind durchgefallen:** der Frühling nach dem Tagesentwurf ("der Tag ist langweilig"), die Begegnung in Runden (Richtung gefiel nicht) und "Das Dorf ist die Maschine" (gespielt: "noch schlechter als davor").
+- **Rückmeldung zum Dorf-Versuch, wörtlich zusammengefasst:** fühlt sich nicht wie ein Deckbuilder an und nicht wie ein Roguelike, keine Spannung, keine Schwierigkeit, man merkt nicht einmal richtig, dass ein Angriff kommt. Davor: Es packt schon beim Ansehen nicht, sieht aus wie vorher.
+- **Ursache (Vermutung):** Alle Fassungen seit dem 14.12. sind Zuteilungsrätsel: Leute auf Ziele oder Plätze legen, dann abrechnen. Es fehlt das Gerüst des Genres: ein Gegner, der sichtbar handelt, Karten mit Kosten und eigener Wirkung, eine Belohnung nach jedem Kampf, ein Weg mit Abzweigungen, die Möglichkeit, wirklich zu verlieren. Dazu wurden die Versuche in je etwa einer Stunde gebaut und auf denselben Tisch mit denselben Karten gelegt.
+- **Woran eine Behebung erkannt würde:** Der Auftraggeber verliert einen Kampf und will ihn noch einmal spielen. Der Angriff des Gegners ist ohne Erklärung zu sehen. Nach jedem Kampf ändert sich der Stapel.
+- **Auftrag:** komplett neu, nur die Kernidee bleibt ("jede Karte ist ein Mensch deines Dorfes"). Regeln, Bildschirm, Aussehen und Code beginnen neu.
+- **Nächster Schritt:** Zusage zur vorgeschlagenen Grundform (Menschen als Einheiten mit Leben auf einem Feld gegen Überfälle, Weg mit Knoten, Belohnung nach jedem Kampf). Danach ein längerer Bau, keine Fassung zum Spielen vor einem Kampf, der die drei Merkmale oben hat.
 
 Alles darunter beschreibt den Stand des Frühlings, wie er geprüft und abgegeben wurde.
 
