@@ -6,7 +6,8 @@ Diese Datei wird überschrieben, nicht verlängert. Die Geschichte der Entwurfsr
 
 - **Der Tagesentwurf ist durchgefallen** (Probe vom 18.12.: nach drei Tagen aufgehört, "der Tag ist langweilig"). Der Versuch "Begegnung in Runden" ([ENTWURF_TAG.md](ENTWURF_TAG.md)) ist gebaut, die Richtung gefiel dem Auftraggeber aber nicht mehr. Eine Aufzeichnung dazu kam nicht an.
 - **Neue Richtung, vom Auftraggeber gewählt:** "Das Dorf ist die Maschine" ([ENTWURF_MASCHINE.md](ENTWURF_MASCHINE.md)). Menschen bleiben Karten, sie werden auf Plätze der Häuser gesetzt. Entwurfsrunde mit Alternativen und Beispieltag liegt vor. Nichts gebaut.
-- **Nächster Schritt:** Zusage zu Abschnitt 8 der Runde. Danach der Versuch mit drei Überfällen. Leitblatt und Stufen werden erst angepasst, wenn der Versuch gespielt ist.
+- **Gebaut (19.12.):** der Versuch mit drei Überfällen, der Titel startet ihn. `DORF OK`, Durchlauf mit echten Klicks `fehler=0` ([ENTWURF_MASCHINE.md](ENTWURF_MASCHINE.md), Abschnitt 9).
+- **Nächster Schritt:** Der Auftraggeber spielt den Versuch (`./spielen.sh`, etwa fünfzehn Minuten) und schickt die Aufzeichnung. Leitblatt und Stufen werden erst angepasst, wenn der Versuch gespielt ist.
 
 Alles darunter beschreibt den Stand des Frühlings, wie er geprüft und abgegeben wurde.
 

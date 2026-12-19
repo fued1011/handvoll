@@ -117,3 +117,13 @@ Ein Abschnitt mit drei Überfällen, etwa zehn Tage und fünfzehn Minuten, zehn 
 
 1. Passt der Kern (Plätze begrenzen den Tag, Häuser sind Verben, Wachen sind gebunden, man baut selbst)?
 2. Stört dich etwas am Beispieltag, bevor ich baue?
+
+## 9 · Gebaut am 19.12.2026
+
+Der Auftraggeber: "mach bitte einfach". Der Versuch ist gebaut, der Titel startet ihn. Regeln in `game/core/dorf.gd`, Zahlen in `game/content/dorf.json`, Bildschirm `game/ui/dorf.gd`.
+
+**Abweichungen vom Papier oben:** Die Herberge und die Glocke fehlen (kein passendes Bild). Neue Menschen kommen über die Beute nach einem Überfall und über die Schule. Ein Bauprojekt wird morgens aus drei Häusern gewählt, sobald keines läuft. Überfälle an Tag 4, 7 und 10 mit Stärke 7, 13 und 20. Nach jedem Überfall eine Beute aus drei (ein Mensch, 4 Essen oder 4 Holz).
+
+**Belege:** `tools/dorfsim.gd` meldet `DORF OK` (drei schlichte Bots, kein Hänger; zufälliges Setzen gewinnt 36 von 300, einfache Faustregeln 152 bis 173 von 300). Durchlauf mit echten Mausereignissen (`tools/dorflauf.gd`): `KLICKTEST zuege=26 tage=6 fehler=0`, `FOTOS OK 13`, Bilder angesehen (`docs/bilder/dorf_tag1.jpg`). `check.sh` für den alten Frühling bleibt grün.
+
+**Nicht gemacht:** keine unabhängige Abnahme, keine Feinabstimmung, kein Rechenmodell. Nicht geklickt im Durchlauf: Schule (nur wenn sie gebaut wird), "Zum Titel". Strukturell tragfähig, unbewiesen.

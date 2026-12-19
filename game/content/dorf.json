@@ -1,0 +1,31 @@
+{
+ "start_essen": 3, "start_holz": 2, "hand": 5,
+ "start": ["K", "T", "K", "T", "K", "T", "1", "2"],
+ "start_haeuser": ["feld", "wald", "bauplatz", "wachturm"],
+ "ueberfaelle": [{"tag": 4, "staerke": 7, "name": "Plünderer"}, {"tag": 7, "staerke": 13, "name": "Raubritter"}, {"tag": 10, "staerke": 20, "name": "Der Hauptmann"}],
+ "raub": 2,
+ "haeuser": {
+  "feld": {"name": "Feld", "bild": "lagen/acker", "nutzt": "arbeit", "gibt": "brot", "text": "Arbeit wird Essen."},
+  "wald": {"name": "Wald", "bild": "lagen/fremder", "nutzt": "arbeit", "gibt": "holz", "text": "Arbeit wird Holz."},
+  "bauplatz": {"name": "Bauplatz", "bild": "lagen/hof", "nutzt": "arbeit", "gibt": "bau", "text": "Kostet 1 Holz. Arbeit +1 wird Baufortschritt. Ein fertiges Haus steht sofort."},
+  "wachturm": {"name": "Wachturm", "bild": "lagen/wache", "nutzt": "kampf", "gibt": "schild", "text": "Wer hier steht, bleibt als Wache bis zum Überfall und fehlt so lange im Stapel. Der Turm selbst zählt 2."},
+  "taverne": {"name": "Taverne", "bild": "lagen/wanderhaendler", "kosten": 5, "gibt": "stapel", "zahl": "+2", "text": "Zieh zwei Karten."},
+  "schmiede": {"name": "Schmiede", "bild": "lagen/schmiede", "kosten": 6, "gibt": "", "zahl": "+3", "text": "Der nächste Mensch, den du heute setzt, zählt 3 mehr."},
+  "raeucherhaus": {"name": "Räucherhaus", "bild": "lagen/jagd", "kosten": 5, "nutzt": "kampf", "gibt": "brot", "text": "Kampf wird Essen."},
+  "schule": {"name": "Schule", "bild": "menschen/oswin", "kosten": 6, "gibt": "", "zahl": "★", "text": "Ein Knecht oder eine Tagelöhnerin wird zu einem Besonderen aus zweien."},
+  "brunnen": {"name": "Brunnen", "bild": "lagen/fischgrund", "kosten": 4, "gibt": "", "zahl": "♥", "text": "Heilt den Menschen, der hier steht, und einen Verwundeten auf der Hand. Auch Verwundete dürfen hierher."},
+  "palisade": {"name": "Palisade", "bild": "lagen/belagerung", "kosten": 6, "kein_platz": true, "gibt": "schild", "zahl": "−3", "text": "Jeder Überfall ist um 3 schwächer."}
+ },
+ "beute": {
+  "essen": {"name": "Vorräte", "text": "4 Essen"},
+  "holz": {"name": "Bauholz", "text": "4 Holz"}
+ },
+ "faehig": {
+  "H": "Der Nächste, den du setzt, zählt doppelt.",
+  "I": "Setzt sie Kampf ein: 1 Essen dazu.",
+  "O": "Belegt keinen Platz.",
+  "U": "Zählt als Wache doppelt.",
+  "F": "",
+  "S": "Nach ihrem Einsatz: zieh eine Karte."
+ }
+}

@@ -13,6 +13,8 @@ const Probe = preload("res://ui/probe.gd")
 const Flow = preload("res://ui/flow.gd")
 const Kampf = preload("res://ui/kampf.gd")
 const Begegnung = preload("res://core/begegnung.gd")
+const DorfUi = preload("res://ui/dorf.gd")
+const Dorf = preload("res://core/dorf.gd")
 
 var inh: Dictionary
 var lauf: RefCounted
@@ -41,7 +43,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_titel()
 	if args.size() >= 2 and args[0] == "--fotos":
-		var f: Node = load("res://tools/kampflauf.gd").new()
+		var f: Node = load("res://tools/dorflauf.gd").new()
 		f.main = self
 		f.ordner = args[1]
 		add_child(f)
@@ -63,7 +65,7 @@ func _titel() -> void:
 	t.label_settings.outline_size = 24
 	t.label_settings.outline_color = T.INK
 	add_child(t)
-	var u := T.label("Versuch · Zwei Begegnungen", 40, T.OCHRE, 800)
+	var u := T.label("Versuch · Das Dorf ist die Maschine", 40, T.OCHRE, 800)
 	u.position = Vector2(0, 440); u.size = Vector2(1920, 60)
 	u.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	u.label_settings.outline_size = 12
@@ -78,7 +80,7 @@ func _titel() -> void:
 	var b := T.button("Ein Dorf gründen", 40, T.RUST)
 	b.name = "Start"
 	b.position = Vector2(710, 640); b.size = Vector2(500, 110)
-	b.pressed.connect(func(): sfx.play("klick"); _kampf_start())
+	b.pressed.connect(func(): sfx.play("klick"); _dorf_start())
 	add_child(b)
 
 func _gruenden() -> void:
@@ -181,3 +183,76 @@ func _kampf_weiter() -> void:
 		_kampf_start()
 	else:
 		_titel()
+
+
+# ---------- Versuch "Das Dorf ist die Maschine" (docs/ENTWURF_MASCHINE.md) ----------
+
+var dorf: RefCounted
+var dorf_ui: Control
+
+func _dorf_start() -> void:
+	var dd: Dictionary = Inhalt.lade("dorf")
+	var wahl: Dictionary = await flow.gruendung(false, dd.faehig)
+	startwert = int(Time.get_unix_time_from_system()) % 1000000 if not has_node("Fotolauf") else 4711
+	dorf = Dorf.neu(inh.menschen, dd, wahl.p1, wahl.p2, startwert)
+	start_ms = Time.get_ticks_msec()
+	if not has_node("Fotolauf"):
+		Probe.begin({"seed": startwert, "p1": wahl.p1, "p2": wahl.p2, "fassung": "dorf"})
+	_leeren()
+	dorf_ui = DorfUi.new()
+	dorf_ui.sfx = sfx
+	dorf_ui.tag_ende.connect(_dorf_abend)
+	dorf_ui.schule_gefragt.connect(_dorf_schule)
+	add_child(dorf_ui)
+	_dorf_morgen()
+
+func _dorf_morgen() -> void:
+	dorf.morgen()
+	dorf_ui.start(dorf)
+	sfx.play("morgen")
+	if dorf.projekt == "" and not dorf.angebot.is_empty():
+		dorf_ui.gesperrt = true
+		var h: String = await flow.projekt(dorf)
+		dorf.waehle_projekt(h)
+		Probe.note("projekt", {"haus": h, "tag": dorf.tag})
+		dorf_ui.gesperrt = false
+		dorf_ui.zeichne()
+
+func _dorf_schule(p: int) -> void:
+	var angebot: Array = dorf.schule_angebot()
+	var wahl: String = await flow.schule(dorf, angebot)
+	dorf_ui.setze(p, "schule", wahl)
+
+func _dorf_abend(feuer: int) -> void:
+	var kam: bool = dorf.ueberfall_heute()
+	var was: Array = dorf.abend(feuer)
+	Probe.note("abend", {"tag": dorf.tag, "essen": dorf.essen, "holz": dorf.holz, "ueberfall": kam, "haeuser": dorf.haeuser, "wund": "".join(dorf.wund.map(func(x): return str(x))),
+		"wunden": was.filter(func(e): return e.art == "wunde").size(), "feuer": dorf.mensch(feuer).name if feuer >= 0 else ""})
+	if kam:
+		await flow.ueberfall(dorf, was)
+	else:
+		var hungrig: Array = was.filter(func(e): return e.art == "wunde")
+		if not hungrig.is_empty():
+			sfx.play("wunde")
+			T.flash(dorf_ui, T.BLOOD, 0.3)
+			var namen: Array = []
+			for e in hungrig:
+				namen.append(dorf.mensch(e.wer).name + (" †" if e.tot else ""))
+			T.floating(dorf_ui.ebene, "Hunger: " + ", ".join(namen), Vector2(620, 560), T.BLOOD.lightened(0.45), 36, 30.0)
+			await get_tree().create_timer(1.1).timeout
+		else:
+			await get_tree().create_timer(0.35).timeout
+	if dorf.verloren or dorf.gewonnen:
+		Probe.note("ende", {"geschafft": dorf.gewonnen, "tag": dorf.tag, "dauer_min": snappedf((Time.get_ticks_msec() - start_ms) / 60000.0, 0.1)})
+		Probe.end()
+		sfx.play("sieg" if dorf.gewonnen else "niederlage")
+		if await flow.dorf_ergebnis(dorf):
+			_dorf_start()
+		else:
+			_titel()
+		return
+	if kam:
+		var l: Dictionary = await flow.beute_d(dorf)
+		dorf.nimm(l)
+		Probe.note("beute", {"wahl": l.get("wer", l.art)})
+	_dorf_morgen()

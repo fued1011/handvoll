@@ -256,3 +256,73 @@ func kampf_ergebnis(b: RefCounted, geschafft: bool) -> bool:
 	o.add_button("Noch einmal", 0)
 	o.add_button("Zum Titel", 1, Color("3a3028"))
 	return (await _warte(o)) == 0
+
+
+# ---------- Versuch "Das Dorf ist die Maschine" ----------
+
+func projekt(d: RefCounted) -> String:
+	var o := _auf("Was baut ihr?", "", T.OCHRE)
+	for i in d.angebot.size():
+		var hd: Dictionary = d.haus(d.angebot[i])
+		o.add_card(_tafel(hd.name, hd.text, T.OCHRE), i)
+	return d.angebot[await _warte(o)]
+
+func schule(d: RefCounted, angebot: Array) -> String:
+	var o := _auf("Schule", "", T.OCHRE)
+	for i in angebot.size():
+		var m: Dictionary = main.inh.menschen[angebot[i]].duplicate()
+		m["text"] = d.dd.faehig.get(angebot[i], "")
+		o.add_card(PersonCard.make(m), i)
+	return angebot[await _warte(o)]
+
+func _koepfe_d(d: RefCounted) -> Array:
+	var r: Array = []
+	for p in d.typ.size():
+		var h := PersonCard.head(d.mensch(p).bild, 64, T.INK if d.wund[p] == 0 else T.BLOOD)
+		if d.wund[p] == 2:
+			h.modulate = Color(0.35, 0.3, 0.3)
+		elif d.wund[p] == 1:
+			h.modulate = Color(1.0, 0.62, 0.55)
+		r.append(h)
+	return r
+
+func ueberfall(d: RefCounted, was: Array) -> void:
+	var e0: Dictionary = was.filter(func(e): return e.art == "ueberfall")[0]
+	var gehalten: bool = e0.wache >= e0.staerke
+	var o := _auf(e0.name, "", T.SEASON_LIGHT[0] if gehalten else T.BLOOD.lightened(0.3))
+	o.add_line("%d gegen %d" % [e0.wache, e0.staerke], T.PAPER, 44)
+	var namen: Array = []
+	for e in was:
+		if e.art == "wunde" and e.grund == "ueberfall":
+			namen.append(d.mensch(e.wer).name + (" †" if e.tot else ""))
+		elif e.art == "raub" and e.wert > 0:
+			o.add_line("−%d Essen" % e.wert, T.RUST.lightened(0.3), 28)
+	if not namen.is_empty():
+		o.add_line(", ".join(namen), T.RUST.lightened(0.3), 28)
+		main.sfx.play("wunde")
+		T.flash(o, T.BLOOD, 0.3)
+	o.add_row(_koepfe_d(d), 80.0)
+	o.add_button("Weiter", 0)
+	await _warte(o)
+
+func beute_d(d: RefCounted) -> Dictionary:
+	var angebot: Array = d.beute_angebot()
+	var o := _auf("Beute", "", T.OCHRE)
+	for i in angebot.size():
+		var l: Dictionary = angebot[i]
+		if l.art == "mensch":
+			var m: Dictionary = main.inh.menschen[l.wer].duplicate()
+			m["text"] = d.dd.faehig.get(l.wer, "")
+			o.add_card(PersonCard.make(m), i)
+		else:
+			var bd: Dictionary = d.dd.beute[l.art]
+			o.add_card(_tafel(bd.name, bd.text, T.OCHRE), i)
+	return angebot[await _warte(o)]
+
+func dorf_ergebnis(d: RefCounted) -> bool:
+	var o := _auf("Das Dorf steht" if d.gewonnen else "Das Dorf ist verloren", "", T.SEASON_LIGHT[0] if d.gewonnen else T.BLOOD.lightened(0.3))
+	o.add_row(_koepfe_d(d), 80.0)
+	o.add_line("Tag %d · %d Häuser" % [d.tag, d.haeuser.size()], T.PAPER, 26)
+	o.add_button("Noch einmal", 0)
+	o.add_button("Zum Titel", 1, Color("3a3028"))
+	return (await _warte(o)) == 0
