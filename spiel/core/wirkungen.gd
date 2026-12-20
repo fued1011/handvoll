@@ -34,10 +34,10 @@ static func ausloesen(k: Variant, u: Dictionary, wenn: String, anlass: Dictionar
 			continue
 		if f.has("nur_familie") and anlass.get("familie", "") != f["nur_familie"]:
 			continue
-		var zaehler: Dictionary = u["ausgeloest"]
-		if int(zaehler.get(i, 0)) >= Inhalt.zahl_int("ausloesen_max"):
+		var marke: String = "%s:%d" % [u["id"], i]   # je Kartenart: zwei gleiche Menschen teilen sich den Deckel
+		if int(k.ausgeloest.get(marke, 0)) >= Inhalt.zahl_int("ausloesen_max"):
 			continue
-		zaehler[i] = int(zaehler.get(i, 0)) + 1
+		k.ausgeloest[marke] = int(k.ausgeloest.get(marke, 0)) + 1
 		k.e.append({"art": "faehigkeit", "uid": u["uid"], "schlagwort": WORT.get(wenn, wenn)})
 		wirke(k, f, u, {})
 

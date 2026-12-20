@@ -7,6 +7,7 @@ const Grund := preload("res://ui/grund.gd")
 const Banner := preload("res://ui/banner.gd")
 const Wahlfeld := preload("res://ui/wahlfeld.gd")
 const Ton := preload("res://ui/ton.gd")
+const Mahlzeitmarke := preload("res://ui/mahlzeitmarke.gd")
 
 signal gewaehlt(index: int)
 
@@ -14,6 +15,7 @@ var felder: Array[Control] = []
 var auslassen: Button = null
 var reihe: HBoxContainer
 var kopfzeile: Control
+var mahlzeit: Control = null
 
 func _init() -> void:
 	size = Vector2(1920, 1080)
@@ -70,6 +72,17 @@ func setze(bild: String, titel: String, inhalte: Array, mass: float, preise: Arr
 		auslassen.size = Vector2(260, 60)
 		auslassen.pressed.connect(_nimm.bind(-1))
 		add_child(auslassen)
+
+## Zeigt die nächste Mahlzeit; über einem Menschen springt sie auf den Stand mit ihm (m = {essen, portionen, portionen_mit}).
+func zeige_mahlzeit(m: Variant) -> void:
+	if not (m is Dictionary) or m.is_empty():
+		return
+	mahlzeit = Mahlzeitmarke.neu(m, Vector2(1420, 134))
+	add_child(mahlzeit)
+	for f in felder:
+		if "k" in f.inhalt and f.inhalt.k.get("art", "") == "mensch":
+			f.mouse_entered.connect(mahlzeit.zeige.bind(true, maxi(0, f.preis), 1 if f.inhalt.k.get("schlagworte", []).has("hungrig") else 0))
+			f.mouse_exited.connect(mahlzeit.zeige.bind(false))
 
 func _nimm(i: int) -> void:
 	Ton.spiel("klick")

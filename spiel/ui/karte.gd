@@ -14,6 +14,9 @@ const FELD := {"schwert": Color("7a2e22"), "schild": Color("2c4f6e"), "herz": Co
 var k: Dictionary = {}
 var hinweis_text := ""                  # Erklärungen zu Familie und Schlagworten
 var ohne_hinweis := false              # in der Hand zeigt die Hand die Erklärung neben der Karte statt als Fenster an der Maus
+var eng := false                        # volle Hand: Werte als Spalte links im Bild, Name linksbündig, Text erst beim Anheben
+var sichtbar := 220.0                   # so viele Einheiten der Kartenbreite bleiben in der Hand unverdeckt
+var _tafel: Control = null              # Erklärungen neben der Karte, solange die Maus darüber ist
 var matt := false          # nicht spielbar: abgedunkelt
 var teuer := false         # Kosten nicht bezahlbar: Kostenzahl rot
 var blitz := 0.0: set = _setze_blitz   # weißes Aufblitzen beim Ausspielen
@@ -38,6 +41,9 @@ func _init() -> void:
 	_text.add_theme_color_override("default_color", Stil.BEIN)
 	_text.add_theme_constant_override("line_separation", -2)
 	add_child(_text)
+	mouse_entered.connect(_zeige_tafel)
+	mouse_exited.connect(_schliesse_tafel)
+	tree_exiting.connect(_schliesse_tafel)
 
 func setze(ansicht: Dictionary) -> void:
 	k = ansicht
@@ -59,7 +65,16 @@ func setze(ansicht: Dictionary) -> void:
 	if not fam.is_empty():
 		h = "%s|%s%s" % [fam.get("name", ""), fam.get("text", ""), ("\n" + h) if h != "" else ""]
 	hinweis_text = h
-	tooltip_text = h if not ohne_hinweis else ""
+	tooltip_text = ""                                         # nie das Fenster an der Maus: die Tafel steht neben der Karte
+	queue_redraw()
+
+## Enge Fassung für die volle Hand an- oder abschalten.
+func setze_eng(an: bool, breite: float = 220.0) -> void:
+	if an == eng and is_equal_approx(breite, sichtbar):
+		return
+	eng = an
+	sichtbar = breite
+	_text.visible = not an
 	queue_redraw()
 
 func setze_glanz(g: float) -> void:
@@ -115,12 +130,25 @@ func _draw() -> void:
 	var gr := 23
 	while gr > 13 and s.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > platz:
 		gr -= 1
-	Zeichen.schreibe(self, Vector2(MASS.x / 2.0 + (16 if fam != "" else 0), ny), nm, gr, name_farbe, 0)
+	if eng:                                                   # linksbündig in den sichtbaren Streifen einpassen
+		var links := 50.0 if fam != "" else 12.0
+		gr = 23
+		while gr > 12 and s.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > sichtbar - links - 8.0:
+			gr -= 1
+		draw_string(s, Vector2(links, ny + gr * 0.36), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, name_farbe)
+	else:
+		Zeichen.schreibe(self, Vector2(MASS.x / 2.0 + (16 if fam != "" else 0), ny), nm, gr, name_farbe, 0)
 	var rolle: String = k.get("rolle", "")
 	if rolle != "" and k.get("text", "") == "":
 		Zeichen.schreibe(self, Vector2(MASS.x / 2.0, ny + 36), rolle.to_upper(), 14, Stil.BEIN_MATT, 0)
 	# Marken unten: Angriff, Ausdauer, Leben
-	if mensch:
+	if mensch and eng:                                        # Werte untereinander am linken Rand, dort verdeckt sie keine Nachbarkarte
+		var werte: Array = [["schwert", Stil.GOLD, k.get("angriff", 0)], ["herz", Stil.ROT, k.get("leben", 0)]]
+		if k.has("ausdauer"):
+			werte.insert(1, ["uhr", Stil.STAHL, k.get("ausdauer", 0)])
+		for i in werte.size():
+			_paar(Vector2(3, 50 + i * 38), werte[i][0], werte[i][1], str(int(werte[i][2])), Stil.BEIN, 66)
+	elif mensch:
 		var hat_ausdauer: bool = k.has("ausdauer")
 		var br := 60.0 if hat_ausdauer else 82.0
 		_paar(Vector2(10, 294), "schwert", Stil.GOLD, str(k.get("angriff", 0)), Stil.BEIN, br)
@@ -194,3 +222,35 @@ func _hilfe() -> void:
 	while gr > 10 and s.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > r.size.x - 62:
 		gr -= 1
 	draw_string(s, r.position + Vector2(56, 13 + gr * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Stil.BEIN)
+
+## Erklärungen zu Familie und Schlagworten als Tafel neben der Karte (rechts, sonst links), ganz im Bild. Die Hand macht das selbst.
+func _zeige_tafel() -> void:
+	_schliesse_tafel()
+	if ohne_hinweis or hinweis_text == "" or not is_inside_tree() or get_tree().current_scene == null:
+		return
+	var tafel := PanelContainer.new()
+	tafel.add_theme_stylebox_override("panel", Stil.thema().get_stylebox("panel", "TooltipPanel"))
+	tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tafel.z_index = 400
+	tafel.add_child(Stil.hinweis(hinweis_text))
+	tafel.modulate.a = 0.0
+	get_tree().current_scene.add_child(tafel)
+	_tafel = tafel
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(tafel) or _tafel != tafel:
+		return
+	var r := get_global_rect()
+	var x := r.end.x + 14.0
+	if x + tafel.size.x > 1910.0:
+		x = r.position.x - 14.0 - tafel.size.x
+	if x < 10.0:                                              # weder rechts noch links Platz: unter die Karte
+		tafel.position = Vector2(clampf(r.position.x, 10.0, 1910.0 - tafel.size.x), minf(r.end.y + 10.0, 1070.0 - tafel.size.y))
+	else:
+		tafel.position = Vector2(x, clampf(r.position.y + 20.0, 80.0, 1070.0 - tafel.size.y))
+	tafel.modulate.a = 1.0
+
+func _schliesse_tafel() -> void:
+	if _tafel != null and is_instance_valid(_tafel):
+		_tafel.queue_free()
+	_tafel = null

@@ -45,8 +45,7 @@ static func neue_runde(k: Variant) -> void:
 	k.im_feindzug = false
 	k.abtritte_runde = 0
 	k.angetreten = []
-	for m: Dictionary in Regeln.menschen(k):
-		m["ausgeloest"] = {}
+	k.ausgeloest = {}
 	k.menschen_runde = 0
 	k.kraft = k.kraft_max + k.kraft_naechste
 	if k.runde == 1 and k.bonus_wert("kraft_runde1") > 0:
@@ -55,7 +54,7 @@ static func neue_runde(k: Variant) -> void:
 	k.kraft_naechste = 0
 	k.e.append({"art": "runde", "runde": k.runde})
 	k.e.append({"art": "kraft", "kraft": k.kraft, "kraft_max": k.kraft_max})
-	Stapel.ziehen(k, maxi(0, k.hand_groesse - k.hand.size()))
+	Stapel.ziehen(k, k.hand_groesse)   # was ein Abtritt am Rundenende gezogen hat, kommt obendrauf
 	for m: Dictionary in Regeln.menschen(k):
 		k.ausloesen(m, "rundenbeginn")
 

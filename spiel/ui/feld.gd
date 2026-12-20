@@ -228,8 +228,9 @@ func loesche_vorschau() -> void:
 	for n: Control in einheiten.values():
 		if is_instance_valid(n):
 			n.zeige_vorschau(-1, false)
-			if n.vorschau_abtritt:
+			if n.vorschau_abtritt or n.vorschau_tod:
 				n.vorschau_abtritt = false
+				n.vorschau_tod = false
 				n.queue_redraw()
 	dorf.vorschau = -1
 	dorf.queue_redraw()
@@ -252,6 +253,14 @@ func zeige_vorschau(v: Dictionary) -> void:
 		var n := einheit(int(u))
 		if n != null:
 			n.zeige_vorschau(0, true)
+	for u: Variant in v.get("tote", []):
+		var n := einheit(int(u))
+		if n != null:
+			n.vorschau_tod = true
+			n.queue_redraw()
+	if v.get("niederlage", false):
+		dorf.vorschau = 0
+		dorf.queue_redraw()
 	for u: Variant in v.get("abtritte", []):
 		var n := einheit(int(u))
 		if n != null:

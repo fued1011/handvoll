@@ -39,7 +39,7 @@ static func ansicht(l: Variant, art: String) -> Dictionary:
 			var k: Array = []
 			for x: Dictionary in o.get("karten", []):
 				k.append(Inhalt.karten_ansicht(x["id"], x["plus"]))
-			return {"essen": o.get("essen", 0), "essen_gesamt": l.essen, "karten": k}
+			return {"essen": o.get("essen", 0), "essen_gesamt": l.essen, "karten": k, "mahlzeit": mahlzeit_vorab(l)}
 		"haus":
 			var h: Array = []
 			for id: String in o.get("haeuser", []):
@@ -49,7 +49,7 @@ static func ansicht(l: Variant, art: String) -> Dictionary:
 			var a: Array = []
 			for x: Dictionary in o.get("angebot", []):
 				a.append({"karte": Inhalt.karten_ansicht(x["id"]), "preis": x["preis"], "bezahlbar": l.essen >= int(x["preis"])})
-			return {"essen": l.essen, "angebot": a}
+			return {"essen": l.essen, "angebot": a, "mahlzeit": mahlzeit_vorab(l)}
 	return {}
 
 
@@ -160,6 +160,12 @@ static func hungernde(l: Variant) -> Array:
 		uids.append(int(heil.pop_at(l.rng.randi_range(0, heil.size() - 1))["uid"]))
 	l.offen["hunger"] = {"essen": l.essen, "portionen": p, "uids": uids}
 	return uids
+
+
+## Für Beute, Zuzug und Händler: was die nächste Mahlzeit kostet, jetzt und mit einem Menschen mehr.
+static func mahlzeit_vorab(l: Variant) -> Dictionary:
+	var p: int = portionen(l)
+	return {"essen": l.essen, "portionen": p, "portionen_mit": p + 1}
 
 
 static func mahlzeit_ansicht(l: Variant) -> Dictionary:

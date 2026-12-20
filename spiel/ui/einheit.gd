@@ -23,6 +23,8 @@ var vorschau_leben := -1                        # >= 0: Lebensmarke zeigt "alt �
 var vorschau_ende := false                      # fiele bei dieser Handlung
 var wartend := false                            # steht in der Reihe hinten: zählt nicht, droht nicht
 var vorschau_abtritt := false                    # träte bei "Runde beenden" ab (Vorschau über dem Knopf)
+var warnung_tod := false                        # stürbe bei "Runde beenden" endgültig
+var vorschau_tod := false                       # stürbe bei der Handlung unter der Maus endgültig
 var warnung := false                            # fiele bei "Runde beenden"
 var _zeit := 0.0
 
@@ -93,7 +95,7 @@ func _dringend() -> bool:
 	return feind and not wartend and int(e.get("zaehler", 9)) <= 1 and not e.get("zustaende", {}).has("betaeubt")
 
 func _process(delta: float) -> void:
-	if _dringend() or warnung or ziel_glanz > 0.0 or (not feind and e.get("tritt_ab", false)):
+	if _dringend() or warnung or warnung_tod or vorschau_tod or ziel_glanz > 0.0 or (not feind and e.get("tritt_ab", false)):
 		_zeit += delta
 		queue_redraw()
 
@@ -177,12 +179,21 @@ func _draw() -> void:
 		draw_style_box(Stil.kasten(Color(Stil.TINTE, 0.45), Stil.STAHL, 3, 12), voll.grow(-2))
 		Zeichen.male(self, "abtritt", MASS / 2.0, 90, Stil.TINTE)
 		Zeichen.male(self, "abtritt", MASS / 2.0, 78, Stil.BEIN)
-	if vorschau_ende:
+	if vorschau_tod or warnung_tod:                            # endgültiger Tod: schwarz, durchgekreuzt, Schädel groß
+		var staerke := 1.0 if vorschau_tod else 0.6 + 0.4 * puls
+		draw_style_box(Stil.kasten(Color(0.02, 0.02, 0.03, 0.72 if vorschau_tod else 0.5), Stil.TINTE, 9, 12), voll.grow(3))
+		draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Color(Stil.ROT, staerke), 4, 10), voll.grow(-5))
+		for kreuz: Array in [[Vector2(16, 16), MASS - Vector2(16, 16)], [Vector2(MASS.x - 16, 16), Vector2(16, MASS.y - 16)]]:
+			draw_line(kreuz[0], kreuz[1], Stil.TINTE, 20.0, true)
+			draw_line(kreuz[0], kreuz[1], Color(Stil.ROT, staerke), 10.0, true)
+		draw_circle(MASS / 2.0, 50, Stil.TINTE)
+		Zeichen.male(self, "schaedel", MASS / 2.0 + Vector2(0, -2), 78, Stil.BEIN)
+	elif vorschau_ende:
 		draw_style_box(Stil.kasten(Color(Stil.ROT_TIEF, 0.55), Stil.ROT, 3, 12), voll.grow(-2))
 		Zeichen.male(self, "schaedel", MASS / 2.0 + Vector2(0, -8), 84, Stil.BEIN)
 	elif warnung:                                             # fiele bei "Runde beenden": roter Rand, kleiner Schädel
 		draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Color(Stil.ROT, 0.5 + 0.5 * puls), 5, 14), voll.grow(1))
-		var w := Vector2(8, 8)
+		var w := Vector2(MASS.x / 2.0, -2)
 		draw_circle(w, 27, Stil.TINTE)
 		draw_circle(w, 23, Stil.ROT_TIEF.lerp(Stil.ROT, puls))
 		Zeichen.male(self, "schaedel", w, 30, Stil.BEIN)
@@ -212,13 +223,29 @@ func _zaehler(puls: float) -> void:
 		zf = Stil.GOLD
 	Zeichen.male(self, art, p + Vector2(mass.y * 0.62, mass.y / 2.0), mass.y * 0.66, zf)
 	Zeichen.schreibe(self, p + Vector2(mass.x * 0.68, mass.y / 2.0 - 1), str(int(ab.get("wert", 0))), 36 if gleich else 28, Stil.BEIN, 0)
-	var danach: Variant = e.get("naechste_gestalt")             # was die nächste Gestalt als Erstes tut: blasser, kleiner, dahinter
-	if danach is Dictionary and not danach.is_empty():
-		var q := Vector2(-52, p.y + mass.y + 4)
-		draw_style_box(Stil.kasten(Color(Stil.TINTE, 0.85), Stil.KANTE, 2, 16), Rect2(q, Vector2(96, 32)))
-		Zeichen.male(self, "weiter", q + Vector2(14, 16), 14, Stil.BEIN_MATT)
-		Zeichen.male(self, str(danach.get("absicht", {}).get("art", "angriff")), q + Vector2(40, 16), 20, Stil.BEIN_MATT)
-		Zeichen.schreibe(self, q + Vector2(72, 15), str(int(danach.get("absicht", {}).get("wert", 0))), 22, Stil.BEIN_MATT, 0)
+	_naechste_gestalt()
+
+## Was nach dieser Gestalt kommt: kleine Tafel rechts oben mit dunklem Bild der nächsten Gestalt und ihrer ersten Absicht.
+func _naechste_gestalt() -> void:
+	var danach: Variant = e.get("naechste_gestalt")
+	if not (danach is Dictionary) or danach.is_empty():
+		return
+	var r := Rect2(MASS.x + 56, 30, 92, 92)                   # ganz in der eigenen Bahn, rechts neben den Eigenschaftsmarken
+	Zeichen.male(self, "weiter", Vector2(MASS.x + 38, r.get_center().y), 20, Stil.TINTE)
+	Zeichen.male(self, "weiter", Vector2(MASS.x + 38, r.get_center().y), 14, Stil.BEIN)
+	draw_rect(r.grow(5), Stil.TINTE)
+	draw_rect(r, Color("1a2230"))
+	if Wappen.hat_figur(e):
+		Stil.male_ausschnitt(self, Stil.bild(e.get("bild", "")), r, 0.2, Color(0.5, 0.56, 0.78), 0.75)
+	draw_rect(r, Stil.GOLD.darkened(0.25), false, 2.0)
+	var ab: Dictionary = danach.get("absicht", {})
+	var p := Rect2(r.position.x - 10, r.end.y - 22, 112, 44)
+	draw_style_box(Stil.kasten(Stil.ROT_TIEF.darkened(0.25), Stil.BEIN_MATT, 2, 22), p)
+	Zeichen.male(self, str(ab.get("art", "angriff")), p.position + Vector2(30, 22), 28, Stil.BEIN)
+	Zeichen.schreibe(self, p.position + Vector2(78, 21), str(int(ab.get("wert", 0))), 30, Stil.BEIN, 0)
+	draw_circle(r.position + Vector2(r.size.x, 0), 20, Stil.TINTE)
+	Zeichen.male(self, "herz", r.position + Vector2(r.size.x, 0), 30, Stil.ROT)
+	Zeichen.schreibe(self, r.position + Vector2(r.size.x, -2), str(int(danach.get("leben", 0))), 18, Stil.BEIN)
 
 func _paar(p: Vector2, z: String, zf: Color, wert: String, wf: Color, breit: float) -> void:
 	draw_style_box(Stil.kasten(Stil.TINTE, Stil.KANTE, 2, 20), Rect2(p, Vector2(breit, 42)))

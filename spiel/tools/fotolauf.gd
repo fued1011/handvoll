@@ -211,6 +211,12 @@ func _spiele(faul: bool) -> void:
 				await _kampf(s, faul)
 			"beute":
 				await foto("beute")
+				if s.mahlzeit != null and not gesehen.has("beute_mahlzeit"):   # über dem Menschen springt die Mahlzeit auf den Stand mit ihm
+					_bewege(mitte(s.felder[0]))
+					await warte(12)
+					pruefe(s.mahlzeit.mit, "Mahlzeitmarke der Beute reagiert nicht auf den Menschen")
+					await foto("beute_mahlzeit", true, 4)
+					print("GEPRUEFT Mahlzeit in der Beute: %d Essen gegen %d Portionen" % [s.mahlzeit.essen(), s.mahlzeit.portionen()])
 				if int(bedient[p]) % 4 == 0:
 					await klick(mitte(s.auslassen))
 				else:
@@ -395,6 +401,12 @@ func _kampf(s: Control, faul: bool) -> void:
 		_bewege(mitte(s.knopf))
 		await warte(8)
 		await foto("kampf_vorschau_runde", true, 4)
+		var vr: Dictionary = k.vorschau_runde()
+		if vr.get("niederlage", false):
+			pruefe(s.gefahr_niederlage and s.feld.dorf.niederlage, "Niederlage droht, wird aber nicht gezeigt")
+			await foto("kampf_vorschau_niederlage", true, 6)
+		elif not vr.get("tote", []).is_empty():
+			await foto("kampf_vorschau_tod", true, 6)
 		var gehen: Array = []
 		for n: Control in s.feld.einheiten.values():
 			if is_instance_valid(n) and not n.feind and n.e.get("tritt_ab", false):
@@ -576,8 +588,7 @@ func _schau() -> void:
 	haupt.add_child(k)
 	var a: Dictionary = Vorfuehrung.ansicht()
 	k.feld.baue(a)
-	k.feld.einheit(2).warnung = true
-	k.feld.dorf.drohung = 3
+	k.zeige_gefahr({"dorfschaden": 3, "faellt": [2]})
 	k.feld.dorf.zermuerbung = 2
 	k.hand.setze(a.hand, 2)
 	k.kraft.naechste = 1
@@ -586,18 +597,36 @@ func _schau() -> void:
 	k.ablage.setze(9)
 	await warte(30)
 	await foto("schau_volles_feld")
+	# Vorschau: Kuno (verwundet) stürbe endgültig, Ilse fiele nur; danach dieselbe Runde als Ende des Laufs
+	k.zeige_gefahr({"dorfschaden": 6, "faellt": [1, 2], "tote": [1]})
+	pruefe(k.feld.einheit(1).warnung_tod and k.feld.einheit(2).warnung and not k.feld.einheit(2).warnung_tod, "Vorschau unterscheidet Tod und Fall nicht")
+	await foto("schau_vorschau_tod")
+	k.zeige_gefahr({"dorfschaden": 9, "faellt": [1, 2], "tote": [1], "niederlage": true})
+	pruefe(k.feld.dorf.niederlage and k.gefahr_niederlage, "Vorschau zeigt die Niederlage nicht")
+	await foto("schau_vorschau_niederlage")
+	k.zeige_gefahr({"dorfschaden": 3, "faellt": [2]})
+	await warte(4)
 	var ruhe: Vector2 = k.hand.karten[2].position
 	_bewege(k.hand.karten[2].position + Karte.MASS * 0.39)
 	await warte(30)
 	pruefe(k.hand.schwebt == k.hand.karten[2] and k.hand.karten[2].position.y < ruhe.y - 60.0 and k.hand.karten[2].scale.x > 1.2, "Karte hebt sich beim Darüberfahren nicht")
 	await foto("schau_karte_gehoben", true, 4)
-	for n in [7, 12]:                                         # sieben und zehn Karten: nichts verdeckt, nichts abgeschnitten
-		var hand: Array = Vorfuehrung.hand(8).slice(0, 7) if n == 7 else Vorfuehrung.hand(0) + Vorfuehrung.hand(20).slice(0, 4)
+	for n in [7, 9, 12]:                                         # sieben und zehn Karten: nichts verdeckt, nichts abgeschnitten
+		var hand: Array = Vorfuehrung.hand(8).slice(0, 7) if n == 7 else (Vorfuehrung.hand(0) + Vorfuehrung.hand(20).slice(0, n - 8))
 		_bewege(Vector2(960, 300))
 		k.hand.setze(hand, 2)
 		await warte(30)
 		for c: Control in k.hand.karten:
-			pruefe(c.position.y + Karte.MASS.y / 2.0 + Karte.MASS.y * c.scale.y / 2.0 <= 1080.0, "Handkarte ragt unten aus dem Bild (%d Karten)" % n)
+			var oben: float = c.position.y + Karte.MASS.y / 2.0 - Karte.MASS.y * c.scale.y / 2.0
+			pruefe(oben + (206.0 if n >= 9 else Karte.MASS.y) * c.scale.y <= 1080.0, "Handkarte ragt unten aus dem Bild (%d Karten)" % n)
+			pruefe(n < 9 or c.eng, "Handkarte nicht in enger Fassung (%d Karten)" % n)
+		if n == 12:                                               # auch aus der engen Hand hebt sich die Karte ganz ins Bild
+			_bewege(k.hand.karten[5].position + Vector2(40, 60))
+			await warte(30)
+			pruefe(k.hand.schwebt == k.hand.karten[5] and not k.hand.karten[5].eng, "Karte hebt sich aus der engen Hand nicht")
+			await foto("schau_hand_12_gehoben", true, 4)
+			_bewege(Vector2(960, 300))
+			await warte(20)
 		await foto("schau_hand_%d" % n)
 	k.hand.setze(a.hand, 2)
 	_bewege(k.feld.mitte(1001))
@@ -734,5 +763,26 @@ func _schau_rest() -> void:
 		tafel.position = Vector2(50 + (i % 8) * 230, 130 + (i / 8) * 300)
 		hinten.add_child(tafel)
 	await foto("schau_haeuser")
+	for c in hinten.get_children():
+		if c != kopf:
+			c.queue_free()
+	var wahl: Control = load("res://ui/wahl.gd").new()        # Beute: ein Mensch mehr, und das Essen reicht nicht mehr
+	var ids: Array = ["lene", "steinwurf", "yrsa"].filter(func(id: String) -> bool: return Inhalt.alle_karten().has(id))
+	wahl.setze("res://art/lagen/hof.jpg", "Beute", ids.map(func(id: String) -> Control: return Karte.neu(Inhalt.karten_ansicht(id))), 1.5, [], "Auslassen", {"zeichen": "brot", "text": "+7"})
+	wahl.zeige_mahlzeit({"essen": 8, "portionen": 8, "portionen_mit": 9})
+	hinten.add_child(wahl)
+	hinten.move_child(wahl, 0)
+	await warte(30)
+	pruefe(wahl.mahlzeit != null and wahl.mahlzeit.reicht(), "Mahlzeitmarke fehlt oder warnt ohne Grund")
+	_bewege(mitte(wahl.felder[0]))
+	await warte(12)
+	pruefe(wahl.mahlzeit != null and wahl.mahlzeit.mit and not wahl.mahlzeit.reicht(), "Mahlzeitmarke warnt nicht über einem Menschen")
+	var tafel: Control = wahl.felder[0].inhalt._tafel
+	pruefe(tafel != null and not tafel.get_global_rect().intersects(wahl.felder[0].inhalt.get_global_rect()), "Hinweistafel liegt über ihrer Karte")
+	await foto("schau_beute_mahlzeit_warnung", true, 4)
+	_bewege(mitte(wahl.felder[1]))
+	await warte(12)
+	pruefe(wahl.mahlzeit != null and not wahl.mahlzeit.mit, "Mahlzeitmarke springt über einem Befehl nicht zurück")
+	_bewege(Vector2(960, 1000))
 	hinten.queue_free()
 	await warte(4)

@@ -44,6 +44,7 @@ func baue(p: String) -> Control:
 			var a: Dictionary = l.beute_ansicht()
 			var w: Control = Wahl.new()
 			w.setze("res://art/lagen/hof.jpg", "Beute", _karten(a.karten), 1.5, [], "Auslassen", {"zeichen": "brot", "text": "+%d" % int(a.essen)})
+			w.zeige_mahlzeit(a.get("mahlzeit"))
 			w.gewaehlt.connect(func(i: int) -> void: h.antworte(l.beute_waehle(i), "beute", {"wahl": a.karten[i].id if i >= 0 else "", "angebot": a.karten.map(func(k: Dictionary) -> String: return k.id)}))
 			return w
 		"haus":
@@ -62,6 +63,7 @@ func baue(p: String) -> Control:
 			var a: Dictionary = l.zuzug_ansicht()
 			var w: Control = Wahl.new()
 			w.setze("res://art/lagen/fremder.jpg", "Zuzug", _karten(a.angebot.map(func(x: Dictionary) -> Dictionary: return x.karte)), 1.5, a.angebot, "Niemand")
+			w.zeige_mahlzeit(a.get("mahlzeit"))
 			w.gewaehlt.connect(func(i: int) -> void: h.antworte(l.zuzug_waehle(i), "zuzug", {"wahl": a.angebot[i].karte.id if i >= 0 else ""}))
 			return w
 		"schmiede":

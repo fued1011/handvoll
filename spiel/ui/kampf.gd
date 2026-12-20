@@ -3,6 +3,7 @@ extends Control
 
 const Stil := preload("res://ui/stil.gd")
 const Ton := preload("res://ui/ton.gd")
+const Zeichen := preload("res://ui/zeichen.gd")
 const Feld := preload("res://ui/feld.gd")
 const Hand := preload("res://ui/hand.gd")
 const Karte := preload("res://ui/karte.gd")
@@ -35,6 +36,9 @@ var erster_kampf := false
 var zieht: Control = null                   # Karte an der Maus
 var zweit := {}                             # zweite Wahl bei "eigener_bahn": {uid, bahn}
 var fenster_offen := false                  # Stapelansicht oder Meldung liegt darüber: keine Eingaben ans Feld
+var gefahr_niederlage := false              # "Runde beenden" würde jetzt den Lauf beenden
+var _knopf_schaedel: Array[Control] = []
+var _zeit := 0.0
 var _vorschau_ziel := {}
 var _zieh_ort := Vector2.ZERO
 var _zieh_mass := 1.0
@@ -64,7 +68,14 @@ func _init() -> void:
 	knopf.pressed.connect(_runde_beenden)
 	knopf.mouse_entered.connect(_knopf_vorschau.bind(true))
 	knopf.mouse_exited.connect(_knopf_vorschau.bind(false))
+	knopf.pivot_offset = knopf.size / 2.0
 	add_child(knopf)
+	for x: float in [58.0, 168.0]:                           # Schädel links und rechts am Knopf, nur wenn die Runde den Lauf beendet
+		var z := Zeichen.neu("schaedel", 44, Stil.BEIN)
+		z.position = Vector2(x, -52)                               # über dem Knopf, frei von Handkarten
+		z.visible = false
+		knopf.add_child(z)
+		_knopf_schaedel.append(z)
 	zeile = Stil.text("", 24, Stil.BEIN, 700)
 	zeile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	zeile.position = Vector2(460, 100)
@@ -135,21 +146,33 @@ func gleiche_ab() -> void:
 
 ## Was "Runde beenden" jetzt kosten würde: wer fällt, was das Dorf abbekommt.
 func _warnungen(a: Dictionary) -> void:
-	var v: Dictionary = {} if a.get("vorbei", false) else kampf.vorschau_runde()
-	feld.dorf.drohung = int(v.get("dorfschaden", 0))
+	zeige_gefahr({} if a.get("vorbei", false) else kampf.vorschau_runde())
 	feld.dorf.zermuerbung = int(a.get("zermuerbung", 0))
 	feld.dorf.tooltip_text = "Dorf|Fällt es auf 0, ist der Lauf verloren." + ("\nZermürbung|Der Kampf dauert zu lange. Jedes Rundenende kostet das Dorf mehr Leben." if feld.dorf.zermuerbung > 0 else "")
-	feld.dorf.queue_redraw()
-	var faellt: Array = v.get("faellt", []).map(func(u: Variant) -> int: return int(u))
-	for n: Control in feld.einheiten.values():
-		if is_instance_valid(n):
-			n.warnung = not n.feind and faellt.has(n.uid)
-			n.queue_redraw()
 	var kann := false
 	for k: Dictionary in a.hand:
 		kann = kann or k.get("spielbar", false)
 	knopf.modulate = Color.WHITE if not kann else Color(0.82, 0.82, 0.86)
 	zeile.text = "Zieh eine Karte aufs Feld" if erster_kampf and runde <= 1 and kann and feld.einheiten.values().all(func(n: Control) -> bool: return n.feind) else ""
+
+## Dauerhafte Warnzeichen aus vorschau_runde(): wer fällt, wer stirbt, was das Dorf abbekommt, ob der Lauf endet.
+func zeige_gefahr(v: Dictionary) -> void:
+	feld.dorf.drohung = int(v.get("dorfschaden", 0))
+	feld.dorf.niederlage = v.get("niederlage", false)
+	feld.dorf.queue_redraw()
+	gefahr_niederlage = v.get("niederlage", false)
+	for z in _knopf_schaedel:
+		z.visible = gefahr_niederlage
+	if not gefahr_niederlage:
+		knopf.self_modulate = Color.WHITE
+		knopf.scale = Vector2.ONE
+	var faellt: Array = v.get("faellt", []).map(func(u: Variant) -> int: return int(u))
+	var tote: Array = v.get("tote", []).map(func(u: Variant) -> int: return int(u))
+	for n: Control in feld.einheiten.values():
+		if is_instance_valid(n):
+			n.warnung_tod = not n.feind and tote.has(n.uid)
+			n.warnung = not n.feind and faellt.has(n.uid) and not n.warnung_tod
+			n.queue_redraw()
 
 func _spiele_ab(ereignisse: Array) -> void:
 	gesperrt = true
@@ -233,6 +256,7 @@ func _greife(c: Control, p: Vector2) -> void:
 		return
 	zieht = c
 	hand.gezogen = c
+	c.setze_eng(false)
 	hand.ordne()
 	c.z_index = 40
 	c.setze_glanz(1.0)
@@ -294,6 +318,12 @@ func _geist(v: Dictionary, bahn: int) -> Dictionary:
 
 ## Die gehaltene Karte zieht weich nach und neigt sich in Zugrichtung.
 func _process(delta: float) -> void:
+	_zeit += delta
+	if gefahr_niederlage:                                     # Knopf glüht rot und pocht, die Bildränder pochen mit
+		var puls := 0.5 + 0.5 * sin(_zeit * 7.0)
+		knopf.self_modulate = Color(1.0, 0.42 - 0.2 * puls, 0.32 - 0.14 * puls)
+		knopf.scale = Vector2.ONE * (1.0 + 0.05 * puls)
+		wirkung.rand_blitz(Stil.ROT, 0.3 + 0.25 * puls)
 	if zieht == null or not is_instance_valid(zieht):
 		return
 	var k := 1.0 - exp(-delta * 24.0)

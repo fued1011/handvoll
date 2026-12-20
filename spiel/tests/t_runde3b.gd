@@ -4,10 +4,12 @@ const Inhalt := preload("res://core/inhalt.gd")
 const Kampf := preload("res://core/kampf.gd")
 const Lauf := preload("res://core/lauf.gd")
 const Weg := preload("res://core/weg.gd")
+const Stationen := preload("res://core/stationen.gd")
 const H := preload("res://tests/hilfe.gd")
 
 
 func laufe(t: Variant) -> void:
+	_runde3c(t)
 	_schleifen(t)
 	_rundenende(t)
 	_tod(t)
@@ -101,7 +103,7 @@ func _rundenende(t: Variant) -> void:
 	var ev: Array = k.runde_beenden()
 	var arten: Array = H.arten(ev)
 	t.ok("Rundenende: erst abwerfen, dann Abtritt (hier ohne Handkarten: Abtritt vor der neuen Runde)", arten.find("abtritt") < arten.find("runde"))
-	t.gleich("was der Abtritt zieht, liegt in der nächsten Hand (eine Karte mehr)", k.hand.size(), Inhalt.zahl_int("hand"))
+	t.gleich("was der Abtritt zieht, kommt zur neuen Hand dazu (eine Karte mehr)", k.hand.size(), Inhalt.zahl_int("hand") + 1)
 	t.ok("die abgetretene Lene liegt auf der Ablage, nicht in der Hand", k.ablage.any(func(c: Dictionary) -> bool: return c["uid"] == 1))
 	k = H.kampf(["knecht", "knecht", "knecht"], ["rammbock", null, null], [], {}, 4)
 	H.setze(k, 1, 0)
@@ -243,3 +245,68 @@ func _beute(t: Variant) -> void:
 	for id: String in ["oswin", "yrsa", "bolko", "kuno"]:
 		var fam: String = Inhalt.karte(id)["familie"]
 		t.ok("%s zählt seine Familie" % id, (Inhalt.karte(id)["faehigkeiten"] as Array).any(func(f: Dictionary) -> bool: return str(f.get("wert", "")) == "andere:" + fam))
+
+
+## Runde 3c: Vorschau mit Tod, Mahlzeit vorab, Deckel je Kartenart, keine Anführer als Beute, später Teil steigt.
+func _runde3c(t: Variant) -> void:
+	var preis: int = Inhalt.zahl_int("tod_dorf_max")
+	var k: RefCounted = H.kampf(["knecht!", "knecht"], ["geharnischter", null, null])
+	H.stelle(k, 1, 0)
+	H.feind(k, 0)["zaehler"] = 1
+	var v: Dictionary = k.vorschau_runde()
+	t.ok("vorschau_runde: wer stirbt, steht in tote und in faellt", v["tote"] == [1] and v["faellt"] == [1] and not v["niederlage"])
+	t.gleich("vorschau_runde: der Tod zählt im Dorfschaden mit", v["dorfschaden"], preis)
+	k.dorf_leben = preis
+	v = k.vorschau_runde()
+	t.ok("vorschau_runde: Tod, der das Dorf fällt, meldet Niederlage und nie Schaden 0", v["niederlage"] and int(v["dorfschaden"]) >= preis)
+	k = H.kampf([], ["wolf", null, null])
+	k.dorf_leben = 1
+	v = k.vorschau_runde()
+	t.ok("vorschau_runde: Niederlage durch den Angriff", v["niederlage"] and int(v["dorfschaden"]) >= 1 and (v["tote"] as Array).is_empty())
+	k = H.kampf(["knecht", "blutzoll"], ["rammbock", null, null])
+	H.stelle(k, 1, 0)
+	var vk: Dictionary = k.vorschau(2, {"bahn": 0})
+	t.ok("vorschau einer Karte trägt niederlage und tote", vk.has("niederlage") and vk.has("tote") and not vk["niederlage"])
+	# Mahlzeit vorab
+	var l: RefCounted = H.lauf(3)
+	l.starte_kampf("streuner", 0)
+	H.gewinne(l)
+	var m: Dictionary = l.beute_ansicht()["mahlzeit"]
+	t.ok("Beute zeigt die nächste Mahlzeit", m["essen"] == l.essen and m["portionen"] == l.mahlzeit_ansicht()["portionen"] and m["portionen_mit"] == int(m["portionen"]) + 1)
+	l.beute_waehle(-1)
+	l.mahlzeit_essen()
+	Stationen.oeffne(l, "zuzug")
+	t.ok("Zuzug zeigt die nächste Mahlzeit", l.zuzug_ansicht()["mahlzeit"]["portionen_mit"] == Stationen.portionen(l) + 1)
+	Stationen.oeffne(l, "haendler")
+	t.ok("Händler zeigt die nächste Mahlzeit", l.haendler_ansicht()["mahlzeit"]["essen"] == l.essen)
+	# Deckel je Kartenart
+	k = H.kampf(["berta", "berta", "knecht", "knecht", "knecht", "knecht", "knecht"], ["rammbock", null, null])
+	H.puppen(k)
+	H.stelle(k, 1, 0)
+	H.stelle(k, 2, 2)
+	H.setze(k, 3, 1)
+	for uid: int in [4, 5, 6, 7]:
+		H.setze(k, uid, 1)
+	t.gleich("zwei Bertas teilen sich die Obergrenze", H.feind(k, 0)["leben"], 100 - Inhalt.zahl_int("ausloesen_max") * H.f("berta"))
+	# Anführer nur einmal im Lauf
+	var fuehrer: bool = false
+	for startwert: int in 15:
+		var l2: RefCounted = H.lauf(50 + startwert)
+		l2.starte_kampf("raubritter", 2)
+		H.gewinne(l2)
+		for c: Dictionary in l2.beute_ansicht()["karten"]:
+			fuehrer = fuehrer or c["seltenheit"] == "anfuehrer"
+		l2.beute_waehle(-1)
+		l2.haus_waehle(0)
+		l2.mahlzeit_essen()
+		Stationen.oeffne(l2, "zuzug")
+		for x: Dictionary in l2.zuzug_ansicht()["angebot"]:
+			fuehrer = fuehrer or x["karte"]["seltenheit"] == "anfuehrer"
+	t.ok("Anführer kommen weder als Beute noch im Zuzug", not fuehrer)
+	# Später Teil steigt
+	var st: Dictionary = Inhalt.zahl("abschnitt_staerke")["2"]
+	var wolf: Dictionary = Inhalt.angreifer("wolf")
+	var eis: Dictionary = Inhalt.angreifer("eiswolf")
+	t.ok("Eiswolf ist mindestens so stark wie der Wolf aus Abschnitt 2", int(eis["leben"]) >= int(round(int(wolf["leben"]) * float(st["leben"]) / 100.0)) and H.a("eiswolf") >= H.a("wolf") + int(st["angriff"]))
+	var boss: Dictionary = Inhalt.angreifer("winterheer")
+	t.ok("Hauptgegner: drei Gestalten mit steigendem Leben, zusammen mindestens 70", int(boss["leben"]) < int(boss["phasen"][0]["leben"]) and int(boss["phasen"][0]["leben"]) < int(boss["phasen"][1]["leben"]) and int(boss["leben"]) + int(boss["phasen"][0]["leben"]) + int(boss["phasen"][1]["leben"]) >= 70)

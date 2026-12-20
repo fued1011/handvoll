@@ -12,6 +12,7 @@ var leben := 30
 var leben_max := 30
 var geist := 30.0                 # nachlaufende Leiste: zeigt kurz, was gerade verloren ging
 var drohung := 0                  # Schaden, der bei "Runde beenden" käme
+var niederlage := false            # "Runde beenden" würde das Dorf jetzt fallen lassen
 var zermuerbung := 0               # ab Runde 12: so viel Leben kostet das Rundenende zusätzlich
 var vorschau := -1                # >= 0: Leben nach der Handlung unter der Maus
 var blitz := 0.0: set = _setze_blitz
@@ -90,18 +91,25 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([fp + Vector2(-5, 2), fp + Vector2(z * 0.6, -18), fp + Vector2(6, 2)]), Color("ffe27a"))
 	if ziel_glanz > 0.0:
 		draw_rect(Rect2(240, 0, 44, MASS.y), Color(Stil.GOLD, 0.25 + 0.2 * puls))
+	if niederlage:                                            # das Dorf fällt: Turm glüht rot, Schädel groß davor
+		draw_rect(Rect2(0, 0, BILD.end.x, BILD.end.y), Color(Stil.ROT, 0.3 + 0.3 * puls))
+		draw_circle(Vector2(124, 250), 88.0 + 6.0 * puls, tusche)
+		draw_arc(Vector2(124, 250), 88.0 + 6.0 * puls, 0, TAU, 40, Stil.ROT, 6.0, true)
+		Zeichen.male(self, "schaedel", Vector2(124, 246), 130, Stil.BEIN.lerp(Stil.ROT, puls * 0.4))
 	# Tafel mit den Lebenspunkten
-	var kritisch := leben * 3 <= leben_max
+	var kritisch := leben * 3 <= leben_max or niederlage
 	var schatten := Stil.kasten(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 14)
 	schatten.shadow_color = Color(0, 0, 0, 0.6)
 	schatten.shadow_size = 14
 	draw_style_box(schatten, TAFEL)
-	draw_style_box(Stil.kasten(Color("2a1c12"), tusche, 5, 14), TAFEL)
+	draw_style_box(Stil.kasten(Color("2a1c12") if not niederlage else Stil.ROT_TIEF.lerp(Color("2a1c12"), puls), tusche, 5, 14), TAFEL)
+	if niederlage:
+		draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Stil.ROT, 6, 16), TAFEL.grow(4.0 + 4.0 * puls))
 	draw_style_box(Stil.kasten(Color(0, 0, 0, 0), Stil.ROT if kritisch else Color("a8621f"), 2, 10), TAFEL.grow(-5))
 	var m := TAFEL.position + Vector2(TAFEL.size.x / 2.0, 56)
 	Zeichen.male(self, "herz", m + Vector2(-62, 2), 50, tusche)
 	Zeichen.male(self, "herz", m + Vector2(-62, 0), 42, Stil.ROT)
-	var zeige := leben if vorschau < 0 else vorschau
+	var zeige := (leben if vorschau < 0 else vorschau) if not niederlage else 0
 	Zeichen.schreibe(self, m + Vector2(22, -2), str(zeige), 66, Stil.GOLD if vorschau >= 0 and vorschau != leben else (Stil.ROT.lightened(0.3) if kritisch else Stil.BEIN))
 	var leiste := Rect2(TAFEL.position.x + 22, TAFEL.end.y - 42, TAFEL.size.x - 44, 18)
 	draw_style_box(Stil.kasten(tusche, tusche, 3, 8), leiste.grow(3))

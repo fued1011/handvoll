@@ -4,7 +4,7 @@
 set -u
 GODOT="${1:-/home/claude/tools/godot}"
 LAEUFE="${2:-100}"
-EXPECT=1370                     # Zahl der Tests. Ändert sie sich, hier anpassen.
+EXPECT=1382                     # Zahl der Tests. Ändert sie sich, hier anpassen.
 BOTS=4
 ORT="$(cd "$(dirname "$0")/.." && pwd)"
 LOG="$(mktemp -d)"

@@ -56,7 +56,7 @@ static func haendler_ansicht(l: Variant) -> Dictionary:
 	for x: Dictionary in o["haeuser"]:
 		haeuser.append({"haus": Inhalt.haus(x["id"]), "preis": x["preis"],
 			"bezahlbar": l.essen >= int(x["preis"]), "verkauft": x["verkauft"]})
-	return {"essen": l.essen, "karten": karten, "haeuser": haeuser,
+	return {"essen": l.essen, "karten": karten, "haeuser": haeuser, "mahlzeit": load("res://core/stationen.gd").mahlzeit_vorab(l),
 		"entfernen": {"preis": o["entfernen_preis"], "bezahlbar": l.essen >= int(o["entfernen_preis"]), "verbraucht": o["entfernt"]}}
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 
 const Stil := preload("res://ui/stil.gd")
 
-const HAUT := Color("d9a878")
+const HAUT := Color("e0a86a")
 ## id -> {art: "mensch"|"wolf", grund, kleid, kopf, geraet, ...}
 const FIGUREN := {
 	"schuetze": {"grund": Color("2f4a26"), "kleid": Color("5a6a34"), "kopf": "kapuze", "hut": Color("3d4a22"), "geraet": "bogen"},
@@ -35,23 +35,56 @@ static func _t(c: CanvasItem, m: Vector2, s: float, p: Array, f: Color, kontur: 
 	for i in range(0, p.size(), 2):
 		pts.append(m + Vector2(p[i], p[i + 1]) * s)
 	c.draw_colored_polygon(pts, f)
-	if kontur > 0.0:
+	if kontur > 0.0:                                          # Tuschekontur ungleichmäßig: zweiter, versetzter Zug macht sie unten rechts fetter
 		pts.append(pts[0])
-		c.draw_polyline(pts, Stil.TINTE, kontur, true)
+		c.draw_polyline(pts, Stil.TINTE, kontur + 1.0, true)
+		var versetzt := PackedVector2Array()
+		for ecke: Vector2 in pts:
+			versetzt.append(ecke + Vector2(1.6, 1.8))
+		c.draw_polyline(versetzt, Stil.TINTE, kontur * 0.7, true)
 
 static func male(c: CanvasItem, id: String, r: Rect2) -> void:
 	var d: Dictionary = FIGUREN[id]
 	var m := r.get_center()
 	var s := r.size.x / 2.0
 	var grund: Color = d.grund
+	# Grund: ein Stück echter gemalter Fläche, in die Farbe der Art getaucht (Pinselstruktur statt glatter Fläche)
+	var gemalt := Stil.bild("res://art/lagen/frost.jpg")
+	var saat := float(hash(id) % 1000)
 	c.draw_rect(r, grund)
+	if gemalt != null:
+		c.draw_texture_rect_region(gemalt, r, Rect2(300.0 + fmod(saat, 300.0), 500.0 + fmod(saat * 7.0, 200.0), 70, 70), Color(grund.lightened(0.5), 0.5))
 	c.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
-		PackedColorArray([grund.lightened(0.18), grund.lightened(0.18), grund.darkened(0.35), grund.darkened(0.35)]))
-	c.draw_circle(m + Vector2(0, -s * 0.1), s * 0.78, Color(grund.lightened(0.25), 0.35))
+		PackedColorArray([Color(grund.lightened(0.2), 0.25), Color(grund.lightened(0.2), 0.25), Color(grund.darkened(0.5), 0.6), Color(grund.darkened(0.5), 0.6)]))
+	for i in 7:                                               # Schraffur in den Ecken wie Federstriche
+		var a := r.position + Vector2(6.0 + i * 9.0, r.size.y - 6.0)
+		c.draw_line(a, a + Vector2(-4.0 - i * 5.0, -30.0 - i * 5.0).limit_length(64.0), Color(Stil.TINTE, 0.4), 2.0, true)
+		var b := Vector2(r.end.x - 6.0 - i * 9.0, r.position.y + 6.0)
+		c.draw_line(b, b + Vector2(5.0 + i * 4.0, 26.0 + i * 5.0).limit_length(58.0), Color(Stil.TINTE, 0.32), 2.0, true)
 	if d.get("art", "mensch") == "wolf":
 		_wolf(c, m, s, d)
+		_schraffur(c, m, s, [[0.5, 0.0, 0.9, 0.7], [0.62, -0.1, 0.98, 0.5], [0.3, 0.3, 0.7, 0.95], [0.1, 0.42, 0.42, 0.96], [-0.05, 0.6, 0.2, 0.98]], 0.55)
 	else:
-		_mensch(c, m, s * (1.12 if d.get("gross", false) else 1.0), d)
+		var sm := s * (1.12 if d.get("gross", false) else 1.0)
+		_mensch(c, m, sm, d)
+		_schraffur(c, m, sm, [[0.4, 0.46, 0.3, 0.98], [0.52, 0.5, 0.42, 0.98], [0.64, 0.52, 0.54, 0.98], [0.76, 0.56, 0.66, 0.98], [0.88, 0.62, 0.8, 0.98],
+			[0.2, -0.3, 0.14, -0.12], [0.27, -0.26, 0.2, -0.06], [0.32, -0.16, 0.25, 0.02], [-0.7, 0.62, -0.78, 0.96], [-0.56, 0.52, -0.66, 0.96]], 0.5)
+	# Körnung: dieselbe gemalte Fläche hauchdünn über alles, dazu Sprenkel wie Papierfasern
+	if gemalt != null:
+		c.draw_texture_rect_region(Stil.bild("res://art/lagen/hof.jpg"), r, Rect2(500.0 + fmod(saat * 3.0, 300.0), 600.0, 60, 60), Color(1.0, 0.9, 0.75, 0.13))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	for i in 46:
+		var p := r.position + Vector2(rng.randf(), rng.randf()) * r.size
+		if i % 3 == 0:
+			c.draw_line(p, p + Vector2(rng.randf_range(-5, 5), rng.randf_range(2, 7)), Color(1.0, 0.95, 0.85, 0.16), 1.5)
+		else:
+			c.draw_circle(p, rng.randf_range(0.8, 1.8), Color(Stil.TINTE, 0.22))
+
+## Federstriche im Schatten: Liste von [x1, y1, x2, y2] in Einheiten der Figur.
+static func _schraffur(c: CanvasItem, m: Vector2, s: float, striche: Array, deckung: float) -> void:
+	for st: Array in striche:
+		c.draw_line(m + Vector2(st[0], st[1]) * s, m + Vector2(st[2], st[3]) * s, Color(Stil.TINTE, deckung), 2.5, true)
 
 static func _mensch(c: CanvasItem, m: Vector2, s: float, d: Dictionary) -> void:
 	var kleid: Color = d.kleid

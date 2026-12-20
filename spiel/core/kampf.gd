@@ -13,7 +13,7 @@ const Schicht := preload("res://core/kampf_schicht.gd")
 const FELDER: Array[String] = ["runde", "kraft", "kraft_max", "kraft_naechste", "dorf_leben", "dorf_leben_max",
 	"essen", "stapel", "hand", "ablage", "bahnen", "wartende", "bonus", "begegnung_id", "verwundet", "tot",
 	"gefallen", "dorfschaden", "menschen_gespielt", "menschen_runde", "ausgang_", "ende_gemeldet",
-	"naechste_uid", "hand_groesse", "hand_max", "wartende_max", "begonnen", "verbraucht", "im_feindzug", "abschnitt", "abtritte", "abtritte_runde", "angetreten"]
+	"naechste_uid", "hand_groesse", "hand_max", "wartende_max", "begonnen", "verbraucht", "im_feindzug", "abschnitt", "abtritte", "abtritte_runde", "angetreten", "ausgeloest"]
 
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var runde: int = 0
@@ -47,6 +47,7 @@ var abschnitt: int = 1          # Abschnitt des Wegs, stellt die Stärke der Ang
 var verbraucht: Array = []      # Karten, die für diesen Kampf weg sind
 var abtritte: int = 0            # Abtritte in diesem Kampf
 var abtritte_runde: int = 0      # Abtritte in dieser Runde
+var ausgeloest: Dictionary = {}  # "kartenid:fähigkeit" -> wie oft in dieser Runde ausgelöst (Deckel je Kartenart)
 var angetreten: Array = []       # uids der Karten, die in dieser Runde schon angetreten sind (erschöpft)
 var im_feindzug: bool = false   # die Angreifer sind in dieser Runde schon dran
 var e: Array = []
@@ -245,7 +246,7 @@ func kopie() -> RefCounted:
 func vorschau(karten_uid: int, ziel: Dictionary = {}) -> Dictionary:
 	var c: RefCounted = kopie()
 	var ev: Array = c.spiele(karten_uid, ziel)
-	var aus: Dictionary = _zusammenfassung(ev)
+	var aus: Dictionary = _zusammenfassung(ev, c)
 	aus["ok"] = not (ev.size() == 1 and ev[0]["art"] == "ungueltig")
 	return aus
 
@@ -255,10 +256,12 @@ func vorschau_runde() -> Dictionary:
 	c.e = []
 	if ausgang_ == "" and begonnen:
 		Runde.beenden(c, true)
-	return _zusammenfassung(c.e)
+	return _zusammenfassung(c.e, c)
 
 
-func _zusammenfassung(ev: Array) -> Dictionary:
+## c: die Kopie, auf der gespielt wurde (für Niederlage und den Stand des Dorfs).
+func _zusammenfassung(ev: Array, c: RefCounted) -> Dictionary:
+	var tote: Array = []
 	var schaden: Dictionary = {}
 	var faellt: Array = []
 	var besiegt: Array = []
@@ -276,9 +279,16 @@ func _zusammenfassung(ev: Array) -> Dictionary:
 				besiegt.append(x["uid"])
 			"abtritt":
 				abtritte.append(x["uid"])
+			"tod":
+				tote.append(x["uid"])
+			"dorf_max":
+				dorf -= int(x["wert"])   # ein Tod kostet Dorfleben: gehört zum Schaden dieser Runde
 			"dorfschaden":
 				dorf += int(x["wert"])
 			"essen":
 				if int(x["wert"]) < 0:
 					essen_weg -= int(x["wert"])
-	return {"ereignisse": ev, "schaden": schaden, "faellt": faellt, "besiegt": besiegt, "abtritte": abtritte, "dorfschaden": dorf, "essen_verlust": essen_weg}
+	var verloren: bool = c.ausgang_ == "niederlage"
+	if verloren:
+		dorf = maxi(dorf, dorf_leben)
+	return {"ereignisse": ev, "schaden": schaden, "faellt": faellt, "tote": tote, "niederlage": verloren, "besiegt": besiegt, "abtritte": abtritte, "dorfschaden": dorf, "essen_verlust": essen_weg}

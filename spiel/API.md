@@ -536,3 +536,29 @@ Angelegt 21:44 (19.12.2026), nach der unabhängigen Prüfung (`docs/pruefung/BEF
 
 **Kern fertig: 23:21** (19.12.2026, letzter Stand nach der Hungerregel und den Stufen). `check.sh`: `TESTS OK 1370/1370`, `SIM OK laeufe=100 bots=4`, `PRUEFUNG BESTANDEN`. Regeln und Felder sind fest.
 - **Mahlzeit (Nachtrag):** Jede fehlende Portion kostet jetzt immer 2 Dorfleben, zusätzlich zur Verwundung. `mahlzeit_essen()` liefert dann neben `verwundet` auch eine Folge `dorf`. `mahlzeit_ansicht()` bleibt gleich (`fehlt` mal 2 ist der Dorfschaden).
+
+## Änderungen Runde 3c
+
+Angelegt 23:57 (19.12.2026), nach der Nachprüfung von Hand, vor dem Bau. Die Namen sind fest. Am Ende steht "Kern fertig" mit Uhrzeit.
+
+### 3c-1 · Vorschau zählt den Tod mit
+
+- `vorschau_runde()` bekommt zwei Felder: `"niederlage": bool` (diese Runde zu beenden verliert den Lauf) und `"tote": [uid]` (wer endgültig stirbt; diese uids stehen auch in `faellt`).
+- `"dorfschaden"` enthält jetzt auch die Dorfleben, die ein Tod kostet (3 je sterbendem Verwundeten). Bei `niederlage` = true ist `dorfschaden` mindestens das aktuelle Dorfleben, nie 0.
+- `vorschau(karten_uid, ziel)` liefert dieselben beiden Felder `niederlage` und `tote` und rechnet den Tod ebenso in `dorfschaden` ein.
+
+### 3c-2 · Mahlzeit vorab sehen
+
+- `beute_ansicht()`, `zuzug_ansicht()` und `haendler_ansicht()` bekommen `"mahlzeit": {"essen": n, "portionen": n, "portionen_mit": n}`: Essen vor der nächsten Mahlzeit (bei der Beute ist die Beute schon eingerechnet), Portionen jetzt, Portionen mit einem Menschen mehr. Preise sind nicht eingerechnet. Ein Hungriger (Bolko) kostet eine Portion mehr als `portionen_mit`.
+
+### 3c-3 · Regeln
+
+- Die Obergrenze von drei Auslösern je Runde gilt **je Fähigkeit einer Kartenart**, nicht je Karte: Zwei gleiche Menschen teilen sich die drei.
+- **Anführer kommen nicht mehr als Beute, im Zuzug oder beim Händler.** Es gibt im Lauf nur den gewählten.
+- **Abtritts-Ziehen am Rundenende** kommt zusätzlich zur neuen Hand: Die nächste Hand hat dann eine Karte mehr (Ereignis `ziehen` wie bisher, erst das des Abtritts, dann das der neuen Runde).
+- Zahlen: Raubritter und Hauptmann rund 34 Leben, Eiswolf stärker, Hauptgegner 22 / 26 / 28 Leben, Beute an Essen in den ersten Abschnitten 7 bis 9.
+
+
+**Kern fertig (Runde 3c): 00:31** am 20.12. · `TESTS OK 1382/1382`, `SIM OK laeufe=100 bots=4`, `PRUEFUNG BESTANDEN` (`tools/check.sh`, 100 Läufe, erwartet jetzt 1382 Tests).
+
+Abweichungen und Stand der Zahlen in 3c: `portionen_mit` ist immer `portionen + 1` (auch bei Menschen, die mehr kosten, zählt die Karte als eine Portion). Anführer kommen weder als Beute noch im Zuzug noch beim Händler (`hart_gewicht.anfuehrer` 0, `zuzug_gewicht.anfuehrer` 0). Leben: Raubritter 34, Hauptmann 34, Eiswolf 10 (Angriff 7), Hauptgegner 22/26/28; die übrigen Angreifer aus Abschnitt 2 und 3 wurden zum Ausgleich leichter (z. B. Winterkrieger 10, Frostriese 20, Feldherr 29). Starker Bot auf Grundstufe: 26 % (Ziel 30 bis 40 % knapp verfehlt).

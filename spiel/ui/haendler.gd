@@ -11,6 +11,7 @@ const Optionstafel := preload("res://ui/optionstafel.gd")
 const Wahlfeld := preload("res://ui/wahlfeld.gd")
 const Raster := preload("res://ui/raster.gd")
 const Ton := preload("res://ui/ton.gd")
+const Mahlzeitmarke := preload("res://ui/mahlzeitmarke.gd")
 
 signal kaufe(art: String, index: int)
 signal entferne(uid: int)
@@ -19,6 +20,7 @@ signal verlasse
 var karten: Array[Control] = []
 var haeuser: Array[Control] = []
 var fort: Control = null
+var mahlzeit: Control = null
 var weiter: Button
 var auswahl: Control = null           # Raster zum Fortschicken, wenn offen
 var _inhalt: Control
@@ -54,6 +56,10 @@ func setze(a: Dictionary, stapel: Callable) -> void:
 	add_child(_inhalt)
 	karten = []
 	haeuser = []
+	mahlzeit = null
+	if a.get("mahlzeit") is Dictionary and not a.mahlzeit.is_empty():
+		mahlzeit = Mahlzeitmarke.neu(a.mahlzeit, Vector2(480, 114))
+		_inhalt.add_child(mahlzeit)
 	var oben := HBoxContainer.new()
 	oben.add_theme_constant_override("separation", 44)
 	oben.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -67,6 +73,9 @@ func setze(a: Dictionary, stapel: Callable) -> void:
 		if x.verkauft:
 			f.setze_verkauft()
 		f.geklickt.connect(func() -> void: kaufe.emit("karte", i))
+		if mahlzeit != null and x.karte.get("art", "") == "mensch" and not x.verkauft:
+			f.mouse_entered.connect(mahlzeit.zeige.bind(true, int(x.preis), 1 if x.karte.get("schlagworte", []).has("hungrig") else 0))
+			f.mouse_exited.connect(mahlzeit.zeige.bind(false))
 		oben.add_child(f)
 		karten.append(f)
 		i += 1
