@@ -92,10 +92,10 @@ index 15a8ecd..34cb37f 100644
       "lohn_text": "Ein guter Start in den Sommer."
      }
 diff --git a/spiel/content/angreifer.json b/spiel/content/angreifer.json
-index 20b73d6..e0b1d07 100644
+index 20b73d6..8e51252 100644
 --- a/spiel/content/angreifer.json
 +++ b/spiel/content/angreifer.json
-@@ -1,18 +1,18 @@
+@@ -1,28 +1,28 @@
  {
 - "wolf": {"name": "Wolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 4, "muster": [{"art": "angriff", "wert": 2, "zaehler": 1}], "figur": true, "grund": true},
 - "pluenderer": {"name": "Plünderer", "bild": "res://art/lagen/pluenderer.jpg", "leben": 7, "muster": [{"art": "stehlen", "wert": 3, "zaehler": 2}, {"art": "angriff", "wert": 5, "zaehler": 1}], "figur": true, "grund": true},
@@ -113,22 +113,37 @@ index 20b73d6..e0b1d07 100644
 - "seuchentraeger": {"name": "Seuchenträger", "bild": "res://art/lagen/seuche.jpg", "leben": 9, "muster": [{"art": "flaeche", "wert": 3, "zaehler": 2}]},
 - "leitwolf": {"name": "Leitwolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 10, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "wolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}]},
 - "wundarzt": {"name": "Feldscher", "bild": "res://art/lagen/fremder.jpg", "leben": 8, "muster": [{"art": "heilen", "wert": 4, "zaehler": 2}]},
+- "soeldner": {"name": "Söldner", "bild": "res://art/lagen/pluenderer.jpg", "leben": 9, "muster": [{"art": "angriff", "wert": 8, "zaehler": 1}], "schlagworte": ["brecher"]},
+- "schildknecht": {"name": "Schildknecht", "bild": "res://art/lagen/wache.jpg", "leben": 11, "muster": [{"art": "angriff", "wert": 6, "zaehler": 2}], "schlagworte": ["schuetzt"]},
+- "kopfjaeger": {"name": "Kopfjäger", "bild": "res://art/lagen/jagd.jpg", "leben": 8, "muster": [{"art": "jagd", "wert": 8, "zaehler": 2}]},
+- "winterkrieger": {"name": "Winterkrieger", "bild": "res://art/lagen/frost.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 2}, {"art": "staerken", "wert": 3, "zaehler": 1}]},
+- "eiswolf": {"name": "Eiswolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 1}]},
+- "frostriese": {"name": "Frostriese", "bild": "res://art/lagen/frost.jpg", "leben": 20, "muster": [{"art": "angriff", "wert": 11, "zaehler": 2}], "schlagworte": ["wucht"]},
+- "fackeltraeger": {"name": "Fackelträger", "bild": "res://art/lagen/brand.jpg", "leben": 8, "muster": [{"art": "brand", "wert": 5, "zaehler": 1}]},
+- "henker": {"name": "Henker", "bild": "res://art/lagen/hauptmann.jpg", "leben": 10, "muster": [{"art": "jagd", "wert": 9, "zaehler": 2}]},
+- "eisenwand": {"name": "Eisenwand", "bild": "res://art/lagen/wache.jpg", "leben": 13, "muster": [{"art": "angriff", "wert": 5, "zaehler": 2}], "schlagworte": ["schuetzt"]},
 + "seuchentraeger": {"name": "Seuchenträger", "bild": "res://art/gegner/seuchentraeger.jpg", "leben": 9, "muster": [{"art": "flaeche", "wert": 3, "zaehler": 2}]},
 + "leitwolf": {"name": "Leitwolf", "bild": "res://art/gegner/leitwolf.jpg", "leben": 10, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "wolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}]},
 + "wundarzt": {"name": "Feldscher", "bild": "res://art/gegner/feldscher.jpg", "leben": 8, "muster": [{"art": "heilen", "wert": 4, "zaehler": 2}]},
-  "soeldner": {"name": "Söldner", "bild": "res://art/lagen/pluenderer.jpg", "leben": 9, "muster": [{"art": "angriff", "wert": 8, "zaehler": 1}], "schlagworte": ["brecher"]},
-  "schildknecht": {"name": "Schildknecht", "bild": "res://art/lagen/wache.jpg", "leben": 11, "muster": [{"art": "angriff", "wert": 6, "zaehler": 2}], "schlagworte": ["schuetzt"]},
-  "kopfjaeger": {"name": "Kopfjäger", "bild": "res://art/lagen/jagd.jpg", "leben": 8, "muster": [{"art": "jagd", "wert": 8, "zaehler": 2}]},
-- "winterkrieger": {"name": "Winterkrieger", "bild": "res://art/lagen/frost.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 2}, {"art": "staerken", "wert": 3, "zaehler": 1}]},
++ "soeldner": {"name": "Söldner", "bild": "res://art/gegner/soeldner.jpg", "leben": 9, "muster": [{"art": "angriff", "wert": 8, "zaehler": 1}], "schlagworte": ["brecher"]},
++ "schildknecht": {"name": "Schildknecht", "bild": "res://art/gegner/schildknecht.jpg", "leben": 11, "muster": [{"art": "angriff", "wert": 6, "zaehler": 2}], "schlagworte": ["schuetzt"]},
++ "kopfjaeger": {"name": "Kopfjäger", "bild": "res://art/gegner/kopfjaeger.jpg", "leben": 8, "muster": [{"art": "jagd", "wert": 8, "zaehler": 2}]},
 + "winterkrieger": {"name": "Winterkrieger", "bild": "res://art/gegner/winterkrieger.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 2}, {"art": "staerken", "wert": 3, "zaehler": 1}]},
-  "eiswolf": {"name": "Eiswolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 1}]},
-  "frostriese": {"name": "Frostriese", "bild": "res://art/lagen/frost.jpg", "leben": 20, "muster": [{"art": "angriff", "wert": 11, "zaehler": 2}], "schlagworte": ["wucht"]},
-  "fackeltraeger": {"name": "Fackelträger", "bild": "res://art/lagen/brand.jpg", "leben": 8, "muster": [{"art": "brand", "wert": 5, "zaehler": 1}]},
-@@ -24,5 +24,5 @@
++ "eiswolf": {"name": "Eiswolf", "bild": "res://art/gegner/eiswolf.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 1}]},
++ "frostriese": {"name": "Frostriese", "bild": "res://art/gegner/frostriese.jpg", "leben": 20, "muster": [{"art": "angriff", "wert": 11, "zaehler": 2}], "schlagworte": ["wucht"]},
++ "fackeltraeger": {"name": "Fackelträger", "bild": "res://art/gegner/fackeltraeger.jpg", "leben": 8, "muster": [{"art": "brand", "wert": 5, "zaehler": 1}]},
++ "henker": {"name": "Henker", "bild": "res://art/gegner/henker.jpg", "leben": 10, "muster": [{"art": "jagd", "wert": 9, "zaehler": 2}]},
++ "eisenwand": {"name": "Eisenwand", "bild": "res://art/gegner/eisenwand.jpg", "leben": 13, "muster": [{"art": "angriff", "wert": 5, "zaehler": 2}], "schlagworte": ["schuetzt"]},
+  "sturmbock": {"name": "Sturmbock", "bild": "res://art/lagen/belagerung.jpg", "leben": 22, "muster": [{"art": "dorf", "wert": 16, "zaehler": 3}]},
+- "kriegstrommler": {"name": "Kriegstrommler", "bild": "res://art/lagen/hauptmann.jpg", "leben": 9, "muster": [{"art": "trommeln", "wert": 1, "zaehler": 1}, {"art": "angriff", "wert": 5, "zaehler": 1}]},
++ "kriegstrommler": {"name": "Kriegstrommler", "bild": "res://art/gegner/kriegstrommler.jpg", "leben": 9, "muster": [{"art": "trommeln", "wert": 1, "zaehler": 1}, {"art": "angriff", "wert": 5, "zaehler": 1}]},
+  "raubritter": {"name": "Raubritter", "bild": "res://art/lagen/raubritter.jpg", "leben": 34, "muster": [{"art": "angriff", "wert": 12, "zaehler": 1}, {"art": "flaeche", "wert": 4, "zaehler": 1}, {"art": "angriff", "wert": 12, "zaehler": 1}, {"art": "staerken", "wert": 2, "zaehler": 1}], "hart": true, "schlagworte": ["wucht", "standhaft"], "figur": true},
   "hauptmann": {"name": "Hauptmann", "bild": "res://art/lagen/hauptmann.jpg", "leben": 34, "muster": [{"art": "angriff", "wert": 12, "zaehler": 1}, {"art": "jagd", "wert": 10, "zaehler": 1}, {"art": "rufen", "wert": 1, "zaehler": 1, "wen": "soeldner"}, {"art": "angriff", "wert": 12, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true},
-  "schwarzer_ritter": {"name": "Schwarzer Ritter", "bild": "res://art/lagen/raubritter.jpg", "leben": 32, "muster": [{"art": "angriff", "wert": 11, "zaehler": 1}, {"art": "flaeche", "wert": 4, "zaehler": 1}, {"art": "jagd", "wert": 9, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}], "hart": true, "schlagworte": ["wucht", "standhaft"], "figur": true},
-  "feldherr": {"name": "Feldherr", "bild": "res://art/lagen/hauptmann.jpg", "leben": 29, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 9, "zaehler": 1}, {"art": "trommeln", "wert": 1, "zaehler": 1}, {"art": "jagd", "wert": 8, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true},
+- "schwarzer_ritter": {"name": "Schwarzer Ritter", "bild": "res://art/lagen/raubritter.jpg", "leben": 32, "muster": [{"art": "angriff", "wert": 11, "zaehler": 1}, {"art": "flaeche", "wert": 4, "zaehler": 1}, {"art": "jagd", "wert": 9, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}], "hart": true, "schlagworte": ["wucht", "standhaft"], "figur": true},
+- "feldherr": {"name": "Feldherr", "bild": "res://art/lagen/hauptmann.jpg", "leben": 29, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 9, "zaehler": 1}, {"art": "trommeln", "wert": 1, "zaehler": 1}, {"art": "jagd", "wert": 8, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true},
 - "winterheer": {"name": "Die Vorhut", "bild": "res://art/lagen/winterheer.jpg", "leben": 22, "muster": [{"art": "rufen", "wert": 2, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}, {"art": "angriff", "wert": 7, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true, "phasen": [{"name": "Das Winterheer", "leben": 26, "schlagworte": ["standhaft"], "muster": [{"art": "flaeche", "wert": 5, "zaehler": 1}, {"art": "angriff", "wert": 9, "zaehler": 1}]}, {"name": "Der Wolfspelz", "leben": 28, "schlagworte": ["wucht", "standhaft"], "muster": [{"art": "dorf", "wert": 8, "zaehler": 1}, {"art": "jagd", "wert": 11, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}]}]}
++ "schwarzer_ritter": {"name": "Schwarzer Ritter", "bild": "res://art/gegner/schwarzer_ritter.jpg", "leben": 32, "muster": [{"art": "angriff", "wert": 11, "zaehler": 1}, {"art": "flaeche", "wert": 4, "zaehler": 1}, {"art": "jagd", "wert": 9, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}], "hart": true, "schlagworte": ["wucht", "standhaft"], "figur": true},
++ "feldherr": {"name": "Feldherr", "bild": "res://art/gegner/feldherr.jpg", "leben": 29, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 9, "zaehler": 1}, {"art": "trommeln", "wert": 1, "zaehler": 1}, {"art": "jagd", "wert": 8, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true},
 + "winterheer": {"name": "Die Vorhut", "bild": "res://art/gegner/vorhut.jpg", "leben": 22, "muster": [{"art": "rufen", "wert": 2, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}, {"art": "angriff", "wert": 7, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true, "phasen": [{"name": "Das Winterheer", "bild": "res://art/lagen/winterheer.jpg", "leben": 26, "schlagworte": ["standhaft"], "muster": [{"art": "flaeche", "wert": 5, "zaehler": 1}, {"art": "angriff", "wert": 9, "zaehler": 1}]}, {"name": "Der Wolfspelz", "bild": "res://art/gegner/wolfspelz.jpg", "leben": 28, "schlagworte": ["wucht", "standhaft"], "muster": [{"art": "dorf", "wert": 8, "zaehler": 1}, {"art": "jagd", "wert": 11, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}]}]}
  }
 diff --git a/spiel/core/kampf_regeln.gd b/spiel/core/kampf_regeln.gd
@@ -159,7 +174,7 @@ index ab2c249..25d5c24 100644
  		PackedColorArray([Color(0.05, 0.04, 0.04, 0.0), Color(0.05, 0.04, 0.04, 0.0), Color(0.04, 0.04, 0.05, 0.0), Color(0.04, 0.04, 0.05, 0.0)]))
  	var erde := Color("4a2812") * ton
 diff --git a/spiel/ui/wappen.gd b/spiel/ui/wappen.gd
-index 908c8f1..a6647e1 100644
+index 908c8f1..4c2789d 100644
 --- a/spiel/ui/wappen.gd
 +++ b/spiel/ui/wappen.gd
 @@ -29,7 +29,7 @@ const WAPPEN := {
@@ -167,7 +182,7 @@ index 908c8f1..a6647e1 100644
  	"trommeln": "trommel", "heilen": "kreuz", "jagd": "jagd"}
  ## Angreifer, deren Bild eine Figur zeigt.
 -const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr"]
-+const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr", "schuetze", "brandstifter", "seuchentraeger", "winterkrieger", "wundarzt", "trommler", "geharnischter", "leitwolf"]
++const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr", "schuetze", "brandstifter", "seuchentraeger", "winterkrieger", "wundarzt", "trommler", "geharnischter", "leitwolf", "soeldner", "schildknecht", "kopfjaeger", "eiswolf", "frostriese", "fackeltraeger", "henker", "eisenwand", "kriegstrommler"]
  
  static func hat_figur(e: Dictionary) -> bool:
  	var figur: bool = FIGUR.has(e.get("id", ""))

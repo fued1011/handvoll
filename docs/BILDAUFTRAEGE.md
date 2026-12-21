@@ -1,6 +1,6 @@
 # Bildaufträge für ChatGPT
 
-> **Bildlieferung 21.12.2026** – 40 JPGs auf `art/bildauftraege-40`. Im Neubau liegen die Gegner 1–8, Wolf, Plünderer, Vorhut, Wolfspelz und das Tor bereit. Im Archiv liegen 17 Porträts und zehn Frühlingsszenen. Der optionale Patch `docs/Bildpfade.patch` ist für 4de0b08 vorbereitet, noch nicht im Spiel angewendet. Offen sind 9–17, Schwarzer Ritter und Feldherr.
+> **Bildlieferung 21.12.2026** – Alle 51 JPGs liegen auf `art/bildauftraege-40`. Im Neubau sind 23 Gegner und das Tor bereit, im Archiv 17 Porträts und zehn Frühlingsszenen. Der optionale Patch `docs/Bildpfade.patch` für 4de0b08 ist noch nicht angewendet.
 
 > **Stand 15.12.2026, mittags:** Die Aufträge 1 bis 13 sind geliefert und eingebaut. Auch 14 und 15 (Knecht, Tagelöhnerin) sind seit 11:45 eingebaut. Es ist kein Auftrag mehr offen.
 
