@@ -21,7 +21,7 @@ Diese Datei wird überschrieben, nicht verlängert. Die Geschichte steht in den 
 - Kartenwahl (40 Läufe): normale Wahl 25,0 %, jeden Menschen nehmen 27,5 %, nur Befehle 5,0 %.
 - Familien (40 Läufe je Anführer): Schmiede 37,5 %, Jäger 35,0 %, Bauern 22,5 %, Raufbolde 17,5 %.
 - Zufallslauf des Prüfers (178 Kämpfe, 2054 Züge): Vorschau gleich Ausführung, keine Karte verschwunden oder verdoppelt (Stand 4d71c0d).
-- Durchlauf mit echten Mausereignissen gegen den Endstand (eigener Lauf des leitenden Agenten, nach der letzten Bildschirmänderung): `KLICKTEST klicks=163 zuege=175 runden=46 fehler=0`, `FOTOS OK 68`, keine Fehlermarke. Der Sieg darin ist ein Schonlauf und belegt nur den Ablauf. Bildfolgen (`FOLGEN OK 30 fehler=0`) stammen vom Lauf des Bildschirm-Agenten vor der letzten kleinen Änderung. Bilder: `docs/bilder/neu/`.
+- Durchlauf mit echten Mausereignissen nach Einbau der Bilder vom 21.12. (eigener Lauf): `KLICKTEST klicks=163 zuege=175 runden=46 fehler=0`, `FOTOS OK 68`, keine Fehlermarke. Der Sieg darin ist ein Schonlauf und belegt nur den Ablauf. Bilder: `docs/bilder/neu/`.
 
 ## Was offen ist
 
@@ -33,8 +33,7 @@ Diese Datei wird überschrieben, nicht verlängert. Die Geschichte steht in den 
 | Erster harter Gegner | kostet beim Bot noch 4 Verwundete (Ziel 2 bis 3) |
 | Familien | Bauern und Raufbolde klar schwächer als Schmiede und Jäger |
 | Mahlzeit | "jeden Menschen nehmen" liegt nicht unter der normalen Wahl (bei 40 Läufen nicht belastbar) |
-| Gegnerbilder | 17 Arten sind im Code gezeichnete Figuren, einfacher als die gemalten Porträts. Aufträge nach Dringlichkeit in `docs/BILDAUFTRAEGE.md` |
-| Bildlieferung 21.12. | 12 Gegner und Tor bereit, Einbindung noch offen. Siehe `docs/BILDAUFTRAEGE.md`. |
+| Gegnerbilder | Lieferung vom 21.12. eingebaut: alle 26 Angreiferarten mit gemaltem Bild, Tor, neue Knecht und Tagelöhnerin. Kein Bildauftrag offen |
 | Hinweistafel | verdeckt in der Beute einen Teil der Nachbarkarte; in Zuzug, Händler, Schmiede, Stapelansicht, Anführerwahl, Ende derselbe Code, aber nicht im Bild geprüft |
 | Nur mit erfundenem Stand gesehen | Vorschau mit Tod, Mahlzeit-Warnung in Rot, Zermürbung |
 | Dateigrößen | `tools/fotolauf.gd` rund 880 Zeilen, `ui/kampf.gd` rund 370 |

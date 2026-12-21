@@ -205,6 +205,7 @@ static func besiegt(k: Variant, a: Dictionary) -> bool:
 		var p: Dictionary = phasen[int(a["phase"])]
 		a["phase"] = int(a["phase"]) + 1
 		a["name"] = p.get("name", a["name"])
+		a["bild"] = p.get("bild", a["bild"])
 		a["leben"] = int(p["leben"])
 		a["leben_max"] = int(p["leben"])
 		a["panzer"] = int(p.get("panzer", a["panzer"]))

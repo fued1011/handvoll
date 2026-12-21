@@ -61,7 +61,9 @@ func _draw() -> void:
 	var puls := 0.5 + 0.5 * sin(_zeit * 6.0)
 	var tusche := Stil.TINTE
 	# Wachturm und Palisade als Teil der Szene, darunter dunkler Grund
-	draw_texture_rect_region(Stil.bild("res://art/lagen/wache.jpg"), BILD, Rect2(14, 0, 580, 1024), ton)
+	var tor := Stil.bild("res://art/lagen/tor.jpg")
+	var hoehe := tor.get_width() * BILD.size.y / BILD.size.x
+	draw_texture_rect_region(tor, BILD, Rect2(0, (tor.get_height() - hoehe) * 0.5, tor.get_width(), hoehe), ton)
 	draw_polygon(PackedVector2Array([Vector2(0, BILD.end.y - 60), Vector2(BILD.end.x, BILD.end.y - 60), Vector2(BILD.end.x, MASS.y), Vector2(0, MASS.y)]),
 		PackedColorArray([Color(0.05, 0.04, 0.04, 0.0), Color(0.05, 0.04, 0.04, 0.0), Color(0.04, 0.04, 0.05, 0.0), Color(0.04, 0.04, 0.05, 0.0)]))
 	var erde := Color("4a2812") * ton

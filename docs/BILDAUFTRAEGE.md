@@ -1,6 +1,6 @@
 # Bildaufträge für ChatGPT
 
-> **Bildlieferung 21.12.2026** – 40 JPGs auf `art/bildauftraege-40`. Im Neubau liegen die Gegner 1–8, Wolf, Plünderer, Vorhut, Wolfspelz und das Tor bereit. Im Archiv liegen 17 Porträts und zehn Frühlingsszenen. Der optionale Patch `docs/Bildpfade.patch` ist für 4de0b08 vorbereitet, noch nicht im Spiel angewendet. Offen sind 9–17, Schwarzer Ritter und Feldherr.
+> **Stand 21.12.2026, eingebaut:** Beide Lieferungen vom Zweig `art/bildauftraege-40` sind im Spiel. Alle 26 Angreiferarten des Neubaus zeigen ein gemaltes Bild (23 eigene unter `spiel/art/gegner/`, Raubritter, Hauptmann und die beiden Böcke wie bisher aus `spiel/art/lagen/`), die drei Gestalten des Hauptgegners je ihr eigenes, das Dorf das Tor. Knecht und Tagelöhnerin sind im Neubau durch die neuen Fassungen ersetzt. Die 15 übrigen Porträts und zehn Frühlingsszenen gehören zum Archiv (`game/`) und kommen im heutigen Spiel nicht vor. **Kein Auftrag ist offen.** Die gezeichneten Figuren in `spiel/ui/figur.gd` bleiben nur als Rückfall für künftige Arten ohne Bild.
 
 > **Stand 15.12.2026, mittags:** Die Aufträge 1 bis 13 sind geliefert und eingebaut. Auch 14 und 15 (Knecht, Tagelöhnerin) sind seit 11:45 eingebaut. Es ist kein Auftrag mehr offen.
 
@@ -112,12 +112,7 @@ Querformat 3:2 wie die bisherigen Ortsbilder, Dateien nach `game/art/lagen/`, da
 
 ## Angreifer des Neubaus (19.12.2026, dringend für das Aussehen)
 
-**Reihenfolge nach Dringlichkeit (Stand Runde 3b).** Die Nummern verweisen auf die Aufträge unten. Solange ein Bild fehlt, zeichnet das Spiel eine Figur im Code (`spiel/ui/figur.gd`); das ist ein Behelf, kein Ersatz.
-
-1. Zuerst (stehen in fast jedem Lauf früh auf dem Feld, vom Prüfer ausdrücklich genannt): **Eiswolf** (12), **Winterkrieger** (4), **Söldner** (9), **Wilderer** (1).
-2. Danach (häufig in Abschnitt 1 und 2): Brandstifter (2), Trommler (6), Schildknecht (10), Kopfjäger (11), Leitwolf (8).
-3. Dann (Abschnitt 3 und seltener): Frostriese (13), Fackelträger (14), Henker (15), Eisenwand (16), Kriegstrommler (17), Geharnischter (7), Seuchenträger (3), Feldscher (5).
-4. Zuletzt (haben heute ein brauchbares Bild, teilen es sich aber): einzelner Wolf, einzelner Plünderer, Schwarzer Ritter, Feldherr, Vorhut, Wolfspelz, Tor.
+**Stand 21.12.2026:** Alle Aufträge dieses Abschnitts (1 bis 17, einzelner Wolf, einzelner Plünderer, Vorhut, Wolfspelz, Schwarzer Ritter, Feldherr, Tor) sind geliefert und eingebaut. Die Texte unten bleiben als Vorlage für künftige Arten.
 
 Im Neubau (`spiel/`) stehen Angreifer als Figur auf dem Schlachtfeld. Sechs Arten haben ein passendes Figurenbild (Wolf, Plünderer, Raubritter, Hauptmann, Winterheer, Rammbock). Für die übrigen acht zeigt das Spiel bis dahin ein gezeichnetes Wappen (`spiel/ui/wappen.gd`: Bogen, Fackel, Helm ...). Sobald ein Bild unten geliefert ist: unter `spiel/art/gegner/<name>.jpg` ablegen, in `spiel/content/angreifer.json` als `bild` eintragen und die id in `FIGUR` in `spiel/ui/wappen.gd` aufnehmen.
 

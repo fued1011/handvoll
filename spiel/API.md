@@ -562,3 +562,10 @@ Angelegt 23:57 (19.12.2026), nach der Nachprüfung von Hand, vor dem Bau. Die Na
 **Kern fertig (Runde 3c): 00:31** am 20.12. · `TESTS OK 1382/1382`, `SIM OK laeufe=100 bots=4`, `PRUEFUNG BESTANDEN` (`tools/check.sh`, 100 Läufe, erwartet jetzt 1382 Tests).
 
 Abweichungen und Stand der Zahlen in 3c: `portionen_mit` ist immer `portionen + 1` (auch bei Menschen, die mehr kosten, zählt die Karte als eine Portion). Anführer kommen weder als Beute noch im Zuzug noch beim Händler (`hart_gewicht.anfuehrer` 0, `zuzug_gewicht.anfuehrer` 0). Leben: Raubritter 34, Hauptmann 34, Eiswolf 10 (Angriff 7), Hauptgegner 22/26/28; die übrigen Angreifer aus Abschnitt 2 und 3 wurden zum Ausgleich leichter (z. B. Winterkrieger 10, Frostriese 20, Feldherr 29). Starker Bot auf Grundstufe: 26 % (Ziel 30 bis 40 % knapp verfehlt).
+
+## Änderungen Bildlieferung 21.12.2026
+
+- Phasen des Hauptgegners können ein eigenes `bild` tragen. Beim Wechsel übernimmt der Angreifer es (`core/kampf_regeln.gd`, `besiegt`), `ansicht()` zeigt also immer das Bild der aktuellen Gestalt.
+- `naechste_gestalt` trägt zusätzlich `"bild"` (Bild der nächsten Gestalt, sonst das jetzige). Der Bildschirm zeigt es auf der kleinen Tafel neben dem Hauptgegner.
+- Angreifer mit eigenem Figurenbild liegen unter `res://art/gegner/<name>.jpg` und stehen in `FIGUR` in `ui/wappen.gd`.
+

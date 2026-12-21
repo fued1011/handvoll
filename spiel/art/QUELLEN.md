@@ -10,3 +10,5 @@ Geräusche in `game/sfx/`: am 14.12.2026 per Skript aus Sinus und Rauschen erzeu
 
 Am 15.12.2026 vom Auftraggeber über ChatGPT geliefert: `menschen/` ansgar, berta, falk, lene, ottilie, runa; `lagen/` frost, jagd, seuche, wanderhaendler, raubritter, belagerung, winterheer.
 Ebenfalls am 15.12.2026: `menschen/` knecht, tageloehner.
+
+Am 21.12.2026 vom Auftraggeber über ChatGPT geliefert (Zweig `art/bildauftraege-40`): `gegner/` wilderer, brandstifter, seuchentraeger, winterkrieger, feldscher, trommler, geharnischter, leitwolf, wolf, pluenderer, vorhut, wolfspelz; `lagen/` tor; ebenfalls `gegner/` soeldner, schildknecht, kopfjaeger, eiswolf, frostriese, fackeltraeger, henker, eisenwand, kriegstrommler, schwarzer_ritter, feldherr; `menschen/` knecht und tageloehner neu (ersetzen die Fassungen vom 15.12., die im Stil abwichen).

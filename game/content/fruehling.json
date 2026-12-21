@@ -35,7 +35,7 @@
     "B": {
      "wert": 4,
      "name": "Achse richten",
-     "bild": "schmiede",
+     "bild": "achse",
      "lohn": "Rad",
      "lohn_text": "Rad: später einmal 2 Arbeit auf die ARBEIT, ohne Handlung."
     }
@@ -53,7 +53,7 @@
     "G": {
      "wert": 5,
      "name": "Flussräuber",
-     "bild": "pluenderer"
+     "bild": "flussraeuber"
     },
     "A": {
      "wert": 2,
@@ -63,7 +63,7 @@
     "Z": {
      "wert": 2,
      "name": "Leine sichern",
-     "bild": "hof",
+     "bild": "leine",
      "lohn": "Leine",
      "lohn_text": "Mit der Leine braucht die Fähre morgen 6 statt 8 Arbeit."
     }
@@ -81,14 +81,14 @@
     "B": {
      "wert": 6,
      "name": "Fähre flicken",
-     "bild": "schmiede",
+     "bild": "faehre",
      "lohn": "Fährhaus",
      "lohn_text": "Ein Haus. Ab dem Sommer verbindet es zwei Arbeiten."
     },
     "Z": {
      "wert": 2,
      "name": "Die Fährfrau",
-     "bild": "fremder",
+     "bild": "faehrfrau",
      "lohn": "Fährfrau",
      "lohn_text": "Gibt einmal 2 Essen zu einer Mahlzeit."
     }
@@ -141,7 +141,7 @@
      "G": {
       "wert": 4,
       "name": "Rudel am Wehr",
-      "bild": "woelfe"
+      "bild": "rudel"
      },
      "A": {
       "wert": 5,
@@ -164,7 +164,7 @@
     "G": {
      "wert": 4,
      "name": "Felddiebe",
-     "bild": "pluenderer"
+     "bild": "felddiebe"
     },
     "B": {
      "wert": 4,
@@ -187,7 +187,7 @@
     "G": {
      "wert": 5,
      "name": "Wegelagerer",
-     "bild": "raubritter"
+     "bild": "wegelagerer"
     },
     "Z": {
      "wert": 4,
@@ -216,7 +216,7 @@
     "G": {
      "wert": 3,
      "name": "Nachzügler",
-     "bild": "pluenderer"
+     "bild": "nachzuegler"
     },
     "B": {
      "wert": 4,
@@ -254,7 +254,7 @@
     "Z": {
      "wert": 2,
      "name": "Karren der Nachbarn",
-     "bild": "wanderhaendler",
+     "bild": "karren",
      "lohn": "Karren",
      "lohn_text": "Ein guter Start in den Sommer."
     }

@@ -235,8 +235,9 @@ func _naechste_gestalt() -> void:
 	Zeichen.male(self, "weiter", Vector2(MASS.x + 38, r.get_center().y), 14, Stil.BEIN)
 	draw_rect(r.grow(5), Stil.TINTE)
 	draw_rect(r, Color("1a2230"))
-	if Wappen.hat_figur(e):
-		Stil.male_ausschnitt(self, Stil.bild(e.get("bild", "")), r, 0.2, Color(0.5, 0.56, 0.78), 0.75)
+	var naechstes := {"id": e.get("id", ""), "bild": danach.get("bild", e.get("bild", ""))}   # eigenes Bild der nächsten Gestalt, sonst das jetzige
+	if Wappen.hat_figur(naechstes):
+		Stil.male_ausschnitt(self, Stil.bild(naechstes["bild"]), r, 0.2, Color(0.72, 0.76, 0.9), 0.85)
 	draw_rect(r, Stil.GOLD.darkened(0.25), false, 2.0)
 	var ab: Dictionary = danach.get("absicht", {})
 	var p := Rect2(r.position.x - 10, r.end.y - 22, 112, 44)

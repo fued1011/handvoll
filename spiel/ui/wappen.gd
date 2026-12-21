@@ -29,7 +29,8 @@ const WAPPEN := {
 const NACH_ABSICHT := {"angriff": "schwert", "dorf": "bogen", "stehlen": "sack", "rufen": "horn", "staerken": "helm", "flaeche": "klauen", "brand": "fackel",
 	"trommeln": "trommel", "heilen": "kreuz", "jagd": "jagd"}
 ## Angreifer, deren Bild eine Figur zeigt.
-const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr"]
+const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr", "schuetze", "brandstifter", "seuchentraeger", "winterkrieger", "wundarzt", "trommler", "geharnischter", "leitwolf",
+	"soeldner", "schildknecht", "kopfjaeger", "eiswolf", "frostriese", "fackeltraeger", "henker", "eisenwand", "kriegstrommler"]
 
 static func hat_figur(e: Dictionary) -> bool:
 	var figur: bool = FIGUR.has(e.get("id", ""))

@@ -9,7 +9,7 @@ func laufe(t: Variant) -> void:
 	var worte: Dictionary = Inhalt.schlagworte()
 	var menschen: int = 0
 	var befehle: int = 0
-	var kunst: String = ProjectSettings.globalize_path("res://").path_join("../game/art/")
+	var kunst: String = ProjectSettings.globalize_path("res://art/")   # die eigenen Bilder des Spiels, nicht das Archiv
 	for id: String in Inhalt.alle_karten():
 		var k: Dictionary = Inhalt.karte(id)
 		var a: Dictionary = Inhalt.karten_ansicht(id)

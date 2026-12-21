@@ -38,7 +38,7 @@ static func einheit(k: Variant, u: Dictionary) -> Dictionary:
 		aus["naechste_gestalt"] = null
 		if int(u["phase"]) < (u["phasen"] as Array).size():
 			var p: Dictionary = u["phasen"][int(u["phase"])]
-			aus["naechste_gestalt"] = {"name": p.get("name", u["name"]), "leben": int(p["leben"]),
+			aus["naechste_gestalt"] = {"name": p.get("name", u["name"]), "leben": int(p["leben"]), "bild": p.get("bild", u["bild"]),
 				"absicht": {"art": p["muster"][0]["art"], "wert": int(p["muster"][0]["wert"])}}
 		aus["figur"] = u["figur"]
 		aus["dornen"] = u["dornen"]
