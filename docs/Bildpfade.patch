@@ -1,0 +1,173 @@
+diff --git a/game/content/fruehling.json b/game/content/fruehling.json
+index 15a8ecd..34cb37f 100644
+--- a/game/content/fruehling.json
++++ b/game/content/fruehling.json
+@@ -35,7 +35,7 @@
+     "B": {
+      "wert": 4,
+      "name": "Achse richten",
+-     "bild": "schmiede",
++     "bild": "achse",
+      "lohn": "Rad",
+      "lohn_text": "Rad: später einmal 2 Arbeit auf die ARBEIT, ohne Handlung."
+     }
+@@ -53,7 +53,7 @@
+     "G": {
+      "wert": 5,
+      "name": "Flussräuber",
+-     "bild": "pluenderer"
++     "bild": "flussraeuber"
+     },
+     "A": {
+      "wert": 2,
+@@ -63,7 +63,7 @@
+     "Z": {
+      "wert": 2,
+      "name": "Leine sichern",
+-     "bild": "hof",
++     "bild": "leine",
+      "lohn": "Leine",
+      "lohn_text": "Mit der Leine braucht die Fähre morgen 6 statt 8 Arbeit."
+     }
+@@ -81,14 +81,14 @@
+     "B": {
+      "wert": 6,
+      "name": "Fähre flicken",
+-     "bild": "schmiede",
++     "bild": "faehre",
+      "lohn": "Fährhaus",
+      "lohn_text": "Ein Haus. Ab dem Sommer verbindet es zwei Arbeiten."
+     },
+     "Z": {
+      "wert": 2,
+      "name": "Die Fährfrau",
+-     "bild": "fremder",
++     "bild": "faehrfrau",
+      "lohn": "Fährfrau",
+      "lohn_text": "Gibt einmal 2 Essen zu einer Mahlzeit."
+     }
+@@ -141,7 +141,7 @@
+      "G": {
+       "wert": 4,
+       "name": "Rudel am Wehr",
+-      "bild": "woelfe"
++      "bild": "rudel"
+      },
+      "A": {
+       "wert": 5,
+@@ -164,7 +164,7 @@
+     "G": {
+      "wert": 4,
+      "name": "Felddiebe",
+-     "bild": "pluenderer"
++     "bild": "felddiebe"
+     },
+     "B": {
+      "wert": 4,
+@@ -187,7 +187,7 @@
+     "G": {
+      "wert": 5,
+      "name": "Wegelagerer",
+-     "bild": "raubritter"
++     "bild": "wegelagerer"
+     },
+     "Z": {
+      "wert": 4,
+@@ -216,7 +216,7 @@
+     "G": {
+      "wert": 3,
+      "name": "Nachzügler",
+-     "bild": "pluenderer"
++     "bild": "nachzuegler"
+     },
+     "B": {
+      "wert": 4,
+@@ -254,7 +254,7 @@
+     "Z": {
+      "wert": 2,
+      "name": "Karren der Nachbarn",
+-     "bild": "wanderhaendler",
++     "bild": "karren",
+      "lohn": "Karren",
+      "lohn_text": "Ein guter Start in den Sommer."
+     }
+diff --git a/spiel/content/angreifer.json b/spiel/content/angreifer.json
+index 20b73d6..e0b1d07 100644
+--- a/spiel/content/angreifer.json
++++ b/spiel/content/angreifer.json
+@@ -1,18 +1,18 @@
+ {
+- "wolf": {"name": "Wolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 4, "muster": [{"art": "angriff", "wert": 2, "zaehler": 1}], "figur": true, "grund": true},
+- "pluenderer": {"name": "Plünderer", "bild": "res://art/lagen/pluenderer.jpg", "leben": 7, "muster": [{"art": "stehlen", "wert": 3, "zaehler": 2}, {"art": "angriff", "wert": 5, "zaehler": 1}], "figur": true, "grund": true},
+- "schuetze": {"name": "Wilderer", "bild": "res://art/lagen/jagd.jpg", "leben": 5, "muster": [{"art": "dorf", "wert": 4, "zaehler": 2}], "grund": true},
+- "brandstifter": {"name": "Brandstifter", "bild": "res://art/lagen/brand.jpg", "leben": 6, "muster": [{"art": "brand", "wert": 3, "zaehler": 2}], "grund": true},
+- "trommler": {"name": "Trommler", "bild": "res://art/lagen/hauptmann.jpg", "leben": 6, "muster": [{"art": "trommeln", "wert": 1, "zaehler": 2}, {"art": "angriff", "wert": 3, "zaehler": 2}], "grund": true},
+- "geharnischter": {"name": "Geharnischter", "bild": "res://art/lagen/raubritter.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 9, "zaehler": 2}], "panzer": 2, "schlagworte": ["panzer"]},
++ "wolf": {"name": "Wolf", "bild": "res://art/gegner/wolf.jpg", "leben": 4, "muster": [{"art": "angriff", "wert": 2, "zaehler": 1}], "figur": true, "grund": true},
++ "pluenderer": {"name": "Plünderer", "bild": "res://art/gegner/pluenderer.jpg", "leben": 7, "muster": [{"art": "stehlen", "wert": 3, "zaehler": 2}, {"art": "angriff", "wert": 5, "zaehler": 1}], "figur": true, "grund": true},
++ "schuetze": {"name": "Wilderer", "bild": "res://art/gegner/wilderer.jpg", "leben": 5, "muster": [{"art": "dorf", "wert": 4, "zaehler": 2}], "grund": true},
++ "brandstifter": {"name": "Brandstifter", "bild": "res://art/gegner/brandstifter.jpg", "leben": 6, "muster": [{"art": "brand", "wert": 3, "zaehler": 2}], "grund": true},
++ "trommler": {"name": "Trommler", "bild": "res://art/gegner/trommler.jpg", "leben": 6, "muster": [{"art": "trommeln", "wert": 1, "zaehler": 2}, {"art": "angriff", "wert": 3, "zaehler": 2}], "grund": true},
++ "geharnischter": {"name": "Geharnischter", "bild": "res://art/gegner/geharnischter.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 9, "zaehler": 2}], "panzer": 2, "schlagworte": ["panzer"]},
+  "rammbock": {"name": "Rammbock", "bild": "res://art/lagen/belagerung.jpg", "leben": 18, "muster": [{"art": "dorf", "wert": 12, "zaehler": 3}], "figur": true},
+- "seuchentraeger": {"name": "Seuchenträger", "bild": "res://art/lagen/seuche.jpg", "leben": 9, "muster": [{"art": "flaeche", "wert": 3, "zaehler": 2}]},
+- "leitwolf": {"name": "Leitwolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 10, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "wolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}]},
+- "wundarzt": {"name": "Feldscher", "bild": "res://art/lagen/fremder.jpg", "leben": 8, "muster": [{"art": "heilen", "wert": 4, "zaehler": 2}]},
++ "seuchentraeger": {"name": "Seuchenträger", "bild": "res://art/gegner/seuchentraeger.jpg", "leben": 9, "muster": [{"art": "flaeche", "wert": 3, "zaehler": 2}]},
++ "leitwolf": {"name": "Leitwolf", "bild": "res://art/gegner/leitwolf.jpg", "leben": 10, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "wolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}]},
++ "wundarzt": {"name": "Feldscher", "bild": "res://art/gegner/feldscher.jpg", "leben": 8, "muster": [{"art": "heilen", "wert": 4, "zaehler": 2}]},
+  "soeldner": {"name": "Söldner", "bild": "res://art/lagen/pluenderer.jpg", "leben": 9, "muster": [{"art": "angriff", "wert": 8, "zaehler": 1}], "schlagworte": ["brecher"]},
+  "schildknecht": {"name": "Schildknecht", "bild": "res://art/lagen/wache.jpg", "leben": 11, "muster": [{"art": "angriff", "wert": 6, "zaehler": 2}], "schlagworte": ["schuetzt"]},
+  "kopfjaeger": {"name": "Kopfjäger", "bild": "res://art/lagen/jagd.jpg", "leben": 8, "muster": [{"art": "jagd", "wert": 8, "zaehler": 2}]},
+- "winterkrieger": {"name": "Winterkrieger", "bild": "res://art/lagen/frost.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 2}, {"art": "staerken", "wert": 3, "zaehler": 1}]},
++ "winterkrieger": {"name": "Winterkrieger", "bild": "res://art/gegner/winterkrieger.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 2}, {"art": "staerken", "wert": 3, "zaehler": 1}]},
+  "eiswolf": {"name": "Eiswolf", "bild": "res://art/lagen/woelfe.jpg", "leben": 10, "muster": [{"art": "angriff", "wert": 7, "zaehler": 1}]},
+  "frostriese": {"name": "Frostriese", "bild": "res://art/lagen/frost.jpg", "leben": 20, "muster": [{"art": "angriff", "wert": 11, "zaehler": 2}], "schlagworte": ["wucht"]},
+  "fackeltraeger": {"name": "Fackelträger", "bild": "res://art/lagen/brand.jpg", "leben": 8, "muster": [{"art": "brand", "wert": 5, "zaehler": 1}]},
+@@ -24,5 +24,5 @@
+  "hauptmann": {"name": "Hauptmann", "bild": "res://art/lagen/hauptmann.jpg", "leben": 34, "muster": [{"art": "angriff", "wert": 12, "zaehler": 1}, {"art": "jagd", "wert": 10, "zaehler": 1}, {"art": "rufen", "wert": 1, "zaehler": 1, "wen": "soeldner"}, {"art": "angriff", "wert": 12, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true},
+  "schwarzer_ritter": {"name": "Schwarzer Ritter", "bild": "res://art/lagen/raubritter.jpg", "leben": 32, "muster": [{"art": "angriff", "wert": 11, "zaehler": 1}, {"art": "flaeche", "wert": 4, "zaehler": 1}, {"art": "jagd", "wert": 9, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}], "hart": true, "schlagworte": ["wucht", "standhaft"], "figur": true},
+  "feldherr": {"name": "Feldherr", "bild": "res://art/lagen/hauptmann.jpg", "leben": 29, "muster": [{"art": "rufen", "wert": 1, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 9, "zaehler": 1}, {"art": "trommeln", "wert": 1, "zaehler": 1}, {"art": "jagd", "wert": 8, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true},
+- "winterheer": {"name": "Die Vorhut", "bild": "res://art/lagen/winterheer.jpg", "leben": 22, "muster": [{"art": "rufen", "wert": 2, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}, {"art": "angriff", "wert": 7, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true, "phasen": [{"name": "Das Winterheer", "leben": 26, "schlagworte": ["standhaft"], "muster": [{"art": "flaeche", "wert": 5, "zaehler": 1}, {"art": "angriff", "wert": 9, "zaehler": 1}]}, {"name": "Der Wolfspelz", "leben": 28, "schlagworte": ["wucht", "standhaft"], "muster": [{"art": "dorf", "wert": 8, "zaehler": 1}, {"art": "jagd", "wert": 11, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}]}]}
++ "winterheer": {"name": "Die Vorhut", "bild": "res://art/gegner/vorhut.jpg", "leben": 22, "muster": [{"art": "rufen", "wert": 2, "zaehler": 1, "wen": "eiswolf"}, {"art": "angriff", "wert": 7, "zaehler": 1}, {"art": "angriff", "wert": 7, "zaehler": 1}], "hart": true, "schlagworte": ["standhaft"], "figur": true, "phasen": [{"name": "Das Winterheer", "bild": "res://art/lagen/winterheer.jpg", "leben": 26, "schlagworte": ["standhaft"], "muster": [{"art": "flaeche", "wert": 5, "zaehler": 1}, {"art": "angriff", "wert": 9, "zaehler": 1}]}, {"name": "Der Wolfspelz", "bild": "res://art/gegner/wolfspelz.jpg", "leben": 28, "schlagworte": ["wucht", "standhaft"], "muster": [{"art": "dorf", "wert": 8, "zaehler": 1}, {"art": "jagd", "wert": 11, "zaehler": 1}, {"art": "staerken", "wert": 3, "zaehler": 1}]}]}
+ }
+diff --git a/spiel/core/kampf_regeln.gd b/spiel/core/kampf_regeln.gd
+index 8e236d9..1d83952 100644
+--- a/spiel/core/kampf_regeln.gd
++++ b/spiel/core/kampf_regeln.gd
+@@ -205,6 +205,7 @@ static func besiegt(k: Variant, a: Dictionary) -> bool:
+ 		var p: Dictionary = phasen[int(a["phase"])]
+ 		a["phase"] = int(a["phase"]) + 1
+ 		a["name"] = p.get("name", a["name"])
++		a["bild"] = p.get("bild", a["bild"])
+ 		a["leben"] = int(p["leben"])
+ 		a["leben_max"] = int(p["leben"])
+ 		a["panzer"] = int(p.get("panzer", a["panzer"]))
+diff --git a/spiel/ui/dorf.gd b/spiel/ui/dorf.gd
+index ab2c249..25d5c24 100644
+--- a/spiel/ui/dorf.gd
++++ b/spiel/ui/dorf.gd
+@@ -61,7 +61,9 @@ func _draw() -> void:
+ 	var puls := 0.5 + 0.5 * sin(_zeit * 6.0)
+ 	var tusche := Stil.TINTE
+ 	# Wachturm und Palisade als Teil der Szene, darunter dunkler Grund
+-	draw_texture_rect_region(Stil.bild("res://art/lagen/wache.jpg"), BILD, Rect2(14, 0, 580, 1024), ton)
++	var tor := Stil.bild("res://art/lagen/tor.jpg")
++	var hoehe := tor.get_width() * BILD.size.y / BILD.size.x
++	draw_texture_rect_region(tor, BILD, Rect2(0, (tor.get_height() - hoehe) * 0.5, tor.get_width(), hoehe), ton)
+ 	draw_polygon(PackedVector2Array([Vector2(0, BILD.end.y - 60), Vector2(BILD.end.x, BILD.end.y - 60), Vector2(BILD.end.x, MASS.y), Vector2(0, MASS.y)]),
+ 		PackedColorArray([Color(0.05, 0.04, 0.04, 0.0), Color(0.05, 0.04, 0.04, 0.0), Color(0.04, 0.04, 0.05, 0.0), Color(0.04, 0.04, 0.05, 0.0)]))
+ 	var erde := Color("4a2812") * ton
+diff --git a/spiel/ui/wappen.gd b/spiel/ui/wappen.gd
+index 908c8f1..a6647e1 100644
+--- a/spiel/ui/wappen.gd
++++ b/spiel/ui/wappen.gd
+@@ -29,7 +29,7 @@ const WAPPEN := {
+ const NACH_ABSICHT := {"angriff": "schwert", "dorf": "bogen", "stehlen": "sack", "rufen": "horn", "staerken": "helm", "flaeche": "klauen", "brand": "fackel",
+ 	"trommeln": "trommel", "heilen": "kreuz", "jagd": "jagd"}
+ ## Angreifer, deren Bild eine Figur zeigt.
+-const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr"]
++const FIGUR: Array[String] = ["wolf", "pluenderer", "raubritter", "hauptmann", "winterheer", "rammbock", "sturmbock", "schwarzer_ritter", "feldherr", "schuetze", "brandstifter", "seuchentraeger", "winterkrieger", "wundarzt", "trommler", "geharnischter", "leitwolf"]
+ 
+ static func hat_figur(e: Dictionary) -> bool:
+ 	var figur: bool = FIGUR.has(e.get("id", ""))

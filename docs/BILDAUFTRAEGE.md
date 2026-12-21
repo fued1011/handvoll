@@ -1,5 +1,7 @@
 # Bildaufträge für ChatGPT
 
+> **Bildlieferung 21.12.2026** – 40 JPGs auf `art/bildauftraege-40`. Im Neubau liegen die Gegner 1–8, Wolf, Plünderer, Vorhut, Wolfspelz und das Tor bereit. Im Archiv liegen 17 Porträts und zehn Frühlingsszenen. Der optionale Patch `docs/Bildpfade.patch` ist für 4de0b08 vorbereitet, noch nicht im Spiel angewendet. Offen sind 9–17, Schwarzer Ritter und Feldherr.
+
 > **Stand 15.12.2026, mittags:** Die Aufträge 1 bis 13 sind geliefert und eingebaut. Auch 14 und 15 (Knecht, Tagelöhnerin) sind seit 11:45 eingebaut. Es ist kein Auftrag mehr offen.
 
 > **Stand 17.12.2026 (neuer Entwurf, Frühling):** Kein Bild ist zwingend offen. Senta nutzt das vorhandene Bild der Botin (`lene.jpg`). Die Ziele des Frühlings leihen sich vorhandene Ortsbilder. Wer eigene Bilder will, findet die Wunschliste am Ende dieser Datei. Bauten bekommen vorerst gezeichnete Zeichen statt gemalter Bilder (Zusage vom 17.12.2026).

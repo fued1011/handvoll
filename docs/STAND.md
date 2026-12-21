@@ -34,6 +34,7 @@ Diese Datei wird überschrieben, nicht verlängert. Die Geschichte steht in den 
 | Familien | Bauern und Raufbolde klar schwächer als Schmiede und Jäger |
 | Mahlzeit | "jeden Menschen nehmen" liegt nicht unter der normalen Wahl (bei 40 Läufen nicht belastbar) |
 | Gegnerbilder | 17 Arten sind im Code gezeichnete Figuren, einfacher als die gemalten Porträts. Aufträge nach Dringlichkeit in `docs/BILDAUFTRAEGE.md` |
+| Bildlieferung 21.12. | 12 Gegner und Tor bereit, Einbindung noch offen. Siehe `docs/BILDAUFTRAEGE.md`. |
 | Hinweistafel | verdeckt in der Beute einen Teil der Nachbarkarte; in Zuzug, Händler, Schmiede, Stapelansicht, Anführerwahl, Ende derselbe Code, aber nicht im Bild geprüft |
 | Nur mit erfundenem Stand gesehen | Vorschau mit Tod, Mahlzeit-Warnung in Rot, Zermürbung |
 | Dateigrößen | `tools/fotolauf.gd` rund 880 Zeilen, `ui/kampf.gd` rund 370 |
