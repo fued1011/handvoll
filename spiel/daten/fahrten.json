@@ -1,0 +1,7 @@
+[
+{"name": "Bergwerk", "kunde": "jorn", "b": 4, "h": 3, "std": 6, "gegend": "wiese", "rampe": {"ofen": 1, "erz": 3, "eis": 3}, "auftrag": {"stahl": 2}, "medaillen": [46, 54]},
+{"name": "Räucherei", "kunde": "oswin", "b": 5, "h": 3, "std": 7, "gegend": "wiese", "rampe": {"ofen": 1, "holz": 2, "fleisch": 4, "eis": 2}, "auftrag": {"rauchfleisch": 2}, "medaillen": [44, 58]},
+{"name": "Wirtshaus", "kunde": "berta", "b": 5, "h": 4, "std": 8, "gegend": "wald", "rampe": {"ofen": 1, "erz": 2, "eis": 3, "holz": 3, "fleisch": 4, "pulver": 1}, "auftrag": {"rauchfleisch": 2, "stahl": 1}, "ereignis": {"std": 5, "a": "regen", "b": "sonne"}, "medaillen": [78, 97]},
+{"name": "Schmiede", "kunde": "tam", "b": 5, "h": 3, "std": 8, "gegend": "wueste", "rampe": {"becken": 1, "greifer": 2, "erz": 6, "eis": 3}, "auftrag": {"stahl": 5}, "medaillen": [100, 108]},
+{"name": "Festung", "kunde": "hedda", "b": 6, "h": 5, "std": 8, "gegend": "pass", "rampe": {"becken": 2, "greifer": 3, "erz": 9, "eis": 5, "holz": 3, "fleisch": 3, "pulver": 2}, "auftrag": {"stahl": 5, "rauchfleisch": 1}, "ereignis": {"std": 5, "a": "schlagloch", "b": "raeuber"}, "medaillen": [155, 182]}
+]
