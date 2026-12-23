@@ -74,7 +74,6 @@ if __name__=='__main__':
     for i in range(1,4): o[np.roll(a,i,0)>0]=(*pal[20],255)
     yy=np.arange(h)[:,None]*np.ones((1,w)); B4=np.tile(np.array([[0,2],[3,1]])/4.,(h//2+1,w//2+1))[:h,:w]; v=(yy-3)/(h-12)*4.2+B4*.9; idx=np.array([25,24,24,23,23,22])[np.clip(v,0,5).astype(int)]; m=a>0; o[m]=np.dstack([pal[idx],np.full((h,w),255)])[m]
     ob=m&(np.roll(a,1,0)==0); o[ob]=(*pal[25],255); un=m&(np.roll(a,-1,0)==0); o[un]=(*pal[21],255); sp('logo',o)
-    a=np.array(Image.open(f'{alt}/z_raeuber.png').convert('RGBA')).astype(np.float32); al=a[...,3:]/255; k=cv2.resize(a[...,:3]*al,(46,46),interpolation=cv2.INTER_AREA); m=cv2.resize(al[...,0],(46,46),interpolation=cv2.INTER_AREA); sp('raeuber',np.dstack([naechste(k/np.maximum(m,1e-3)[...,None]),(m>.5)*255]))
     a=np.array(Image.open(f'{alt}/z_medaille.png').convert('RGBA')).astype(np.float32); al=a[...,3:]/255; k=cv2.resize(a[...,:3]*al,(44,44),interpolation=cv2.INTER_AREA); m=cv2.resize(al[...,0],(44,44),interpolation=cv2.INTER_AREA); sp('z_medaille_g',np.dstack([naechste(k/np.maximum(m,1e-3)[...,None]),(m>.5)*255]))
     g=np.hypot(*(np.mgrid[0:128,0:128].astype(np.float32)-63.5))/63.5; sp('schein',np.dstack([np.full((128,128,3),255),np.clip(1-g,0,1)**1.9*255]))
     for i,rr in enumerate((3,5,7,10,13)):
@@ -83,4 +82,4 @@ if __name__=='__main__':
     for p in glob.glob(f'{alt}/*.jpg'):
         a=np.array(Image.open(p).convert('RGB')).astype(np.float32); W=a.shape[1]; a=a[int(W*.04):int(W*.04)+int(W*.92),int(W*.04):int(W*.96)]; a=cv2.resize(a,(56,56),interpolation=cv2.INTER_AREA); l=a@np.array([.3,.59,.11],np.float32); a=np.clip((a-110)*1.35+118,0,255); hg=(l>196)&(a[...,2]>140); hg=(cv2.dilate(hg.astype(np.uint8),np.ones((3,3),np.uint8))>0)&(l>120)
         z=naechste(a); 
-        bg=np.where((np.add.outer(np.arange(56),np.arange(56))%2==0)[...,None]&(np.arange(56)[:,None,None]>30),pal[3],pal[2]); z=np.where(hg[...,None],bg,z); sp('p_'+os.path.basename(p)[:-4],np.dstack([z,np.full((56,56),255)]))
+        bg=np.where((np.add.outer(np.arange(56),np.arange(56))%2==0)[...,None]&(np.arange(56)[:,None,None]>30),pal[3],pal[2]); z=np.where(hg[...,None],bg,z); sp('p_'+os.path.basename(p)[:-4],np.dstack([z,np.full((56,56),255)])); q=cv2.resize(np.where(hg[...,None],pal[2],a).astype(np.float32),(24,24),interpolation=cv2.INTER_AREA); sp('q_'+os.path.basename(p)[:-4],np.dstack([naechste(np.clip((q-110)*1.15+115,0,255)),np.full((24,24),255)]))

@@ -44,6 +44,40 @@ func _init() -> void:
 	l = Ladung.new(4, 3); l.lege("pilz", 1, 2); l.lege("wasser", 0, 2); fahre(l, 2); p(l.zaehle("pilz") == 2, "Pilz wächst")
 	l = Ladung.new(4, 3); var a := l.lege("holz", 0, 0); var c := l.lege("erz", 3, 0)
 	p(l.tausch_mit(a, 2, 0, 0) == c and l.bewege(a, 2, 0, 0) and art(l, 0, 0) == "erz", "Tausch")
+	# Werkbank, Kälte, Umbauten, Sonderfracht
+	l = Ladung.new(4, 3); l.lege("werkbank", 1, 1); l.lege("stahl", 0, 1); l.lege("holz", 2, 1); fahre(l, 1); p(l.zaehle("axt") == 1 and l.dinge.size() == 2 and art(l, 0, 1) == "axt", "Axt")
+	l = Ladung.new(4, 3); l.lege("eiskiste", 0, 0); l.lege("kristall", 1, 0); l.lege("wasser", 0, 1); l.lege("schlamm", 0, 2); fahre(l, 2); p(art(l, 1, 0) == "froststein" and art(l, 0, 1) == "eis", "Kälte")
+	l = Ladung.new(5, 3); l.umbauten = {"kupferboden": true}; l.lege("becken", 0, 2); l.lege("erz", 2, 2); fahre(l, 2); p(art(l, 2, 2) == "glut", "Kupferboden")
+	l = Ladung.new(5, 3); l.umbauten = {"sprengmeister": true}; l.lege("becken", 0, 0); l.lege("pulver", 1, 0); l.lege("erz", 2, 0); fahre(l, 1); p(art(l, 2, 0) == "glut" and l.zaehle("pulver") == 0, "Sprengmeister")
+	l = Ladung.new(4, 3); l.umbauten = {"gussform": true}; l.lege("glut", 0, 0); fahre(l, 2); p(l.zaehle("stahl") == 1, "Gussform")
+	l = Ladung.new(5, 4); l.lege("nimmersatt", 0, 0); l.lege("asche", 2, 0); l.lege("stahl", 4, 3); fahre(l, 2); p(l.zaehle("stahl") == 1 and l.zaehle("asche") == 0, "Nimmersatt frisst Abfall"); fahre(l, 2); p(l.zaehle("stahl") == 0, "Nimmersatt bricht aus")
+	l = Ladung.new(5, 3); l.lege("sturm", 4, 2); l.lege("erz", 2, 1); fahre(l, 2); p(art(l, 1, 1) == "erz", "Sturm nach hinten"); fahre(l, 2); p(art(l, 2, 1) == "erz", "Sturm nach vorn")
+	l = Ladung.new(6, 3); l.lege("drachenei", 0, 0); l.lege("erz", 3, 0); fahre(l, 3); p(art(l, 3, 0) == "erz", "Ei noch klein"); fahre(l, 3); p(art(l, 3, 0) == "glut", "Ei strahlt weit")
+	# Ganze Reisen: kaufen, zurückgeben, speichern, laden
+	for i in 60:
+		var q := Lauf.neu(i % 3, 0, i)
+		p(q.ziele.size() == 2 and q.gold > 0, "Start")
+		var g := q.gold
+		var w: String = q.ort.angebot.keys()[0]
+		for x in 12:
+			var id := q.ladung.lege(w, x % 4, x / 4)
+			if id != 0:
+				q.kaufe(w, id); q.verkaufe(id); break
+		p(q.gold == g, "Rückgabe")
+		while true:
+			var z := Lauf.lade(q.sichere())
+			p(z.sichere() == q.sichere(), "Speichern")
+			q.abfahrt()
+			for std in int(q.ziel().std): q.ladung.schritt(q.ereignis(q.ziel(), std + 1, "a"))
+			q.ankunft(); q.gold += 2000
+			if q.zahltag():
+				p(q.zahle(), "Zahlen")
+				if q.letzte_region(): break
+				q.umbauten[q.drei_umbauten()[0]] = true
+				while not q.naechster_ausbau().is_empty(): q.baue_aus()
+				q.naechste_region()
+			else: p(q.ziele.size() == (1 if q.fahrt == 3 else 3), "Ziele")
+		p(q.bilanz.fahrten == 12, "zwölf Fahrten")
 	# Zufallsfahrten: Felder und Dinge bleiben stimmig
 	var r := RandomNumberGenerator.new(); r.seed = 5
 	var arten: Array = Ladung.stoffe().keys()

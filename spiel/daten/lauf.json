@@ -1,0 +1,355 @@
+{
+ "rezepte": [
+  [
+   "runenklinge",
+   "stahl",
+   "kristall"
+  ],
+  [
+   "festmahl",
+   "rauchfleisch",
+   "trockenpilz"
+  ],
+  [
+   "brandflasche",
+   "glas",
+   "pulver"
+  ],
+  [
+   "heiltrank",
+   "glas",
+   "pilz"
+  ],
+  [
+   "axt",
+   "stahl",
+   "holz"
+  ]
+ ],
+ "regionen": [
+  {
+   "name": "Das Tal",
+   "gegenden": [
+    "wiese",
+    "wiese",
+    "wald"
+   ],
+   "rohstoffe": [
+    "erz",
+    "eis",
+    "holz",
+    "fleisch",
+    "pilz"
+   ],
+   "waren": [
+    "stahl",
+    "rauchfleisch",
+    "trockenpilz",
+    "roheisen",
+    "braten",
+    "glut"
+   ],
+   "geraete": [
+    "greifer",
+    "becken",
+    "werkbank"
+   ],
+   "boss": "drachenei",
+   "lohn": 60,
+   "schuld": 170,
+   "std": [
+    6,
+    8
+   ]
+  },
+  {
+   "name": "Die Glutsteppe",
+   "gegenden": [
+    "wueste",
+    "wueste",
+    "wald"
+   ],
+   "rohstoffe": [
+    "erz",
+    "eis",
+    "holz",
+    "fleisch",
+    "pilz",
+    "sand",
+    "pulver"
+   ],
+   "waren": [
+    "stahl",
+    "rauchfleisch",
+    "glas",
+    "axt",
+    "heiltrank",
+    "brandflasche",
+    "festmahl"
+   ],
+   "geraete": [
+    "greifer",
+    "becken",
+    "werkbank",
+    "eiskiste"
+   ],
+   "boss": "sturm",
+   "lohn": 120,
+   "schuld": 430,
+   "std": [
+    7,
+    8
+   ]
+  },
+  {
+   "name": "Der Hohe Pass",
+   "gegenden": [
+    "pass",
+    "pass",
+    "wald"
+   ],
+   "rohstoffe": [
+    "erz",
+    "eis",
+    "holz",
+    "fleisch",
+    "pilz",
+    "sand",
+    "pulver",
+    "kristall"
+   ],
+   "waren": [
+    "axt",
+    "runenklinge",
+    "heiltrank",
+    "brandflasche",
+    "festmahl",
+    "glutstein",
+    "froststein"
+   ],
+   "geraete": [
+    "greifer",
+    "becken",
+    "werkbank",
+    "eiskiste"
+   ],
+   "boss": "nimmersatt",
+   "lohn": 240,
+   "schuld": 850,
+   "std": [
+    7,
+    8
+   ]
+  }
+ ],
+ "ausbau": [
+  [
+   5,
+   3,
+   45
+  ],
+  [
+   5,
+   4,
+   85
+  ],
+  [
+   6,
+   4,
+   140
+  ],
+  [
+   6,
+   5,
+   220
+  ]
+ ],
+ "orte": [
+  [
+   "Bergwerk",
+   "jorn",
+   "mine",
+   "Der Stollen frisst Werkzeug. Bring was Hartes."
+  ],
+  [
+   "Räucherei",
+   "oswin",
+   "haus",
+   "Riecht gut bei dir. Zeig her."
+  ],
+  [
+   "Wirtshaus",
+   "berta",
+   "gasthaus",
+   "Meine Gäste haben Hunger und lange Messer."
+  ],
+  [
+   "Schmiede",
+   "tam",
+   "schmiede",
+   "Mein Ofen ist aus. Deiner nicht."
+  ],
+  [
+   "Festung",
+   "hedda",
+   "burg",
+   "Der Hauptmann zahlt. Wenn es ankommt."
+  ],
+  [
+   "Mühle",
+   "kuno",
+   "muehle",
+   "Vorsicht mit Feuer. Mehlstaub."
+  ],
+  [
+   "Hafen",
+   "yrsa",
+   "haus",
+   "Das Schiff wartet nicht."
+  ],
+  [
+   "Kloster",
+   "mila",
+   "kapelle",
+   "Wir fragen nicht, woher es kommt."
+  ],
+  [
+   "Zollhaus",
+   "gret",
+   "burg",
+   "Papiere? Nein? Dann eben Ware."
+  ],
+  [
+   "Gerberei",
+   "lene",
+   "haus",
+   "Beschwer dich nicht über den Geruch."
+  ],
+  [
+   "Leuchtturm",
+   "falk",
+   "turm",
+   "Alles, was brennt, kaufe ich."
+  ],
+  [
+   "Marktplatz",
+   "rik",
+   "gasthaus",
+   "Heute billig, morgen teuer."
+  ],
+  [
+   "Wachturm",
+   "runa",
+   "turm",
+   "Hier oben kommt sonst keiner vorbei."
+  ],
+  [
+   "Apotheke",
+   "ilse",
+   "haus",
+   "Pilze. Haben Sie Pilze?"
+  ]
+ ],
+ "umbauten": {
+  "kupferboden": [
+   "Kupferboden",
+   "Hitze läuft in der untersten Reihe ein Feld weiter."
+  ],
+  "glasdach": [
+   "Glasdach",
+   "Jede dritte Stunde brennt die Sonne auf die oberste Reihe."
+  ],
+  "eiskeller": [
+   "Eiskeller",
+   "Die unterste Reihe ist immer kalt."
+  ],
+  "rauchfang": [
+   "Rauchfang",
+   "Rauch hält doppelt so lange."
+  ],
+  "sprengmeister": [
+   "Sprengmeister",
+   "Explosionen erhitzen, statt zu zerstören."
+  ],
+  "geheimfach": [
+   "Geheimfach",
+   "Räuber finden nichts."
+  ],
+  "gussform": [
+   "Gussform",
+   "Gluteisen wird beim Abkühlen zu Stahl."
+  ],
+  "zunge": [
+   "Silberzunge",
+   "Preise fallen nur halb so schnell."
+  ],
+  "hand": [
+   "Zweites Paar Hände",
+   "Drei Handgriffe mehr je Fahrt."
+  ],
+  "mist": [
+   "Mistbeet",
+   "Pilze wachsen doppelt so schnell."
+  ]
+ },
+ "starts": [
+  {
+   "name": "Schmiedewagen",
+   "text": "Ein Ofen und ein leerer Bauch.",
+   "gold": 24,
+   "dinge": [
+    [
+     "ofen",
+     1,
+     1,
+     0
+    ]
+   ],
+   "umbauten": []
+  },
+  {
+   "name": "Räucherwagen",
+   "text": "Ein kleines Feuer und ein kalter Keller.",
+   "gold": 30,
+   "dinge": [
+    [
+     "becken",
+     1,
+     1,
+     0
+    ]
+   ],
+   "umbauten": [
+    "eiskeller"
+   ]
+  },
+  {
+   "name": "Pulverwagen",
+   "text": "Hier hat schon einer nicht aufgepasst.",
+   "gold": 20,
+   "dinge": [
+    [
+     "becken",
+     1,
+     1,
+     0
+    ],
+    [
+     "pulver",
+     3,
+     0,
+     0
+    ],
+    [
+     "pulver",
+     3,
+     1,
+     0
+    ]
+   ],
+   "umbauten": [
+    "sprengmeister"
+   ]
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 extends Node2D
-## Titel, die drei Fahrten, danach die Reihe ohne Ende.
+## Titel, Aufbruch, Zahltag, Umbauten, Ende, Frachtbuch. Hält die Reise und speichert sie.
 var ton := Ton.new()
 var szene := Szene.new()
 var fahrt := Fahrt.new()
@@ -7,20 +7,14 @@ var decke := CanvasLayer.new()
 var rahmen := SubViewportContainer.new()     # hier drin ist alles klein; draußen nur ganzzahlig vergrößert und auf die Palette gelegt
 var sicht := SubViewport.new()
 var laut := Button.new()
-var fahrten: Array = []
-var endlos: Array = []
-var nr := 0
-var reihe := 0
-var kasse := 0
-var beste := 0
-var medaillen: Array = []
+var lauf: Lauf = null
+var merk := {"entdeckt": {}, "reisen": 0, "siege": 0, "weit": 0, "stufe": 0}   # bleibt über Reisen
 var _tafel: Control = null
 var _titelwagen: Wagen
-const MERK := "user://fracht.cfg"
+const MERK := "user://frachtbuch.txt"
+static var REISE := "user://reise.txt"
 
 func _ready() -> void:
-	fahrten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/fahrten.json"))
-	endlos = JSON.parse_string(FileAccess.get_file_as_string("res://daten/endlos.json"))
 	add_child(ton)
 	rahmen.stretch = true
 	rahmen.size = Vector2(1920, 1080)
@@ -38,10 +32,23 @@ func _ready() -> void:
 	sicht.add_child(fahrt)
 	sicht.add_child(decke)
 	pixel(4)
-	var c := ConfigFile.new()
-	if c.load(MERK) == OK:
-		beste = c.get_value("reihe", "beste", 0)
-	fahrt.fertig.connect(_fertig)
+	fahrt.angekommen.connect(_sichere)
+	fahrt.zahlen.connect(_zahltag)
+	fahrt.pleite.connect(_ende.bind(false))
+	fahrt.groesse_neu.connect(func() -> void:
+		_stelle_auf(false)
+		fahrt.wagen.beben(4)
+		fahrt.wagen.koerner.dampf(Vector2(fahrt.plan.b * 16, 10), 90, 60.0, Color("7d4632"), 1.2))
+	fahrt.entdeckt.connect(func(x: String) -> void:
+		merk.entdeckt[x] = true
+		_merke())
+	var probe := OS.get_cmdline_user_args().has("--fotos") or OS.get_cmdline_user_args().has("--stand")
+	if not probe and FileAccess.file_exists(MERK):
+		var d: Variant = str_to_var(FileAccess.get_file_as_string(MERK))
+		if d is Dictionary:
+			merk.merge(d, true)
+	fahrt.kennt = merk.entdeckt
+	Hinweis.entdeckt = merk.entdeckt
 	var a := OS.get_cmdline_user_args()
 	for q: Array in [["--fotos", "durchlauf"], ["--stand", "stand"]]:
 		if a.has(q[0]):
@@ -66,15 +73,42 @@ func pixel(k: int) -> void:
 	laut.position = Vector2(Stil.b - 112, 2)
 	szene.richte()
 
+func _merke() -> void:
+	if not Probe.aus:
+		FileAccess.open(MERK, FileAccess.WRITE).store_string(var_to_str(merk))
+
+func _sichere() -> void:
+	merk.weit = maxi(merk.weit, lauf.region * 4 + lauf.fahrt)
+	_merke()
+	if not Probe.aus or REISE.contains("klicktest"):
+		FileAccess.open(REISE, FileAccess.WRITE).store_string(lauf.sichere())
+
 func _weg_tafel() -> void:
 	if _tafel:
 		_tafel.queue_free()
 		_tafel = null
 
-func titel() -> void:
+func _neue_tafel(inhalt: Control) -> void:
 	_weg_tafel()
+	_tafel = Control.new()
+	decke.add_child(_tafel)
+	_tafel.add_child(inhalt)
+
+func _knopf(text: String, haupt: bool, p: Vector2, tat: Callable, breite := 100.0) -> Button:
+	var b := Stil.knopf(text, haupt)
+	b.position = p.round()
+	b.custom_minimum_size = Vector2(breite, 26)
+	b.pressed.connect(func() -> void:
+		ton.spiel("klick")
+		Probe.notiere("knopf", {"text": text})
+		tat.call())
+	_tafel.add_child(b)
+	return b
+
+func titel() -> void:
 	fahrt.schliesse()
 	pixel(4)
+	laut.position = Vector2(Stil.b - 24, 2)
 	szene.gegend = "wiese"
 	szene.wetter = ""
 	szene.tempo = 60
@@ -83,100 +117,267 @@ func titel() -> void:
 	szene.mond = Vector2(0.56, 0.34)
 	szene.mond_r = 0.31
 	szene.blick = 1.0
+	szene.stadt("haus")
+	szene._stadt.position.x = -900
 	ton.musik("musik_fahrt")
-	_titelwagen = Wagen.new()
-	sicht.add_child(_titelwagen)
-	sicht.move_child(_titelwagen, 1)
+	if _titelwagen == null:
+		_titelwagen = Wagen.new()
+		sicht.add_child(_titelwagen)
+		sicht.move_child(_titelwagen, 1)
 	_titelwagen.richte(5, 3)
-	laut.position = Vector2(Stil.b - 24, Stil.h - 24)
-	_titelwagen._grund = Vector2(96, 119)
+	_titelwagen._grund = Vector2(150, 114)
 	_titelwagen._setze_blick(0.0)
 	szene.strasse = _titelwagen.strassenhoehe()
-	szene.licht_ort = Vector2(176, 26)
+	szene.licht_ort = Vector2(230, 26)
 	szene.glut = 0.8
 	_titelwagen.faehrt = true
 	var l := Ladung.new(5, 3)
-	for t: Array in [["ofen", 1, 1, 0], ["erz", 3, 2, 0], ["eis", 3, 1, 0], ["holz", 1, 0, 0], ["fleisch", 0, 0, 1], ["pilz", 4, 2, 0], ["pulver", 4, 0, 0], ["greifer", 4, 1, 3], ["stahl", 0, 2, 0]]:
+	for t: Array in [["ofen", 1, 1, 0], ["erz", 3, 2, 0], ["runenklinge", 3, 1, 0], ["holz", 1, 0, 0], ["fleisch", 0, 0, 0], ["heiltrank", 4, 2, 0], ["pulver", 4, 0, 0], ["greifer", 4, 1, 3], ["stahl", 0, 2, 0]]:
 		l.lege(t[0], t[1], t[2], t[3])
 	_titelwagen.zeige(l, {}, false)
 	_titelwagen.einfluss = []
-	_tafel = Control.new()
-	decke.add_child(_tafel)
-	var z := Titelzug.new()
-	_tafel.add_child(z)
-	var b := Stil.knopf("Losfahren", true)
-	b.position = Vector2(140, 238)
-	b.custom_minimum_size = Vector2(100, 26)
-	b.pressed.connect(func() -> void:
-		ton.spiel("pfiff")
-		nr = 0
-		starte())
-	_tafel.add_child(b)
-	var q := Stil.knopf("Beenden")
-	q.position = Vector2(246, 238)
-	q.custom_minimum_size = Vector2(76, 26)
-	q.pressed.connect(func() -> void: get_tree().quit())
-	_tafel.add_child(q)
+	_neue_tafel(Titelzug.new())
+	var y := 118.0
+	var alt: Lauf = Lauf.lade(FileAccess.get_file_as_string(REISE)) if FileAccess.file_exists(REISE) else null
+	if alt:
+		_knopf("Weiterfahren", true, Vector2(10, y), func() -> void: lauf = alt; _betritt())
+		y += 30
+	_knopf("Neue Reise", alt == null, Vector2(10, y), _aufbruch)
+	y += 30
+	_knopf("Frachtbuch", false, Vector2(10, y), _buch)
+	y += 30
+	_knopf("Beenden", false, Vector2(10, y), func() -> void: get_tree().quit())
 
-func starte(nochmal := false) -> void:
+func _dunkel() -> Dunkel:
+	return Dunkel.new()
+
+## Startwagen wählen. Die anderen beiden schaltet man frei.
+func _aufbruch() -> void:
+	_neue_tafel(_dunkel())
+	var s: Array = Lauf.daten().starts
+	var k := Karten.new()
+	k.titel = "Womit fährst du los?"
+	for i in s.size():
+		var offen: bool = [true, merk.weit >= 4, merk.weit >= 8][i]
+		var bild: String = ["ofen", "eiskiste", "pulver"][i]
+		k.karten.append({"bild": bild, "name": s[i].name if offen else "Verschlossen", "text": s[i].text if offen else ["", "Zahl die erste Schuld.", "Zahl die zweite Schuld."][i], "offen": offen, "fuss": "%d Gold" % int(s[i].gold) if offen else ""})
+	k.gewaehlt.connect(func(i: int) -> void:
+		lauf = Lauf.neu(i, int(merk.stufe), randi() if not Probe.aus else 7)
+		merk.reisen += 1
+		_merke()
+		ton.spiel("pfiff")
+		_brief())
+	_tafel.add_child(k)
+	_knopf("Zurück", false, Vector2(Stil.b / 2.0 - 40, Stil.h - 34), titel, 80)
+	if int(merk.siege) > 0:
+		var b := _knopf("Zollstufe %d" % int(merk.stufe), false, Vector2(Stil.b - 112, Stil.h - 34), func() -> void:
+			merk.stufe = (int(merk.stufe) + 1) % (int(merk.siege) + 1)
+			_aufbruch())
+		b.tooltip_text = ""
+
+func _brief() -> void:
+	var b := Brief.new()
+	b.kunde = "ansgar"
+	b.titel = "An den Alchemisten"
+	b.text = "Dein Meister ist tot, sein Wagen gehört dir. Seine Schulden auch. Drei Raten: %d, %d und %d. Nach jeder vierten Fahrt stehe ich vor dir." % [_rate(0), _rate(1), _rate(2)]
+	_neue_tafel(_dunkel())
+	_tafel.add_child(b)
+	_knopf("Aufbrechen", true, Vector2(Stil.b / 2.0 - 50, Stil.h / 2.0 + 56), _betritt)
+
+func _rate(i: int) -> int:
+	return roundi(int(Lauf.daten().regionen[i].schuld) * (1.0 + 0.15 * lauf.stufe))
+
+func _betritt() -> void:
 	_weg_tafel()
-	szene.mond = Vector2(0.735, 0.20)
-	szene.mond_r = 0.10
 	if _titelwagen:
 		_titelwagen.queue_free()
 		_titelwagen = null
-	if nr < fahrten.size():
-		pixel(Wagen.pixel(int(fahrten[nr].b), int(fahrten[nr].h)))
-		fahrt.beginne(fahrten[nr], "", fahrt.letzte_packung if nochmal else null)
-	else:
-		if reihe == 0:
-			endlos.shuffle()
-			kasse = 0
-		var e: Dictionary = endlos[reihe % endlos.size()]
-		pixel(Wagen.pixel(int(e.b), int(e.h)))
-		fahrt.beginne(e, "Fahrt %d" % (reihe + 1))
+	szene.mond = Vector2(0.735, 0.20)
+	szene.mond_r = 0.10
+	szene.zeit = 0.0
+	fahrt.seiten.gold_gezeigt = -1.0
+	_stelle_auf(true)
+	_sichere()
 
-func _fertig(e: Dictionary) -> void:
-	var in_reihe := nr >= fahrten.size()
-	if in_reihe and e.ok:
-		reihe += 1
-		kasse += e.wert
-		if reihe > beste:
-			beste = reihe
-			var c := ConfigFile.new()
-			c.set_value("reihe", "beste", beste)
-			c.save(MERK)
-	_tafel = Control.new()
-	decke.add_child(_tafel)
-	var g := Ergebnis.new()
-	g.e = e
-	g.auftrag = fahrt.seiten.auftrag
-	g.in_reihe = in_reihe
-	g.reihe = reihe
-	g.kasse = kasse
-	g.beste = beste
-	_tafel.add_child(g)
-	var knoepfe: Array = []
-	if not in_reihe:
-		knoepfe.append(["Nochmal", starte.bind(true), not e.ok])
-		if e.ok:
-			knoepfe.append(["Weiter", func() -> void: nr += 1; starte(), true])
-	elif e.ok:
-		knoepfe.append(["Nächste Fahrt", starte, true])
-	else:
-		knoepfe.append(["Zum Titel", func() -> void: reihe = 0; titel(), false])
-		knoepfe.append(["Neue Reihe", func() -> void: reihe = 0; starte(), true])
-	var x := roundf(Stil.b / 2.0 - knoepfe.size() * 48.0)
-	for k: Array in knoepfe:
-		var b := Stil.knopf(k[0], k[2])
-		b.position = Vector2(x + 3, roundf(Stil.h / 2.0) + 65)
-		b.custom_minimum_size = Vector2(90, 26)
-		b.pressed.connect(func() -> void:
-			ton.spiel("klick")
-			Probe.notiere("knopf", {"text": k[0], "nr": nr, "reihe": reihe})
-			(k[1] as Callable).call())
-		_tafel.add_child(b)
-		x += 96
+func _stelle_auf(neu: bool) -> void:
+	pixel(Wagen.pixel(lauf.ladung.b, lauf.ladung.h))
+	fahrt.lauf = lauf
+	fahrt.halte_markt(neu)
+	szene.stadt(lauf.ort.bau)
+	if neu and lauf.fahrt == 0:
+		fahrt.blase.sage(lauf.ort.kunde, lauf.ort.spruch)
+
+func _zahltag() -> void:
+	var betrag := lauf.schuld()
+	lauf.zahle()
+	ton.spiel("medaille")
+	Probe.notiere("bezahlt", {"region": lauf.region, "rest": lauf.gold})
+	if lauf.letzte_region():
+		_ende(true)
+		return
+	fahrt.phase = "ende"
+	fahrt.blase.weg()
+	_neue_tafel(_dunkel())
+	var k := Karten.new()
+	k.titel = "%d bezahlt. Der Schmied baut dir was ein." % betrag
+	var drei := lauf.drei_umbauten()
+	for u: String in drei:
+		k.karten.append({"bild": Seiten.UMBILD[u], "name": Lauf.daten().umbauten[u][0], "text": Lauf.daten().umbauten[u][1], "offen": true, "fuss": ""})
+	k.gewaehlt.connect(func(i: int) -> void:
+		lauf.umbauten[drei[i]] = true
+		ton.spiel("greifer")
+		Probe.notiere("umbau", {"name": drei[i]})
+		lauf.naechste_region()
+		_weg_tafel()
+		_stelle_auf(true)
+		_sichere())
+	_tafel.add_child(k)
+
+func _ende(sieg: bool) -> void:
+	fahrt.phase = "ende"
+	fahrt.blase.weg()
+	DirAccess.remove_absolute(REISE)
+	if sieg:
+		merk.siege += 1
+	merk.weit = maxi(merk.weit, lauf.region * 4 + lauf.fahrt)
+	_merke()
+	ton.spiel("medaille" if sieg else "geplatzt")
+	Probe.notiere("ende", {"sieg": sieg, "region": lauf.region, "gold": lauf.gold, "fahrten": lauf.bilanz.fahrten})
+	var b := Brief.new()
+	b.kunde = "ansgar"
+	b.titel = "Schuldenfrei" if sieg else "Der Wagen gehört mir"
+	b.text = "Quittiert. Dein Meister hat das nie geschafft." if sieg else "Dir fehlen %d. Steig ab." % (lauf.schuld() - lauf.gold)
+	b.zeilen = [["Fahrten", str(lauf.bilanz.fahrten)], ["Verkauft für", str(lauf.bilanz.verkauft)], ["Übrig" if sieg else "In der Tasche", str(lauf.gold)]]
+	b.bestes = lauf.bilanz.bestes
+	b.wert = lauf.bilanz.wert
+	_neue_tafel(_dunkel())
+	_tafel.add_child(b)
+	_knopf("Zum Titel", false, Vector2(Stil.b / 2.0 - 106, Stil.h / 2.0 + 80), titel)
+	_knopf("Neue Reise", true, Vector2(Stil.b / 2.0 + 6, Stil.h / 2.0 + 80), _aufbruch)
+
+func _buch() -> void:
+	_neue_tafel(_dunkel())
+	var b := Buch.new()
+	b.entdeckt = merk.entdeckt
+	b.merk = merk
+	_tafel.add_child(b)
+	_knopf("Zurück", false, Vector2(Stil.b / 2.0 - 40, Stil.h - 32), titel, 80)
+
+class Dunkel extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		draw_rect(Rect2(0, 0, Stil.b, Stil.h), Color(0.04, 0.03, 0.08, 0.72))
+
+## Drei Karten zur Wahl.
+class Karten extends Control:
+	signal gewaehlt(i: int)
+	var titel := ""
+	var karten: Array = []
+	var t := 0.0
+	var _an := -1
+	const G := Vector2(134, 164)
+	func _platz(i: int) -> Rect2:
+		var n := karten.size()
+		return Rect2(Vector2(Stil.b / 2.0 + (i - n / 2.0) * (G.x + 10) + 5, Stil.h / 2.0 - 70).floor(), G)
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _process(dt: float) -> void:
+		t += dt
+		queue_redraw()
+	func _input(e: InputEvent) -> void:
+		if e is InputEventMouse:
+			_an = -1
+			for i in karten.size():
+				if _platz(i).has_point(e.position) and karten[i].offen:
+					_an = i
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _an >= 0 and t > 0.5:
+			var i := _an
+			set_process_input(false)
+			get_viewport().set_input_as_handled()    # sonst greift derselbe Klick in den Wagen dahinter
+			gewaehlt.emit(i)
+	func _draw() -> void:
+		Stil.schreibe(self, titel, Vector2(Stil.b / 2.0, Stil.h / 2.0 - 96), 27, Stil.GOLD, true)
+		for i in karten.size():
+			var k: Dictionary = karten[i]
+			var r := _platz(i)
+			var u := clampf(t * 4.0 - i * 0.35, 0, 1)
+			r.position.y += roundf((1 - u) * (1 - u) * 160.0) - (4 if i == _an else 0)
+			draw_style_box(Stil.flaeche("u_papier", 10, Color.WHITE if k.offen else Color(0.45, 0.42, 0.5)), r)
+			if i == _an:
+				draw_rect(r.grow(1), Stil.GOLD, false, 1)
+			var m := r.position + Vector2(G.x / 2.0, 0)
+			draw_texture(Stil.bild("u_fach"), (m + Vector2(-19, 12)).floor())
+			Stil.zeichne(self, "m_" + k.bild, m + Vector2(0, 30), Color.WHITE if k.offen else Color(0.1, 0.08, 0.1))
+			Stil.schreibe(self, k.name, m + Vector2(0, 62), 21 if Stil.breite(k.name, 21) < 118 else 19, Color("34101a"))
+			Stil.absatz(self, k.text, r.position + Vector2(10, 82), G.x - 20, 19, Color("5c3228"), true)
+			if k.fuss != "":
+				Stil.schreibe(self, k.fuss, r.position + Vector2(G.x / 2.0, G.y - 14), 19, Color("a4623f"))
+
+## Ein Brief: Anfang und Ende der Reise.
+class Brief extends Control:
+	var kunde := ""
+	var titel := ""
+	var text := ""
+	var zeilen: Array = []
+	var bestes := ""
+	var wert := 0
+	var t := 0.0
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _process(dt: float) -> void:
+		t += dt
+		queue_redraw()
+	func _draw() -> void:
+		var m := Vector2(Stil.b / 2.0, Stil.h / 2.0).floor()
+		var h := 150.0 if zeilen.is_empty() else 190.0
+		var o := m + Vector2(-150, -96 + roundf(pow(1 - minf(1, t * 3), 2) * 200.0))
+		draw_style_box(Stil.flaeche("u_papier", 10), Rect2(o, Vector2(300, h)))
+		draw_style_box(Stil.flaeche("u_tafel", 6), Rect2(o + Vector2(12, 14), Vector2(62, 62)))
+		draw_texture(Stil.bild("p_" + kunde), o + Vector2(15, 17))
+		Stil.schreibe_links(self, titel, o + Vector2(86, 24), 21, Color("34101a"))
+		Stil.absatz(self, text.substr(0, int(t * 60.0)), o + Vector2(86, 44), 200, 19, Color("5c3228"))
+		var y := 96.0
+		for z: Array in zeilen:
+			Stil.schreibe_links(self, z[0], o + Vector2(20, y), 19, Color("7d4632"))
+			Stil.schreibe_links(self, z[1], o + Vector2(130, y), 19, Color("34101a"))
+			y += 16
+		if bestes != "":
+			draw_texture(Stil.bild("u_fach"), o + Vector2(190, 92))
+			Stil.zeichne(self, "m_" + bestes, o + Vector2(209, 110))
+			Stil.schreibe(self, "+%d" % wert, o + Vector2(254, 111), 27, Color("37502f"))
+
+## Alles, was du je hergestellt hast. Der Rest bleibt ein Schatten.
+class Buch extends Control:
+	var entdeckt := {}
+	var merk := {}
+	const REIHE := ["glut", "roheisen", "stahl", "kohle", "braten", "rauchfleisch", "trockenpilz", "glas", "glutstein", "froststein", "axt", "heiltrank", "brandflasche", "festmahl", "runenklinge"]
+	var _an := -1
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _platz(i: int) -> Vector2:
+		return Vector2(Stil.b / 2.0 - 150 + (i % 5) * 62, 56 + (i / 5) * 58).floor()
+	func _input(e: InputEvent) -> void:
+		if e is InputEventMouseMotion:
+			_an = -1
+			for i in REIHE.size():
+				if Rect2(_platz(i), Vector2(52, 52)).has_point(e.position):
+					_an = i
+			queue_redraw()
+	func _draw() -> void:
+		var o := Vector2(Stil.b / 2.0 - 164, 10)
+		draw_style_box(Stil.flaeche("u_papier", 10), Rect2(o, Vector2(328, 222)))
+		Stil.schreibe_links(self, "Frachtbuch", o + Vector2(16, 20), 21, Color("34101a"))
+		var da := REIHE.filter(func(a: String) -> bool: return entdeckt.has(a)).size()
+		Stil.schreibe_links(self, "%d von %d" % [da, REIHE.size()], o + Vector2(120, 20), 19, Color("a4623f"))
+		Stil.schreibe_links(self, "Reisen %d   Siege %d" % [int(merk.reisen), int(merk.siege)], o + Vector2(190, 20), 19, Color("7d4632"))
+		for i in REIHE.size():
+			var a: String = REIHE[i]
+			var p := _platz(i)
+			var kenn: bool = entdeckt.has(a)
+			draw_texture(Stil.bild("u_fach_an" if i == _an else "u_fach"), p + Vector2(7, 0))
+			Stil.zeichne(self, "m_" + a, p + Vector2(26, 18), Color.WHITE if kenn else Color(0.02, 0.02, 0.03))
+			Stil.schreibe(self, Ladung.stoff(a).name if kenn else "???", p + Vector2(26, 45), 8, Color("34101a"))
 
 class Titelzug extends Control:
 	var t := 0.0
@@ -193,45 +394,3 @@ class Titelzug extends Control:
 			var y := roundf(-(1 - u) * (1 - u) * 90.0 + sin(t * 1.3 + x * 0.012) * 1.2)
 			draw_texture_rect_region(l, Rect2(o + Vector2(x, y), Vector2(4, g.y)), Rect2(x, 0, 4, g.y))
 
-class Ergebnis extends Control:
-	var e := {}
-	var auftrag: Array = []
-	var in_reihe := false
-	var reihe := 0
-	var kasse := 0
-	var beste := 0
-	var t := 0.0
-	func _process(dt: float) -> void:
-		t += dt
-		queue_redraw()
-	func _draw() -> void:
-		var braun := Color("34101a")
-		for y in range(0, Stil.h, 2):
-			draw_rect(Rect2(0, y, Stil.b, 1), Color("0b0a14"))
-		draw_rect(Rect2(0, 0, Stil.b, Stil.h), Color(0.04, 0.03, 0.08, 0.45))
-		var m := Vector2(Stil.b / 2.0, Stil.h / 2.0 - roundf(50 * pow(1 - minf(1, t * 4), 2))).floor()
-		draw_style_box(Stil.flaeche("u_papier", 10), Rect2(m - Vector2(122, 94), Vector2(244, 192)))
-		Stil.schreibe(self, "Geliefert" if e.ok else "Geplatzt", m + Vector2(0, -66), 43, braun if e.ok else Color("942a24"))
-		for i in 3:
-			var p := m + Vector2((i - 1) * 54, -26 - (4 if i == 1 else 0))
-			var u := clampf((t - 0.25 - i * 0.22) * 6, 0, 1)
-			Stil.zeichne(self, "z_medaille_g", p, Color(0.62, 0.42, 0.30, 0.45))
-			if i < e.medaille and u > 0:
-				Stil.zeichne(self, "z_medaille_g", p - Vector2(0, roundf((1 - u) * 14)), Stil.MEDAILLE[i])
-				var w := t - 0.42 - i * 0.22
-				if w > 0.0 and w < 0.5:
-					for q in 10:
-						draw_rect(Rect2((p + Vector2(0, 8) + Vector2.from_angle(q * TAU / 10.0) * (14 + w * 50)).floor(), Vector2(2, 2)), Color("fb9c34"))
-		var n := auftrag.size()
-		for i in n:
-			var a: Array = auftrag[i]
-			var x := (i - (n - 1) / 2.0) * 74.0
-			draw_texture(Stil.bild("u_fach"), (m + Vector2(x - 36, 2)).floor())
-			Stil.zeichne(self, "m_" + a[0], m + Vector2(x - 17, 20))
-			Stil.schreibe(self, "%d/%d" % [a[2], a[1]], m + Vector2(x + 18, 21), 19, Color("37502f") if a[2] >= a[1] else Color("942a24"))
-		var z := int(e.wert * clampf((t - 0.3) * 1.6, 0, 1))
-		var ym := 50 if not in_reihe else 46
-		Stil.zeichne(self, "z_muenze", m + Vector2(-18, ym))
-		Stil.schreibe(self, str(z), m + Vector2(10, ym), 27, braun)
-		if in_reihe:
-			Stil.schreibe(self, "Reihe %d   beste %d   Kasse %d" % [reihe, beste, kasse], m + Vector2(0, 98), 8, Stil.BEIN, true)

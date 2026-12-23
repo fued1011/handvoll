@@ -118,7 +118,85 @@ def greifer(k):
     for o in list(S.objects): o.matrix_world=T@o.matrix_world
     bpy.context.view_layer.update()
 for k_ in range(4): Z['greifer'+('_%d'%k_ if k_ else '')]=(lambda k_=k_:greifer(k_),1,1)
-def flasche(): pass
+def flasche(m,k=1.,fluss=.62):
+    kug(.5,.45,.33*k,.30*k,m,(1,1,.98),4); zyl(.5,.45,.68*k,.085*k,.26*k,'glas',v=20); ring(.5,.45,.80*k,.095*k,.025*k,'messing'); zyl(.5,.45,.86*k,.075*k,.12*k,'schnitt'); ring(.5,.45,.10,.17,.028,'messing')
+@ware('sand')
+def _():
+    haufen('sand',7,.46)
+    for i in range(16): fels(.5+R.uniform(-.38,.38),.12+R.uniform(0,.25),R.uniform(.02,.26),R.uniform(.015,.035),'sand',i,1,2)
+@ware('glas')
+def _(): flasche('glas')
+@ware('heiltrank')
+def _(): flasche('trank'); box(.5,.13,.36,.05,.03,.18,'knochen',0); box(.5,.12,.36,.17,.03,.055,'knochen',0)
+@ware('brandflasche')
+def _(): flasche('brandfl'); rohr([(.5,.45,.88),(.55,.40,.96),(.66,.38,.92)],.025,'seil'); kug(.67,.38,.91,.045,'glutk',sub=2)
+def spitzen(m,sockel='stein'):
+    for x,h,r_,w in((.50,.86,.17,0),(.27,.56,.13,-.30),(.73,.62,.13,.26),(.40,.44,.10,-.12),(.62,.38,.10,.42)):
+        bpy.ops.mesh.primitive_cone_add(vertices=6,radius1=r_,radius2=r_*.75,depth=h*.72,location=(x+w*h*.36,.45,h*.36),rotation=(0,w,.3)); ding(bpy.context.object,m,.006)
+        bpy.ops.mesh.primitive_cone_add(vertices=6,radius1=r_*.75,radius2=0,depth=h*.30,location=(x+w*h*.86,.45,h*.86),rotation=(0,w,.3)); ding(bpy.context.object,m,.004)
+    for i in range(6): fels(.2+i*.12,.35+R.uniform(-.1,.1),.05,R.uniform(.07,.11),sockel,i,.7,2)
+Z['kristall']=(lambda:spitzen('kristall'),1,1); Z['glutstein']=(lambda:spitzen('kglut','kohle'),1,1); Z['froststein']=(lambda:spitzen('kfrost','stahl'),1,1)
+def dreh(w):
+    from mathutils import Matrix
+    bpy.context.view_layer.update(); T=Matrix.Translation((.5,0,.5))@Matrix.Rotation(w,4,'Y')@Matrix.Scale(.80,4)@Matrix.Translation((-.5,0,-.5))
+    for o in list(S.objects): o.matrix_world=T@o.matrix_world
+    bpy.context.view_layer.update()
+@ware('axt')
+def _():
+    zyl(.5,.45,.48,.048,1.08,'schnitt',v=12); ring(.5,.45,.16,.055,.02,'leder'); ring(.5,.45,.10,.055,.02,'leder')
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.30,depth=.09,location=(.70,.45,.78),rotation=(P/2,0,0)); o=bpy.context.object
+    for v in o.data.vertices: v.co.x=max(v.co.x,-.17); 
+    ding(o,'stahl',.012); box(.53,.45,.78,.18,.15,.20,'eisen',.02); zyl(.36,.45,.78,.07,.16,'stahl',(0,P/2,0),r2=.03); dreh(.62)
+@ware('runenklinge')
+def _():
+    box(.5,.45,.62,.15,.07,.82,'stahl',.02); bpy.ops.mesh.primitive_cone_add(vertices=4,radius1=.105,radius2=0,depth=.17,location=(.5,.45,1.11),rotation=(0,0,P/4)); ding(bpy.context.object,'stahl')
+    for i in range(5): box(.5,.405,.32+i*.15,.045,.02,.075,'rune',0,(0,.5*(-1)**i,0))
+    box(.5,.45,.19,.42,.12,.07,'messing',.02); zyl(.5,.45,.06,.045,.24,'leder',v=12); kug(.5,.45,-.07,.075,'rune',sub=2); dreh(.72)
+def teller(m1,m2,m3):
+    zyl(.5,.45,.06,.46,.06,'schnitt',v=30); kug(.42,.42,.24,.22,m1,(1.2,1,.85)); zyl(.68,.36,.34,.03,.30,'knochen',(0,1.0,0)); kug(.80,.36,.42,.055,'knochen',sub=2); kug(.24,.25,.15,.09,m2,(1,1,.7)); kug(.72,.22,.14,.08,m2,(1,1,.7)); kug(.60,.18,.13,.06,m3,sub=2); kug(.36,.15,.12,.05,m3,sub=2)
+Z['festmahl']=(lambda:teller('rauchf','trocken','rot'),1,1); Z['faul_klein']=(lambda:teller('faul','faul','schlamm'),1,1)
+def ei(m):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40,ring_count=30,radius=1,location=(1,.5,1.0)); o=bpy.context.object
+    for v in o.data.vertices: t=(v.co.z+1)/2; v.co=Vector((v.co.x*.70*(1-.22*t),v.co.y*.55*(1-.2*t),v.co.z*.88))
+    ding(o,m,0,True)
+    for j in range(9):
+        z=.28+j*.165; t=(z-.12)/1.76; w=.70*math.sqrt(max(0,1-(2*t-1)**2))*(1-.22*t)
+        for i in range(13):
+            a=P+(i+.5*(j%2))*P/12
+            if w<.1: continue
+            o=kug(1+math.cos(a)*w,.5+math.sin(a)*w*.8,z,.105,m,(1,.5,.9),2)
+    for i in range(18): a=i*P/9; rohr([(1+math.cos(a)*.62,.45+math.sin(a)*.42,.06),(1+math.cos(a+.5)*.72,.45+math.sin(a+.5)*.5,.16),(1+math.cos(a+1)*.66,.45+math.sin(a+1)*.45,.10)],.035,'seil')
+def ei_l():
+    ei('schuppe')
+    for p_ in(((.75,.0,1.45),(.85,-.05,1.2),(.70,-.08,1.0),(.88,-.1,.75)),((1.3,.0,1.2),(1.18,-.08,.95),(1.32,-.08,.7))): rohr(p_,.03,'kglut')
+Z['drachenei']=(ei_l,2,2); Z['totes_ei']=(lambda:ei('schuppet'),2,2)
+@ware('sturm')
+def _():
+    kug(.5,.45,.36,.33,'kfrost',(1,1,1),4); zyl(.5,.45,.74,.10,.2,'glas',v=20); zyl(.5,.45,.86,.11,.10,'eisen'); ring(.5,.45,.36,.335,.03,'eisen',(P/2,0,0)); ring(.5,.45,.10,.2,.035,'eisen'); rohr([(.40,.09,.58),(.52,.07,.44),(.42,.07,.38),(.58,.09,.18)],.028,'blitz')
+@ware('nimmersatt',2,2)
+def _():
+    for x in(.08,1.92):
+        for y in(.05,.9): box(x,y,1,.09,.09,1.9,'eisen',.01)
+    for z in(.07,1.93): box(1,.5,z,1.96,.98,.12,'rost',.015)
+    kug(1,.55,.72,.68,'fell',(1.05,.7,.92),4); kug(1,.40,1.22,.46,'fell',(1.15,.8,.85),4)
+    for i in range(40): a,b_=R.uniform(P,2*P),R.uniform(-.8,1.2); rohr([(1+math.cos(a)*.6*math.cos(b_),.5+math.sin(a)*.4*math.cos(b_),.75+math.sin(b_)*.55),(1+math.cos(a)*.82*math.cos(b_),.5+math.sin(a)*.5*math.cos(b_),.62+math.sin(b_)*.62)],.022,'fell')
+    kug(1,.12,1.05,.30,'loch',(1.25,.4,.62),3)
+    for i in range(6): x=.74+i*.104; zyl(x,.0,1.16,.04,.13,'knochen',(P,0,0),r2=0,v=8); zyl(x+.04,.0,.95,.036,.12,'knochen',r2=0,v=8)
+    for x in(.78,1.22): kug(x,.06,1.42,.085,'lampe',(1.2,.6,.55),2)
+    for i in range(6): box(.30+i*.28,-.04,1,.06,.06,1.8,'eisen',.008)
+@ware('werkbank')
+def _():
+    box(.5,.45,.56,1.0,.7,.13,'holz',.02)
+    for x in(.10,.90): box(x,.25,.25,.13,.13,.5,'holzv',.015)
+    box(.5,.3,.20,.8,.08,.10,'holzv',.01); box(.72,.40,.70,.30,.22,.14,'eisen',.02); box(.72,.40,.80,.42,.2,.07,'stahl',.015); zyl(.26,.35,.70,.035,.34,'schnitt',(0,1.1,0),v=10); box(.40,.35,.78,.12,.13,.17,'eisen',.012,(0,1.1,0)); box(.12,.2,.67,.10,.1,.1,'rost',.01)
+@ware('eiskiste')
+def _():
+    box(.5,.45,.42,.94,.7,.80,'holz',.025); 
+    for x in(.09,.91): box(x,.08,.42,.09,.05,.82,'stahl',.008)
+    for z in(.10,.76): box(.5,.08,z,.94,.05,.09,'stahl',.008)
+    box(.5,.07,.44,.42,.05,.34,'kfrost',.01)
+    for i in range(3): box(.38+i*.12,.03,.44,.03,.03,.34,'eisen',0)
+    for x in(.2,.42,.62,.82): zyl(x,.06,.01+.04,.03,.16,'eis',(P,0,0),r2=0,v=8)
 for n,(f,b,h) in Z.items():
     if nur and n not in nur: continue
     raeume(); R.seed(7); f(); rendere(n,0,0,b,h)

@@ -14,6 +14,13 @@ var feld: PackedInt32Array   # Feld -> id oder 0
 var stunde := 0
 var naechste_id := 1
 var log: Array = []
+var umbauten := {}       # Name -> true, verändern Regeln
+static var _rezepte: Array = []
+
+static func rezepte() -> Array:
+	if _rezepte.is_empty():
+		_rezepte = JSON.parse_string(FileAccess.get_file_as_string("res://daten/lauf.json")).rezepte
+	return _rezepte
 
 static func stoffe() -> Dictionary:
 	if _stoffe.is_empty():
@@ -37,6 +44,7 @@ func kopie() -> Ladung:
 	l.feld = feld.duplicate()
 	l.stunde = stunde
 	l.naechste_id = naechste_id
+	l.umbauten = umbauten
 	return l
 
 static func form(art: String, d: int) -> Vector2i:
@@ -126,19 +134,45 @@ func bewege(id: int, x: int, y: int, d: int) -> bool:
 	_setze_feld(t, id)
 	return true
 
-## Welche Kräfte liegen an einem Ding an?
-func kraefte(t: Dictionary) -> Dictionary:
-	var k := {}
-	for p in felder(t):
+## Wohin strahlt ein Ding? Liste von [Feld, Richtung zurück zur Quelle].
+func reichweite(t: Dictionary) -> Array:
+	var aus: Array = []
+	var s := stoff(t.art)
+	var weit: bool = s.has("weit_ab") and stunde - int(t.get("los", 0)) > int(s.weit_ab)
+	var eigen := felder(t)
+	for p in eigen:
 		for n: Vector2i in NACHBARN:
-			var i := bei(p + n)
-			if i != 0 and i != t.id:
-				var s: String = stoff(dinge[i].art).get("strahlt", "")
-				if s != "":
-					k[s] = true
+			var q := p + n
+			if eigen.has(q) or not drin(q):
+				continue
+			aus.append([q, -n])
+			var kupfer: bool = umbauten.has("kupferboden") and s.strahlt == "hitze" and n.y == 0 and p.y == h - 1
+			if (weit or kupfer) and drin(q + n) and not eigen.has(q + n):
+				aus.append([q + n, -n])
+	return aus
+
+## Kräfte je Ding: id -> {Kraft: true}
+func alle_kraefte() -> Dictionary:
+	var k := {}
+	for id: int in dinge:
+		k[id] = {}
+	for id: int in dinge:
+		var s: String = stoff(dinge[id].art).get("strahlt", "")
+		if s != "":
+			for e: Array in reichweite(dinge[id]):
+				var i := bei(e[0])
+				if i != 0 and i != id:
+					k[i][s] = true
+	if umbauten.has("eiskeller"):
+		for x in b:
+			var i := bei(Vector2i(x, h - 1))
+			if i != 0:
+				k[i]["kaelte"] = true
 	return k
 
 func ereignis_kraft(ereignis: String, t: Dictionary) -> String:
+	if ereignis == "frost":
+		return "kaelte" if felder(t).any(func(p: Vector2i) -> bool: return p.y == h - 1) else ""
 	if t.y != 0:
 		return ""
 	return {"regen": "naesse", "sonne": "hitze"}.get(ereignis, "")
@@ -151,12 +185,14 @@ func schritt(ereignis := "") -> Array:
 		_rutschen()
 	elif ereignis == "raeuber":
 		_raub()
-	var kr := {}
+	_stuermen()
+	var kr := alle_kraefte()
 	for id: int in dinge:
-		kr[id] = kraefte(dinge[id])
 		var e := ereignis_kraft(ereignis, dinge[id])
 		if e != "":
 			kr[id][e] = true
+		if umbauten.has("glasdach") and stunde % 3 == 0 and dinge[id].y == 0:
+			kr[id]["hitze"] = true
 	var wandel: Array = []
 	for id: int in dinge:
 		var t: Dictionary = dinge[id]
@@ -166,10 +202,10 @@ func schritt(ereignis := "") -> Array:
 			k["hitze"] = true
 		t.alter += 0 if s.has("frisch") and k.has(s.frisch) else 1
 		var fertig := false
-		for kraft: String in ["naesse", "rauch", "hitze"]:
+		for kraft: String in ["naesse", "rauch", "hitze", "kaelte"]:
 			if fertig or not s.has(kraft) or not k.has(kraft):
 				continue
-			t[kraft] += 1
+			t[kraft] = int(t.get(kraft, 0)) + (2 if kraft == "naesse" and t.art == "pilz" and umbauten.has("mist") else 1)
 			if t[kraft] >= int(s[kraft][0]):
 				wandel.append([id, kraft])
 				fertig = true
@@ -178,7 +214,7 @@ func schritt(ereignis := "") -> Array:
 			if t.kalt >= int(s.kalt[0]):
 				wandel.append([id, "kalt"])
 				fertig = true
-		if not fertig and s.has("zeit") and t.alter >= int(s.zeit[0]):
+		if not fertig and s.has("zeit") and t.alter >= int(s.zeit[0]) * (2 if t.art == "rauch" and umbauten.has("rauchfang") else 1):
 			wandel.append([id, "zeit"])
 	var knall: Array = []
 	for w: Array in wandel:
@@ -191,9 +227,69 @@ func schritt(ereignis := "") -> Array:
 			for i: int in e.neu:
 				if dinge.has(i):
 					frisch[i] = true
+	_bauen(frisch)
 	_greifen(frisch)
+	_fressen()
 	_stroemen()
 	return log
+
+## Werkbank: Liegen zwei passende Dinge an ihr, wird daraus eins. Frisch Verwandeltes muss erst eine Stunde liegen.
+func _bauen(frisch: Dictionary) -> void:
+	var baenke: Array = dinge.keys().filter(func(id: int) -> bool: return dinge[id].art == "werkbank")
+	baenke.sort()
+	for w: int in baenke:
+		var nah: Array = []
+		for n: Vector2i in NACHBARN:
+			var i := bei(Vector2i(dinge[w].x, dinge[w].y) + n)
+			if i != 0 and not nah.has(i) and not frisch.has(i):
+				nah.append(i)
+		for z: Array in rezepte():
+			var a: Array = nah.filter(func(i: int) -> bool: return dinge[i].art == z[1])
+			var c: Array = nah.filter(func(i: int) -> bool: return dinge[i].art == z[2])
+			if a.is_empty() or c.is_empty():
+				continue
+			var ta: Dictionary = dinge[a[0]]
+			var tc: Dictionary = dinge[c[0]]
+			nimm(ta.id)
+			nimm(tc.id)
+			var ort: Dictionary = ta
+			for p in felder(ta):          # auf das Feld, das an der Bank liegt
+				if absi(p.x - dinge[w].x) + absi(p.y - dinge[w].y) == 1:
+					ort = {"x": p.x, "y": p.y}
+			var id := lege(z[0], ort.x, ort.y)
+			frisch[id] = true
+			log.append({"t": "bau", "bank": w, "a": ta.duplicate(), "b": tc.duplicate(), "ding": dinge[id].duplicate()})
+			break
+
+## Nimmersatt: frisst jede zweite Stunde das Wertvollste, das an ihm liegt. Liegt nichts da, holt er sich das Beste im Wagen.
+func _fressen() -> void:
+	if stunde % 2 != 0:
+		return
+	for g: int in dinge.keys():
+		if not dinge.has(g) or dinge[g].art != "nimmersatt":
+			continue
+		var nah := {}
+		for p in felder(dinge[g]):
+			for n: Vector2i in NACHBARN:
+				var i := bei(p + n)
+				if i != 0 and i != g:
+					nah[i] = true
+		var essbar := func(i: int) -> bool: return not stoff(dinge[i].art).get("geraet", false) and not stoff(dinge[i].art).get("boss", false)
+		var wahl: Array = nah.keys().filter(essbar)
+		var wild := wahl.is_empty()
+		if wild:
+			wahl = dinge.keys().filter(essbar)
+		if wahl.is_empty():
+			continue
+		wahl.sort_custom(func(p: int, q: int) -> bool: return wert(dinge[p].art) > wert(dinge[q].art) or (wert(dinge[p].art) == wert(dinge[q].art) and p < q))
+		var t: Dictionary = dinge[wahl[0]]
+		log.append({"t": "frass", "von": g, "id": t.id, "art": t.art, "x": t.x, "y": t.y, "wild": wild})
+		nimm(t.id)
+
+## Sturm in der Flasche: jede zweite Stunde rutscht alles ein Feld, erst nach hinten, dann nach vorn.
+func _stuermen() -> void:
+	if stunde % 2 == 0 and zaehle("sturm") > 0:
+		_rutschen(-1 if stunde % 4 == 2 else 1)
 
 func _wandle(id: int, grund: String, knall: Array) -> void:
 	if not dinge.has(id):
@@ -205,6 +301,8 @@ func _wandle(id: int, grund: String, knall: Array) -> void:
 		t.naesse = 0
 		_dazu(t, s.dazu_naesse)
 		return
+	if t.art == "glut" and grund == "kalt" and umbauten.has("gussform"):
+		wird = ["stahl"]
 	if wird == ["knall"]:
 		knall.append(Vector2i(t.x, t.y))
 		return
@@ -233,14 +331,21 @@ func _dazu(t: Dictionary, art: String) -> void:
 
 func _knall(p: Vector2i) -> void:
 	var weg: Array = []
+	var heiss: Array = []
 	for dy in [-1, 0, 1]:
 		for dx in [-1, 0, 1]:
 			var i := bei(p + Vector2i(dx, dy))
 			if i != 0 and not weg.has(i) and not stoff(dinge[i].art).get("geraet", false):
-				weg.append(i)
+				if umbauten.has("sprengmeister") and dinge[i].art != "pulver" and not stoff(dinge[i].art).get("boss", false) and stoff(dinge[i].art).get("hitze", [0, []])[1] != ["knall"]:
+					heiss.append(i)
+				else:
+					weg.append(i)
 	for i: int in weg:
 		nimm(i)
 	log.append({"t": "knall", "x": p.x, "y": p.y, "weg": weg})
+	for i: int in heiss:
+		if dinge.has(i) and stoff(dinge[i].art).has("hitze"):
+			_wandle(i, "hitze", [])
 
 ## Greifer: Verwandelt sich vor ihm etwas, tauscht er es mit dem, was hinter ihm liegt (oder mit dem leeren Feld).
 func _greifen(frisch: Dictionary) -> void:
@@ -292,15 +397,15 @@ func _stroemen() -> void:
 				_setze_feld(t, id)
 
 ## Schlagloch: alles Lose rutscht ein Feld nach hinten (links).
-func _rutschen() -> void:
+func _rutschen(r := -1) -> void:
 	var liste: Array = dinge.keys()
-	liste.sort_custom(func(p: int, q: int) -> bool: return dinge[p].x < dinge[q].x)
+	liste.sort_custom(func(p: int, q: int) -> bool: return dinge[p].x * r > dinge[q].x * r)
 	for id: int in liste:
 		var t: Dictionary = dinge[id]
-		if not stoff(t.art).get("geraet", false) and passt(t.art, t.x - 1, t.y, t.d, [id]):
-			log.append({"t": "rutsch", "id": id, "vx": t.x, "x": t.x - 1, "y": t.y})
+		if not stoff(t.art).get("geraet", false) and not stoff(t.art).get("boss", false) and passt(t.art, t.x + r, t.y, t.d, [id]):
+			log.append({"t": "rutsch", "id": id, "vx": t.x, "x": t.x + r, "y": t.y})
 			_setze_feld(t, 0)
-			t.x -= 1
+			t.x += r
 			_setze_feld(t, id)
 
 ## Räuber: greifen sich hinten das Wertvollste.
@@ -308,11 +413,13 @@ func raub_ziel() -> int:
 	var best := 0
 	for y in h:
 		var i := bei(Vector2i(0, y))
-		if i != 0 and not stoff(dinge[i].art).get("geraet", false) and (best == 0 or wert(dinge[i].art) > wert(dinge[best].art)):
+		if i != 0 and not stoff(dinge[i].art).get("geraet", false) and not stoff(dinge[i].art).get("boss", false) and (best == 0 or wert(dinge[i].art) > wert(dinge[best].art)):
 			best = i
 	return best
 
 func _raub() -> void:
+	if umbauten.has("geheimfach"):
+		return
 	var i := raub_ziel()
 	if i != 0:
 		log.append({"t": "raub", "id": i, "art": dinge[i].art, "x": dinge[i].x, "y": dinge[i].y})
@@ -321,20 +428,20 @@ func _raub() -> void:
 ## Wer wirkt gerade auf wen? Liste von {von, auf, kraft, p (Feld des Empfängers), n (Richtung zum Sender)}, nur wenn der Empfänger darauf reagiert.
 func einfluesse() -> Array:
 	var aus: Array = []
-	for id: int in dinge:
-		var t: Dictionary = dinge[id]
-		var s := stoff(t.art)
+	for i: int in dinge:
+		var kraft: String = stoff(dinge[i].art).get("strahlt", "")
+		if kraft == "":
+			continue
 		var schon := {}
-		for p in felder(t):
-			for n: Vector2i in NACHBARN:
-				var i := bei(p + n)
-				if i == 0 or i == id or schon.has(i):
-					continue
-				var kraft: String = stoff(dinge[i].art).get("strahlt", "")
-				if kraft == "" or not (s.has(kraft) or s.get("frisch", "") == kraft or (kraft == "glut" and s.get("leicht", false))):
-					continue
-				schon[i] = true
-				aus.append({"von": i, "auf": id, "kraft": kraft, "p": p, "n": n})
+		for e: Array in reichweite(dinge[i]):
+			var id := bei(e[0])
+			if id == 0 or id == i or schon.has(id):
+				continue
+			var s := stoff(dinge[id].art)
+			if not (s.has(kraft) or s.get("frisch", "") == kraft or (kraft == "glut" and s.get("leicht", false))):
+				continue
+			schon[id] = true
+			aus.append({"von": i, "auf": id, "kraft": kraft, "p": e[0], "n": e[1]})
 	return aus
 
 func gesamtwert() -> int:

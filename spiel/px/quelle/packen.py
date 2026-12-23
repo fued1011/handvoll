@@ -23,7 +23,7 @@ if __name__=='__main__':
     T=np.array([[.10,.09,.37],[.10,.24,.80],[.12,.45,.95],[.30,.72,1.],[.72,.96,1.]],np.float32); i=np.minimum(l.astype(int),3); f=(l-i)[...,None]; cv2.imwrite('/tmp/px/glut.png',(np.dstack([T[i]*(1-f)+T[i+1]*f,st[...,3]])*255).astype(np.uint8)); os.system('cp /tmp/px/stahl_n.png /tmp/px/glut_n.png')
     for p in sorted(glob.glob('/tmp/px/*.png')):
         n=os.path.basename(p)[:-4]
-        if n.endswith('_n') or n.startswith(('w_','wi_','lok','k_','rad')): continue
+        if n.endswith('_n') or n.startswith(('w_','wi_','lok','k_','rad','o_','raeuber')): continue
         if n.startswith('k_'): continue
         packe(n)
         if not n.endswith(('_1','_2','_3')) and n!='gitter': mini(n,30,'m'); mini(n,13,'s')
@@ -31,4 +31,5 @@ if __name__=='__main__':
         n=os.path.basename(p)[:-4]
         if n.endswith('_n'): continue
         if n.startswith(('w_','wi_','lok','rad')): packe(n,umriss=not n.startswith('wi_'),schaerfe=.35)
+        if n.startswith('o_') or n=='raeuber': packe(n,k=2,schaerfe=.7)
         if n.startswith('k_'): packe(n,k=2,schwelle=.42); os.path.exists(f'{aus}/{n}_n.png') and os.remove(f'{aus}/{n}_n.png')

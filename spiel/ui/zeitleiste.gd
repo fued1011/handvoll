@@ -7,6 +7,7 @@ var std := 8
 var zeige := 0
 var jetzt := 0
 var ereignis := {}
+var fest := {}               # Stunde -> Ereignis, das sicher kommt
 var fall := "a"
 var bekannt := ""
 var frei := true
@@ -85,6 +86,10 @@ func _draw() -> void:
 			var an := f == fall or bekannt != ""
 			Stil.zeichne(self, "u_marke_hell", p, Color.WHITE if an else Color(0.42, 0.36, 0.42))
 			Stil.zeichne(self, "z_" + ereignis[f], p, Color.WHITE if an else Color(0.55, 0.5, 0.55))
+	for s: Variant in fest:
+		var p := Vector2(x_von(int(s) - 0.5), m - 2)
+		Stil.zeichne(self, "u_marke_hell", p)
+		Stil.zeichne(self, "z_" + fest[s], p)
 	var g := Vector2(roundf(lerpf(a, z, _zug / std)), m)
 	Stil.zeichne(self, "u_marke", g)
 	Stil.schreibe(self, str(zeige), g + Vector2(0, 0), 19, Stil.GOLD)

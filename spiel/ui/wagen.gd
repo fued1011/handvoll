@@ -441,6 +441,11 @@ func verwandle(z: Dictionary) -> void:
 				koerner.zerfalle(bild, ecke, Koerner.TROPFEN, 0.42, 26.0, 0.9)
 			koerner.dampf(p, 16, 10.0, Color.WHITE, 0.9)
 			spur(p + Vector2(0, 8), 24, Color(0.01, 0.03, 0.08, 0.4))
+		"glas", "glutstein", "froststein":
+			frisch[0].blitze(Color("fff2b4") if neu != "froststein" else Color("bcd7e2"), 0.35)
+			koerner.glitzer(p, 40, 18.0, Color("fb9c34") if neu == "glutstein" else Color("a9e3c3") if neu == "glas" else Color("bcd7e2"))
+			lichtblitz(p, 60, Color(1.0, 0.6, 0.25, 0.8) if neu != "froststein" else Color(0.4, 0.75, 1.0, 0.9))
+			welle(p, 34, Color("bcd7e2"), 0.8)
 		"rauchfleisch", "braten", "trockenpilz":
 			frisch[0].blitze(Color("fff2b4"), 0.35)
 			koerner.glitzer(p, 70 if neu == "rauchfleisch" else 34, 20.0)
@@ -491,6 +496,63 @@ func knall(z: Dictionary) -> void:
 	spur(p, 34, Color(0.0, 0.0, 0.0, 0.8))
 	beben(9)
 
+## Werkbank: Beide Teile springen auf die Bank, Funken, fertig.
+func baue(z: Dictionary) -> void:
+	var bank: Ding = knoten.get(z.bank)
+	if bank == null:
+		return
+	var m := bank.position + Vector2(16, 8)
+	for t: Dictionary in [z.a, z.b]:
+		var k: Ding = knoten.get(t.id)
+		if k:
+			knoten.erase(t.id)
+			k.marke = false
+			k.z_index = 2
+			var tw := k.create_tween()
+			tw.tween_property(k, "position", m - k.groesse() / 2.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			tw.tween_callback(k.queue_free)
+	for i in 3:
+		get_tree().create_timer(0.16 + i * 0.10).timeout.connect(func() -> void:
+			koerner.funken(m, 22, 120.0, 0.5)
+			bank.stauche(0.8)
+			lichtblitz(m, 40, Color(1.0, 0.75, 0.4, 0.8), 0.12))
+	get_tree().create_timer(0.44).timeout.connect(func() -> void:
+		var k := setze_ding(z.ding)
+		k.blitze(Color("fff2b4"), 0.35)
+		var ziel := k.position
+		k.position = m - Vector2(16, 16)
+		k.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(k, "position", ziel, 0.25)
+		koerner.glitzer(m, 90, 26.0)
+		welle(m, 56, Color("ffce5c"), 1.2)
+		lichtblitz(m, 90, Color(1.0, 0.75, 0.3, 0.9))
+		zahl(m - Vector2(0, 14), Ladung.wert(z.ding.art) - Ladung.wert(z.a.art) - Ladung.wert(z.b.art)))
+
+## Der Nimmersatt reißt sich etwas durch die Stäbe.
+func friss(z: Dictionary) -> void:
+	var g: Ding = knoten.get(z.von)
+	var k: Ding = knoten.get(z.id)
+	if g == null or k == null:
+		return
+	var m := g.position + g.groesse() / 2.0
+	knoten.erase(z.id)
+	k.marke = false
+	k.z_index = 2
+	k.spanne()
+	g.stauche(-1.2)
+	var tw := k.create_tween()
+	tw.tween_interval(0.14)
+	tw.tween_property(k, "position", m - k.groesse() / 2.0, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		var q := k.bild()
+		if q:
+			koerner.zerfalle(q, k.position, Koerner.TRUEMMER, 0.35, 90.0, 1.4)
+		g.stauche(1.4)
+		g.huepfe(0.8)
+		_beben = maxf(_beben, 3.0 if z.wild else 1.4)
+		if Ladung.wert(z.art) > 0:
+			zahl(m - Vector2(0, 20), -Ladung.wert(z.art))
+		k.queue_free())
+
 ## Der Greifer schnappt zu und schwenkt seinen Fang im Bogen herum.
 func schwinge(z: Dictionary) -> void:
 	var g: Ding = knoten.get(z.greifer)
@@ -534,14 +596,14 @@ func raube(k: Ding) -> void:
 	var m := k.position + k.groesse() / 2.0
 	var s := Sprite2D.new()
 	s.texture = Stil.bild("raeuber")
-	s.position = Vector2(-130, m.y - 12)
+	s.position = Vector2(-150, m.y + 4)
 	s.z_index = 3
 	add_child(s)
 	k.z_index = 4
 	k.marke = false
 	k.queue_redraw()
 	var tw := s.create_tween()
-	tw.tween_property(s, "position", Vector2(-18, m.y), 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(s, "position", Vector2(m.x - 26, m.y + 6), 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(0.10)
 	tw.tween_callback(func() -> void:
 		koerner.dampf(m, 26, 14.0, Color("7d4632"), 0.8)
@@ -549,9 +611,26 @@ func raube(k: Ding) -> void:
 		beben(2))
 	tw.tween_interval(0.10)
 	tw.tween_property(s, "position", Vector2(-300, m.y - 60), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(k, "position", Vector2(-280, m.y - 60) - k.groesse() / 2.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(k, "position", Vector2(-270, m.y - 66) - k.groesse() / 2.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_callback(s.queue_free)
 	tw.tween_callback(k.queue_free)
+
+## Schriftzug über dem Dach: neue Ware, Lohn.
+func lerne(text: String, neu := true) -> void:
+	var s := Node2D.new()
+	s.position = Vector2(roundf(b * zelle / 2.0), -34)
+	s.z_index = 4
+	s.draw.connect(func() -> void:
+		if neu:
+			Stil.schreibe(s, "Neu", Vector2(0, -15), 19, Color("a9e3c3"), true)
+		Stil.schreibe(s, text, Vector2.ZERO, 27, Stil.GOLD, true))
+	add_child(s)
+	koerner.glitzer(Vector2(b * zelle / 2.0, -34), 40, 50.0)
+	var tw := s.create_tween()
+	tw.tween_property(s, "position:y", -44, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.1)
+	tw.tween_property(s, "modulate:a", 0.0, 0.2)
+	tw.tween_callback(s.queue_free)
 
 ## Ein Zeichen springt über dem Dach auf (Ausguck).
 func melde(name: String) -> void:

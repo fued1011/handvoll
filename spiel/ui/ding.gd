@@ -1,10 +1,10 @@
 class_name Ding
 extends Node2D
 ## Eine Ware im Wagen oder in der Hand. Was gerade mit ihr geschieht, sieht man am Material.
-const GLUEHT := {"ofen": 1.0, "becken": 0.9, "brand": 0.85, "glut": 0.6}
+const GLUEHT := {"ofen": 1.0, "becken": 0.9, "brand": 0.85, "glut": 0.6, "glutstein": 0.7, "drachenei": 0.8, "brandflasche": 0.3}
 const SPEZIAL := {"wasser": "wasser", "rauch": "qualm"}
 const FLAMME := {"ofen": [Rect2(14, 15, 36, 37), 0.92, 1.05], "becken": [Rect2(4, -10, 24, 24), 0.95, 0.95], "brand": [Rect2(4, -6, 24, 28), 0.95, 0.9]}   # Fläche in Pixeln, Kraft, Breite
-const HITZEART := {"erz": 0, "roheisen": 0, "glut": 0, "stahl": 0, "kohle": 0, "pulver": 0, "holz": 1, "braten": 1, "fleisch": 2, "pilz": 2, "eis": 3}
+const HITZEART := {"erz": 0, "roheisen": 0, "glut": 0, "stahl": 0, "sand": 0, "kristall": 0, "brandflasche": 0, "sturm": 0, "heiltrank": 0, "kohle": 0, "pulver": 0, "holz": 1, "braten": 1, "fleisch": 2, "pilz": 2, "eis": 3}
 var art := ""
 var d := 0
 var zelle := 32.0
@@ -155,8 +155,10 @@ func _process(dt: float) -> void:
 	var fest := art in ["ofen", "becken", "greifer", "wasser", "rauch"] and not gehalten
 	_leib.rotation = (0.0 if fest else _nw if gehalten else clampf(_nw, -0.16, 0.16) if absf(_nw) > 0.04 else 0.0) + schwenk
 	_fliesse(dt)
-	if GLUEHT.has(art) or nachglut > 0.0:
+	if GLUEHT.has(art) or nachglut > 0.0 or art == "sturm":
 		_glanz.queue_redraw()
+	if art == "nimmersatt" and randf() < dt * 0.8:
+		stauche(0.35)
 
 ## Der sichtbare Zustand läuft dem Regelzustand weich nach. Schon das Danebenliegen zeigt sich als Anflug.
 func _fliesse(dt: float) -> void:
@@ -165,18 +167,18 @@ func _fliesse(dt: float) -> void:
 	var soll := {"hitze": 0.0, "frost": 0.0, "nass": 0.0, "rauch": 0.0, "kalt": 0.0, "alt": 0.0}
 	if not stand.is_empty():
 		if s.has("hitze"):
-			soll.hitze = float(stand.hitze) / float(s.hitze[0]) + (0.22 if wirkt.has("hitze") else 0.0)
+			soll.hitze = float(stand.get("hitze", 0)) / float(s.hitze[0]) + (0.22 if wirkt.has("hitze") else 0.0)
 		if s.has("naesse"):
-			soll.nass = float(stand.naesse) / float(s.naesse[0]) + (0.45 if wirkt.has("naesse") else 0.0)
+			soll.nass = float(stand.get("naesse", 0)) / float(s.naesse[0]) + (0.45 if wirkt.has("naesse") else 0.0)
 		if s.has("rauch"):
-			soll.rauch = float(stand.rauch) / float(s.rauch[0]) + (0.45 if wirkt.has("rauch") else 0.0)
+			soll.rauch = float(stand.get("rauch", 0)) / float(s.rauch[0]) + (0.45 if wirkt.has("rauch") else 0.0)
 		if s.has("kalt"):
-			soll.kalt = float(stand.kalt) / float(s.kalt[0]) * 0.9
+			soll.kalt = float(stand.get("kalt", 0)) / float(s.kalt[0]) * 0.9
 		if s.has("frisch"):
-			soll.alt = maxf(0.0, (float(stand.alter) - 0.6) / float(s.zeit[0]))
+			soll.alt = maxf(0.0, (float(stand.get("alter", 0)) - 0.6) / float(s.zeit[0]))
 			soll.frost = 0.45 if wirkt.has(s.frisch) else 0.0
 		elif art == "brand":
-			soll.kalt = float(stand.alter) / 4.0
+			soll.kalt = float(stand.get("alter", 0)) / 4.0
 	if _spannung > 0.0 and soll.hitze > 0.2:
 		soll.hitze = 1.0
 		k *= 1.8
@@ -236,7 +238,9 @@ func _male_vorn() -> void:
 func _male_glanz() -> void:
 	if GLUEHT.has(art):
 		var k: float = GLUEHT[art] * flackern() * (1.0 - 0.7 * _w.kalt)
-		Stil.schein(_glanz, Vector2(0, 4 if art == "ofen" else -4), 40 if art == "ofen" else 26, Color(1.0, 0.40, 0.10, 0.42 * k))
+		Stil.schein(_glanz, Vector2(0, 4 if art == "ofen" else -4 if art != "drachenei" else 2), (40.0 if art == "ofen" else 44.0 + 6.0 * minf(4.0, float(stand.get("stunde_", 0))) if art == "drachenei" else 26.0), Color(1.0, 0.40, 0.10, 0.42 * k))
+	elif art in ["froststein", "sturm", "eiskiste"]:
+		Stil.schein(_glanz, Vector2.ZERO, 24, Color(0.25, 0.6, 1.0, 0.34 + 0.10 * sin(_t * 3.0)))
 	elif nachglut > 0.0:
 		Stil.schein(_glanz, Vector2(0, 2), 24, Color(1.0, 0.45, 0.15, 0.5 * nachglut))
 

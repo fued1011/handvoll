@@ -40,7 +40,7 @@ static func schrift(groesse: int) -> Font:
 
 static func bild(name: String) -> Texture2D:
 	if not _bild.has(name):
-		var n: String = {"s_wasser": "z_naesse", "m_wasser": "z_naesse", "s_rauch": "z_rauch", "m_rauch": "z_rauch"}.get(name, name)
+		var n: String = {"s_wasser": "z_naesse", "m_wasser": "z_naesse", "s_rauch": "z_rauch", "m_rauch": "z_rauch", "z_frost": "z_kaelte"}.get(name, name)
 		_bild[name] = load("res://px/%s.png" % n)
 	return _bild[name]
 
@@ -95,6 +95,24 @@ static func zeichne(c: CanvasItem, name: String, mitte: Vector2, farbe := Color.
 	var t := bild(name)
 	c.draw_texture(t, (mitte - t.get_size() / 2.0).floor(), farbe)
 
+## Text mit Umbruch. Gibt die Zahl der Zeilen zurück; "nur_messen" zeichnet nichts.
+static func absatz(c: CanvasItem, t: String, p: Vector2, weite: float, groesse := 19, farbe := BEIN, mittig := false, nur_messen := false) -> int:
+	var zeilen: Array = [""]
+	for w in t.split(" "):
+		var neu: String = (zeilen[-1] + " " + w).strip_edges()
+		if breite(neu, groesse) > weite and zeilen[-1] != "":
+			zeilen.append(w)
+		else:
+			zeilen[-1] = neu
+	if not nur_messen:
+		for i in zeilen.size():
+			var y: float = p.y + i * (FONT[groesse][1] + 4)
+			if mittig:
+				schreibe(c, zeilen[i], Vector2(p.x + weite / 2.0, y), groesse, farbe)
+			else:
+				schreibe_links(c, zeilen[i], Vector2(p.x, y), groesse, farbe)
+	return zeilen.size()
+
 static func schein(c: CanvasItem, mitte: Vector2, radius: float, farbe: Color) -> void:
 	c.draw_texture_rect(bild("schein"), Rect2(mitte - Vector2(radius, radius), Vector2(radius, radius) * 2), false, farbe)
 
@@ -112,5 +130,5 @@ static func knopf(t: String, haupt := false) -> Button:
 		q.add_theme_stylebox_override(z[0], s)
 	for f: String in ["font_color", "font_hover_color", "font_pressed_color"]:
 		q.add_theme_color_override(f, Color("34101a") if haupt else BEIN)
-	q.add_theme_color_override("font_disabled_color", Color("7d4632"))
+	q.add_theme_color_override("font_disabled_color", Color("d6a574"))
 	return q

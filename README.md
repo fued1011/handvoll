@@ -1,15 +1,15 @@
-# Lebende Fracht, Stufe 1
+# Lebende Fracht
 
 Der Wagen ist Lager und Werkstatt zugleich: Was nebeneinanderliegt, wirkt während der Fahrt aufeinander.
-Frage dieser Stufe: Trägt das Packen allein? Markt, Schulden, Strecken und Umbauten fehlen bewusst.
+Eine Reise: drei Gegenden mit je vier Fahrten, die vierte ist eine Sonderfracht. Danach will der Eintreiber seine Rate (170, 430, 850).
+Wagen, Ware und Gold bleiben über die ganze Reise. Nach jeder Rate gibt es einen von drei Umbauten, der eine Regel ändert.
 
 - Spielen: `./spielen.sh [godot]` (Godot 4.3). Proben schicken: `./probe_senden.sh`
-- Regeln: `spiel/core/ladung.gd` (kein Zufall, keine Knoten). Waren: `spiel/daten/stoffe.json`. Fahrten: `spiel/daten/fahrten.json`, Reihe ohne Ende: `endlos.json`
+- Regeln: `spiel/core/ladung.gd` (was im Wagen passiert), `spiel/core/lauf.gd` (Markt, Preise, Ziele, Raten, Speichern). Kein Zufall außer dem Startwert, keine Knoten.
+- Inhalte: `spiel/daten/stoffe.json` (Waren, Geräte), `spiel/daten/lauf.json` (Rezepte, Orte, Gegenden, Umbauten, Startwagen)
 - Tests: `godot --headless --path spiel -s tools/test.gd`, erwartet `TESTS OK`
-- Klicktest mit echten Mausereignissen und Fotos: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path spiel --rendering-driver opengl3 --audio-driver Dummy --resolution 1920x1080 -- --fotos <ordner>`, erwartet `KLICKTEST ... fehler=0`
-- Schnelle Standbilder zum Ansehen: derselbe Aufruf mit `-- --stand <ordner> t,0,1,2,3,4` (t = Titel, Zahl = Fahrt)
-- Aussehen: echte Pixel. Alles läuft in 480x270 (kleine Wagen) oder 640x360 (große) und wird ganzzahlig vergrößert; `ui/licht/palette.gdshader` legt am Ende jeden Punkt auf eine feste Palette aus 50 Farben. Licht kommt live aus der Ware.
-- Im Wagen: `ui/wagen.gd` (Ablauf der Verwandlungen, Lampen), `ui/koerner.gd` (jeder Funke, Tropfen, Splitter ist ein Korn), `ui/ding.gd` (Ware; ihr Material zeigt Hitze, Frost, Nässe, Alter)
-- Ganze Fahrt filmen: `--write-movie x.avi --fixed-fps 30 -- --stand <ordner> 3 --ganz` (`--knall` packt absichtlich gefährlich)
-- Packungen suchen (Messwerkzeug): `tools/eichen.gd -- <runden> [fahrten.json]`, neue Fahrten: `tools/erzeugen.gd`
-- Bilder: `spiel/px/quelle/`. `waren.py` und `wagen.py` modellieren und rendern in Blender (`pip install bpy`), dann `packen.py` (auf Pixelgröße), `landschaft.py`, `oberflaeche.py` (Palette, Rahmen, Logo, Porträts). Geräusche: `spiel/sfx/erzeuge.py`. Porträtvorlagen stammen aus Handvoll. Schriften mit freier Lizenz in `spiel/px/schrift/`.
+- Klicktest: spielt eine ganze Reise mit echten Mausereignissen, dazu Speichern und Verlieren. `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path spiel --rendering-driver opengl3 --audio-driver Dummy --resolution 1920x1080 -- --fotos <ordner>`, erwartet `KLICKTEST ... fehler=0`. `HILFE` heißt: Der Test hat sich am Zahltag Gold zugesteckt, damit er alles sieht.
+- Standbilder: derselbe Aufruf mit `-- --stand <ordner> t,s,f,b,k,0,1,2` (Zahl = Gegend, `--boss` Sonderfracht, `--ganz` ganze Fahrt)
+- Raten eichen: `godot --headless --path spiel -s tools/reise.gd -- <startwert> <reisen> <suchschritte>`. Der Bot plant keine zwei Fahrten voraus, er ist kein Maßstab für einen Menschen.
+- Aussehen: echte Pixel in 480x270 oder 640x360, ganzzahlig vergrößert; `ui/licht/palette.gdshader` legt jeden Punkt auf 50 feste Farben.
+- Bilder: `spiel/px/quelle/`. `teile.py`, `waren.py`, `wagen.py`, `orte.py` rendern in Blender (`pip install bpy`), dann `packen.py`, `landschaft.py`, `oberflaeche.py`. Geräusche: `spiel/sfx/erzeuge.py`. Porträtvorlagen stammen aus Handvoll. Schriften mit freier Lizenz in `spiel/px/schrift/`.

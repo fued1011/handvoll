@@ -25,6 +25,8 @@ var _ebenen: Array[ColorRect] = []
 var _nebel: Array[ColorRect] = []
 var _rand := ColorRect.new()
 var _wetterbild := Node2D.new()
+var _stadt := Node2D.new()          # Häuser am Halt, ziehen mit der Straße vorbei
+var _haeuser: Array[Sprite2D] = []
 var _hell := 0.0
 var _t := 0.0
 
@@ -42,7 +44,7 @@ func _init() -> void:
 		_ebenen.append(_rechteck("ebene"))
 	for i in 2:
 		_nebel.append(_rechteck("nebel"))
-	for n: ColorRect in [_ebenen[0], _ebenen[1], _nebel[0], _ebenen[2], _ebenen[3]]:
+	for n: Node in [_ebenen[0], _ebenen[1], _nebel[0], _ebenen[2], _stadt, _ebenen[3]]:
 		add_child(n)
 	vorne.z_index = 3
 	add_child(vorne)
@@ -60,6 +62,29 @@ func _setze_gegend(g: String) -> void:
 		_ebenen[i].material.set_shader_parameter("bild", t.get_size())
 		_ebenen[i].size = Vector2(Stil.b, t.get_height())
 		_ebenen[i].material.set_shader_parameter("mass", _ebenen[i].size)
+
+## Stellt den Ort auf. "von_rechts": Er rollt ins Bild, während der Wagen bremst.
+func stadt(bau: String, von_rechts := false) -> void:
+	for q in _haeuser:
+		q.queue_free()
+	_haeuser.clear()
+	var liste: Array = [[bau, Stil.b - 196.0 if bau != "turm" else Stil.b - 150.0]]
+	if bau != "burg" and bau != "mine":
+		liste.append(["haus" if bau != "haus" else "gasthaus", 40.0])
+	for z: Array in liste:
+		var s := Sprite2D.new()
+		s.texture = Stil.bild("o_" + z[0])
+		s.centered = false
+		s.position = Vector2(z[1], -s.texture.get_height())
+		s.material = ShaderMaterial.new()
+		s.material.shader = load("res://ui/licht/haus.gdshader")
+		_stadt.add_child(s)
+		_haeuser.append(s)
+	if von_rechts:
+		_stadt.position.x = Stil.b + 20.0
+		create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(_stadt, "position:x", 0.0, 2.6)
+	else:
+		_stadt.position.x = 0.0
 
 func richte() -> void:
 	_himmel.size = Vector2(Stil.b, Stil.h)
@@ -112,7 +137,13 @@ func _process(dt: float) -> void:
 	var s: ShaderMaterial = _ebenen[3].material
 	s.set_shader_parameter("schein_ort", licht_ort)
 	s.set_shader_parameter("glut", glut)
-	s.set_shader_parameter("schein", 1.5)
+	s.set_shader_parameter("schein", 0.55 if gegend == "wueste" else 1.5)
+	if tempo > 40.0 and _stadt.position.x <= 0.0:
+		_stadt.position.x -= tempo * dt * 0.9
+	_stadt.position.y = y + 6.0
+	for q in _haeuser:
+		q.material.set_shader_parameter("licht", _v(farben[4]))
+		q.material.set_shader_parameter("nebel", _v(farben[3]))
 	_nebel[0].position.y = y - 62
 	_nebel[1].position.y = y - 14
 	for i in 2:

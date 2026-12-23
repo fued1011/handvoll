@@ -1,45 +1,74 @@
 extends "res://tools/durchlauf.gd"
-## Schnelle Standbilder zum Ansehen: Titel, dann je Gegend packen und fahren. Aufruf: -- --stand <ordner> [nummern]
+## Schnelle Bilder ohne Klicks. Aufruf: -- --stand <ordner> [t,b,k,s,0,1,2] [--ganz] [--boss]
+## t Titel, b Brief, k Umbaukarten, s Startwahl, f Frachtbuch, Zahl = Region mit gefülltem Wagen
 func _lauf() -> void:
 	var a := OS.get_cmdline_user_args()
 	var i := a.find("--stand") + 2
-	var welche: PackedStringArray = a[i].split(",") if a.size() > i else PackedStringArray(["t", "0", "1", "2", "3", "4"])
-	await warte(1.2)
-	if welche.has("t"):
-		await warte(1.0)
+	var was: PackedStringArray = a[i].split(",")
+	await warte(2.0)
+	if was.has("t"):
 		await foto("titel")
-	for n in haupt.fahrten.size():
-		if not welche.has(str(n)):
+	if was.has("f"):
+		for x: String in ["stahl", "glut", "rauchfleisch", "axt", "kohle"]:
+			haupt.merk.entdeckt[x] = true
+		haupt._buch()
+		await warte(0.6)
+		await foto("buch")
+	if was.has("s"):
+		haupt._aufbruch()
+		await warte(1.6)
+		await foto("start")
+	if was.has("b"):
+		haupt.lauf = Lauf.neu(0, 0, 3)
+		haupt._brief()
+		await warte(4.0)
+		await foto("brief")
+	for n in 3:
+		if not was.has(str(n)):
 			continue
-		haupt.nr = n
-		haupt.starte()
-		var fa: Fahrt = haupt.fahrt
+		var l := Lauf.neu(0, 0, 11 + n)
+		for q in n:
+			while l.ausbau < q * 2 + 2:
+				l.baue_aus()
+			l.umbauten[["eiskeller", "gussform"][q]] = true
+			l.fahrt = 4
+			l.naechste_region()
+		l.gold = [80, 210, 500][n]
+		if a.has("--boss"):
+			l.fahrt = 3
+			l._wuerfle_ziele()
 		var r := RandomNumberGenerator.new()
-		r.seed = 40 + n
-		var b: Array = Loeser.suche(fa.f, r, 500)
-		var k: Ladung = b[1]
-		if a.has("--knall"):      # absichtlich gefährlich gepackt
-			k = Ladung.new(k.b, k.h)
-			for q: Array in [["becken", 1, 2, 0], ["pulver", 3, 2, 0], ["kohle", 2, 2, 0], ["erz", 1, 1, 0], ["eis", 2, 1, 0], ["erz", 3, 1, 0], ["fleisch", 4, 1, 0], ["eis", 5, 1, 0], ["holz", 2, 3, 0], ["erz", 1, 3, 0], ["pilz", 0, 2, 0]]:
-				k.lege(q[0], q[1], q[2], q[3])
-		var rest := {}
-		for x: String in fa.f.rampe:
-			rest[x] = int(fa.f.rampe[x]) - k.zaehle(x)
-		fa._uebernimm(k, rest)
-		haupt.szene.zeit = 0.0
-		await warte(1.0)
-		await foto("packen_%d" % n)
-		if a.has("--raub"):
-			fa.ausgang = "b"
+		r.seed = 5
+		var beste: Array = load("res://tools/reise.gd").suche_fuer(l, 500, r)
+		for id: int in beste[0].dinge:
+			if id >= l.ladung.naechste_id:
+				l.gekauft[id] = 1
+		l.ladung = beste[0]
+		l.gold -= beste[1]
+		haupt.lauf = l
+		haupt._betritt()
+		await warte(2.2)
+		await foto("markt_%d" % n)
+		var fa: Fahrt = haupt.fahrt
 		fa._los()
 		await bis(func() -> bool: return fa.plan.stunde >= 3 or fa.phase == "halt", 40)
-		haupt.szene.zeit = haupt.szene.zeit_ziel
-		await warte(0.3)
+		await warte(0.4)
 		await foto("fahrt_%d" % n)
 		if a.has("--ganz"):
 			await bis(func() -> bool:
 				if fa.phase == "halt":
 					fa._los()
-				return fa.phase == "ende", 120)
-			await warte(2.2)
+				return fa.phase == "packen", 120)
+			await warte(1.4)
+			await foto("ankunft_%d" % n)
+			if fa.knopf_verkauf.visible:
+				fa.verkaufe_alles()
+			await warte(1.6)
+			await foto("verkauft_%d" % n)
+		if was.has("k"):
+			l.gold += 2000
+			haupt._zahltag()
+			await warte(1.6)
+			await foto("karten")
+			break
 	get_tree().quit()
