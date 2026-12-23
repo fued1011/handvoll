@@ -1,22 +1,28 @@
 class_name Zeitleiste
 extends Node2D
-## Stunde 0 bis Ankunft. Ziehen zeigt die Ladung zu jeder Stunde. Das Ereignis der Strecke sitzt auf seiner Stunde.
+## Stunde 0 bis Ankunft, als Schiene in der Theke. Ziehen zeigt die Ladung zu jeder Stunde.
 signal gewaehlt(std: int)
 signal fall_gewaehlt(fall: String)
-const X0 := 470.0
-const X1 := 1450.0
-const Y := 806.0
 var std := 8
 var zeige := 0
-var jetzt := 0            # so weit ist die Fahrt schon
+var jetzt := 0
 var ereignis := {}
-var fall := "a"           # welcher Ausgang wird gerade gezeigt
-var bekannt := ""         # welcher ist es wirklich (nach dem Ausguck)
+var fall := "a"
+var bekannt := ""
 var frei := true
 var _zieht := false
 var _t := 0.0
-var _zug := 0.0           # Zeiger, läuft der gewählten Stunde weich nach
-var _brett: StyleBoxTexture
+var _zug := 0.0
+var weit := 0.0              # 1 = unterwegs, Leiste sitzt am unteren Rand
+
+func y() -> float:
+	return Stil.h - 50.0 + roundf(33.0 * weit)
+
+func _x0() -> float:
+	return 22.0
+
+func _x1() -> float:
+	return Stil.b - 118.0
 
 func _process(dt: float) -> void:
 	_t += dt
@@ -24,13 +30,11 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func x_von(s: float) -> float:
-	return lerpf(X0, X1, s / std)
+	return roundf(lerpf(_x0(), _x1(), s / std))
 
 func icon_platz(f: String) -> Vector2:
 	var x := x_von(ereignis.std - 0.5)
-	if bekannt != "":
-		return Vector2(x, Y - 4)
-	return Vector2(x + (-31 if f == "a" else 31), Y - 4)
+	return Vector2(x if bekannt != "" else x + (-11 if f == "a" else 11), y() - 2)
 
 func eingabe(e: InputEvent) -> bool:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -40,10 +44,10 @@ func eingabe(e: InputEvent) -> bool:
 			return z
 		if not ereignis.is_empty() and bekannt == "":
 			for f: String in ["a", "b"]:
-				if (e.position - position).distance_to(icon_platz(f)) < 30:
+				if e.position.distance_to(icon_platz(f)) < 11:
 					fall_gewaehlt.emit(f)
 					return true
-		if frei and absf(e.position.y - position.y - Y) < 34 and e.position.x > X0 - 40 and e.position.x < X1 + 60:
+		if frei and absf(e.position.y - y()) < 9 and e.position.x > _x0() - 10 and e.position.x < _x1() + 10:
 			_zieht = true
 			_setze(e.position.x)
 			return true
@@ -53,43 +57,34 @@ func eingabe(e: InputEvent) -> bool:
 	return false
 
 func _setze(x: float) -> void:
-	var s := clampi(roundi((x - X0) / (X1 - X0) * std), jetzt, std)
+	var s := clampi(roundi((x - _x0()) / (_x1() - _x0()) * std), jetzt, std)
 	if s != zeige:
 		gewaehlt.emit(s)
 
 func _draw() -> void:
-	var b := StyleBoxTexture.new() if _brett == null else _brett
-	if _brett == null:
-		b.texture = Stil.bild("f_knopf2")
-		b.texture_margin_left = 40
-		b.texture_margin_right = 40
-		b.texture_margin_top = 30
-		b.texture_margin_bottom = 40
-		_brett = b
-	draw_style_box(b, Rect2(X0 - 84, Y - 46, X1 - X0 + 190, 104))
-	for i in 50:      # Schwellen und zwei Schienen
-		var x := lerpf(X0 - 14, X1 + 14, i / 49.0)
-		draw_rect(Rect2(x - 4, Y - 11, 8, 30), Color("120a0e"))
-		draw_rect(Rect2(x - 3, Y - 10, 6, 26), Color("6a4033"))
-	for y: float in [Y - 5, Y + 11]:
-		draw_line(Vector2(X0 - 20, y), Vector2(X1 + 20, y), Stil.TINTE, 9, true)
-		draw_line(Vector2(X0 - 18, y), Vector2(X1 + 18, y), Color("7d6a70"), 4.5, true)
-		draw_line(Vector2(X0 - 18, y), Vector2(x_von(_zug), y), Stil.GOLD, 4.5, true)
+	var m := y()
+	var a := _x0()
+	var z := _x1()
+	if weit > 0.0:
+		draw_style_box(Stil.flaeche("u_tafel", 6, Color(1, 1, 1, weit)), Rect2(a - 14, m - 13, z - a + 46, 27))
+	draw_rect(Rect2(a - 8, m - 5, z - a + 16, 11), Color("0b0a14"))
+	draw_rect(Rect2(a - 7, m - 4, z - a + 14, 9), Color("1a0f14"))
+	for x in range(int(a) - 5, int(z) + 5, 6):
+		draw_rect(Rect2(x, m - 3, 2, 7), Color("40221f"))
+	for q: float in [m - 2, m + 2]:
+		draw_rect(Rect2(a - 6, q, z - a + 12, 1), Color("6c6678"))
+		draw_rect(Rect2(a - 6, q, lerpf(a, z, _zug / std) - a + 6, 1), Color("fb9c34"))
 	for s in std + 1:
-		var p := Vector2(x_von(s), Y + 3)
-		draw_circle(p, 13, Stil.TINTE, true, -1, true)
-		draw_circle(p, 9.5, Stil.MESSING if s <= zeige else Color("7a6058"), true, -1, true)
-		draw_circle(p, 5, Color("fff0c0") if s <= zeige else Color("3a2528"), true, -1, true)
-	Stil.zeichne(self, "z_muenze", Vector2(X1 + 54, Y + 2), 56)
+		var x := x_von(s)
+		draw_rect(Rect2(x - 3, m - 3, 7, 7), Color("0b0a14"))
+		draw_rect(Rect2(x - 2, m - 2, 5, 5), Color("ffce5c") if s <= zeige else Color("7d4632"))
+	Stil.zeichne(self, "z_muenze", Vector2(z + 17, m))
 	if not ereignis.is_empty():
 		for f: String in (["a", "b"] if bekannt == "" else [bekannt]):
 			var p := icon_platz(f)
 			var an := f == fall or bekannt != ""
-			var r := 33.0 + (2.5 * sin(_t * 4.0) if bekannt != "" and jetzt < int(ereignis.std) else 0.0)
-			Stil.zeichne(self, "f_marke", p, r * 2.0 + (4 if an else -4), Color.WHITE if an else Color(0.62, 0.55, 0.6))
-			draw_circle(p, r * 0.74, Stil.PAPIER if an else Color("6a5650"), true, -1, true)
-			Stil.zeichne(self, "z_" + ereignis[f], p, 40, Color.WHITE if an else Color(1, 1, 1, 0.4))
-	var g := Vector2(x_von(_zug), Y + 3)
-	draw_colored_polygon(PackedVector2Array([g + Vector2(-15, 24), g + Vector2(15, 24), g + Vector2(0, 46)]), Stil.TINTE)
-	Stil.zeichne(self, "f_marke", g, 66)
-	Stil.schreibe(self, str(zeige), g, 34, Stil.GOLD, 900)
+			Stil.zeichne(self, "u_marke_hell", p, Color.WHITE if an else Color(0.42, 0.36, 0.42))
+			Stil.zeichne(self, "z_" + ereignis[f], p, Color.WHITE if an else Color(0.55, 0.5, 0.55))
+	var g := Vector2(roundf(lerpf(a, z, _zug / std)), m)
+	Stil.zeichne(self, "u_marke", g)
+	Stil.schreibe(self, str(zeige), g + Vector2(0, 0), 19, Stil.GOLD)

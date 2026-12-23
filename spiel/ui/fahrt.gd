@@ -49,10 +49,8 @@ func _ready() -> void:
 	for q: Array in [[seiten, 4], [zeit, 5], [knopf_los, 6], [knopf_halt, 6], [hinweis, 12], [geste, 20]]:
 		q[0].z_index = q[1]
 	hinweis.visible = false
-	knopf_los.position = Vector2(1586, 742)
-	knopf_los.custom_minimum_size = Vector2(310, 104)
-	knopf_halt.position = Vector2(1586, 742)
-	knopf_halt.custom_minimum_size = Vector2(310, 104)
+	for q: Button in [knopf_los, knopf_halt]:
+		q.custom_minimum_size = Vector2(86, 26)
 	knopf_los.pressed.connect(_los)
 	knopf_halt.pressed.connect(func() -> void: _halt_will = true; ton.spiel("klick"))
 	zeit.gewaehlt.connect(_zeit_gewaehlt)
@@ -98,6 +96,7 @@ func beginne(fahrt: Dictionary, titel := "", packung: Ladung = null) -> void:
 	szene.wetter = ""
 	szene.tempo = 0
 	szene.queue_redraw()
+	szene.richte()
 	wagen.richte(plan.b, plan.h)
 	wagen.faehrt = false
 	seiten.f = f
@@ -220,7 +219,7 @@ func _input(e: InputEvent) -> void:
 				_greife()
 			elif e.pressed:
 				_ablegen()
-			elif not griff.is_empty() and (_maus.distance_to(_druck) > 14 or Time.get_ticks_msec() - _druckzeit > 260):
+			elif not griff.is_empty() and (_maus.distance_to(_druck) > 4 or Time.get_ticks_msec() - _druckzeit > 260):
 				_ablegen()
 		elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
 			if not griff.is_empty():
@@ -286,7 +285,7 @@ func _ziel() -> Vector2i:
 	var fo := Vector2(Ladung.form(griff.art, griff.d)) * wagen.zelle
 	var ecke: Vector2 = _maus - griff.versatz + Vector2(wagen.zelle, wagen.zelle) / 2.0
 	var p := wagen.feld_bei(ecke)
-	var im := Rect2(wagen._basis - Vector2(50, 50), Vector2(plan.b, plan.h) * wagen.zelle + Vector2(100, 100))
+	var im := Rect2(wagen._basis - Vector2(12, 12), Vector2(plan.b, plan.h) * wagen.zelle + Vector2(24, 24))
 	if not im.has_point(_maus):
 		return Vector2i(-99, -99)
 	return Vector2i(clampi(p.x, 0, plan.b - int(fo.x / wagen.zelle + 0.5)), clampi(p.y, 0, plan.h - int(fo.y / wagen.zelle + 0.5)))
@@ -320,7 +319,6 @@ func _bewegt() -> void:
 		seiten.drueber = seiten.art_bei(_maus) if phase == "packen" else ""
 		return
 	hand.position = _maus - griff.versatz
-	wagen.blickpunkt = _maus
 	hand.d = griff.d
 	hand.queue_redraw()
 	var z := _ziel()
@@ -381,7 +379,6 @@ func _loslassen() -> void:
 		hand = null
 	griff = {}
 	wagen.hervor = {}
-	wagen.blickpunkt = Vector2.INF
 	for k: Ding in wagen.knoten.values():
 		if k.blass:
 			k.blass = false
@@ -407,9 +404,7 @@ func _ablegen() -> void:
 	if z.x != -99:
 		for id: int in plan.dinge:
 			if plan.dinge[id].x == z.x and plan.dinge[id].y == z.y:
-				var k2 := wagen.ding(id)
-				wagen._ploppe(k2)
-				wagen.wirkung.dampf(k2.position + k2.groesse() * Vector2(0.5, 0.95), Color(0.62, 0.52, 0.50, 0.55), 6, 0.6)
+				wagen.aufgesetzt(id)
 				break
 
 func _uebernimm(k: Ladung, r: Dictionary) -> void:
@@ -455,9 +450,12 @@ func _process(dt: float) -> void:
 		_blick = move_toward(_blick, 0.0 if phase == "packen" else 1.0, dt * 1.1)
 		wagen.blick = weit
 		szene.blick = weit
-		zeit.position.y = 178.0 * weit
-		knopf_halt.position.y = 742 + 172 * weit
-		knopf_los.position.y = 742 + 172 * weit
+		szene.strasse = wagen.strassenhoehe()
+		szene.glut = 0.35 + 0.5 * wagen.hitze
+		szene.licht_ort = Vector2(wagen._basis.x + plan.b * 16.0, 26)
+		zeit.weit = weit
+		for q: Button in [knopf_los, knopf_halt]:
+			q.position = Vector2(Stil.b - 90, Stil.h - 32 + roundf(1.0 * weit))
 	if visible and phase != "ende":   # Der Himmel folgt der Stunde, auch in der Vorschau
 		szene.zeit_ziel = float(zeit.zeige) / maxf(1.0, zeit.std)
 	if not visible or not griff.is_empty() or phase == "ende" or phase == "zu":
@@ -481,7 +479,7 @@ func _process(dt: float) -> void:
 	elif a != "" and phase != "fahren":
 		_seit += dt
 		if _seit > 0.35 and hinweis.art == "":
-			hinweis.zeige(a, _maus if id == 0 else Vector2(wagen._basis.x + plan.b * wagen.zelle + 10, 520))
+			hinweis.zeige(a, _maus if id == 0 else Vector2(wagen._basis.x + plan.b * wagen.zelle + 6, wagen._basis.y + 92))
 
 # --- Fahren ------------------------------------------------------------------
 
@@ -516,7 +514,7 @@ func _fahre() -> void:
 	ton.spiel("pfiff")
 	ton.musik("musik_fahrt")
 	wagen.faehrt = true
-	create_tween().tween_property(szene, "tempo", 420.0, 1.0)
+	create_tween().tween_property(szene, "tempo", 105.0, 1.0)
 	await _warte(0.8)
 	while plan.stunde < int(f.std):
 		if f.has("ereignis") and zeit.bekannt == "" and plan.stunde >= int(f.ereignis.std) - 2:
@@ -524,7 +522,7 @@ func _fahre() -> void:
 			zeit.fall = ausgang
 			_neu_rechnen()
 			ton.spiel("ausguck")
-			wagen.blitz("z_" + f.ereignis[ausgang], Vector2(plan.b * wagen.zelle / 2.0, -110), 150)
+			wagen.melde("z_" + f.ereignis[ausgang])
 			await _warte(0.5)
 			if haende > 0:
 				_halt_will = true
@@ -550,7 +548,7 @@ func _halte() -> void:
 	zeit.frei = false
 	wagen.faehrt = true
 	ton.spiel("klick")
-	create_tween().tween_property(szene, "tempo", 420.0, 0.5)
+	create_tween().tween_property(szene, "tempo", 105.0, 0.5)
 	_knoepfe()
 
 const KLANG := {"glut": "glut", "stahl": "stahl", "wasser": "schmelz", "kohle": "knister", "brand": "glut", "rauchfleisch": "lecker", "braten": "lecker", "trockenpilz": "pilz", "roheisen": "lege", "faul": "bah", "schlamm": "bah", "asche": "puff"}
@@ -562,7 +560,7 @@ func _stunde() -> void:
 		szene.wetter = e if e == "regen" or e == "sonne" else ""
 		ton.spiel({"regen": "regen", "sonne": "sonne", "schlagloch": "rumpel", "raeuber": "raeuber"}[e])
 		if e == "schlagloch":
-			wagen.beben(16)
+			wagen.beben(6)
 		await _warte(0.35)
 	elif szene.wetter != "":
 		szene.wetter = ""
@@ -586,7 +584,6 @@ func _stunde() -> void:
 
 ## Ein Ereignis aus dem Protokoll sichtbar machen. Rückgabe: Pause danach.
 func _spiele(z: Dictionary, n: int) -> float:
-	var c := wagen.zelle
 	match z.t:
 		"wandel":
 			wagen.verwandle(z)
@@ -622,20 +619,7 @@ func _spiele(z: Dictionary, n: int) -> float:
 				wagen.raube(k)
 			return 0.75
 		"knall":
-			var p := (Vector2(z.x, z.y) + Vector2(0.5, 0.5)) * c
-			for i: int in z.weg:
-				if wagen.ding(i):
-					wagen.ding(i).schicksal = "weg"
-					wagen.ding(i).vergehe(Color("ff8a2a"), 0.3)
-					wagen.knoten.erase(i)
-			wagen.wirkung.strahlen(p, c * 2.6, Color(1.0, 0.7, 0.3, 1.0))
-			wagen.wirkung.welle(p, c * 4.2, Color("ffb060"), 2.6)
-			wagen.wirkung.funken(p, Color("ffc060"), 60, 2.0)
-			wagen.wirkung.dampf(p, Color(0.20, 0.15, 0.18), 26, 2.6)
-			wagen.spur(p, 2.1, Color(0.01, 0.0, 0.01, 0.8))
-			wagen.beben(24)
-			wagen.puls(0.05)
-			wagen.schaut_her(p, 1.6)
+			wagen.knall(z)
 			_stocke(0.11)
 			ton.spiel("knall", 3)
 			return 0.45
@@ -672,8 +656,8 @@ func _ankunft() -> void:
 		k.schicksal = ""
 		k.z_index = 8
 		var tw := k.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		tw.tween_property(k, "global_position", Vector2(1715, 130), 0.42)
-		tw.tween_property(k, "scale", Vector2(0.35, 0.35), 0.42)
+		tw.tween_property(k, "global_position", Vector2(Stil.b - 70, 24), 0.42)
+		tw.tween_property(k, "scale", Vector2(0.5, 0.5), 0.42)
 		tw.chain().tween_callback(k.hide)
 		await _warte(0.09)
 		summe += Ladung.wert(plan.dinge[ids[i]].art)

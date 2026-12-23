@@ -24,67 +24,70 @@ func zeige(a: String, bei: Vector2) -> void:
 		_zeilen.append(["kaelte", 0, [a]])
 	visible = true
 	var g := _groesse()
-	position = Vector2(clampf(bei.x + 50, 30, 1886 - g.x), clampf(bei.y - g.y - 40, 30, 1040 - g.y))
+	position = Vector2(clampf(bei.x + 10, 4, Stil.b - g.x - 4), clampf(bei.y - g.y - 6, 4, Stil.h - g.y - 4)).floor()
 	queue_redraw()
 
 func _groesse() -> Vector2:
-	var w := maxf(250.0, Stil.breite(Ladung.stoff(art).name, 40, 1) + 150.0)
+	var w := maxf(76.0, Stil.breite(Ladung.stoff(art).name, 21) + (52.0 if not Ladung.stoff(art).get("geraet", false) else 16.0))
 	for z: Array in _zeilen:
-		w = maxf(w, 190.0 + 62.0 * maxi(1, z[2].size()) + (z[1] * 24.0))
+		w = maxf(w, 48.0 + 18.0 * maxi(1, z[2].size()) + z[1] * 5.0)
 	if art == "greifer":
-		return Vector2(300, 224)
-	return Vector2(w, 74 + 66 * _zeilen.size() + (52 if Ladung.stoff(art).has("strahlt") else 0))
+		return Vector2(108, 66)
+	return Vector2(w, 26 + 19 * _zeilen.size() + (19 if Ladung.stoff(art).has("strahlt") else 0))
+
+func _linie(y: float, w: float) -> void:
+	for x in range(8, int(w) - 8, 3):
+		draw_rect(Rect2(x, y, 2, 1), Color("c98a54"))
 
 func _draw() -> void:
 	if art == "":
 		return
 	var s := Ladung.stoff(art)
 	var g := _groesse()
-	draw_style_box(Stil.flaeche("f_pergament", 70), Rect2(Vector2(-26, -24), g + Vector2(56, 54)))
-	draw_string(Stil.schrift(1), Vector2(20, 48), s.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color("4a1c14"))
-	var w := Ladung.wert(art)
+	var braun := Color("34101a")
+	draw_style_box(Stil.flaeche("u_papier", 10), Rect2(Vector2(-2, -2), g + Vector2(5, 5)))
+	Stil.schreibe_links(self, s.name, Vector2(8, 13), 21, braun)
 	if not s.get("geraet", false):
-		Stil.zeichne(self, "z_muenze", Vector2(g.x - 34, 36), 34)
-		draw_string(Stil.schrift(900), Vector2(g.x - 104, 48), str(w), HORIZONTAL_ALIGNMENT_RIGHT, 48, 36, Stil.TINTE)
-	var y := 74.0
+		Stil.zeichne(self, "z_muenze", Vector2(g.x - 13, 13))
+		Stil.schreibe(self, str(Ladung.wert(art)), Vector2(g.x - 29, 13), 19, braun)
+	var y := 22.0
 	if art == "greifer":
-		Stil.zeichne(self, "erz", Vector2(60, 166), 70)
-		Stil.zeichne(self, "greifer", Vector2(150, 166), 70)
-		Stil.zeichne(self, "glut", Vector2(240, 166), 70)
-		draw_arc(Vector2(150, 170), 84, PI * 1.18, PI * 1.82, 20, Stil.TINTE, 7, true)
-		_spitze(Vector2(77, 128), Vector2(-0.7, 0.75))
-		_spitze(Vector2(223, 128), Vector2(0.7, 0.75))
+		Stil.zeichne(self, "m_erz", Vector2(22, 48))
+		Stil.zeichne(self, "greifer", Vector2(54, 48))
+		Stil.zeichne(self, "m_glut", Vector2(88, 48))
+		for i in 13:
+			var p := Vector2(54, 50) + Vector2.from_angle(PI + PI * i / 12.0) * Vector2(32, 22)
+			draw_rect(Rect2(p.floor(), Vector2(2, 2)), braun)
+		for x: float in [22.0, 85.0]:
+			draw_rect(Rect2(x - 1, 46 - 14, 5, 1), braun)
 		return
 	if s.has("strahlt"):
-		draw_line(Vector2(18, y - 6), Vector2(g.x - 18, y - 6), Color(Stil.TINTE, 0.25), 3)
+		_linie(y, g.x)
 		for i in 3:
-			draw_arc(Vector2(34, y + 22), 9 + i * 9, -0.8, 0.8, 10, Stil.TINTE, 4, true)
-		Stil.zeichne(self, "z_" + s.strahlt, Vector2(96, y + 22), 42)
-		y += 52
+			draw_rect(Rect2(10 + i * 4, y + 9 - i * 2, 2, 3 + i * 4), braun)
+		Stil.zeichne(self, "z_" + s.strahlt, Vector2(32, y + 11))
+		y += 19
 	for z: Array in _zeilen:
-		draw_line(Vector2(18, y - 6), Vector2(g.x - 18, y - 6), Color(Stil.TINTE, 0.25), 3)
-		var x := 42.0
+		_linie(y, g.x)
 		var zeichen: String = "z_" + (z[0] if z[0] != "hitze" or not s.get("leicht", false) else "glut")
 		if z[0] == "kalt":
 			zeichen = "z_zeit"
-		Stil.zeichne(self, zeichen, Vector2(x, y + 26), 46)
-		x += 38
+		Stil.zeichne(self, zeichen, Vector2(15, y + 11))
+		var x := 27.0
 		for i in z[1]:
-			draw_circle(Vector2(x, y + 26), 9, Stil.TINTE)
-			draw_circle(Vector2(x, y + 26), 5.5, Stil.HITZE if z[0] == "hitze" else Stil.BLAU if z[0] == "naesse" else Stil.MATT)
-			x += 22
-		x += 14
-		draw_line(Vector2(x, y + 26), Vector2(x + 24, y + 26), Stil.TINTE, 6)
-		_spitze(Vector2(x + 30, y + 26), Vector2(1, 0))
-		x += 74
+			draw_rect(Rect2(x, y + 9, 4, 4), braun)
+			draw_rect(Rect2(x + 1, y + 10, 2, 2), Stil.HITZE if z[0] == "hitze" else Stil.BLAU if z[0] == "naesse" else Stil.MATT)
+			x += 5
+		x += 3
+		draw_rect(Rect2(x, y + 10, 7, 2), braun)
+		for i in 3:
+			draw_rect(Rect2(x + 6 + i, y + 8 + i, 1, 6 - 2 * i), braun)
+		x += 20
 		if z[2].is_empty():
-			draw_line(Vector2(x - 14, y + 12), Vector2(x + 14, y + 40), Stil.ROT, 7)
-			draw_line(Vector2(x - 14, y + 40), Vector2(x + 14, y + 12), Stil.ROT, 7)
+			for i in range(-3, 4):
+				for q: int in [i, -i]:
+					draw_rect(Rect2(x + i, y + 11 + q, 2, 2), Stil.ROT)
 		for a: String in z[2]:
-			Stil.zeichne(self, a, Vector2(x, y + 26), 54)
-			x += 62
-		y += 66
-
-func _spitze(p: Vector2, r: Vector2) -> void:
-	r = r.normalized()
-	draw_colored_polygon(PackedVector2Array([p + r * 12, p - r * 5 + r.orthogonal() * 11, p - r * 5 - r.orthogonal() * 11]), Stil.TINTE)
+			Stil.zeichne(self, "s_" + a, Vector2(x, y + 11))
+			x += 18
+		y += 19

@@ -21,14 +21,14 @@ func warte(s: float) -> void:
 
 func maus(p: Vector2) -> void:
 	var e := InputEventMouseMotion.new()
-	e.position = get_window().get_final_transform() * p
+	e.position = get_window().get_final_transform() * (p * Stil.k)
 	e.global_position = e.position
 	Input.parse_input_event(e)
 	await get_tree().process_frame
 
 func taste(p: Vector2, unten: bool, knopf := MOUSE_BUTTON_LEFT) -> void:
 	var e := InputEventMouseButton.new()
-	e.position = get_window().get_final_transform() * p
+	e.position = get_window().get_final_transform() * (p * Stil.k)
 	e.global_position = e.position
 	e.button_index = knopf
 	e.pressed = unten
@@ -75,9 +75,9 @@ func lege(art: String, x: int, y: int, d := 0, bild := "") -> void:
 	await maus(von)
 	await taste(von, true)
 	klicks += 1
-	await maus(von + Vector2(20, -30))
+	await maus(von + Vector2(5, -8))
 	for i in d:
-		await taste(von + Vector2(20, -30), true, MOUSE_BUTTON_RIGHT)
+		await taste(von + Vector2(5, -8), true, MOUSE_BUTTON_RIGHT)
 	var ziel := fa.wagen._basis + (Vector2(x, y) + Vector2(Ladung.form(art, d)) / 2.0) * fa.wagen.zelle
 	await maus(von.lerp(ziel, 0.5))
 	await maus(ziel)
@@ -123,9 +123,9 @@ func fahre(fotos: Array) -> void:
 				var p := fa.wagen._basis + (Vector2(a.x, a.y) + Vector2(0.5, 0.5)) * fa.wagen.zelle
 				await maus(p)
 				await taste(p, true)
-				await maus(p + Vector2(0, 40))
-				await maus(Vector2(420, 600))
-				await taste(Vector2(420, 600), false)
+				await maus(p + Vector2(0, 10))
+				await maus(Vector2(104, 150))
+				await taste(Vector2(104, 150), false)
 				pruefe(fa.haende == vor - 1, "Handgriff wirft hinaus")
 				var st := InputEventKey.new()      # zurücknehmen, sonst kann der Auftrag am Wurf scheitern
 				st.keycode = KEY_Z
@@ -156,14 +156,14 @@ func _lauf() -> void:
 	await maus(rampe_punkt("erz"))
 	await warte(0.7)
 	await foto("hinweis")
-	await maus(Vector2(700, 200))
+	await maus(Vector2(210, 30))
 	var z: Zeitleiste = fa.zeit
-	await taste(Vector2(z.x_von(0), Zeitleiste.Y), true)
-	await maus(Vector2(z.x_von(2), Zeitleiste.Y))
+	await taste(Vector2(z.x_von(0), z.y()), true)
+	await maus(Vector2(z.x_von(2), z.y()))
 	await warte(0.4)
 	await foto("vorschau_stunde_2")
-	await maus(Vector2(z.x_von(6), Zeitleiste.Y))
-	await taste(Vector2(z.x_von(6), Zeitleiste.Y), false)
+	await maus(Vector2(z.x_von(6), z.y()))
+	await taste(Vector2(z.x_von(6), z.y()), false)
 	pruefe(z.zeige == 6, "Zeitleiste")
 	await warte(0.3)
 	await foto("vorschau_ende")

@@ -21,22 +21,19 @@ func _draw() -> void:
 	if not fahrt.griff.is_empty():
 		var fo := Ladung.form(fahrt.griff.art, 0)
 		if fo.x != fo.y or fahrt.griff.art == "greifer":
-			var p: Vector2 = fahrt._maus + Vector2(fahrt.wagen.zelle * 0.9, -fahrt.wagen.zelle * 0.75)
-			Stil.zeichne(self, "f_marke", p, 60)
-			Stil.schreibe(self, "R", p, 32, Stil.GOLD, 900)
-			draw_arc(p, 40, -0.4, 1.9, 14, Stil.TINTE, 9, true)
-			draw_arc(p, 40, -0.4, 1.9, 14, Stil.GOLD, 4, true)
+			var p: Vector2 = (fahrt._maus + Vector2(26, -24)).floor()
+			Stil.zeichne(self, "u_marke", p)
+			Stil.schreibe(self, "R", p, 19, Stil.GOLD)
 		return
 	if fahrt.phase != "packen":
 		return
 	if not gezogen:
 		var u := fposmod(_t, 2.2) / 2.2
-		var von := fahrt.seiten.platz(0).get_center()
-		var nach := fahrt.wagen._basis + Vector2(1.0, 1.0) * fahrt.wagen.zelle
-		_hand(von.lerp(nach, smoothstep(0.15, 0.75, u)), 1.0 - smoothstep(0.85, 1.0, u), u > 0.12 and u < 0.8)
+		_hand(fahrt.seiten.platz(0).get_center().lerp(fahrt.wagen._basis + Vector2(32, 32), smoothstep(0.15, 0.75, u)), u < 0.95)
 	elif not geschoben and fahrt.plan.dinge.size() >= 3:
 		var u := fposmod(_t, 2.6) / 2.6
-		_hand(Vector2(lerpf(fahrt.zeit.x_von(0), fahrt.zeit.x_von(fahrt.zeit.std), smoothstep(0.1, 0.8, u)), Zeitleiste.Y + 30), 1.0 - smoothstep(0.85, 1.0, u), true)
+		_hand(Vector2(lerpf(fahrt.zeit.x_von(0), fahrt.zeit.x_von(fahrt.zeit.std), smoothstep(0.1, 0.8, u)), fahrt.zeit.y() + 4), u < 0.95)
 
-func _hand(p: Vector2, a: float, zu: bool) -> void:
-	Stil.zeichne(self, "z_hand", p + Vector2(10, 26), 74 if zu else 86, Color(1, 1, 1, a))
+func _hand(p: Vector2, an: bool) -> void:
+	if an:
+		Stil.zeichne(self, "z_hand", p + Vector2(3, 7))

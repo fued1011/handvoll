@@ -9,7 +9,7 @@ float h2(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return 
 float rn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return rn(p)*0.55+rn(p*2.1+7.0)*0.3+rn(p*4.3+3.0)*0.15; }
 void fragment(){
-	vec4 t = texture(TEXTURE, UV); vec3 c = t.rgb; vec2 q = UV*mass*4.0+saat;
+	vec4 t = texture(TEXTURE, UV); vec3 c = t.rgb; vec2 q = floor(UV*mass*32.0)/8.0+saat;
 	float n = fb(q*1.3), fein = fb(q*3.1+5.0); vec3 leucht = vec3(0.0);
 	if (hitze > 0.001) {
 		float nah = dot(UV-0.5, h_seite)+0.5;
@@ -37,6 +37,7 @@ void fragment(){
 		float m = smoothstep(0.0,0.22, nah+(k-0.5)*0.5-(1.0-frost*0.95));
 		c = mix(c, mix(vec3(0.62,0.84,0.98),vec3(0.96,1.0,1.0),k), m*0.80); leucht += vec3(0.7,0.9,1.0)*step(0.985,h2(floor(q*9.0)))*m*(0.5+0.5*sin(TIME*4.0+n*30.0));
 	}
+	leucht *= 0.45+1.15*dot(t.rgb,vec3(0.33));      // die Form bleibt auch weißglühend lesbar
 	float a = t.a;
 	if (weg > 0.001) { float s = fb(q*1.9+3.0)*0.9+0.05-weg; a *= smoothstep(0.0,0.02,s); leucht += glut_farbe*smoothstep(0.13,0.0,s)*2.2; }
 	c = mix(c*ton.rgb+leucht, blitz_farbe*1.15, blitz);

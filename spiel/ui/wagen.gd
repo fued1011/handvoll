@@ -1,145 +1,110 @@
 class_name Wagen
 extends Node2D
-## Der aufgeschnittene Dampfwagen. Ursprung = obere linke Ecke der Ladefläche.
+## Der aufgeschnittene Wagen. Ursprung = obere linke Ecke der Ladefläche, ein Feld = 32 Pixel.
+const RAND := 14.0                # Abstand Wagen - Lok
 var b := 4
 var h := 3
-var zelle := 100.0
+var zelle := 32.0
 var faehrt := false: set = _setze_faehrt
-var knoten := {}        # id -> Ding
+var knoten := {}                  # id -> Ding
 var einfluss: Array = []: set = _setze_einfluss
-var marken := true               # Vorhersage an den Dingen zeigen
-var blickpunkt := Vector2.INF    # wohin alle schauen (Weltpunkt)
-var wirkung := Wirkung.new()
-var _aufmerksam := 0.0
-var _merkpunkt := Vector2.ZERO
-var _spuren: Array = []          # Ruß, Nässe und Reif an der Rückwand
-var _holper := 0.0
-var _puls := 0.0
-var hervor: Dictionary = {}      # {felder:[Vector2i], farbe:Color}
-var greifer_zeigen: Array = []   # [[vorn, hinten]]
-var warnfelder: Array = []       # Felder, die das Ereignis treffen würde
+var marken := true
+var hervor: Dictionary = {}       # {felder:[Vector2i], farbe:Color}
+var greifer_zeigen: Array = []
+var warnfelder: Array = []
 var warnzeichen := ""
+var blick := 0.0: set = _setze_blick
+var koerner := Koerner.new()
+var hitze := 0.0
+var _basis := Vector2.ZERO
+var _grund := Vector2.ZERO
 var _rad := 0.0
 var _t := 0.0
 var _beben := 0.0
+var _holper := 0.0
+var _takt := 0.0
+var _spuren: Array = []
+var _innen := Node2D.new()
+var _spur := Node2D.new()
 var _inhalt := Node2D.new()
-var _oben := Node2D.new()
-var _basis := Vector2.ZERO: set = _setze_basis
-var blick := 0.0: set = _setze_blick     # wie weit der Wagen beim Fahren nach unten rückt
-var _grund := Vector2.ZERO
 var _bau := Node2D.new()
 var _glut := Node2D.new()
+var _oben := Node2D.new()
 var _kegel := ColorRect.new()
-var _funken := CPUParticles2D.new()
+var _qualm := Node2D.new()
+var _puffs: Array = []
+var _puff := 0.0
 var _lichter: Array[PointLight2D] = []
-var _hitze := 0.0
-var _rauch := CPUParticles2D.new()
 
 func _ready() -> void:
-	light_mask = 2
-	_bau.light_mask = 2
+	for n: CanvasItem in [_innen, _bau]:
+		n.light_mask = 2
 	_glut.material = Stil.additiv()
 	_oben.z_index = 2
-	wirkung.wagen = self
-	for n: Node2D in [_inhalt, wirkung, _bau, _glut, _oben]:
+	_spur.show_behind_parent = false
+	for n: Node in [_qualm, _innen, _spur, _inhalt, koerner, _bau, _glut, _oben]:
 		add_child(n)
+	_qualm.draw.connect(_male_qualm)
+	_innen.draw.connect(func() -> void:
+		_innen.draw_rect(Rect2(-6, -8, b * zelle + 12, h * zelle + 18), Color("12121f"))
+		_innen.draw_texture(Stil.koerper("wi_%d_%d" % [b, h]), Vector2.ZERO, Color(0.50, 0.47, 0.62)))
+	_spur.draw.connect(_male_spuren)
 	_bau.draw.connect(_male_bau)
 	_glut.draw.connect(_male_glut)
-	_oben.draw.connect(_zeichne_oben)
+	_oben.draw.connect(_male_oben)
 	_kegel.material = ShaderMaterial.new()
 	_kegel.material.shader = load("res://ui/licht/kegel.gdshader")
-	_kegel.size = Vector2(1000, 620)
+	_kegel.size = Vector2(230, 130)
+	_kegel.material.set_shader_parameter("mass", _kegel.size)
 	_kegel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_kegel)
-	for i in 12:
+	for i in 14:
 		var l := PointLight2D.new()
-		l.texture = Stil.bild("f_schein")
+		l.texture = Stil.bild("schein")
 		l.range_item_cull_mask = 2
-		l.height = 46
+		l.height = 14
 		l.enabled = false
 		add_child(l)
 		_lichter.append(l)
-	_rauch.texture = Stil.bild("f_dampf")
-	_rauch.show_behind_parent = true
-	_rauch.amount = 48
-	_rauch.lifetime = 2.6
-	_rauch.direction = Vector2(-0.25, -1)
-	_rauch.spread = 14
-	_rauch.initial_velocity_min = 170
-	_rauch.initial_velocity_max = 240
-	_rauch.angle_min = -180
-	_rauch.angle_max = 180
-	_rauch.angular_velocity_min = -30
-	_rauch.angular_velocity_max = 30
-	_rauch.scale_amount_min = 0.9
-	_rauch.scale_amount_max = 1.3
-	var wuchs := Curve.new()
-	wuchs.add_point(Vector2(0, 0.24))
-	wuchs.add_point(Vector2(1, 1.0))
-	_rauch.scale_amount_curve = wuchs
-	var ton := Gradient.new()
-	ton.offsets = PackedFloat32Array([0, 0.12, 0.45, 1])
-	ton.colors = PackedColorArray([Color(1.0, 0.74, 0.54, 0.7), Color(0.86, 0.76, 0.84, 0.75), Color(0.72, 0.66, 0.82, 0.42), Color(0.5, 0.46, 0.62, 0)])
-	_rauch.color_ramp = ton
-	_rauch.local_coords = false
-	add_child(_rauch)
-	_funken.texture = Stil.bild("f_schein")
-	_funken.material = Stil.additiv()
-	_funken.amount = 26
-	_funken.lifetime = 1.9
-	_funken.direction = Vector2(-0.5, -1)
-	_funken.spread = 24
-	_funken.gravity = Vector2(-60, -30)
-	_funken.initial_velocity_min = 40
-	_funken.initial_velocity_max = 130
-	_funken.scale_amount_min = 0.02
-	_funken.scale_amount_max = 0.07
-	_funken.color = Color(1, 0.6, 0.2)
-	_funken.local_coords = false
-	add_child(_funken)
+
+static func pixel(breite: int, hoehe: int) -> int:
+	return 4 if breite <= 5 and hoehe <= 3 else 3
 
 func richte(breite: int, hoehe: int) -> void:
 	b = breite
 	h = hoehe
-	zelle = minf(100.0, 420.0 / h)
-	if h <= 3:
-		zelle = 124.0
-	var ganz := b * zelle + 40 + 330
-	_basis = Vector2(352 + (1226 - ganz) / 2.0 + 40, 606 - h * zelle)
+	var g := Vector2(b, h) * zelle
+	var platz := Stil.b - 98.0 - 90.0
+	var ganz := 28.0 + g.x + RAND + 126.0
+	_grund = Vector2(roundf(98.0 + maxf(0.0, (platz - ganz) / 2.0) + 28.0), Stil.h - 104.0 - g.y)
+	_setze_blick(blick)
 	position = _basis
 	for k: Ding in knoten.values():
 		k.queue_free()
 	knoten.clear()
 	_spuren.clear()
-	wirkung.raeume()
 	marken = true
-	var g := Vector2(b, h) * zelle
-	_kegel.position = Vector2(g.x + 34 + 330, g.y - 319 + 103 - 310)
-	_funken.position = Vector2(g.x - 84, -190)
-	_rauch.position = Vector2(g.x + 34 + 246, g.y - 300)
-	queue_redraw()
-
-func _setze_basis(p: Vector2) -> void:
-	_grund = p
-	_basis = p + Vector2(0, 96.0 * blick)
+	koerner.richte(b, h)
+	_kegel.position = Vector2(g.x + RAND + 110, g.y - 67 - 65)
+	for n: Node2D in [_innen, _bau, _spur]:
+		n.queue_redraw()
 
 func _setze_blick(x: float) -> void:
 	blick = x
-	_setze_basis(_grund)
+	_basis = _grund + Vector2(0, roundf(28.0 * x))
+
+func strassenhoehe() -> float:
+	return _basis.y + h * zelle + 20.0
 
 func beben(k: float) -> void:
 	_beben = maxf(_beben, k)
 	for q: Ding in knoten.values():
 		q.huepfe(k * 0.055)
 
-func puls(k: float) -> void:
-	_puls = maxf(_puls, k)
-
-## Anfahren und Halten: alles lehnt sich kurz.
 func _setze_faehrt(x: bool) -> void:
 	if x != faehrt:
 		for q: Ding in knoten.values():
-			q._nv += -7.0 if x else 7.0
+			q._nv += -5.0 if x else 5.0
 	faehrt = x
 
 func _setze_einfluss(e: Array) -> void:
@@ -150,86 +115,65 @@ func _setze_einfluss(e: Array) -> void:
 		var q: Ding = knoten.get(x.auf)
 		if q:
 			q.wirkt["hitze" if x.kraft == "glut" else x.kraft] = Vector2(x.n)
-	for q: Ding in knoten.values():
-		q.gesicht.laune = _laune(q)
-
-static func _laune(q: Ding) -> String:
-	if q.art in ["asche", "schlamm", "faul"]:
-		return "hin"
-	if q.art in ["ofen", "becken", "brand"]:
-		return "wild"
-	if q.schicksal == "weg" or (q.schicksal != "" and Ladung.wert(q.schicksal) < Ladung.wert(q.art)):
-		return "angst"
-	if q.wirkt.has("hitze") and q.art in ["eis", "pulver"]:
-		return "angst"
-	if q.art == "fleisch" and q.wirkt.has("kaelte"):
-		return "schlaf"
-	return "froh" if q.art in ["stahl", "rauchfleisch", "braten", "trockenpilz", "rauch"] else "ruhig"
-
-func schaut_her(p: Vector2, dauer := 0.9) -> void:
-	_merkpunkt = p
-	_aufmerksam = dauer
-
-func _blicke(dt: float) -> void:
-	_aufmerksam -= dt
-	for q: Ding in knoten.values():
-		var z := Vector2.INF
-		if blickpunkt != Vector2.INF:
-			z = blickpunkt
-		elif _aufmerksam > 0.0:
-			z = to_global(_merkpunkt)
-		elif not q.wirkt.is_empty():
-			z = q.gesicht.global_position + Vector2(q.wirkt.values()[0]) * 200.0
-		q.gesicht.ziel = z
-		if q.art == "wasser":
-			for r: Array in [["links", -1.0], ["rechts", 1.0]]:
-				var nah := knoten.values().any(func(o: Ding) -> bool: return o.art == "wasser" and o.position.distance_to(q.position + Vector2(r[1] * zelle, 0)) < zelle * 0.1)
-				q._mat.set_shader_parameter(r[0], 0.0 if nah else 1.0)
 
 func _process(dt: float) -> void:
 	_t += dt
-	_beben = move_toward(_beben, 0, dt * 40)
+	_beben = move_toward(_beben, 0, dt * 14)
 	var v := Vector2.ZERO
 	if faehrt:
 		_rad += dt * 5.0
-		v.y = absf(sin(_t * 9.0)) * -3.0
+		v.y = -1.0 if sin(_t * 9.0) > 0.6 else 0.0
 		_holper -= dt
 		if _holper < 0.0:
 			_holper = randf_range(0.35, 0.8)
 			for q: Ding in knoten.values():
-				q.huepfe(randf_range(0.10, 0.34))
-	_blicke(dt)
-	_rauch.emitting = visible
-	_rauch.gravity = Vector2(-300, 40) if faehrt else Vector2(-14, -8)
-	_rauch.speed_scale = 1.0 if faehrt else 0.55
-	_puls = move_toward(_puls, 0.0, dt * 0.16)
-	var mass := Vector2(b, h) * zelle
-	if faehrt or _puls > 0.0:
-		scale = Vector2.ONE * (scale.x if scale.x < 0.9 else 1.0 + _puls)
-	position = _basis + v + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _beben - mass * 0.5 * _puls
-	_oben.queue_redraw()
-	_bau.queue_redraw()
-	_glut.queue_redraw()
-	_kegel.material.set_shader_parameter("kraft", 0.62 if faehrt else 0.24)
-	_kegel.material.set_shader_parameter("weg", _rad * 84.0)
+				q.huepfe(randf_range(0.10, 0.30))
+	koerner.tempo = 100.0 if faehrt else 0.0
+	position = _basis + v + (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _beben).round()
+	_stroeme_kraefte(dt)
+	_puff -= dt
+	if _puff < 0.0:
+		_puff = 0.045 if faehrt else 0.13
+		_puffs.append([_schlot() + Vector2(randf_range(-5, 5), randf_range(-3, 2)), Vector2(randf_range(-12, 12), randf_range(-58, -36)), 0.0, randi() % 3])
+		if hitze > 0.3 and randf() < 0.7:
+			koerner.neu(Koerner.FUNKE, Vector2(b * zelle - 20, -66), Vector2(randf_range(-14, 14), randf_range(-60, -30)), randf_range(0.5, 1.1))
+	for i in range(_puffs.size() - 1, -1, -1):
+		var p: Array = _puffs[i]
+		p[2] += dt
+		p[1].x = lerpf(p[1].x, -84.0 if faehrt else -8.0 + 5.0 * p[3], dt * 1.4)
+		p[1].y = lerpf(p[1].y, -9.0, dt * 1.3)
+		p[0] += p[1] * dt
+		if p[2] > 2.6:
+			_puffs.remove_at(i)
+	for n: Node2D in [_qualm, _bau, _glut, _oben]:
+		n.queue_redraw()
+	_kegel.material.set_shader_parameter("kraft", 0.62 if faehrt else 0.28)
+	_kegel.material.set_shader_parameter("weg", _rad * 20.0)
 	_leuchte()
 
-## Jede Hitzequelle im Wagen ist eine echte Lampe. Dazu zwei Laternen, damit man immer alles erkennt.
+func _schlot() -> Vector2:
+	return Vector2(b * zelle + RAND + 80, h * zelle - 97)
+
+## Jede Hitzequelle ist eine echte Lampe, dazu zwei Laternen.
 func _leuchte() -> void:
 	var n := 0
 	var heiss := 0.0
 	for x in 2:
-		_lampe(n, Vector2((0.22 + 0.56 * x) * b, 0.0) * zelle, 3.6 * zelle, Color(1.0, 0.80, 0.56), 0.62)
+		_lampe(n, Vector2((0.2 + 0.6 * x) * b * zelle, -2), 3.4 * zelle, Color(1.0, 0.80, 0.55), 0.75)
 		n += 1
+	for x: float in [-22.0, b * zelle + 24]:
+		_lampe(n, Vector2(x, 26), 52, Color(1.0, 0.66, 0.32), 0.9)
+		n += 1
+	_lampe(n, Vector2(b * zelle + RAND + 50, h * zelle - 16), 60, Color(1.0, 0.45, 0.14), 0.9)
+	n += 1
 	for k: Ding in knoten.values():
-		if Ding.GLUEHT.has(k.art):
-			var s: float = Ding.GLUEHT[k.art]
+		var s: float = maxf(Ding.GLUEHT.get(k.art, 0.0), k.nachglut * 0.6)
+		if s > 0.0:
 			heiss += s
-			if n < _lichter.size() and is_instance_valid(k):
-				_lampe(n, k.position + k.groesse() * Vector2(0.5, 0.58), zelle * (3.4 if k.art == "ofen" else 1.6 + 0.9 * s), Color(1.0, 0.50, 0.17), 1.25 * s * k.flackern())
+			if n < _lichter.size():
+				_lampe(n, k.position + k.groesse() * Vector2(0.5, 0.58), zelle * (3.6 if k.art == "ofen" else 1.9 + 0.9 * s), Color(1.0, 0.50, 0.17), 1.35 * s * k.flackern())
 				n += 1
-	_hitze = lerpf(_hitze, minf(1.0, heiss), 0.08)
-	_funken.emitting = _hitze > 0.3
+	hitze = lerpf(hitze, minf(1.0, heiss), 0.08)
 	for i in range(n, _lichter.size()):
 		_lichter[i].enabled = false
 
@@ -237,9 +181,43 @@ func _lampe(i: int, p: Vector2, r: float, farbe: Color, kraft: float) -> void:
 	var l := _lichter[i]
 	l.enabled = true
 	l.position = p
-	l.texture_scale = r / 128.0
+	l.texture_scale = r / 64.0
 	l.color = farbe
 	l.energy = kraft
+
+## Von Nachbar zu Nachbar: Funken, Tropfen, Schnee und Rauchfäden zeigen, was worauf wirkt.
+func _stroeme_kraefte(dt: float) -> void:
+	_takt += dt
+	while _takt > 0.05:
+		_takt -= 0.05
+		for e: Dictionary in einfluss:
+			var n := Vector2(e.n)
+			var q := n.orthogonal()
+			var p := mitte(e.p) + n * 15.0 + q * randf_range(-11, 11)
+			match e.kraft:
+				"hitze", "glut":
+					if randf() < (0.75 if e.kraft == "hitze" else 0.35):
+						koerner.neu(Koerner.FUNKE, p + n * 3.0, -n * randf_range(28, 60) + Vector2(0, randf_range(-34, -4)) + q * randf_range(-10, 10), randf_range(0.25, 0.6))
+				"naesse":
+					if randf() < 0.45:
+						koerner.neu(Koerner.TROPFEN, p, -n * randf_range(20, 60) + Vector2(0, randf_range(-40, 0)), randf_range(0.3, 0.7), Color("a9d8ee") if randf() < 0.3 else Color("5a7cab"))
+				"kaelte":
+					if randf() < 0.40:
+						koerner.neu(Koerner.SCHNEE, p, -n * randf_range(8, 26) + Vector2(0, randf_range(-14, 4)), randf_range(0.6, 1.3), Color("ece8e6") if randf() < 0.6 else Color("86a9c9"))
+				"rauch":
+					if randf() < 0.5:
+						koerner.neu(Koerner.DAMPF, p, -n * randf_range(24, 50), randf_range(0.5, 1.0), Color("6c6678") if randf() < 0.6 else Color("948fa0"))
+		for k: Ding in knoten.values():
+			if Ding.GLUEHT.has(k.art) and randf() < Ding.GLUEHT[k.art] * 0.10:
+				koerner.neu(Koerner.FUNKE, k.position + k.groesse() * Vector2(randf_range(0.3, 0.7), 0.45 if k.art == "ofen" else 0.15), Vector2(randf_range(-10, 10), randf_range(-50, -25)), randf_range(0.4, 0.9))
+			elif k.art == "eis" and k.wirkt.has("hitze") and randf() < 0.3:
+				koerner.neu(Koerner.TROPFEN, k.position + Vector2(randf_range(5, 27), 28), Vector2(randf_range(-8, 8), 10), 0.8, Color("86a9c9"))
+			elif k.art == "wasser" and k._w.hitze > 0.25 and randf() < k._w.hitze * 0.5:
+				koerner.neu(Koerner.DAMPF, k.position + Vector2(randf_range(4, 28), 12), Vector2(0, -20), randf_range(0.5, 1.2))
+			elif k.art in ["asche", "faul"] and randf() < 0.03:
+				koerner.neu(Koerner.DAMPF, k.position + k.groesse() * Vector2(randf_range(0.3, 0.7), 0.4), Vector2(0, -14), 0.9, Color("6c6678") if k.art == "asche" else Color("5f7a3a"))
+
+# --- Zeichnen ----------------------------------------------------------------
 
 func feld_bei(p: Vector2) -> Vector2i:
 	var q := (p - _basis) / zelle
@@ -248,105 +226,107 @@ func feld_bei(p: Vector2) -> Vector2i:
 func mitte(p: Vector2i) -> Vector2:
 	return (Vector2(p) + Vector2(0.5, 0.5)) * zelle
 
-func _draw() -> void:
-	var g := Vector2(b, h) * zelle
-	draw_texture_rect(Stil.bild("w_%d_%d_innen" % [b, h]), Rect2(Vector2.ZERO, g), false, Color(0.62, 0.56, 0.70))
-	for q: Array in _spuren:
-		draw_texture_rect(Stil.bild(q[3]), Rect2(q[0] - Vector2(q[1], q[1]), Vector2(q[1], q[1]) * 2), false, q[2])
-
-func spur(p: Vector2, r: float, farbe: Color, bild := "f_schein") -> void:
-	_spuren.append([p, r * zelle, farbe, bild])
-	if _spuren.size() > 40:
+func spur(p: Vector2, r: float, farbe: Color) -> void:
+	_spuren.append([p, r, farbe])
+	if _spuren.size() > 30:
 		_spuren.pop_front()
-	queue_redraw()
+	_spur.queue_redraw()
 
-## Alles vor der Ladung: Aufbau, Maschine, Räder. Die Ladefläche selbst ist im Bild ausgespart.
+func _male_spuren() -> void:
+	for q: Array in _spuren:
+		var r := Rect2(q[0] - Vector2(q[1], q[1]), Vector2(q[1], q[1]) * 2)
+		var s := r.intersection(Rect2(Vector2.ZERO, Vector2(b, h) * zelle))
+		_spur.draw_texture_rect_region(Stil.bild("schein"), s, Rect2((s.position - r.position) / r.size * 128.0, s.size / r.size * 128.0), q[2])
+
+func _male_qualm() -> void:
+	for p: Array in _puffs:
+		var u: float = p[2] / 2.6
+		var t := Stil.bild("dampf_%d" % clampi(int(u * 5.0) + int(p[3]) - 1, 0, 4))
+		var c := Color("fb9c34").lerp(Color("948fa0"), minf(1.0, u * 9.0)) if u < 0.1 else Color(0.86, 0.84, 0.90).lerp(Color(0.50, 0.54, 0.76), minf(1.0, u * 1.3))
+		c.a = minf(1.0, (1.0 - u) * 1.3) * 0.9
+		_qualm.draw_texture(t, (p[0] - t.get_size() / 2.0).floor(), c)
+
 func _male_bau() -> void:
 	var g := Vector2(b, h) * zelle
-	var ton := Color(0.80, 0.74, 0.86)
-	_bau.draw_texture_rect(Stil.bild("maschine"), Rect2(g.x + 34, g.y - 319, 362, 452), false, ton)
-	_bau.draw_texture_rect(Stil.bild("w_%d_%d" % [b, h]), Rect2(-90, -250, g.x + 180, g.y + 360), false, ton)
-	for x: float in [70.0, g.x - 60, g.x + 190]:
-		_bau.draw_set_transform(Vector2(x, g.y + 82), _rad, Vector2.ONE)
-		_bau.draw_texture_rect(Stil.bild("rad"), Rect2(-62, -62, 124, 124), false, ton)
-	_bau.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	var ton := Color(0.64, 0.62, 0.80)
+	_bau.draw_texture(Stil.koerper("lok"), Vector2(g.x + RAND, g.y - 101), ton)
+	_bau.draw_texture(Stil.koerper("w_%d_%d" % [b, h]), Vector2(-32, -72), ton)
+	var r := Stil.koerper("rad_%d" % (int(fposmod(_rad, PI / 4.0) / (PI / 4.0) * 6.0) % 6))
+	for x: float in [26.0, g.x - 26, g.x + RAND + 62]:
+		_bau.draw_texture(r, Vector2(roundf(x) - 21, g.y + 3), ton)
 	for i in 3:
-		var p := _haken(i)
-		_bau.draw_set_transform(p, sin(_t * (2.6 if faehrt else 1.1) + i * 1.7) * (0.16 if faehrt else 0.05), Vector2.ONE)
-		_bau.draw_line(Vector2(0, -8), Vector2(0, 10), Stil.TINTE, 4)
-		_bau.draw_texture_rect(Stil.bild("laterne"), Rect2(-27, 4, 54, 72), false)
-	_bau.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		var p := _haken(i) + Vector2(roundf(sin(_t * (2.6 if faehrt else 1.1) + i * 1.7) * (1.6 if faehrt else 0.6)), 0)
+		_bau.draw_texture(Stil.bild("laterne"), p - Vector2(8, 0))
 
 func _haken(i: int) -> Vector2:
-	var g := Vector2(b, h) * zelle
-	return [Vector2(-66, -8), Vector2(g.x + 66, -8), Vector2(g.x * 0.5, g.y + 56)][i]
+	return [Vector2(-22, 4), Vector2(b * zelle + 25, 6), Vector2(b * zelle * 0.5, h * zelle + 12)][i]
 
-## Leuchten, das nur addiert wird: Laternen, Feuerbüchse, Scheinwerfer, Widerschein auf der Straße.
 func _male_glut() -> void:
 	var g := Vector2(b, h) * zelle
-	var f := 0.9 + 0.06 * sin(_t * 8.0) + 0.04 * sin(_t * 19.0)
+	var f := 0.92 + 0.08 * sin(floorf(_t * 10.0) * 1.9)
 	for i in 3:
-		var p := _haken(i) + Vector2(0, 42)
-		Stil.schein(_glut, p, 150, Color(1, 0.62, 0.22, 0.42 * f))
-		Stil.schein(_glut, p, 36, Color(1, 0.9, 0.6, 0.8 * f))
-	Stil.schein(_glut, Vector2(g.x + 34 + 112, g.y - 319 + 316), 120, Color(1, 0.4, 0.08, 0.6 * f))
-	Stil.schein(_glut, Vector2(g.x + 34 + 334, g.y - 319 + 103), 110, Color(1, 0.82, 0.5, 0.75))
-	_glut.draw_set_transform(Vector2(g.x * 0.5 + 40, g.y + 148), 0, Vector2(1, 0.17))
-	Stil.schein(_glut, Vector2.ZERO, g.x * 0.95 + 190, Color(1, 0.48, 0.16, 0.34 + 0.22 * _hitze * f))
-	_glut.draw_set_transform(Vector2(g.x + 760, g.y + 150), 0, Vector2(1, 0.15))
-	Stil.schein(_glut, Vector2.ZERO, 470, Color(1, 0.78, 0.45, 0.42 if faehrt else 0.2))
-	_glut.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		var p := _haken(i) + Vector2(0, 18)
+		Stil.schein(_glut, p, 30, Color(1, 0.62, 0.24, 0.42 * f))
+	Stil.schein(_glut, Vector2(g.x + RAND + 51, g.y - 16), 24, Color(1, 0.38, 0.08, 0.75 * f))
+	Stil.schein(_glut, Vector2(g.x + RAND + 110, g.y - 67), 20, Color(1, 0.84, 0.55, 0.9))
 
-func _zeichne_oben() -> void:
+func _male_oben() -> void:
 	for p: Vector2i in warnfelder:
-		var a := 0.18 + 0.10 * sin(_t * 4.0)
-		_oben.draw_rect(Rect2(Vector2(p) * zelle, Vector2(zelle, zelle)), Color(Stil.ROT, a) if warnzeichen != "regen" else Color(Stil.BLAU, a + 0.08))
+		var an := sin(_t * 5.0) > -0.2
+		var c := Color("5a7cab") if warnzeichen == "regen" else Color("cc3f1f")
+		_raster(Rect2(Vector2(p) * zelle, Vector2(zelle, zelle)), Color(c, 0.55 if an else 0.3))
 	if not hervor.is_empty():
 		for p: Vector2i in hervor.felder:
-			var r := Rect2(Vector2(p) * zelle + Vector2(3, 3), Vector2(zelle - 6, zelle - 6))
-			_oben.draw_rect(r, Color(hervor.farbe, 0.32))
-			_oben.draw_rect(r, hervor.farbe, false, 5)
+			_raster(Rect2(Vector2(p) * zelle, Vector2(zelle, zelle)), Color(hervor.farbe, 0.45))
+		var a: Vector2i = hervor.felder[0]
+		var z: Vector2i = hervor.felder[-1]
+		var r := Rect2(Vector2(a) * zelle, Vector2(z - a + Vector2i.ONE) * zelle)
+		for e: Array in [[r.position, 1, 1], [r.position + Vector2(r.size.x, 0), -1, 1], [r.position + Vector2(0, r.size.y), 1, -1], [r.end, -1, -1]]:
+			_oben.draw_rect(Rect2(e[0] - Vector2(0 if e[1] > 0 else 9, 0 if e[2] > 0 else 2), Vector2(9, 2)), hervor.farbe)
+			_oben.draw_rect(Rect2(e[0] - Vector2(0 if e[1] > 0 else 2, 0 if e[2] > 0 else 9), Vector2(2, 9)), hervor.farbe)
 	for q: Array in greifer_zeigen:
-		_pfeil(mitte(q[0]), mitte(q[1]), 26)
-		_pfeil(mitte(q[1]), mitte(q[0]), 26)
+		_pfeil(mitte(q[0]), mitte(q[1]))
+		_pfeil(mitte(q[1]), mitte(q[0]))
 
-func _pfeil(a: Vector2, z: Vector2, bauch: float) -> void:
-	var n := (z - a).normalized()
-	var s := n.orthogonal() * bauch * 1.6
-	var pts := PackedVector2Array()
-	for i in 17:
-		var u := i / 16.0
-		pts.append(a.lerp(z, 0.12 + u * 0.76) + s * sin(u * PI))
-	_oben.draw_polyline(pts, Stil.TINTE, 11, true)
-	_oben.draw_polyline(pts, Stil.GOLD, 5, true)
-	var e := pts[16]
-	var r := (pts[16] - pts[13]).normalized()
-	_oben.draw_colored_polygon(PackedVector2Array([e + r * 17, e + r.orthogonal() * 12, e - r.orthogonal() * 12]), Stil.GOLD)
+func _raster(r: Rect2, c: Color) -> void:
+	for y in range(0, int(r.size.y), 2):
+		_oben.draw_rect(Rect2(r.position + Vector2(0, y), Vector2(r.size.x, 1)), c)
 
-## Rauchwölkchen aus dem Schornstein, ziehen nach hinten weg.
-# --- Dinge -------------------------------------------------------------
+func _pfeil(a: Vector2, z: Vector2) -> void:
+	var s := (z - a).normalized().orthogonal() * 11.0
+	for i in 15:
+		var u := i / 14.0
+		var p := (a.lerp(z, 0.12 + u * 0.76) + s * sin(u * PI)).round()
+		if int(i - _t * 9.0) % 3 != 0:
+			_oben.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Stil.TINTE)
+			_oben.draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), Stil.GOLD)
+
+# --- Dinge ---------------------------------------------------------------------
 
 func ding(id: int) -> Ding:
 	return knoten.get(id)
 
-func setze_ding(t: Dictionary, ploppt := false) -> Ding:
+func setze_ding(t: Dictionary) -> Ding:
 	var k := Ding.neu(t.art, t.d, zelle)
 	k.position = Vector2(t.x, t.y) * zelle
+	k.stand = t
+	k.marke = marken
 	_inhalt.add_child(k)
 	knoten[t.id] = k
-	if ploppt:
-		_ploppe(k)
 	return k
 
-func _ploppe(k: Ding) -> void:
-	k.stauche(0.9)
+func aufgesetzt(id: int) -> void:
+	var k: Ding = knoten.get(id)
+	if k:
+		k.stauche(0.8)
+		for i in 10:
+			koerner.neu(Koerner.DAMPF, k.position + Vector2(randf() * k.groesse().x, k.groesse().y - 2), Vector2(randf_range(-30, 30), -6), randf_range(0.2, 0.5), Color("7d4632") if i % 2 else Color("5c3228"))
 
 func entferne(id: int) -> void:
 	if knoten.has(id):
 		knoten[id].queue_free()
 		knoten.erase(id)
 
-## Wagen an einen Zustand angleichen (Vorschau, Packen, Ende einer Stunde).
 func zeige(l: Ladung, schicksale := {}, weich := true) -> void:
 	for id: int in knoten.keys():
 		if not l.dinge.has(id) or l.dinge[id].art != knoten[id].art:
@@ -368,101 +348,148 @@ func zeige(l: Ladung, schicksale := {}, weich := true) -> void:
 		k.queue_redraw()
 	einfluss = l.einfluesse()
 
-## Ein Ding wird ein anderes. Das alte löst sich auf, darunter steht schon das neue, und der ganze Wagen schaut hin.
-const FARBE := {"glut": Color("ff8a2a"), "brand": Color("ff7a1f"), "kohle": Color("ff6a1a"), "stahl": Color("a8e4ff"), "wasser": Color("7fd0f5"), "rauchfleisch": Color("ffc257"), "braten": Color("ffb347"), "trockenpilz": Color("ffcf6a"), "roheisen": Color("c98a5a"), "faul": Color("9ab54a"), "schlamm": Color("8a7a4a"), "asche": Color("b5a9a5")}
+# --- Was passiert ------------------------------------------------------------------
 
+func welle(p: Vector2, r: float, farbe: Color, kraft := 1.0) -> void:
+	var w := ColorRect.new()
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.position = (p - Vector2(r, r)).round()
+	w.size = Vector2(r, r) * 2
+	w.z_index = 2
+	w.material = ShaderMaterial.new()
+	w.material.shader = load("res://ui/licht/welle.gdshader")
+	w.material.set_shader_parameter("farbe", Vector3(farbe.r, farbe.g, farbe.b))
+	w.material.set_shader_parameter("kraft", kraft)
+	w.material.set_shader_parameter("saat", randf() * 9.0)
+	add_child(w)
+	var tw := w.create_tween()
+	tw.tween_method(func(u: float) -> void: w.material.set_shader_parameter("u", u), 0.0, 1.0, 0.45)
+	tw.tween_callback(w.queue_free)
+
+func lichtblitz(p: Vector2, r: float, farbe: Color, dauer := 0.3) -> void:
+	var s := Node2D.new()
+	s.position = p
+	s.material = Stil.additiv()
+	s.draw.connect(func() -> void: Stil.schein(s, Vector2.ZERO, r, farbe))
+	add_child(s)
+	var tw := s.create_tween()
+	tw.tween_property(s, "modulate", Color.BLACK, dauer)
+	tw.tween_callback(s.queue_free)
+
+func zahl(p: Vector2, wert: int) -> void:
+	var s := Node2D.new()
+	s.position = p.round()
+	s.z_index = 3
+	s.draw.connect(func() -> void: Stil.schreibe(s, ("+%d" if wert > 0 else "%d") % wert, Vector2.ZERO, 27 if wert >= 10 else 19, Stil.GOLD if wert > 0 else Color("d98a7c"), true))
+	add_child(s)
+	var tw := s.create_tween().set_parallel()
+	tw.tween_property(s, "position:y", s.position.y - 22, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(s, "modulate:a", 0.0, 0.2).set_delay(0.75)
+	tw.chain().tween_callback(s.queue_free)
+
+## Ein Ding wird ein anderes. Das alte zerfällt in seine Bildpunkte, und die tun, was der Stoff tut: tropfen, bröckeln, verdampfen.
 func verwandle(z: Dictionary) -> void:
 	var alt: Ding = knoten.get(z.id)
 	var neu: String = "" if z.dinge.is_empty() else z.dinge[0].art
-	var farbe: Color = FARBE.get(neu, Color("dfe9f5"))
 	var p := mitte(Vector2i(z.x, z.y))
+	var ecke := Vector2(z.x, z.y) * zelle
+	var bild: Image = null
 	if alt:
 		p = alt.position + alt.groesse() / 2.0
+		ecke = alt.position
+		bild = alt.bild()
 		knoten.erase(z.id)
-		alt.vergehe(farbe, 0.42 if neu != "" else 0.55)
+		alt.queue_free()
 	var wert := -Ladung.wert(z.art)
+	var frisch: Array[Ding] = []
 	for t: Dictionary in z.dinge:
 		var k := setze_ding(t)
-		k.marke = marken
-		k.stand = t
-		k.gesicht.laune = _laune(k)
-		k.blitze(farbe.lightened(0.35), 0.5 if neu == "stahl" else 0.34)
-		k.stauche(-1.3)
-		k.huepfe(0.9)
+		frisch.append(k)
 		wert += Ladung.wert(t.art)
-	schaut_her(p)
 	if wert > 1 or wert < -2:
-		wirkung.zahl(p - Vector2(0, zelle * 0.25), wert)
+		zahl(p - Vector2(0, 6), wert)
 	match neu:
 		"stahl":
-			wirkung.welle(p, zelle * 1.7, Color(0.42, 0.78, 1.0), 1.2)
-			wirkung.strahlen(p, zelle * 0.95, Color(0.35, 0.72, 1.0, 0.75))
-			wirkung.dampf(p, Color(0.93, 0.97, 1.0), 20, 1.5)
-			wirkung.funken(p, Color("fff0c0"), 26, 1.25)
-			puls(0.022)
-			spur(p, 0.8, Color(0.05, 0.08, 0.14, 0.45))
-		"glut", "brand", "kohle":
-			wirkung.welle(p, zelle * 1.35, farbe, 0.8)
-			wirkung.funken(p, Color("ffb04a"), 26 if neu != "kohle" else 14)
-			spur(p, 0.75, Color(0.03, 0.01, 0.02, 0.42))
-			if neu == "kohle":
-				wirkung.dampf(p, Color(0.34, 0.28, 0.32), 8, 1.1)
-		"rauchfleisch", "braten", "trockenpilz":
-			wirkung.welle(p, zelle * (2.0 if neu == "rauchfleisch" else 1.3), farbe, 1.2 if neu == "rauchfleisch" else 0.7)
-			wirkung.strahlen(p, zelle * (1.25 if neu == "rauchfleisch" else 0.8), Color(1.0, 0.75, 0.3, 0.9))
-			wirkung.funken(p, farbe, 22, 0.9)
-			puls(0.022 if neu == "rauchfleisch" else 0.0)
+			frisch[0].nachglut = 1.0
+			frisch[0].blitze(Color("bcd7e2"), 0.22)
+			koerner.dampf(p, 150, 13.0, Color.WHITE, 2.2)
+			koerner.funken(p, 46, 150.0, 0.7)
+			welle(p, 46, Color("86a9c9"), 1.0)
+			lichtblitz(p, 70, Color(0.55, 0.8, 1.0, 0.9))
+			spur(p, 30, Color(0.02, 0.03, 0.08, 0.5))
+			_beben = maxf(_beben, 1.6)
+		"glut":
+			frisch[0].blitze(Color("fff2b4"), 0.3)
+			if bild:
+				koerner.zerfalle(bild, ecke, Koerner.TRUEMMER, 0.22, 70.0, 1.3)
+			koerner.funken(p, 40, 110.0, 0.8)
+			lichtblitz(p, 54, Color(1.0, 0.5, 0.15, 0.9))
+			spur(p, 26, Color(0.03, 0.01, 0.02, 0.45))
+		"brand", "kohle":
+			for k in frisch:
+				k.blitze(Color("fb9c34"), 0.3)
+			if bild:
+				koerner.zerfalle(bild, ecke, Koerner.TRUEMMER, 0.14, 55.0, 1.2, Vector2.INF, Color("2f2a38"))
+			koerner.funken(p, 44, 90.0, 0.9)
+			koerner.dampf(p, 34, 14.0, Color("4a4456"), 1.6)
+			lichtblitz(p, 50, Color(1.0, 0.42, 0.12, 0.8))
+			spur(p, 30, Color(0.02, 0.01, 0.02, 0.5))
 		"wasser":
-			wirkung.tropfen(p, Color("9fe0ff"), 18)
-			wirkung.dampf(p, Color(0.85, 0.93, 1.0, 0.6), 5, 0.8)
-			spur(p + Vector2(0, zelle * 0.3), 0.7, Color(0.02, 0.05, 0.12, 0.38))
+			frisch[0].fuellung = 0.0
+			frisch[0]._nv = randf_range(-9, 9)
+			if bild:
+				koerner.zerfalle(bild, ecke, Koerner.TROPFEN, 0.42, 26.0, 0.9)
+			koerner.dampf(p, 16, 10.0, Color.WHITE, 0.9)
+			spur(p + Vector2(0, 8), 24, Color(0.01, 0.03, 0.08, 0.4))
+		"rauchfleisch", "braten", "trockenpilz":
+			frisch[0].blitze(Color("fff2b4"), 0.35)
+			koerner.glitzer(p, 70 if neu == "rauchfleisch" else 34, 20.0)
+			koerner.dampf(p, 30, 16.0, Color("948fa0"), 1.3)
+			welle(p, 44 if neu == "rauchfleisch" else 30, Color("ffce5c"), 1.0)
+			lichtblitz(p, 64, Color(1.0, 0.75, 0.3, 0.8))
 		"faul", "schlamm":
-			wirkung.dampf(p, Color("7f9440") if neu == "faul" else Color("5f4d38"), 11, 1.1)
-			spur(p, 0.7, Color(0.16, 0.22, 0.05, 0.4))
+			koerner.dampf(p, 60, 14.0, Color("5f7a3a") if neu == "faul" else Color("5c3228"), 1.8)
+			if bild:
+				koerner.zerfalle(bild, ecke, Koerner.TRUEMMER, 0.08, 30.0, 0.9)
+			spur(p, 26, Color(0.08, 0.12, 0.02, 0.45))
 		"":
-			wirkung.dampf(p, Color(0.9, 0.94, 1.0), 12, 1.2)
+			koerner.dampf(p, 70, 14.0, Color.WHITE, 1.4)
 		_:
-			wirkung.dampf(p, Color(farbe, 0.8), 7, 0.9)
-			wirkung.funken(p, farbe, 8, 0.6)
+			if bild:
+				koerner.zerfalle(bild, ecke, Koerner.TRUEMMER, 0.16, 40.0, 1.0)
+			koerner.dampf(p, 18, 11.0, Color("948fa0"), 1.0)
+	for k in frisch:
+		k.stauche(-0.9)
+		k.huepfe(0.7)
 
 func erscheine(t: Dictionary) -> void:
 	var k := setze_ding(t)
-	k.stand = t
-	k.marke = marken
-	k.gesicht.laune = _laune(k)
-	k.stauche(-1.0)
-	k.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK).tween_property(k, "scale", Vector2.ONE, 0.3).from(Vector2(0.2, 0.2))
-	k.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK).tween_property(k, "position", k.position, 0.3).from(k.position + Vector2(zelle, zelle) * 0.4)
+	k.fuellung = 0.0
+	k.stauche(-0.9)
 	if t.art == "rauch":
-		wirkung.dampf(k.position + Vector2(zelle, zelle) / 2.0, Color(0.75, 0.68, 0.76), 9, 1.0)
+		koerner.dampf(k.position + Vector2(16, 16), 46, 12.0, Color("948fa0"), 1.2)
+	else:
+		k.huepfe(1.0)
+		koerner.glitzer(k.position + Vector2(16, 16), 16, 12.0, Color("96a854"))
 
-## Der Räuber lugt hinten herein, packt zu und verschwindet mit der Beute in der Nacht.
-func raube(k: Ding) -> void:
-	var m := k.position + k.groesse() / 2.0
-	var s := Sprite2D.new()
-	s.texture = Stil.bild("z_raeuber")
-	s.scale = Vector2.ONE * zelle * 1.7 / s.texture.get_width()
-	s.position = Vector2(-460, m.y - 60)
-	s.z_index = 3
-	add_child(s)
-	k.gesicht.laune = "angst"
-	k.z_index = 4
-	k.marke = false
-	k.queue_redraw()
-	schaut_her(Vector2(-200, m.y), 1.8)
-	var tw := s.create_tween()
-	tw.tween_property(s, "position", Vector2(-zelle * 0.55, m.y), 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(s, "rotation", 0.18, 0.10)
-	tw.tween_callback(func() -> void:
-		wirkung.funken(m, Color("fff0c0"), 12, 0.7)
-		k.spanne()
-		beben(5))
-	tw.tween_interval(0.10)
-	tw.tween_property(s, "position", Vector2(-1100, m.y - 260), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(s, "rotation", -0.5, 0.5)
-	tw.parallel().tween_property(k, "position", Vector2(-1100 + zelle * 0.5, m.y - 260), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw.tween_callback(s.queue_free)
-	tw.tween_callback(k.queue_free)
+func knall(z: Dictionary) -> void:
+	var p := mitte(Vector2i(z.x, z.y))
+	for i: int in z.weg:
+		var k: Ding = knoten.get(i)
+		if k:
+			var q := k.bild()
+			if q:
+				koerner.zerfalle(q, k.position, Koerner.TRUEMMER, 0.30, 330.0, 2.0, p)
+			entferne(i)
+	koerner.funken(p, 220, 330.0, 1.1)
+	koerner.dampf(p, 240, 38.0, Color("2f2a38"), 2.8)
+	koerner.dampf(p, 80, 26.0, Color("5c3228"), 1.6)
+	welle(p, 120, Color("fb9c34"), 1.4)
+	welle(p, 70, Color("fff2b4"), 1.2)
+	lichtblitz(p, 190, Color(1.0, 0.7, 0.35, 1.0), 0.45)
+	spur(p, 62, Color(0.01, 0.0, 0.01, 0.85))
+	spur(p, 34, Color(0.0, 0.0, 0.0, 0.8))
+	beben(9)
 
 ## Der Greifer schnappt zu und schwenkt seinen Fang im Bogen herum.
 func schwinge(z: Dictionary) -> void:
@@ -471,10 +498,9 @@ func schwinge(z: Dictionary) -> void:
 		return
 	var m := g.position + g.groesse() / 2.0
 	var r := (Vector2(z.vx, z.vy) - Vector2(z.x, z.y)).normalized()
-	schaut_her(m, 0.8)
 	var tw := g.create_tween()
-	tw.tween_property(g, "arm", r * 0.34, 0.09).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func() -> void: wirkung.funken(m + r * zelle * 0.6, Color("ffe6a0"), 9, 0.6))
+	tw.tween_property(g, "arm", r * 0.30, 0.09).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void: koerner.funken(m + r * 20.0, 12, 60.0, 0.4))
 	for q: Array in [[z.id, 0.0], [z.mit, PI]]:
 		var k: Ding = knoten.get(q[0])
 		if k:
@@ -484,12 +510,11 @@ func schwinge(z: Dictionary) -> void:
 			b2.tween_interval(0.09)
 			b2.tween_method(func(u: float) -> void:
 				k.position = m + r.rotated(q[1] + u * PI) * zelle * (1.0 + 0.22 * sin(u * PI)) - halb, 0.0, 1.0, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-			b2.tween_callback(func() -> void: k.z_index = 0; k.stauche(0.8))
+			b2.tween_callback(func() -> void: k.z_index = 0; k.stauche(0.7))
 	tw.tween_property(g, "arm", Vector2.ZERO, 0.08)
 	tw.parallel().tween_property(g, "schwenk", PI, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(g, "schwenk", 0.0, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-## Wasser fällt, Rauch steigt.
 func stroeme(id: int, ziel: Vector2i) -> void:
 	var k: Ding = knoten.get(id)
 	if k == null:
@@ -500,18 +525,44 @@ func stroeme(id: int, ziel: Vector2i) -> void:
 	tw.tween_property(k, "position", Vector2(ziel) * zelle, (0.13 if faellt else 0.34) * sqrt(maxf(1.0, weg))).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if faellt else Tween.EASE_OUT)
 	if faellt:
 		tw.tween_callback(func() -> void:
-			wirkung.tropfen(mitte(ziel) + Vector2(0, zelle * 0.2), Color("9fe0ff"), 16)
+			for i in 34:
+				koerner.neu(Koerner.TROPFEN, mitte(ziel) + Vector2(randf_range(-14, 14), 0), Vector2(randf_range(-70, 70), randf_range(-130, -30)), randf_range(0.4, 0.9), Color("bcd7e2") if i % 3 == 0 else Color("5a7cab"))
 			k._nv += randf_range(-9, 9))
 
-func blitz(name: String, p: Vector2, gross: float) -> void:
+## Der Räuber greift hinten herein und verschwindet mit der Beute in der Nacht.
+func raube(k: Ding) -> void:
+	var m := k.position + k.groesse() / 2.0
 	var s := Sprite2D.new()
-	s.texture = Stil.bild(name)
-	s.position = p
-	var k := gross / s.texture.get_width()
-	s.scale = Vector2(k, k) * 0.3
+	s.texture = Stil.bild("raeuber")
+	s.position = Vector2(-130, m.y - 12)
+	s.z_index = 3
+	add_child(s)
+	k.z_index = 4
+	k.marke = false
+	k.queue_redraw()
+	var tw := s.create_tween()
+	tw.tween_property(s, "position", Vector2(-18, m.y), 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.10)
+	tw.tween_callback(func() -> void:
+		koerner.dampf(m, 26, 14.0, Color("7d4632"), 0.8)
+		k.spanne()
+		beben(2))
+	tw.tween_interval(0.10)
+	tw.tween_property(s, "position", Vector2(-300, m.y - 60), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(k, "position", Vector2(-280, m.y - 60) - k.groesse() / 2.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(s.queue_free)
+	tw.tween_callback(k.queue_free)
+
+## Ein Zeichen springt über dem Dach auf (Ausguck).
+func melde(name: String) -> void:
+	var s := Node2D.new()
+	s.position = Vector2(roundf(b * zelle / 2.0), -40)
+	s.z_index = 3
+	s.draw.connect(func() -> void:
+		Stil.zeichne(s, "u_marke_hell", Vector2.ZERO)
+		Stil.zeichne(s, name, Vector2.ZERO))
 	add_child(s)
 	var tw := s.create_tween()
-	tw.tween_property(s, "scale", Vector2(k, k), 0.09)
-	tw.tween_interval(0.1)
-	tw.tween_property(s, "modulate:a", 0.0, 0.2)
+	tw.tween_property(s, "position:y", -52, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.7)
 	tw.tween_callback(s.queue_free)
