@@ -1,0 +1,419 @@
+{
+"erz": {
+"name": "Erz",
+"form": [
+"XX",
+"XX"
+],
+"wert": 4,
+"roh": true
+},
+"holz": {
+"name": "Holz",
+"form": [
+"XXXX"
+],
+"wert": 3,
+"roh": true
+},
+"mehl": {
+"name": "Mehl",
+"form": [
+"XX",
+"XX"
+],
+"wert": 4,
+"roh": true
+},
+"kraut": {
+"name": "Heilkraut",
+"form": [
+"X",
+"X"
+],
+"wert": 4,
+"roh": true
+},
+"wasser": {
+"name": "Wasser",
+"form": [
+"X",
+"X"
+],
+"wert": 2,
+"roh": true
+},
+"sand": {
+"name": "Sand",
+"form": [
+"XX",
+"XX"
+],
+"wert": 3,
+"roh": true
+},
+"fleisch": {
+"name": "Fleisch",
+"form": [
+"XX",
+"XX",
+"XX"
+],
+"wert": 7,
+"roh": true
+},
+"pilz": {
+"name": "Pilz",
+"form": [
+"X"
+],
+"wert": 3,
+"roh": true
+},
+"leder": {
+"name": "Leder",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 8,
+"roh": true
+},
+"kristall": {
+"name": "Kristall",
+"form": [
+"X",
+"X"
+],
+"wert": 14,
+"roh": true
+},
+"honig": {
+"name": "Honig",
+"form": [
+"X"
+],
+"wert": 7,
+"roh": true
+},
+"eisen": {
+"name": "Eisen",
+"form": [
+"XXX"
+],
+"wert": 10
+},
+"kohle": {
+"name": "Kohle",
+"form": [
+"X"
+],
+"wert": 3
+},
+"glas": {
+"name": "Phiole",
+"form": [
+"X",
+"X"
+],
+"wert": 9
+},
+"stahl": {
+"name": "Stahl",
+"form": [
+"XXX"
+],
+"wert": 22
+},
+"brot": {
+"name": "Brot",
+"form": [
+"XX"
+],
+"wert": 11
+},
+"braten": {
+"name": "Braten",
+"form": [
+"XX",
+"XX",
+"XX"
+],
+"wert": 18
+},
+"hufeisen": {
+"name": "Hufeisen",
+"form": [
+"XX",
+"XX"
+],
+"wert": 18
+},
+"axt": {
+"name": "Axt",
+"form": [
+"XX",
+"XX",
+"X.",
+"X."
+],
+"wert": 27
+},
+"schild": {
+"name": "Schild",
+"form": [
+"XXX",
+"XXX",
+"XXX"
+],
+"wert": 36
+},
+"schwert": {
+"name": "Schwert",
+"form": [
+"X",
+"X",
+"X",
+"X",
+"X"
+],
+"wert": 52
+},
+"runenschwert": {
+"name": "Runenschwert",
+"form": [
+"X",
+"X",
+"X",
+"X",
+"X"
+],
+"wert": 98
+},
+"laterne": {
+"name": "Laterne",
+"form": [
+"XX",
+"XX",
+"XX"
+],
+"wert": 34
+},
+"suppe": {
+"name": "Pilzsuppe",
+"form": [
+"XX",
+"XX"
+],
+"wert": 17
+},
+"heiltrank": {
+"name": "Heiltrank",
+"form": [
+"X",
+"X"
+],
+"wert": 33
+},
+"met": {
+"name": "Met",
+"form": [
+"X",
+"X"
+],
+"wert": 24
+},
+"zaubertrank": {
+"name": "Zaubertrank",
+"form": [
+"X",
+"X"
+],
+"wert": 58
+},
+"brandflasche": {
+"name": "Brandflasche",
+"form": [
+"X",
+"X"
+],
+"wert": 30
+},
+"festmahl": {
+"name": "Festmahl",
+"form": [
+"XXXX",
+"XXXX"
+],
+"wert": 66
+},
+"ofen": {
+"name": "Ofen",
+"form": [
+"XXXXXX",
+"XXXXXX",
+"XXXXXX",
+"XXXXXX",
+"XXXXXX"
+],
+"wert": 0,
+"geraet": true,
+"kammer": [
+1,
+1,
+4,
+3
+],
+"preis": 45,
+"text": "Was hineinkommt, wird heiß. Alles gleichzeitig."
+},
+"werkbank": {
+"name": "Werkbank",
+"form": [
+"XXXXX",
+"XXXXX",
+"XXXXX",
+"XXXXX"
+],
+"wert": 0,
+"geraet": true,
+"kammer": [
+0,
+0,
+5,
+3
+],
+"preis": 30,
+"text": "Setzt zusammen, was auf ihr liegt."
+},
+"kessel": {
+"name": "Kessel",
+"form": [
+"XXXXX",
+"XXXXX",
+"XXXXX",
+"XXXXX",
+"XXXXX"
+],
+"wert": 0,
+"geraet": true,
+"kammer": [
+1,
+1,
+3,
+3
+],
+"preis": 38,
+"text": "Kocht Wasser mit allem, was du dazugibst."
+},
+"blasebalg": {
+"name": "Blasebalg",
+"form": [
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"preis": 30,
+"text": "Geräte daneben arbeiten viel schneller."
+},
+"greifer": {
+"name": "Greifer",
+"form": [
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"preis": 35,
+"dreht": true,
+"text": "Nimmt Fertiges aus dem Gerät hinter sich und legt es vor sich ab."
+},
+"bienen": {
+"name": "Bienenstock",
+"form": [
+"XXX",
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"preis": 40,
+"macht": [
+"honig",
+15
+],
+"text": "Legt Honig neben sich, solange dort Platz ist."
+},
+"pilzkiste": {
+"name": "Pilzkiste",
+"form": [
+"XXXX",
+"XXXX"
+],
+"wert": 0,
+"geraet": true,
+"preis": 28,
+"macht": [
+"pilz",
+9
+],
+"text": "Hier wachsen Pilze nach."
+},
+"quelle": {
+"name": "Quellstein",
+"form": [
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"preis": 26,
+"macht": [
+"wasser",
+11
+],
+"text": "Weint Wasser. Niemand weiß, warum."
+},
+"kiste": {
+"name": "Fremde Kiste",
+"form": [
+"XXXX",
+"XXXX",
+"XXXX"
+],
+"wert": 0,
+"fracht": true,
+"lohn": 26,
+"text": "Nicht öffnen. Am nächsten Halt wird sie abgeholt."
+},
+"drachenei": {
+"name": "Drachenei",
+"form": [
+"XXXX",
+"XXXX",
+"XXXX",
+"XXXX"
+],
+"wert": 0,
+"fracht": true,
+"lohn": 70,
+"warm": true,
+"text": "Muss einen Ofen berühren, sonst wird es kalt."
+},
+"nimmersatt": {
+"name": "Nimmersatt",
+"form": [
+"XXXXX",
+"XXXXX",
+"XXXXX",
+"XXXXX",
+"XXXXX"
+],
+"wert": 0,
+"fracht": true,
+"lohn": 150,
+"frisst": 12,
+"text": "Frisst, was ihn berührt. Lass Abstand."
+}
+}

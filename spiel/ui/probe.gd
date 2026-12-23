@@ -30,5 +30,3 @@ static func notiere(art: String, d := {}) -> void:
 	_datei.store_line(JSON.stringify(z))
 	_datei.flush()
 
-static func packung(l: Ladung) -> Array:
-	return l.dinge.values().map(func(t: Dictionary) -> Array: return [t.art, t.x, t.y, t.d])

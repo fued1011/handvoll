@@ -32,6 +32,6 @@ if __name__=='__main__':
     glut()
     for p in sorted(glob.glob('/tmp/px/*.png')):
         n=os.path.basename(p)[:-4]
-        if n.endswith('_n') or n.startswith(('u_','l_')): continue
+        if n.endswith('_n') or n.startswith(('u_','l_','i_')): continue
         packe(n)
-        if not n.startswith(('w_','wi_','lok','k_','rad','o_','raeuber')) and not n.endswith(('_1','_2','_3')) and n!='gitter': mini(n,120,'m'); mini(n,52,'s')
+        if not n.startswith(('w_','wi_','wr_','lok','k_','rad','o_','raeuber')) and not n.endswith(('_1','_2','_3')) and n!='gitter': mini(n,120,'m'); mini(n,52,'s')

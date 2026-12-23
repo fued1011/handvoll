@@ -197,6 +197,6 @@ def _():
     box(.5,.07,.44,.42,.05,.34,'kfrost',.01)
     for i in range(3): box(.38+i*.12,.03,.44,.03,.03,.34,'eisen',0)
     for x in(.2,.42,.62,.82): zyl(x,.06,.01+.04,.03,.16,'eis',(P,0,0),r2=0,v=8)
-for n,(f,b,h) in Z.items():
+for n,(f,b,h) in (Z.items() if __name__=='__main__' and not globals().get('NUR_MODELLE') else ()):
     if nur and n not in nur: continue
     raeume(); R.seed(7); f(); rendere(n,0,0,b,h)

@@ -17,6 +17,7 @@ var mond_r := 0.10
 var blick := 0.0
 var strasse := 200.0               # Oberkante der Straße; gibt der Wagen vor
 var glut := 0.4
+var zieht_ab := false              # der Ort bleibt zurück
 var licht_ort := Vector2(200, 30)
 var vorne := Node2D.new()
 var farben: Array = []
@@ -64,7 +65,8 @@ func _setze_gegend(g: String) -> void:
 		_ebenen[i].material.set_shader_parameter("mass", _ebenen[i].size)
 
 ## Stellt den Ort auf. "von_rechts": Er rollt ins Bild, während der Wagen bremst.
-func stadt(bau: String, von_rechts := false) -> void:
+func stadt(bau: String, faehrt_ein := false) -> void:
+	zieht_ab = false
 	for q in _haeuser:
 		q.queue_free()
 	_haeuser.clear()
@@ -80,8 +82,8 @@ func stadt(bau: String, von_rechts := false) -> void:
 		s.material.shader = load("res://ui/licht/haus.gdshader")
 		_stadt.add_child(s)
 		_haeuser.append(s)
-	if von_rechts:
-		_stadt.position.x = Stil.b + 20.0
+	if faehrt_ein:
+		_stadt.position.x = -Stil.b - 20.0
 		create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(_stadt, "position:x", 0.0, 2.6)
 	else:
 		_stadt.position.x = 0.0
@@ -138,7 +140,7 @@ func _process(dt: float) -> void:
 	s.set_shader_parameter("schein_ort", licht_ort)
 	s.set_shader_parameter("glut", glut)
 	s.set_shader_parameter("schein", 0.55 if gegend == "wueste" else 1.5)
-	if tempo > 40.0 and _stadt.position.x <= 0.0:
+	if zieht_ab:
 		_stadt.position.x -= tempo * dt * 0.9
 	_stadt.position.y = y + 6.0
 	for q in _haeuser:

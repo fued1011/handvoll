@@ -9,6 +9,10 @@ def innen(b,h):
     box(b/2,1.05,h/2,b,.04,h,'loch',0)
     for z in range(1,h): box(b/2,.50,z-.0,b,.95,.055,'holz',.01); box(b/2,.02,z,b,.05,.085,'eisen',.012); [kug(x,-.02,z,.026,'messing',sub=2) for x in range(1,b)]
     for x in range(1,b): box(x,.90,h/2,.06,.06,h,'holzv',.008); box(x,.0,h/2,.030,.03,h,'rost',.004)
+def wand(b,h):   # glatte Rückwand ohne Regale, für das feine Raster
+    n=h*3
+    for i in range(n): box(b/2,.97+R.uniform(-.02,.02),(i+.5)*h/n,b,.06,h/n-.012,'holz',.012)
+    box(b/2,1.05,h/2,b,.04,h,'loch',0); [kug(x*b/3+(.12 if x==0 else -.12 if x==3 else 0),.93,(i+.5)*h/n,.018,'eisen',sub=2) for x in range(4) for i in range(n)]
 def aussen(b,h):
     RD=(b/2+.55)**2/1.7+.40; ZM=h+1.12-RD; bogen=lambda x: ZM+math.sqrt(max(.1,RD*RD-(x-b/2)**2)); r=random.Random(b*10+h)
     for x in(-.13,b+.13):
@@ -109,6 +113,8 @@ def schild():
 GR=[(4,3),(5,3),(5,4),(6,5),(5,5),(6,4),(4,5),(7,3)]
 for b,h in GR:
     if will('w_%d_%d'%(b,h)): raeume(); R.seed(3); innen(b,h); rendere('wi_%d_%d'%(b,h),0,0,b,h,32); R.seed(3); aussen(b,h); rendere('w_%d_%d'%(b,h),-RL,-RU,b+RL+RR,h+RU+RO,32)
+for b,h in((5,3),(5,4),(6,4),(6,5)):
+    if will('wr_%d_%d'%(b,h)): raeume(); R.seed(3); wand(b,h); rendere('wr_%d_%d'%(b,h),0,0,b,h,32)
 if will('lok'): raeume(); lok(); rendere('lok',-.25,-.75,4.25,4.25)
 if will('rad'):
     for i in range(6): raeume(); rad(i*P/24); rendere('rad_%d'%i,0,0,1.3125,1.3125)

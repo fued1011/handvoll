@@ -90,8 +90,8 @@ func _process(dt: float) -> void:
 				if q.y < 5.0:                     # sammelt sich unter dem Dach und zieht zur Seite
 					q.y = 5.0
 					v.x = lerpf(v.x, 9.0 if t.z < PI else -9.0, dt * 3.0)
-			elif v.y > 0.0 and int(q.y + 1.0) / 32 != int(p.y + 1.0) / 32:   # trifft ein Brett
-				q.y = float(int(q.y + 1.0) / 32 * 32 - 2)
+			elif v.y > 0.0 and int(q.y + 1.0) / hoch != int(p.y + 1.0) / hoch:   # trifft ein Brett
+				q.y = float(int(q.y + 1.0) / hoch * hoch - 2)
 				if art == TROPFEN:
 					v = Vector2((12.0 if t.z < PI else -12.0) + v.x * 0.3, 0.0 if v.y < 90.0 else -v.y * 0.15)
 				else:

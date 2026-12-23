@@ -1,0 +1,374 @@
+{
+"rezepte": [
+[
+"ofen",
+[
+"erz"
+],
+"eisen",
+9
+],
+[
+"ofen",
+[
+"mehl"
+],
+"brot",
+7
+],
+[
+"ofen",
+[
+"holz"
+],
+[
+"kohle",
+"kohle"
+],
+6
+],
+[
+"ofen",
+[
+"sand"
+],
+"glas",
+8
+],
+[
+"ofen",
+[
+"fleisch"
+],
+"braten",
+11
+],
+[
+"ofen",
+[
+"eisen",
+"kohle"
+],
+"stahl",
+10
+],
+[
+"werkbank",
+[
+"eisen",
+"kohle"
+],
+"hufeisen",
+5
+],
+[
+"werkbank",
+[
+"eisen",
+"holz"
+],
+"axt",
+6
+],
+[
+"werkbank",
+[
+"eisen",
+"holz",
+"holz"
+],
+"schild",
+8
+],
+[
+"werkbank",
+[
+"stahl",
+"leder"
+],
+"schwert",
+9
+],
+[
+"werkbank",
+[
+"schwert",
+"kristall"
+],
+"runenschwert",
+10
+],
+[
+"werkbank",
+[
+"glas",
+"eisen"
+],
+"laterne",
+7
+],
+[
+"werkbank",
+[
+"glas",
+"kohle",
+"kohle"
+],
+"brandflasche",
+6
+],
+[
+"werkbank",
+[
+"braten",
+"brot",
+"pilz"
+],
+"festmahl",
+8
+],
+[
+"kessel",
+[
+"wasser",
+"pilz",
+"pilz"
+],
+"suppe",
+8
+],
+[
+"kessel",
+[
+"wasser",
+"kraut",
+"glas"
+],
+"heiltrank",
+9
+],
+[
+"kessel",
+[
+"wasser",
+"honig"
+],
+"met",
+8
+],
+[
+"kessel",
+[
+"wasser",
+"kristall",
+"glas"
+],
+"zaubertrank",
+11
+]
+],
+"orte": [
+[
+"Bergwerk",
+"mine"
+],
+[
+"Räucherei",
+"haus"
+],
+[
+"Wirtshaus",
+"gasthaus"
+],
+[
+"Schmiede",
+"schmiede"
+],
+[
+"Festung",
+"burg"
+],
+[
+"Mühle",
+"muehle"
+],
+[
+"Hafen",
+"haus"
+],
+[
+"Kloster",
+"kapelle"
+],
+[
+"Zollhaus",
+"burg"
+],
+[
+"Gerberei",
+"haus"
+],
+[
+"Leuchtturm",
+"turm"
+],
+[
+"Marktplatz",
+"gasthaus"
+],
+[
+"Wachturm",
+"turm"
+],
+[
+"Apotheke",
+"haus"
+]
+],
+"leute": {
+"jorn": "Jorn",
+"oswin": "Oswin",
+"berta": "Berta",
+"tam": "Tam",
+"hedda": "Hedda",
+"kuno": "Kuno",
+"yrsa": "Yrsa",
+"mila": "Mila",
+"gret": "Gret",
+"lene": "Lene",
+"falk": "Falk",
+"rik": "Rik",
+"runa": "Runa",
+"ilse": "Ilse",
+"bolko": "Bolko",
+"ottilie": "Ottilie",
+"wenzel": "Wenzel",
+"tageloehner": "Veit"
+},
+"saetze": {
+"eisen": [
+"Einen Barren Eisen. Ohne Rost."
+],
+"brot": [
+"Hast du Brot? Frisches?",
+"Drei Tage nur Rüben. Brot, bitte."
+],
+"braten": [
+"Es riecht nach Braten. Bitte sag Ja."
+],
+"hufeisen": [
+"Mein Gaul läuft auf drei Eisen."
+],
+"axt": [
+"Der Winter kommt. Ich brauch eine Axt."
+],
+"schild": [
+"Einen Schild. Schnell, wenn es geht."
+],
+"schwert": [
+"Ein Schwert. Frag nicht, wofür."
+],
+"runenschwert": [
+"Man sagt, du schmiedest Runen."
+],
+"laterne": [
+"Im Stollen ist es dunkel."
+],
+"suppe": [
+"Was Warmes, egal was."
+],
+"heiltrank": [
+"Meine Kleine hat Fieber."
+],
+"met": [
+"Met. Und lass den Krug voll."
+],
+"zaubertrank": [
+"Ich will fliegen. Nur einmal."
+],
+"brandflasche": [
+"Etwas, das ordentlich brennt."
+],
+"festmahl": [
+"Hochzeit, und kein Essen da."
+],
+"stahl": [
+"Stahl, keinen Ramsch."
+],
+"glas": [
+"Leere Phiolen. Mehr nicht."
+],
+"kohle": [
+"Der Ofen ist kalt."
+]
+},
+"regionen": [
+{
+"name": "Das Tal",
+"schuld": 170,
+"gegenden": [
+"wiese",
+"wiese",
+"wald"
+],
+"leute": [
+3,
+3,
+4,
+4
+],
+"max": 40
+},
+{
+"name": "Die Glutsteppe",
+"schuld": 480,
+"gegenden": [
+"wueste",
+"wueste",
+"wiese"
+],
+"leute": [
+4,
+4,
+5,
+5
+],
+"max": 70
+},
+{
+"name": "Der Hohe Pass",
+"schuld": 950,
+"gegenden": [
+"pass",
+"pass",
+"wald"
+],
+"leute": [
+5,
+5,
+5,
+6
+],
+"max": 200
+}
+],
+"ausbau": [
+[
+5,
+4,
+60
+],
+[
+6,
+4,
+110
+],
+[
+6,
+5,
+170
+]
+],
+"offen": 75,
+"fahrt": 45
+}

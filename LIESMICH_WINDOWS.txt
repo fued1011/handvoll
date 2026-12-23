@@ -5,11 +5,11 @@ Erst die ZIP entpacken, dann "Lebende Fracht.exe" starten. Nichts zu installiere
 Meldet Windows "Der Computer wurde durch Windows geschützt":
 "Weitere Informationen", dann "Trotzdem ausführen". Das Spiel ist nicht signiert, deshalb fragt Windows.
 
-Maus links    nehmen, ablegen, verkaufen (auf die Theke ziehen)
-Maus rechts   drehen, solange du etwas hältst; sonst verkaufen
-R             drehen
-Strg+Z        rückgängig
-Leertaste     unterwegs anhalten und weiterfahren
+Maus links    nehmen und ablegen: ins Gerät, in den Wagen, auf die Theke
+Maus rechts   das Naheliegende tun (kaufen, ins Gerät legen, verkaufen); drehen, solange du etwas hältst
+R, Mausrad    drehen
+Leertaste     Zeit anhalten und weiterlaufen lassen; Packen geht auch in der Pause
+Tab           Fahrt beschleunigen
 F11           Vollbild und Fenster wechseln
 Esc           Menü
 
