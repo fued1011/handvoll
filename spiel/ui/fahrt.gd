@@ -151,6 +151,7 @@ func _zeige() -> void:
 	var s := {}
 	for id: int in l.dinge:
 		s[id] = _schicksal(id, l.dinge[id].art, v, clampi(i, 0, v.staende.size() - 1))
+	wagen.marken = phase != "fahren"
 	wagen.zeige(l, s)
 	wagen.warnfelder = []
 	wagen.warnzeichen = ""
@@ -319,6 +320,7 @@ func _bewegt() -> void:
 		seiten.drueber = seiten.art_bei(_maus) if phase == "packen" else ""
 		return
 	hand.position = _maus - griff.versatz
+	wagen.blickpunkt = _maus
 	hand.d = griff.d
 	hand.queue_redraw()
 	var z := _ziel()
@@ -379,8 +381,11 @@ func _loslassen() -> void:
 		hand = null
 	griff = {}
 	wagen.hervor = {}
+	wagen.blickpunkt = Vector2.INF
 	for k: Ding in wagen.knoten.values():
-		k.blass = false
+		if k.blass:
+			k.blass = false
+			k.queue_redraw()
 
 func _ablegen() -> void:
 	var z := _ziel()
@@ -402,7 +407,9 @@ func _ablegen() -> void:
 	if z.x != -99:
 		for id: int in plan.dinge:
 			if plan.dinge[id].x == z.x and plan.dinge[id].y == z.y:
-				wagen._ploppe(wagen.ding(id))
+				var k2 := wagen.ding(id)
+				wagen._ploppe(k2)
+				wagen.wirkung.dampf(k2.position + k2.groesse() * Vector2(0.5, 0.95), Color(0.62, 0.52, 0.50, 0.55), 6, 0.6)
 				break
 
 func _uebernimm(k: Ladung, r: Dictionary) -> void:
@@ -564,7 +571,10 @@ func _stunde() -> void:
 	zeit.jetzt = plan.stunde
 	zeit.zeige = plan.stunde
 	wagen.warnfelder = []
-	await _warte(0.22)
+	for z: Dictionary in log:      # Luft holen
+		if z.t == "wandel" and wagen.ding(z.id):
+			wagen.ding(z.id).spanne()
+	await _warte(0.26)
 	var n := 0
 	for z: Dictionary in log:
 		var w := _spiele(z, n)
@@ -579,66 +589,63 @@ func _spiele(z: Dictionary, n: int) -> float:
 	var c := wagen.zelle
 	match z.t:
 		"wandel":
-			wagen.entferne(z.id)
-			var m := Vector2.ZERO
-			for t: Dictionary in z.dinge:
-				var k := wagen.setze_ding(t, true)
-				m = k.position + k.groesse() / 2.0
+			wagen.verwandle(z)
 			if z.dinge.is_empty():
-				var p := (Vector2(z.x, z.y) + Vector2(0.5, 0.5)) * c
-				wagen.stoss(p, Color(0.95, 0.97, 1, 0.7), 8, true, 14)
 				ton.spiel("puff", -8)
-				return 0.06
+				return 0.12
 			var neu: String = z.dinge[0].art
 			ton.spiel(KLANG.get(neu, "klick"), 0, 1.0 + minf(n, 8) * 0.045)
-			match neu:
-				"stahl":
-					ton.spiel("zisch", -6)
-					wagen.stoss(m, Color(1, 1, 1, 0.8), 12, true, 15)
-					wagen.stoss(m, Color("cfeeff"), 14, false, 8)
-				"glut", "brand", "kohle":
-					wagen.stoss(m, Color("ffb03a"), 14, false, 8)
-				"rauchfleisch", "braten", "trockenpilz":
-					wagen.stoss(m, Stil.GOLD, 12, false, 8)
-				"wasser":
-					wagen.stoss(m, Color("8fd0f0"), 10, false, 8)
-				"faul", "schlamm":
-					wagen.stoss(m, Color("8a9a4a"), 8, true, 11)
+			if neu == "stahl":
+				ton.spiel("zisch", -6)
+			if neu == "stahl" or neu == "rauchfleisch":
+				_stocke(0.07)
+				return 0.30
 			return 0.17
 		"neu":
-			wagen.setze_ding({"id": z.id, "art": z.art, "x": z.x, "y": z.y, "d": 0}, true)
+			wagen.erscheine({"id": z.id, "art": z.art, "x": z.x, "y": z.y, "d": 0})
 			ton.spiel("puff" if z.art == "rauch" else "pilz", -3)
-			return 0.1
+			return 0.12
 		"griff":
 			ton.spiel("greifer")
-			_schiebe(z.id, Vector2(z.x, z.y), 0.2)
-			if z.mit != 0:
-				_schiebe(z.mit, Vector2(z.vx, z.vy), 0.2)
-			return 0.22
-		"strom", "rutsch":
+			wagen.schwinge(z)
+			return 0.44
+		"strom":
+			wagen.stroeme(z.id, Vector2i(z.x, z.y))
+			return 0.06
+		"rutsch":
 			_schiebe(z.id, Vector2(z.x, z.y), 0.16)
 			return 0.03
 		"raub":
 			var k := wagen.ding(z.id)
 			if k:
 				wagen.knoten.erase(z.id)
-				var tw := k.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-				tw.tween_property(k, "position", Vector2(-700, k.position.y - 160), 0.6)
-				tw.tween_property(k, "rotation", -2.0, 0.6)
-				tw.chain().tween_callback(k.queue_free)
-			wagen.blitz("z_raeuber", Vector2(-90, (z.y + 0.5) * c), 170)
-			return 0.5
+				wagen.raube(k)
+			return 0.75
 		"knall":
 			var p := (Vector2(z.x, z.y) + Vector2(0.5, 0.5)) * c
 			for i: int in z.weg:
-				wagen.entferne(i)
-			wagen.blitz("knall", p, c * 3.4)
-			wagen.stoss(p, Color("ff8a2a"), 40, false, 16)
-			wagen.stoss(p, Color(0.2, 0.18, 0.17, 0.8), 18, true, 26)
+				if wagen.ding(i):
+					wagen.ding(i).schicksal = "weg"
+					wagen.ding(i).vergehe(Color("ff8a2a"), 0.3)
+					wagen.knoten.erase(i)
+			wagen.wirkung.strahlen(p, c * 2.6, Color(1.0, 0.7, 0.3, 1.0))
+			wagen.wirkung.welle(p, c * 4.2, Color("ffb060"), 2.6)
+			wagen.wirkung.funken(p, Color("ffc060"), 60, 2.0)
+			wagen.wirkung.dampf(p, Color(0.20, 0.15, 0.18), 26, 2.6)
+			wagen.spur(p, 2.1, Color(0.01, 0.0, 0.01, 0.8))
 			wagen.beben(24)
+			wagen.puls(0.05)
+			wagen.schaut_her(p, 1.6)
+			_stocke(0.11)
 			ton.spiel("knall", 3)
 			return 0.45
 	return 0.0
+
+## Kurzer Stillstand, damit ein großer Moment sitzt.
+func _stocke(s: float) -> void:
+	Engine.time_scale = 0.06
+	await get_tree().create_timer(s, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 func _schiebe(id: int, feld: Vector2, dauer: float) -> void:
 	var k := wagen.ding(id)

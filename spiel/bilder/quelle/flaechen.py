@@ -40,3 +40,6 @@ for i in range(16):
     b=np.clip((1-d)*2.6,0,1); l=np.clip(.62-(yy-y)/k*.34-(xx-x)/k*.10,.3,1); h=h*(1-b)+l*b; a=np.maximum(a,b)
 a=cv2.GaussianBlur(a,(0,0),3); h=cv2.GaussianBlur(h,(0,0),2)/np.maximum(cv2.GaussianBlur((a>.02).astype(np.float32),(0,0),2),.2)
 v=np.clip(h,0,1)*255; cv2.imwrite('../f_dampf.png',np.dstack([v,v,v,a*235]).astype(np.uint8))
+# Funkenstrich und Splitter
+yy,xx=np.mgrid[0:128,0:24].astype(np.float32); a=np.exp(-((xx-11.5)/3.6)**2)*np.clip(1-np.abs(yy-46)/np.where(yy<46,46,82),0,1)**1.2
+cv2.imwrite('../f_strich.png',np.dstack([np.full((128,24,3),255),a*255]).astype(np.uint8))

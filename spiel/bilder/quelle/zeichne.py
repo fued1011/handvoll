@@ -58,24 +58,64 @@ neu('z_hand',100,100,p('M30 92 L24 62 L10 46 q-2 -10 9 -8 L30 48 L28 18 q2 -9 11
 neu('z_muenze',100,100,kr(50,50,40,'#f0b545',7)+kr(50,50,27,'#ffd77a',4)+st('M50 36 V64 M42 42 H58 M42 58 H58',T,5))
 neu('z_ton',100,100,p('M14 38 H32 L56 18 V82 L32 62 H14 Z','#efe6d2',6)+st('M68 36 q10 14 0 28 M80 26 q18 24 0 48','#efe6d2',7))
 neu('z_medaille',100,100,p('M30 6 L50 44 L70 6 L88 6 L62 54 L38 54 L12 6 Z','#a8392c',5)+kr(50,66,28,'#ffffff',6))
+# Körper ohne Beiwerk ("_k"): so liegen die Waren im Wagen. Feuer, Dampf, Augen und Glanz macht dort das Spiel selbst.
+K=dict(B)
+def ohne(n,*teile):
+    t=B[n][2]
+    for q in teile: assert q in t,(n,q[:60]); t=t.replace(q,'')
+    K[n]=(B[n][0],B[n][1],t)
+K['glut']=(100,100,barren('#ff7a1f','#e0400f','#ffd45e',st('M32 48 L46 46','#fff3b0',4)))
+K['stahl']=(100,100,barren('#9fc3dc','#5d87a6','#e3f3fb',st('M34 50 L58 46','#ffffff',5)))
+K['roheisen']=(100,100,barren('#6d6a68','#45423f','#8f8b86',fl('M34 46 l8 -2 l3 5 l-9 3 Z','#a5562c')+fl('M70 64 l8 1 l-2 7 l-7 -1 Z','#a5562c')))
+ohne('eis',st('M26 48 L26 62 M33 52 L33 58','#ffffff',4.5),st('M62 60 l10 -5 M62 70 l14 -7','#e7f8ff',3.5),p('M30 73 q-5 9 0 12 q6 -2 0 -12','#e7f8ff',3))
+K['kohle']=(100,100,klumpen('#35333a','#1c1b20','#5d5b66'))
+K['brand']=(100,100,klumpen('#3a2a28','#1c1416','#6b3a2a',st('M26 60 L44 66 L66 54 L70 30 M44 66 L62 84','#ff8a2a',5)))
+ohne('asche',st('M38 48 q-5 -10 2 -18 M58 44 q-6 -10 2 -18','#c9c4bd',4),st('M30 66 h4 M46 58 h5 M60 68 h5 M42 74 h3 M70 74 h4',T,4))
+ohne('fleisch',st('M36 128 q14 -10 30 0 M34 144 q16 -9 34 1','#f6c3b5',4))
+ohne('braten',st('M34 122 q16 -8 32 0 M32 140 q18 -8 38 1 M40 158 q12 -5 24 0','#7a4418',4))
+ohne('rauchfleisch',p('M78 40 L82 50 L92 54 L82 58 L78 68 L74 58 L64 54 L74 50 Z','#fff',3))
+ohne('faul',st('M20 70 q-8 -10 2 -18 M80 72 q-6 -12 4 -20','#a9b56a',4.5))
+schaedel=p('M38 44 q12 -14 24 0 q3 10 -5 13 l0 6 l-14 0 l0 -6 q-8 -3 -5 -13 Z','#f3ead6',4)+kr(45,49,2.6,T,1)+kr(55,49,2.6,T,1)
+ohne('pulver',schaedel)
+gitter=st('M66 154 V96 M100 154 V80 M134 154 V96',T,6)+p('M36 158 H164 V172 H36 Z','#5a5552',6)
+t=B['ofen'][2]; a=t.index('<path d="M50 154 L50 114'); K['ofen']=(200,200,t[:a]); K['gitter']=(200,200,gitter)
+ohne('becken',flamme(34,42,.5),flamme(66,42,.5),flamme(50,42,.5))
+ohne('greifer',kr(27,50,3.5,T,1))
+# Augen in den Bildern für Theke und Auftrag, an denselben Stellen wie im Spiel (ui/gesicht.gd)
+AUGEN={'ofen':(100,44,30,12.5),'becken':(50,65,13,6.5),'erz':(48,55,15,8),'glut':(43,71,12,6),'roheisen':(43,71,12,6),'stahl':(43,71,12,6),'eis':(50,57,17,8),'holz':(142,40,13,8),'kohle':(48,55,15,8),
+ 'fleisch':(50,122,15,8.5),'rauchfleisch':(50,122,15,8.5),'braten':(50,122,15,8.5),'pilz':(41,74,7.5,4.8),'trockenpilz':(41,74,7.5,4.8)}
+def augen(n):
+    if n not in AUGEN: return ''
+    x,y,ab,r=AUGEN[n]; aus=''
+    for s_ in(-1,1):
+        cx=x+s_*ab
+        if n in('stahl','rauchfleisch','braten','trockenpilz'): aus+=st(f'M{cx-r} {y+r*.4} q{r} {-r*1.5} {2*r} 0',T,r*.62)
+        else: aus+=f'<ellipse cx="{cx}" cy="{y}" rx="{r}" ry="{r*1.12}" fill="#fff6e0" stroke="{T}" stroke-width="{r*.42}"/><circle cx="{cx+r*.12}" cy="{y+r*.1}" r="{r*.5}" fill="{T}"/><circle cx="{cx-r*.12}" cy="{y-r*.2}" r="{r*.2}" fill="#fff"/>'
+        if n in('ofen','becken'): aus+=st(f'M{cx-s_*r*1.4} {y-r*.35} L{cx+s_*r*1.4} {y-r*1.55}',T,r*.75)
+    return aus
+for n in AUGEN: B[n]=(B[n][0],B[n][1],K[n][2]+augen(n)) if n not in('ofen','becken','glut') else (B[n][0],B[n][1],B[n][2]+augen(n))
+for n,q in list(K.items()):
+    if not n.startswith('z_') and n not in('knall','wasser','rauch'): B[n+'_k']=q
 import numpy as np, cv2
 def plastisch(n):
     """Aus flacher Zeichnung ein Körper: Wölbung aus dem Umriss, Licht von oben links eingebacken, Normalen und Eigenleuchten als eigene Bilder."""
     im=cv2.imread(f'../{n}.png',-1).astype(np.float32); a=im[...,3]/255; h,w=a.shape
     pad=cv2.copyMakeBorder((a>.4).astype(np.uint8),2,2,2,2,cv2.BORDER_CONSTANT); d=cv2.distanceTransform(pad,cv2.DIST_L2,5)[2:-2,2:-2]
     R=min(h,w)*.24; u=np.clip(d/R,0,1); z=np.sqrt(np.clip(1-(1-u)**2,0,1))*R*.55; lum=cv2.GaussianBlur(im[...,:3].mean(2)*a,(0,0),2.2)
-    z=cv2.GaussianBlur(z,(0,0),3)+lum*(.05 if n!='ofen' else .09); gx,gy=cv2.Sobel(z,cv2.CV_32F,1,0,ksize=3)/8,cv2.Sobel(z,cv2.CV_32F,0,1,ksize=3)/8
+    z=cv2.GaussianBlur(z,(0,0),3)+lum*(.05 if not n.startswith('ofen') else .09); gx,gy=cv2.Sobel(z,cv2.CV_32F,1,0,ksize=3)/8,cv2.Sobel(z,cv2.CV_32F,0,1,ksize=3)/8
     N=np.dstack([-gx,-gy,np.full_like(z,.55)]); N/=np.linalg.norm(N,axis=2,keepdims=True)
     L=np.array([-.45,-.65,.62]); L/=np.linalg.norm(L); l=(N*L).sum(2)
     rgb=im[...,2::-1]; heiss=np.clip((rgb[...,0]-190)/50,0,1)*np.clip((rgb[...,0]-rgb[...,2]-90)/60,0,1)*np.clip((rgb[...,1]-70)/50,0,1)
-    if n not in('glut','brand','becken','ofen'): heiss*=0
+    n0=n.replace('_k','')
+    if n0 not in('glut','brand','becken','ofen'): heiss*=0
     y=np.linspace(0,1,h)[:,None]; s_=(.62+.62*l)*(1.06-.2*y); s_=s_*(1-heiss)+heiss*1.05
     r=np.random.default_rng(len(n)); korn=cv2.GaussianBlur(r.normal(0,1,(h,w)).astype(np.float32),(0,0),1.1); korn/=korn.std(); s_*=1+.035*korn*(1-heiss)
     c=im[...,:3]*s_[...,None]; glanz=np.clip(l-.86,0,1)*5*(1-heiss); c+=glanz[...,None]*np.array([215,235,255])*.22
     schatt=np.clip(.62-l,0,1)[...,None]; c=c*(1-schatt*.5)+np.array([70,30,45])*schatt*.5          # Schatten ziehen ins Violette
     cv2.imwrite(f'../{n}.png',np.dstack([np.clip(c,0,255),im[...,3]]).astype(np.uint8))
-    nn=np.dstack([N[...,2],-N[...,1],N[...,0]])*127.5+127.5; cv2.imwrite(f'../{n}_n.png',np.dstack([np.clip(nn,0,255),im[...,3]]).astype(np.uint8))
-    if heiss.max()>.1: e=cv2.GaussianBlur(heiss*a,(0,0),1.2); cv2.imwrite(f'../{n}_e.png',np.dstack([im[...,:3],np.clip(e*255,0,255)]).astype(np.uint8))
+    nn=np.dstack([N[...,2],-N[...,1],N[...,0]])*127.5+127.5
+    if n.endswith('_k'): cv2.imwrite(f'../{n}_n.png',np.dstack([np.clip(nn,0,255),im[...,3]]).astype(np.uint8))
+    if heiss.max()>.1 and n.endswith('_k'): e=cv2.GaussianBlur(heiss*a,(0,0),1.2); cv2.imwrite(f'../{n}_e.png',np.dstack([im[...,:3],np.clip(e*255,0,255)]).astype(np.uint8))
 for n,(b,h,s) in B.items():
     svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {b} {h}" width="{b}" height="{h}">{s}</svg>'
     open(n+'.svg','w').write(svg)

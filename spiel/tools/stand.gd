@@ -18,6 +18,10 @@ func _lauf() -> void:
 		r.seed = 40 + n
 		var b: Array = Loeser.suche(fa.f, r, 500)
 		var k: Ladung = b[1]
+		if a.has("--knall"):      # absichtlich gefährlich gepackt
+			k = Ladung.new(k.b, k.h)
+			for q: Array in [["becken", 1, 2, 0], ["pulver", 3, 2, 0], ["kohle", 2, 2, 0], ["erz", 1, 1, 0], ["eis", 2, 1, 0], ["erz", 3, 1, 0], ["fleisch", 4, 1, 0], ["eis", 5, 1, 0], ["holz", 2, 3, 0], ["erz", 1, 3, 0], ["pilz", 0, 2, 0]]:
+				k.lege(q[0], q[1], q[2], q[3])
 		var rest := {}
 		for x: String in fa.f.rampe:
 			rest[x] = int(fa.f.rampe[x]) - k.zaehle(x)
@@ -30,4 +34,10 @@ func _lauf() -> void:
 		haupt.szene.zeit = haupt.szene.zeit_ziel
 		await warte(0.3)
 		await foto("fahrt_%d" % n)
+		if a.has("--ganz"):
+			await bis(func() -> bool:
+				if fa.phase == "halt":
+					fa._los()
+				return fa.phase == "ende", 120)
+			await warte(2.2)
 	get_tree().quit()

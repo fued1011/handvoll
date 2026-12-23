@@ -40,8 +40,8 @@ static func koerper(name: String) -> Texture2D:
 	var k := name + "#"
 	if not _bild.has(k):
 		var c := CanvasTexture.new()
-		c.diffuse_texture = bild(name)
-		c.normal_texture = bild(name + "_n")
+		c.diffuse_texture = bild(name + "_k")
+		c.normal_texture = bild(name + "_k_n")
 		_bild[k] = c
 	return _bild[k]
 
