@@ -5,7 +5,14 @@ func _lauf() -> void:
 	var a := OS.get_cmdline_user_args()
 	var i := a.find("--stand") + 2
 	var was: PackedStringArray = a[i].split(",")
+	haupt.merk.gelernt = true
+	haupt.merk.still = true
 	await warte(2.0)
+	if was.has("m"):
+		haupt.REISE = "user://klicktest_reise.txt"
+		await _menue_test()
+	if was.has("l"):
+		await _lehre_test()
 	if was.has("t"):
 		await foto("titel")
 	if was.has("f"):

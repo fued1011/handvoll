@@ -81,10 +81,21 @@ def kahl(h,saat,b=5):
     o=bpy.data.objects.new('b',c); S.collection.objects.link(o); c.materials.append(M['rinde'])
     for i in range(5): a=r.uniform(0,6.28); rohr([(b/2,0,.35),(b/2+math.cos(a)*h*.05,math.sin(a)*.2,.1),(b/2+math.cos(a)*h*.11,math.sin(a)*.4,-.15)],h*.014,'rinde')
 def tanne(h,saat,b=3):
-    r=random.Random(saat); zyl(b/2,0,h/2-.1,h*.022,h,'rinde',r2=.01,v=10); n=int(6+h*1.6)
+    """Stamm, Astquirle, an jedem Ast hängende Zweige mit feinen Nadeln."""
+    r=random.Random(saat); zyl(b/2,0,h/2-.1,h*.020,h,'rinde',r2=.01,v=10); n=int(9+h*2.2); sp=[]
     for i in range(n):
-        t=i/n; z=h*(.16+.84*t); w=h*.20*(1-t)**.85+.06
-        for k in range(11): a=k*P*2/11+r.uniform(-.2,.2); l=w*r.uniform(.75,1.15); rohr([(b/2,0,z),(b/2+math.cos(a)*l*.55,math.sin(a)*l*.55,z-.02*h),(b/2+math.cos(a)*l,math.sin(a)*l,z-h*.055*r.uniform(.8,1.5))],h*.011*(1.25-t),'nadel')
+        t=i/n; z=h*(.13+.86*t); w=h*.21*(1-t)**.8+.05
+        for k in range(12):
+            a=k*P*2/12+r.uniform(-.25,.25); l=w*r.uniform(.7,1.15); o=Vector((b/2,0,z)); e=Vector((math.cos(a)*l,math.sin(a)*l,-h*.05*r.uniform(.7,1.6)*(1-t*.6))); pts=[o+e*u+Vector((0,0,-.10*l*u*u+.05*l*u**4)) for u in(0,.35,.7,1)]; sp.append((pts,.016))
+            m=max(5,int(l*22))
+            for j in range(m):
+                u=.12+.88*j/m; q=o+e*u+Vector((0,0,-.10*l*u*u)); lae=(.24*(1-u)+.10)*r.uniform(.7,1.3)
+                for s_ in(-1,1): d=Vector((math.cos(a+s_*r.uniform(.6,1.1)),math.sin(a+s_*r.uniform(.6,1.1)),r.uniform(-1.0,-.35))); sp.append(([q,q+d*lae*.55,q+d*lae],.011))
+    c=bpy.data.curves.new('n','CURVE'); c.dimensions='3D'; c.bevel_depth=1; c.bevel_resolution=0
+    for pts,w in sp:
+        s=c.splines.new('POLY'); s.points.add(len(pts)-1)
+        for i,(p_,q) in enumerate(zip(s.points,pts)): p_.co=(*q,1); p_.radius=w*(1-.6*i/(len(pts)-1))
+    o=bpy.data.objects.new('n',c); S.collection.objects.link(o); c.materials.append(M['nadel'])
 def felsen(saat):
     r=random.Random(saat); [fels(1+r.uniform(-.55,.55),r.uniform(-.2,.4),r.uniform(.0,.25),r.uniform(.25,.55),'stein',saat*9+i,.8,4) for i in range(4)]
 def gras(saat):

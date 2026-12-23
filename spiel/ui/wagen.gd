@@ -46,7 +46,7 @@ func _ready() -> void:
 		add_child(n)
 	_qualm.draw.connect(_male_qualm)
 	_innen.draw.connect(func() -> void:
-		_innen.draw_rect(Rect2(-6, -8, b * zelle + 12, h * zelle + 18), Color("12121f"))
+		_innen.draw_rect(Rect2(-6, -8, b * zelle + 12, h * zelle + 18), Color("0c0a10"))
 		_innen.draw_texture(Stil.koerper("wi_%d_%d" % [b, h]), Vector2.ZERO, Color(0.50, 0.47, 0.62)))
 	_spur.draw.connect(_male_spuren)
 	_bau.draw.connect(_male_bau)
@@ -121,29 +121,29 @@ func _process(dt: float) -> void:
 	_beben = move_toward(_beben, 0, dt * 14)
 	var v := Vector2.ZERO
 	if faehrt:
-		_rad += dt * 5.0
-		v.y = -1.0 if sin(_t * 9.0) > 0.6 else 0.0
+		_rad += dt * 3.4
+		v.y = sin(_t * 6.2) * 0.35 + sin(_t * 3.7) * 0.25
 		_holper -= dt
 		if _holper < 0.0:
 			_holper = randf_range(0.35, 0.8)
 			for q: Ding in knoten.values():
 				q.huepfe(randf_range(0.10, 0.30))
-	koerner.tempo = 100.0 if faehrt else 0.0
-	position = _basis + v + (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _beben).round()
+	koerner.tempo = 70.0 if faehrt else 0.0
+	position = _basis + v + Vector2(sin(_t * 47.0), cos(_t * 39.0)) * _beben * 0.5
 	_stroeme_kraefte(dt)
 	_puff -= dt
 	if _puff < 0.0:
-		_puff = 0.045 if faehrt else 0.13
-		_puffs.append([_schlot() + Vector2(randf_range(-5, 5), randf_range(-3, 2)), Vector2(randf_range(-12, 12), randf_range(-58, -36)), 0.0, randi() % 3])
-		if hitze > 0.3 and randf() < 0.7:
+		_puff = 0.10 if faehrt else 0.24
+		_puffs.append([_schlot() + Vector2(randf_range(-3, 3), 0), Vector2(randf_range(-7, 7), randf_range(-46, -34)), 0.0, randi() % 5, randf() * TAU])
+		if hitze > 0.3 and randf() < 0.3:
 			koerner.neu(Koerner.FUNKE, Vector2(b * zelle - 20, -66), Vector2(randf_range(-14, 14), randf_range(-60, -30)), randf_range(0.5, 1.1))
 	for i in range(_puffs.size() - 1, -1, -1):
 		var p: Array = _puffs[i]
 		p[2] += dt
-		p[1].x = lerpf(p[1].x, -84.0 if faehrt else -8.0 + 5.0 * p[3], dt * 1.4)
+		p[1].x = lerpf(p[1].x, -84.0 if faehrt else -8.0 + 3.0 * p[3], dt * 1.4)
 		p[1].y = lerpf(p[1].y, -9.0, dt * 1.3)
 		p[0] += p[1] * dt
-		if p[2] > 2.6:
+		if p[2] > 3.6:
 			_puffs.remove_at(i)
 	for n: Node2D in [_qualm, _bau, _glut, _oben]:
 		n.queue_redraw()
@@ -181,7 +181,7 @@ func _lampe(i: int, p: Vector2, r: float, farbe: Color, kraft: float) -> void:
 	var l := _lichter[i]
 	l.enabled = true
 	l.position = p
-	l.texture_scale = r / 64.0
+	l.texture_scale = r / 32.0
 	l.color = farbe
 	l.energy = kraft
 
@@ -196,23 +196,23 @@ func _stroeme_kraefte(dt: float) -> void:
 			var p := mitte(e.p) + n * 15.0 + q * randf_range(-11, 11)
 			match e.kraft:
 				"hitze", "glut":
-					if randf() < (0.75 if e.kraft == "hitze" else 0.35):
+					if randf() < (0.13 if e.kraft == "hitze" else 0.07):
 						koerner.neu(Koerner.FUNKE, p + n * 3.0, -n * randf_range(28, 60) + Vector2(0, randf_range(-34, -4)) + q * randf_range(-10, 10), randf_range(0.25, 0.6))
 				"naesse":
-					if randf() < 0.45:
+					if randf() < 0.12:
 						koerner.neu(Koerner.TROPFEN, p, -n * randf_range(20, 60) + Vector2(0, randf_range(-40, 0)), randf_range(0.3, 0.7), Color("a9d8ee") if randf() < 0.3 else Color("5a7cab"))
 				"kaelte":
-					if randf() < 0.40:
+					if randf() < 0.10:
 						koerner.neu(Koerner.SCHNEE, p, -n * randf_range(8, 26) + Vector2(0, randf_range(-14, 4)), randf_range(0.6, 1.3), Color("ece8e6") if randf() < 0.6 else Color("86a9c9"))
 				"rauch":
-					if randf() < 0.5:
+					if randf() < 0.14:
 						koerner.neu(Koerner.DAMPF, p, -n * randf_range(24, 50), randf_range(0.5, 1.0), Color("6c6678") if randf() < 0.6 else Color("948fa0"))
 		for k: Ding in knoten.values():
-			if Ding.GLUEHT.has(k.art) and randf() < Ding.GLUEHT[k.art] * 0.10:
+			if Ding.GLUEHT.has(k.art) and randf() < Ding.GLUEHT[k.art] * 0.025:
 				koerner.neu(Koerner.FUNKE, k.position + k.groesse() * Vector2(randf_range(0.3, 0.7), 0.45 if k.art == "ofen" else 0.15), Vector2(randf_range(-10, 10), randf_range(-50, -25)), randf_range(0.4, 0.9))
-			elif k.art == "eis" and k.wirkt.has("hitze") and randf() < 0.3:
+			elif k.art == "eis" and k.wirkt.has("hitze") and randf() < 0.08:
 				koerner.neu(Koerner.TROPFEN, k.position + Vector2(randf_range(5, 27), 28), Vector2(randf_range(-8, 8), 10), 0.8, Color("86a9c9"))
-			elif k.art == "wasser" and k._w.hitze > 0.25 and randf() < k._w.hitze * 0.5:
+			elif k.art == "wasser" and k._w.hitze > 0.25 and randf() < k._w.hitze * 0.12:
 				koerner.neu(Koerner.DAMPF, k.position + Vector2(randf_range(4, 28), 12), Vector2(0, -20), randf_range(0.5, 1.2))
 			elif k.art in ["asche", "faul"] and randf() < 0.03:
 				koerner.neu(Koerner.DAMPF, k.position + k.groesse() * Vector2(randf_range(0.3, 0.7), 0.4), Vector2(0, -14), 0.9, Color("6c6678") if k.art == "asche" else Color("5f7a3a"))
@@ -236,26 +236,30 @@ func _male_spuren() -> void:
 	for q: Array in _spuren:
 		var r := Rect2(q[0] - Vector2(q[1], q[1]), Vector2(q[1], q[1]) * 2)
 		var s := r.intersection(Rect2(Vector2.ZERO, Vector2(b, h) * zelle))
-		_spur.draw_texture_rect_region(Stil.bild("schein"), s, Rect2((s.position - r.position) / r.size * 128.0, s.size / r.size * 128.0), q[2])
+		_spur.draw_texture_rect_region(Stil.bild("schein"), s, Rect2((s.position - r.position) / r.size * 64.0, s.size / r.size * 64.0), q[2])
 
 func _male_qualm() -> void:
 	for p: Array in _puffs:
-		var u: float = p[2] / 2.6
-		var t := Stil.bild("dampf_%d" % clampi(int(u * 5.0) + int(p[3]) - 1, 0, 4))
-		var c := Color("fb9c34").lerp(Color("948fa0"), minf(1.0, u * 9.0)) if u < 0.1 else Color(0.86, 0.84, 0.90).lerp(Color(0.50, 0.54, 0.76), minf(1.0, u * 1.3))
-		c.a = minf(1.0, (1.0 - u) * 1.3) * 0.9
-		_qualm.draw_texture(t, (p[0] - t.get_size() / 2.0).floor(), c)
+		var u: float = p[2] / 3.6
+		var c := Color(0.95, 0.62, 0.36).lerp(Color(0.62, 0.62, 0.72), minf(1.0, u * 9.0)) if u < 0.11 else Color(0.62, 0.62, 0.72).lerp(Color(0.30, 0.33, 0.48), minf(1.0, u * 1.2))
+		c.a = smoothstep(0.0, 0.05, u) * (1.0 - u) * (1.0 - u) * 0.62
+		var r := 7.0 + 30.0 * sqrt(u)
+		_qualm.draw_set_transform(p[0], p[4] + u * 0.7)
+		_qualm.draw_texture_rect(Stil.bild("dampf_%d" % p[3]), Rect2(-r, -r, r * 2, r * 2), false, c)
+	_qualm.draw_set_transform(Vector2.ZERO)
 
 func _male_bau() -> void:
 	var g := Vector2(b, h) * zelle
-	var ton := Color(0.64, 0.62, 0.80)
+	var ton := Color(0.70, 0.66, 0.76)
 	_bau.draw_texture(Stil.koerper("lok"), Vector2(g.x + RAND, g.y - 101), ton)
 	_bau.draw_texture(Stil.koerper("w_%d_%d" % [b, h]), Vector2(-32, -72), ton)
-	var r := Stil.koerper("rad_%d" % (int(fposmod(_rad, PI / 4.0) / (PI / 4.0) * 6.0) % 6))
+	var r := Stil.koerper("rad_0")
 	for x: float in [26.0, g.x - 26, g.x + RAND + 62]:
-		_bau.draw_texture(r, Vector2(roundf(x) - 21, g.y + 3), ton)
+		_bau.draw_set_transform(Vector2(x, g.y + 24), fposmod(_rad, TAU))
+		_bau.draw_texture(r, Vector2(-21, -21), ton)
+	_bau.draw_set_transform(Vector2.ZERO)
 	for i in 3:
-		var p := _haken(i) + Vector2(roundf(sin(_t * (2.6 if faehrt else 1.1) + i * 1.7) * (1.6 if faehrt else 0.6)), 0)
+		var p := _haken(i) + Vector2(sin(_t * (1.8 if faehrt else 0.8) + i * 1.7) * (1.0 if faehrt else 0.3), 0)
 		_bau.draw_texture(Stil.bild("laterne"), p - Vector2(8, 0))
 
 func _haken(i: int) -> Vector2:
@@ -263,7 +267,7 @@ func _haken(i: int) -> Vector2:
 
 func _male_glut() -> void:
 	var g := Vector2(b, h) * zelle
-	var f := 0.92 + 0.08 * sin(floorf(_t * 10.0) * 1.9)
+	var f := 0.96 + 0.04 * sin(_t * 2.1)
 	for i in 3:
 		var p := _haken(i) + Vector2(0, 18)
 		Stil.schein(_glut, p, 30, Color(1, 0.62, 0.24, 0.42 * f))
@@ -271,35 +275,25 @@ func _male_glut() -> void:
 	Stil.schein(_glut, Vector2(g.x + RAND + 110, g.y - 67), 20, Color(1, 0.84, 0.55, 0.9))
 
 func _male_oben() -> void:
-	for p: Vector2i in warnfelder:
-		var an := sin(_t * 5.0) > -0.2
-		var c := Color("5a7cab") if warnzeichen == "regen" else Color("cc3f1f")
-		_raster(Rect2(Vector2(p) * zelle, Vector2(zelle, zelle)), Color(c, 0.55 if an else 0.3))
+	if not warnfelder.is_empty():
+		var c := Color("5a8cc8") if warnzeichen in ["regen", "frost"] else Color("d8431c")
+		var a: Vector2i = warnfelder[0]
+		var z: Vector2i = warnfelder[-1]
+		var r := Rect2(Vector2(a) * zelle, Vector2(z - a + Vector2i.ONE) * zelle)
+		Stil.kasten(_oben, r.grow(-1), Color(c, 0.13 + 0.05 * sin(_t * 2.4)), Color(c, 0.75), 0.75, 2)
 	if not hervor.is_empty():
-		for p: Vector2i in hervor.felder:
-			_raster(Rect2(Vector2(p) * zelle, Vector2(zelle, zelle)), Color(hervor.farbe, 0.45))
 		var a: Vector2i = hervor.felder[0]
 		var z: Vector2i = hervor.felder[-1]
-		var r := Rect2(Vector2(a) * zelle, Vector2(z - a + Vector2i.ONE) * zelle)
-		for e: Array in [[r.position, 1, 1], [r.position + Vector2(r.size.x, 0), -1, 1], [r.position + Vector2(0, r.size.y), 1, -1], [r.end, -1, -1]]:
-			_oben.draw_rect(Rect2(e[0] - Vector2(0 if e[1] > 0 else 9, 0 if e[2] > 0 else 2), Vector2(9, 2)), hervor.farbe)
-			_oben.draw_rect(Rect2(e[0] - Vector2(0 if e[1] > 0 else 2, 0 if e[2] > 0 else 9), Vector2(2, 9)), hervor.farbe)
+		Stil.kasten(_oben, Rect2(Vector2(a) * zelle, Vector2(z - a + Vector2i.ONE) * zelle).grow(-0.5), Color(hervor.farbe, 0.22), hervor.farbe, 1.0, 2)
 	for q: Array in greifer_zeigen:
 		_pfeil(mitte(q[0]), mitte(q[1]))
 		_pfeil(mitte(q[1]), mitte(q[0]))
 
-func _raster(r: Rect2, c: Color) -> void:
-	for y in range(0, int(r.size.y), 2):
-		_oben.draw_rect(Rect2(r.position + Vector2(0, y), Vector2(r.size.x, 1)), c)
-
 func _pfeil(a: Vector2, z: Vector2) -> void:
 	var s := (z - a).normalized().orthogonal() * 11.0
-	for i in 15:
-		var u := i / 14.0
-		var p := (a.lerp(z, 0.12 + u * 0.76) + s * sin(u * PI)).round()
-		if int(i - _t * 9.0) % 3 != 0:
-			_oben.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Stil.TINTE)
-			_oben.draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), Stil.GOLD)
+	for i in 13:
+		var u := fposmod(i / 13.0 + _t * 0.22, 1.0)
+		_oben.draw_circle(a.lerp(z, 0.12 + u * 0.76) + s * sin(u * PI), 1.3, Color(Stil.GOLD, sin(u * PI)), true, -1.0, true)
 
 # --- Dinge ---------------------------------------------------------------------
 
@@ -587,7 +581,7 @@ func stroeme(id: int, ziel: Vector2i) -> void:
 	tw.tween_property(k, "position", Vector2(ziel) * zelle, (0.13 if faellt else 0.34) * sqrt(maxf(1.0, weg))).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if faellt else Tween.EASE_OUT)
 	if faellt:
 		tw.tween_callback(func() -> void:
-			for i in 34:
+			for i in 16:
 				koerner.neu(Koerner.TROPFEN, mitte(ziel) + Vector2(randf_range(-14, 14), 0), Vector2(randf_range(-70, 70), randf_range(-130, -30)), randf_range(0.4, 0.9), Color("bcd7e2") if i % 3 == 0 else Color("5a7cab"))
 			k._nv += randf_range(-9, 9))
 

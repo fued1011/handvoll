@@ -8,6 +8,7 @@ signal pleite
 signal angekommen
 signal groesse_neu               # Wagen ausgebaut: Bild neu aufstellen
 signal entdeckt(art: String)
+signal gelernt
 
 var ton: Ton
 var szene: Szene
@@ -43,14 +44,15 @@ var _beginn := 0
 var _zuege := 0
 var schnell := 1.0
 var _blick := 0.0
-var geste := Geste.new()
+var lehre := Lehre.new()
 var _laeuft := false
 
 func _ready() -> void:
-	for n: Node in [wagen, seiten, zeit, knopf_los, knopf_halt, knopf_verkauf, blase, hinweis, geste]:
+	for n: Node in [wagen, seiten, zeit, knopf_los, knopf_halt, knopf_verkauf, blase, hinweis, lehre]:
 		add_child(n)
-	geste.fahrt = self
-	for q: Array in [[seiten, 4], [zeit, 5], [knopf_los, 6], [knopf_halt, 6], [knopf_verkauf, 6], [blase, 7], [hinweis, 12], [geste, 20]]:
+	lehre.fahrt = self
+	seiten.lehre = lehre
+	for q: Array in [[seiten, 4], [zeit, 5], [knopf_los, 6], [knopf_halt, 6], [knopf_verkauf, 6], [blase, 7], [hinweis, 21], [lehre, 20]]:
 		q[0].z_index = q[1]
 	hinweis.visible = false
 	for q: Button in [knopf_los, knopf_halt, knopf_verkauf]:
@@ -90,11 +92,13 @@ func halte_markt(neuer_ort := true) -> void:
 	szene.tempo = 0
 	if wagen.b != plan.b or wagen.h != plan.h or wagen.knoten.is_empty() or neuer_ort:
 		szene.richte()
-		if wagen.b != plan.b or wagen.h != plan.h or wagen.koerner._tex == null:
+		if wagen.b != plan.b or wagen.h != plan.h or wagen._grund == Vector2.ZERO:
 			wagen.richte(plan.b, plan.h)
 	wagen.faehrt = false
 	ton.musik("musik_packen")
 	waehle(lauf.wahl)
+	if neuer_ort:
+		lehre.beginne()
 
 func waehle(i: int) -> void:
 	if lauf.zahltag():
@@ -110,18 +114,19 @@ func waehle(i: int) -> void:
 	zeit.fall = "a"
 	zeit.bekannt = ""
 	zeit.frei = true
-	zeit.visible = not lauf.zahltag()
+	zeit.visible = not lauf.zahltag() and lehre.zeigt("zeit")
 	_neu_rechnen()
 
 func _theke() -> void:
 	var w: Array = []
-	if not lauf.zahltag():
+	if not lauf.zahltag() and lehre.zeigt("theke" if lauf.fahrt > 0 else "erz"):
 		if f.has("boss") and plan.zaehle(f.boss) == 0:
 			w.append([f.boss, 0 if not griff.is_empty() and griff.art == f.boss else 1, 0])
 		for quelle: Dictionary in [lauf.ort.angebot, lauf.ort.geraete]:
 			for a: String in quelle:
-				w.append([a, quelle[a][0], quelle[a][1]])
-		if not lauf.naechster_ausbau().is_empty():
+				if lauf.fahrt > 0 or lehre.zeigt("ware_" + a):
+					w.append([a, quelle[a][0], quelle[a][1]])
+		if not lauf.naechster_ausbau().is_empty() and lehre.zeigt("ausbau"):
 			w.append(["ausbau", 1, int(lauf.naechster_ausbau()[2])])
 	seiten.waren = w
 
@@ -132,9 +137,9 @@ func _bestand(art: String) -> Array:
 	return ["", 0, 0]
 
 func _knoepfe() -> void:
-	knopf_halt.visible = phase == "fahren"
+	knopf_halt.visible = phase == "fahren" and not lehre.aktiv()
 	knopf_halt.disabled = haende <= 0
-	knopf_los.visible = phase == "packen" or phase == "halt"
+	knopf_los.visible = (phase == "packen" and lehre.zeigt("losfahren") and lehre.schritt != "verkauf") or phase == "halt"
 	knopf_los.disabled = false
 	if phase == "halt":
 		knopf_los.text = "Weiter"
@@ -244,7 +249,7 @@ func _zeige() -> void:
 	var s := {}
 	for id: int in l.dinge:
 		s[id] = _schicksal(id, l.dinge[id].art, v, clampi(i, 0, v.staende.size() - 1))
-	wagen.marken = phase != "fahren"
+	wagen.marken = phase != "fahren" and lehre.zeigt("marken")
 	wagen.zeige(l, s)
 	wagen.warnfelder = []
 	wagen.warnzeichen = ""
@@ -260,6 +265,8 @@ func _zeige() -> void:
 		elif e == "raeuber" and not lauf.umbauten.has("geheimfach"):
 			for y in l.h:
 				wagen.warnfelder.append(Vector2i(0, y))
+	if not lehre.zeigt("zeit"):
+		wagen.warnfelder = []
 	_greifer_pfeile(l)
 
 func _schicksal(id: int, art: String, v: Dictionary, ab: int) -> String:
@@ -359,6 +366,7 @@ func _greife() -> void:
 		if z >= 0:
 			ton.spiel("klick")
 			waehle(z)
+			lehre.gewaehlt()
 			Probe.notiere("ziel", {"name": f.name})
 			return
 	if not _darf():
@@ -386,7 +394,7 @@ func _greife() -> void:
 		griff = {"art": a, "d": 0, "id": 0, "versatz": Vector2(fo) * wagen.zelle / 2.0}
 	elif plan.bei(p) != 0:
 		var t: Dictionary = plan.dinge[plan.bei(p)]
-		if phase == "halt" and Ladung.stoff(t.art).get("lose", false):
+		if (phase == "halt" and Ladung.stoff(t.art).get("lose", false)) or (lehre.aktiv() and Ladung.stoff(t.art).get("geraet", false)):
 			ton.spiel("nein")
 			return
 		griff = {"art": t.art, "d": t.d, "id": t.id, "versatz": _maus - wagen.position - Vector2(t.x, t.y) * wagen.zelle}
@@ -596,7 +604,7 @@ func _rueckgaengig() -> void:
 ## Rechtsklick: verkaufen, oder frisch Gekauftes zurückgeben.
 func _verkaufe_bei(p: Vector2) -> void:
 	var id := plan.bei(wagen.feld_bei(p))
-	if id == 0 or not _verkaufbar(id):
+	if id == 0 or not _verkaufbar(id) or (lehre.aktiv() and Ladung.stoff(plan.dinge[id].art).get("geraet", false)):
 		return
 	_auf_stunde_null()
 	_merke()
@@ -633,18 +641,25 @@ func _process(dt: float) -> void:
 			if Rect2(k.position, k.groesse()).has_point(_maus - wagen.position):
 				id = i
 				a = k.art
-	var schluessel := id if id != 0 else -(a + u).hash()
+	var will := seiten.will_bei(_maus) if a == "" and lehre.zeigt("links") else ""
+	var erkl: Array = _erklaere(_maus) if a == "" and will == "" and u == "" else []
+	seiten.weg_zu = Hinweis.rohstoffe(will) if will != "" else []
+	var schluessel: int = id if id != 0 else -(a + u + will + ("" if erkl.is_empty() else String(erkl[0]))).hash()
 	if schluessel != _drueber:
 		_drueber = schluessel
 		_seit = 0
 		hinweis.zeige("", _maus)
 		if phase != "fahren":
 			_zeige()
-	elif phase != "fahren" and (a != "" or u != ""):
+	elif phase != "fahren" and (a != "" or u != "" or will != "" or not erkl.is_empty()):
 		_seit += dt
-		if _seit > 0.35 and hinweis.art == "":
+		if _seit > (0.25 if will == "" else 0.1) and hinweis.art == "":
 			if u != "":
 				hinweis.zeige_text(Lauf.daten().umbauten[u][0], Lauf.daten().umbauten[u][1], _maus + Vector2(-160, 60))
+			elif will != "":
+				hinweis.zeige_rezept(will, Vector2(92, 170), lauf.preis(will, f))
+			elif not erkl.is_empty():
+				hinweis.zeige_text(erkl[0], erkl[1], _maus)
 			elif a == "ausbau":
 				hinweis.zeige_text("Anbau", "%d mal %d Felder. Der neue Platz ist sofort da." % [int(lauf.naechster_ausbau()[0]), int(lauf.naechster_ausbau()[1])], _maus)
 			else:
@@ -653,6 +668,22 @@ func _process(dt: float) -> void:
 				if ware and phase == "packen" and id != 0 and plan.dinge.has(id):
 					hier = lauf.rueckgabe(id)
 				hinweis.zeige(a, _maus if id == 0 else Vector2(wagen._basis.x + plan.b * wagen.zelle + 6, wagen._basis.y + 92), hier, lauf.preis(a, f) if ware and not lauf.zahltag() else -1)
+
+## Jedes Stück der Oberfläche sagt auf Nachfrage, was es ist.
+func _erklaere(p: Vector2) -> Array:
+	if phase == "packen" and knopf_verkauf.visible and Rect2(knopf_verkauf.position, knopf_verkauf.size).has_point(p):
+		return ["Verkaufen", "Verkauft alles Fertige aus dem Wagen auf einmal. Geräte und Rohstoffe behältst du."]
+	if zeit.visible and absf(p.y - zeit.y()) < 11:
+		for std: Variant in zeit.fest:
+			if absf(p.x - zeit.x_von(int(std) - 0.5)) < 11:
+				return Lehre.EREIGNIS[zeit.fest[std]]
+		if not zeit.ereignis.is_empty():
+			for x: String in ["a", "b"]:
+				if p.distance_to(zeit.icon_platz(x)) < 11 and (zeit.bekannt == "" or zeit.bekannt == x):
+					return [Lehre.EREIGNIS[zeit.ereignis[x]][0] + ("?" if zeit.bekannt == "" else ""), Lehre.EREIGNIS[zeit.ereignis[x]][1]]
+		if p.x < zeit.x_von(zeit.std) + 8:
+			return ["Die Strecke", "Jeder Punkt ist eine Stunde. Zieh daran, dann siehst du die Ladung zu dieser Zeit."]
+	return seiten.erklaere(p)
 
 # --- Fahren ------------------------------------------------------------------
 
@@ -692,7 +723,7 @@ func _fahre() -> void:
 	ton.spiel("pfiff")
 	ton.musik("musik_fahrt")
 	wagen.faehrt = true
-	create_tween().tween_property(szene, "tempo", 105.0, 1.0)
+	create_tween().tween_property(szene, "tempo", 70.0, 1.0)
 	await _warte(0.8)
 	szene.gegend = f.gegend
 	while plan.stunde < int(f.std):
@@ -728,7 +759,7 @@ func _halte() -> void:
 	zeit.frei = false
 	wagen.faehrt = true
 	ton.spiel("klick")
-	create_tween().tween_property(szene, "tempo", 105.0, 0.5)
+	create_tween().tween_property(szene, "tempo", 70.0, 0.5)
 	_knoepfe()
 
 const KLANG := {"glut": "glut", "stahl": "stahl", "wasser": "schmelz", "kohle": "knister", "brand": "glut", "rauchfleisch": "lecker", "braten": "lecker", "trockenpilz": "pilz", "roheisen": "lege", "faul": "bah", "schlamm": "bah", "asche": "puff", "glas": "stahl", "glutstein": "glut", "froststein": "stahl", "eis": "schmelz"}

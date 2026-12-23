@@ -129,6 +129,8 @@ func fahre(bilder: Array) -> void:
 
 ## Eine ganze Reise: verkaufen, Ziel wählen, umräumen, kaufen, fahren, zahlen, umbauen.
 func _lauf() -> void:
+	haupt.merk.gelernt = true
+	haupt.merk.still = true
 	haupt.REISE = "user://klicktest_reise.txt"
 	DirAccess.remove_absolute(haupt.REISE)
 	await warte(2.6)
@@ -223,6 +225,7 @@ func _lauf() -> void:
 	pruefe(_suche(haupt, "Neue Reise") != null, "Wieder am Titel")
 	await _verlieren()
 	await _menue_test()
+	await _lehre_test()
 	print("KLICKTEST klicks=%d fehler=%d" % [klicks, fehler])
 	print("FOTOS OK %d" % _nr)
 	get_tree().quit()
@@ -290,4 +293,68 @@ func _menue_test() -> void:
 	await knopf("Weiter")
 	await warte(4.0)
 	pruefe(not get_tree().paused and haupt.fahrt.plan.stunde > st, "Fahrt geht weiter")
+	await bis(func() -> bool: return haupt.fahrt.phase == "packen", 120)
+	await warte(1.0)
+	DirAccess.remove_absolute(haupt.REISE)
+
+## Erste Reise eines Neulings: genau das tun, was der Knecht sagt, und nichts anderes.
+func _lehre_test() -> void:
+	haupt.titel()
+	haupt.merk.gelernt = false
+	await warte(0.6)
+	await knopf("Neue Reise")
+	await warte(2.0)
+	await foto("lehre_brief")
+	await knopf("Aufbrechen")
+	await warte(2.0)
+	var fa: Fahrt = haupt.fahrt
+	var le: Lehre = fa.lehre
+	pruefe(le.schritt == "erz" and not fa.knopf_los.visible and fa.seiten.waren.size() == 1, "Lehre: nur Erz zu sehen")
+	await foto("lehre_erz")
+	for i in 8:
+		if not le.schritt in ["erz", "eis", "zwei"]:
+			break
+		if le._hilfe.is_empty():
+			pruefe(false, "Lehre weiß nicht weiter bei " + le.schritt)
+			break
+		await kaufe(le._hilfe[0], le._hilfe[1], 0)
+		await warte(1.4 if i < 2 else 0.5)
+		await foto("lehre_griff_%d" % i)
+	pruefe(le.schritt == "los" and fa.knopf_los.visible, "Lehre: bereit zur Abfahrt")
+	await warte(2.0)
+	await foto("lehre_los")
+	await knopf("Losfahren")
+	await bis(func() -> bool: return le._gesehen.has("stahl"), 40)
+	await warte(0.5)
+	await foto("lehre_stahl")
+	await bis(func() -> bool: return fa.phase == "packen", 60)
+	await warte(1.5)
+	pruefe(le.schritt == "verkauf", "Lehre: Verkaufen")
+	await foto("lehre_verkauf")
+	await klick(fa.knopf_verkauf.global_position + Vector2(43, 13))
+	await warte(2.5)
+	pruefe(le.schritt == "ziel" and fa.lauf.gold > 50, "Lehre: Ziel wählen")
+	await foto("lehre_ziel")
+	await klick(fa.seiten.ziel_knopf(1).get_center())
+	await warte(1.5)
+	pruefe(le.schritt == "wie", "Lehre: Ware ansehen")
+	for i in fa.f.will.size():
+		await maus(Vector2(18 + i * 64.0 / (fa.f.will.size() - 1), 92))
+		await warte(0.8)
+		await foto("lehre_wie_%d" % i)
+	await bis(func() -> bool: return le.schritt == "schuld", 8)
+	await maus(Vector2(200, 30))
+	await warte(1.0)
+	await foto("lehre_schuld")
+	await bis(func() -> bool: return le.schritt == "fertig", 14)
+	pruefe(haupt.merk.gelernt and fa.knopf_los.visible and fa.zeit.visible, "Lehre fertig, alles offen")
+	await maus(Vector2(Stil.b - 40, 80))
+	await warte(0.8)
+	await foto("lehre_fertig")
+	haupt.merk.still = false
+	await maus(Vector2(200, 30))
+	await warte(2.0)
+	pruefe(le.text != "" and haupt.merk.gesagt.size() == 1, "Knecht erklärt Neues einmal")
+	await foto("lehre_neu")
+	haupt.merk.still = true
 	DirAccess.remove_absolute(haupt.REISE)

@@ -60,7 +60,7 @@ func _ready() -> void:
 		_feuer.material.set_shader_parameter("mass", f[0].size)
 		_feuer.material.set_shader_parameter("saat", randf() * 40.0)
 	if SPEZIAL.has(art):
-		_mat = _platte(SPEZIAL[art], Rect2(0, 0, 32, 32) if art == "wasser" else Rect2(-4, -4, 40, 40)).material
+		_mat = _platte(SPEZIAL[art], Rect2(0, 0, 32, 32) if art == "wasser" else Rect2(-8, -8, 48, 48)).material
 	else:
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://ui/licht/ding.gdshader")
@@ -98,11 +98,14 @@ func groesse() -> Vector2:
 	return Vector2(Ladung.form(art, d)) * zelle
 
 func flackern() -> float:
-	var t := floorf(_t * 14.0)
-	return 0.84 + 0.10 * sin(t * 1.7) + 0.08 * sin(t * 3.1 + 1.0)
+	return 0.94 + 0.04 * sin(_t * 2.3) + 0.03 * sin(_t * 3.7 + 1.0)
 
 func bild() -> Image:
-	return Stil.bild(bildname(art, d)).get_image() if not SPEZIAL.has(art) else null
+	if SPEZIAL.has(art):
+		return null
+	var i := (load("res://px/%s.png" % bildname(art, d)) as Texture2D).get_image()      # halbe Einheiten reichen für die Bröckchen
+	i.resize(int(groesse().x / 2), int(groesse().y / 2), Image.INTERPOLATE_BILINEAR)
+	return i
 
 # --- Bewegung ------------------------------------------------------------
 
@@ -149,11 +152,11 @@ func _process(dt: float) -> void:
 	if art in ["ofen", "becken", "greifer", "wasser"]:
 		form = Vector2.ONE
 	var g := groesse()
-	var beb := Vector2(roundf(sin(_t * 71.0)), 0) if _spannung > 0.25 else Vector2.ZERO
+	var beb := Vector2(sin(_t * 44.0) * 0.5, 0) if _spannung > 0.25 else Vector2.ZERO
 	_leib.position = g / 2.0 + arm * zelle + beb + Vector2(0, _ho + g.y * 0.44 * (1.0 - form.y))
 	_leib.scale = form
 	var fest := art in ["ofen", "becken", "greifer", "wasser", "rauch"] and not gehalten
-	_leib.rotation = (0.0 if fest else _nw if gehalten else clampf(_nw, -0.16, 0.16) if absf(_nw) > 0.04 else 0.0) + schwenk
+	_leib.rotation = (0.0 if fest else _nw if gehalten else clampf(_nw, -0.16, 0.16)) + schwenk
 	_fliesse(dt)
 	if GLUEHT.has(art) or nachglut > 0.0 or art == "sturm":
 		_glanz.queue_redraw()
@@ -222,10 +225,10 @@ func _male_hinten() -> void:
 	if blass or SPEZIAL.has(art):
 		return
 	if art == "ofen":
-		_hinten.draw_circle(Vector2(0, 3), 18, Color("0b0a14"))
-		_hinten.draw_circle(Vector2(0, 8), 13, Color("34101a"))
+		_hinten.draw_circle(Vector2(0, 3), 17.5, Color("120608"))
+		Stil.schein(_hinten, Vector2(0, 12), 22, Color(0.7, 0.16, 0.04, 0.9))
 		return
-	_hinten.draw_texture(Stil.bild(bildname(art, d)), -groesse() / 2.0 + (Vector2(4, 6) if gehalten else Vector2(2, 1)), Color(0, 0, 0, 0.45))
+	_hinten.draw_texture(Stil.bild(bildname(art, d)), -groesse() / 2.0 + (Vector2(4, 6) if gehalten else Vector2(2, 1)), Color(0, 0, 0, 0.35))
 
 func _male_koerper() -> void:
 	if not SPEZIAL.has(art):
@@ -247,14 +250,12 @@ func _male_glanz() -> void:
 func _male_marken() -> void:
 	if blass or schicksal == "" or gehalten or not marke:
 		return
-	var c := groesse() - Vector2(6, 6)
+	var c := groesse() - Vector2(7, 7)
 	var ring := Stil.ROT if schicksal == "weg" or (Ladung.wert(art) >= 4 and Ladung.wert(schicksal) < Ladung.wert(art)) else Stil.GRUEN if Ladung.wert(schicksal) > Ladung.wert(art) else Color("6c6678")
-	_marken.draw_rect(Rect2(c - Vector2(9, 9), Vector2(18, 18)), Stil.TINTE)
-	_marken.draw_rect(Rect2(c - Vector2(8, 8), Vector2(16, 16)), ring)
-	_marken.draw_rect(Rect2(c - Vector2(7, 7), Vector2(14, 14)), Color("1a0f14"))
+	Stil.kasten(_marken, Rect2(c - Vector2(9, 8), Vector2(18, 18)), Color(0, 0, 0, 0.45), Color.TRANSPARENT, 0, 4)
+	Stil.kasten(_marken, Rect2(c - Vector2(8.5, 8.5), Vector2(17, 17)), Color("21130f"), ring, 1.0, 3.5)
 	if schicksal == "weg":
-		for i in range(-4, 5):
-			for q: int in [i, -i]:
-				_marken.draw_rect(Rect2(c + Vector2(i, q) - Vector2(1, 1), Vector2(2, 2)), Stil.ROT)
+		for q: int in [-1, 1]:
+			_marken.draw_line(c + Vector2(-3.6, -3.6 * q), c + Vector2(3.6, 3.6 * q), Stil.ROT, 1.6, true)
 	else:
 		Stil.zeichne(_marken, "s_" + schicksal, c)

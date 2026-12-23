@@ -4,11 +4,11 @@ var ton := Ton.new()
 var szene := Szene.new()
 var fahrt := Fahrt.new()
 var decke := CanvasLayer.new()
-var rahmen := SubViewportContainer.new()     # hier drin ist alles klein; draußen nur ganzzahlig vergrößert und auf die Palette gelegt
+var rahmen := SubViewportContainer.new()     # rechnet in Einheiten, zeichnet in voller Auflösung
 var sicht := SubViewport.new()
 var laut := Button.new()
 var lauf: Lauf = null
-var merk := {"entdeckt": {}, "reisen": 0, "siege": 0, "weit": 0, "stufe": 0, "fenster": false}   # bleibt über Reisen
+var merk := {"entdeckt": {}, "reisen": 0, "siege": 0, "weit": 0, "stufe": 0, "fenster": false, "gelernt": false, "gesagt": {}}   # bleibt über Reisen
 var _tafel: Control = null
 var _pause: Control = null
 var _titelwagen: Wagen
@@ -24,13 +24,12 @@ func _ready() -> void:
 	add_child(ton)
 	rahmen.stretch = true
 	rahmen.size = Vector2(1920, 1080)
-	rahmen.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rahmen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	rahmen.material = ShaderMaterial.new()
-	rahmen.material.shader = load("res://ui/licht/palette.gdshader")
-	rahmen.material.set_shader_parameter("lut", load("res://px/lut.png"))
+	rahmen.material.shader = load("res://ui/licht/farbe.gdshader")
 	rahmen.add_child(sicht)
-	sicht.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-	sicht.snap_2d_transforms_to_pixel = true
+	sicht.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sicht.size_2d_override_stretch = true
 	add_child(rahmen)
 	sicht.add_child(szene)
 	fahrt.ton = ton
@@ -55,6 +54,8 @@ func _ready() -> void:
 			merk.merge(d, true)
 	if not probe and merk.fenster:
 		_fenster()
+	fahrt.lehre.merk = merk
+	fahrt.gelernt.connect(_merke)
 	fahrt.kennt = merk.entdeckt
 	Hinweis.entdeckt = merk.entdeckt
 	var a := OS.get_cmdline_user_args()
@@ -77,7 +78,7 @@ func _ready() -> void:
 
 func pixel(k: int) -> void:
 	Stil.setze(k)
-	rahmen.stretch_shrink = k
+	sicht.size_2d_override = Vector2i(Stil.b, Stil.h)
 	laut.position = Vector2(Stil.b - 112, 2)
 	szene.richte()
 
@@ -120,7 +121,7 @@ func titel() -> void:
 	laut.position = Vector2(Stil.b - 24, 2)
 	szene.gegend = "wiese"
 	szene.wetter = ""
-	szene.tempo = 60
+	szene.tempo = 34
 	szene.zeit = 0.32
 	szene.zeit_ziel = 0.32
 	szene.mond = Vector2(0.56, 0.34)
@@ -222,7 +223,9 @@ func _menue() -> void:
 			_menue()], ["Ton an" if ton.stumm else "Ton aus", func() -> void:
 			laut.pressed.emit()
 			_menue()
-			_menue()], ["Zum Titel", func() -> void:
+			_menue()]] + ([["Ohne Hilfe", func() -> void:
+			fahrt.lehre.ueberspringe()
+			_menue()]] if fahrt.lehre.aktiv() else []) + [["Zum Titel", func() -> void:
 			_sichere_jetzt()
 			get_tree().paused = false
 			get_tree().reload_current_scene()], ["Beenden", _beende]]:
@@ -241,6 +244,9 @@ func _dunkel() -> Dunkel:
 
 ## Startwagen wählen. Die anderen beiden schaltet man frei.
 func _aufbruch() -> void:
+	if not merk.gelernt:                 # die erste Reise beginnt ohne Wahl
+		_erste_reise()
+		return
 	_neue_tafel(_dunkel())
 	var s: Array = Lauf.daten().starts
 	var k := Karten.new()
@@ -263,14 +269,25 @@ func _aufbruch() -> void:
 			_aufbruch())
 		b.tooltip_text = ""
 
+## Wer noch nie gefahren ist, bekommt den Schmiedewagen, wenig Auswahl und den Knecht an die Seite.
+func _erste_reise() -> void:
+	lauf = Lauf.neu(0, 0, randi() if not Probe.aus else 7)
+	for z: Dictionary in lauf.ziele:
+		z.angebot = {"erz": [4, 3], "eis": [4, 2], "holz": [2, 4], "fleisch": [3, 6]}
+		z.geraete = {}
+	merk.reisen += 1
+	_merke()
+	ton.spiel("pfiff")
+	_brief()
+
 func _brief() -> void:
 	var b := Brief.new()
 	b.kunde = "ansgar"
 	b.titel = "An den Alchemisten"
-	b.text = "Dein Meister ist tot, sein Wagen gehört dir. Seine Schulden auch. Drei Raten: %d, %d und %d. Nach jeder vierten Fahrt stehe ich vor dir." % [_rate(0), _rate(1), _rate(2)]
+	b.text = "Dein Meister ist tot, sein Wagen gehört dir. Seine Schulden auch. In vier Fahrten stehe ich vor dir und will %d Gold." % _rate(0) if not merk.gelernt else "Drei Raten: %d, %d und %d. Nach jeder vierten Fahrt stehe ich vor dir." % [_rate(0), _rate(1), _rate(2)]
 	_neue_tafel(_dunkel())
 	_tafel.add_child(b)
-	_knopf("Aufbrechen", true, Vector2(Stil.b / 2.0 - 50, Stil.h / 2.0 + 56), _betritt)
+	_knopf("Aufbrechen", true, Vector2(Stil.b / 2.0 - 50, Stil.h / 2.0 + 30), _betritt)
 
 func _rate(i: int) -> int:
 	return roundi(int(Lauf.daten().regionen[i].schuld) * (1.0 + 0.15 * lauf.stufe))
@@ -292,7 +309,7 @@ func _stelle_auf(neu: bool) -> void:
 	fahrt.lauf = lauf
 	fahrt.halte_markt(neu)
 	szene.stadt(lauf.ort.bau)
-	if neu and lauf.fahrt == 0:
+	if neu and lauf.fahrt == 0 and not fahrt.lehre.aktiv():
 		fahrt.blase.sage(lauf.ort.kunde, lauf.ort.spruch)
 
 func _zahltag() -> void:
@@ -418,7 +435,7 @@ class Brief extends Control:
 		queue_redraw()
 	func _draw() -> void:
 		var m := Vector2(Stil.b / 2.0, Stil.h / 2.0).floor()
-		var h := 150.0 if zeilen.is_empty() else 190.0
+		var h := 118.0 if zeilen.is_empty() else 176.0
 		var o := m + Vector2(-150, -96 + roundf(pow(1 - minf(1, t * 3), 2) * 200.0))
 		draw_style_box(Stil.flaeche("u_papier", 10), Rect2(o, Vector2(300, h)))
 		draw_style_box(Stil.flaeche("u_tafel", 6), Rect2(o + Vector2(12, 14), Vector2(62, 62)))
@@ -477,8 +494,8 @@ class Titelzug extends Control:
 		var l := Stil.bild("logo")
 		var g := l.get_size()
 		var o := Vector2(floorf((Stil.b - g.x) / 2.0), 3)
-		for x in range(0, int(g.x), 4):
+		for x in range(0, int(g.x), 6):
 			var u := clampf(t * 1.7 - x / g.x * 0.9, 0, 1)
-			var y := roundf(-(1 - u) * (1 - u) * 90.0 + sin(t * 1.3 + x * 0.012) * 1.2)
-			draw_texture_rect_region(l, Rect2(o + Vector2(x, y), Vector2(4, g.y)), Rect2(x, 0, 4, g.y))
+			var y := -(1 - u) * (1 - u) * 90.0
+			draw_texture_rect_region(l, Rect2(o + Vector2(x, y), Vector2(6, g.y)), Rect2(x, 0, 6, g.y))
 
