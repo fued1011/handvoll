@@ -29,6 +29,8 @@ func _lauf() -> void:
 		haupt.szene.zeit = 0.0
 		await warte(1.0)
 		await foto("packen_%d" % n)
+		if a.has("--raub"):
+			fa.ausgang = "b"
 		fa._los()
 		await bis(func() -> bool: return fa.plan.stunde >= 3 or fa.phase == "halt", 40)
 		haupt.szene.zeit = haupt.szene.zeit_ziel
