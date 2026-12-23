@@ -35,6 +35,12 @@ func _ready() -> void:
 		l.haupt = self
 		l.ordner = a[a.find("--fotos") + 1]
 		add_child(l)
+	if a.has("--stand"):
+		Probe.aus = true
+		var l: Node = load("res://tools/stand.gd").new()
+		l.haupt = self
+		l.ordner = a[a.find("--stand") + 1]
+		add_child(l)
 	var laut := Button.new()
 	laut.icon = Stil.bild("z_ton")
 	laut.expand_icon = true
@@ -57,13 +63,20 @@ func _weg_tafel() -> void:
 func titel() -> void:
 	_weg_tafel()
 	fahrt.schliesse()
-	szene.gegend = "wueste"
+	szene.gegend = "wiese"
 	szene.wetter = ""
 	szene.tempo = 260
+	szene.zeit = 0.34
+	szene.zeit_ziel = 0.34
+	szene.mond = Vector2(1010, 400)
+	szene.mond_r = 400
+	szene.blick = 0.0
 	ton.musik("musik_fahrt")
 	_titelwagen = Wagen.new()
 	add_child(_titelwagen)
 	_titelwagen.richte(5, 3)
+	_titelwagen.scale = Vector2(0.74, 0.74)
+	_titelwagen._basis = Vector2(630, 462)
 	_titelwagen.faehrt = true
 	var l := Ladung.new(5, 3)
 	for t: Array in [["ofen", 1, 1, 0], ["erz", 3, 2, 0], ["eis", 3, 1, 0], ["holz", 1, 0, 0], ["fleisch", 0, 0, 1], ["pilz", 4, 2, 0], ["pulver", 4, 0, 0], ["greifer", 4, 1, 3]]:
@@ -75,21 +88,23 @@ func titel() -> void:
 	var z := Titelzug.new()
 	_tafel.add_child(z)
 	var b := Stil.knopf("Losfahren", true)
-	b.position = Vector2(780, 860)
-	b.custom_minimum_size = Vector2(360, 100)
+	b.position = Vector2(770, 846)
+	b.custom_minimum_size = Vector2(380, 116)
 	b.pressed.connect(func() -> void:
 		ton.spiel("pfiff")
 		nr = 0
 		starte())
 	_tafel.add_child(b)
 	var q := Stil.knopf("Beenden")
-	q.position = Vector2(850, 984)
-	q.custom_minimum_size = Vector2(220, 60)
+	q.position = Vector2(840, 972)
+	q.custom_minimum_size = Vector2(240, 84)
 	q.pressed.connect(func() -> void: get_tree().quit())
 	_tafel.add_child(q)
 
 func starte(nochmal := false) -> void:
 	_weg_tafel()
+	szene.mond = Vector2(1395, 225)
+	szene.mond_r = 112
 	if _titelwagen:
 		_titelwagen.queue_free()
 		_titelwagen = null
@@ -134,8 +149,8 @@ func _fertig(e: Dictionary) -> void:
 	var x := 960.0 - knoepfe.size() * 160.0
 	for k: Array in knoepfe:
 		var b := Stil.knopf(k[0], k[2])
-		b.position = Vector2(x + 10, 730)
-		b.custom_minimum_size = Vector2(300, 90)
+		b.position = Vector2(x + 10, 790)
+		b.custom_minimum_size = Vector2(300, 108)
 		b.pressed.connect(func() -> void:
 			ton.spiel("klick")
 			Probe.notiere("knopf", {"text": k[0], "nr": nr, "reihe": reihe})
@@ -145,20 +160,30 @@ func _fertig(e: Dictionary) -> void:
 
 class Titelzug extends Control:
 	var t := 0.0
+	const GROSS := 214
 	func _process(dt: float) -> void:
 		t += dt
 		queue_redraw()
 	func _draw() -> void:
 		var w := "Lebende Fracht"
-		var f := Stil.schrift(900)
-		var x := 960 - f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, 132).x / 2.0
-		for i in w.length():
-			var b := w[i]
-			var u := clampf(t * 2.4 - i * 0.11, 0, 1)
-			var y := 142 - (1 - u) * (1 - u) * 260 + sin(t * 1.6 + i * 0.6) * 5
-			draw_string_outline(f, Vector2(x, y), b, HORIZONTAL_ALIGNMENT_LEFT, -1, 132, 26, Stil.TINTE)
-			draw_string(f, Vector2(x, y), b, HORIZONTAL_ALIGNMENT_LEFT, -1, 132, Stil.GOLD if i < 7 else Stil.BEIN)
-			x += f.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, 132).x
+		var f := Stil.schrift(1)
+		var x := 960 - f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS).x / 2.0
+		var da := clampf(t * 0.9, 0, 1)
+		Stil.schein(self, Vector2(960, 150), 760, Color(0.03, 0.01, 0.06, 0.42 * da))
+		for lage in 3:     # erst Rand, dann Tiefe, dann Gold
+			var px := x
+			for i in w.length():
+				var b := w[i]
+				var u := clampf(t * 2.2 - i * 0.09, 0, 1)
+				var p := Vector2(px, 212 + (1 - u) * (1 - u) * 60 + sin(t * 1.2 + i * 0.5) * 2.5)
+				if lage == 0:
+					draw_string_outline(f, p + Vector2(0, 7), b, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS, 34, Color(0.07, 0.03, 0.06, u))
+				elif lage == 1:
+					draw_string(f, p + Vector2(0, 7), b, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS, Color(0.52, 0.24, 0.10, u))
+				else:
+					var g := pow(maxf(0.0, sin(t * 0.9 - i * 0.22)), 24.0)
+					draw_string(f, p, b, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS, Color(Color("f6c25a").lerp(Color("fffbe0"), g), u))
+				px += f.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS).x
 
 class Ergebnis extends Control:
 	var e := {}
@@ -168,27 +193,44 @@ class Ergebnis extends Control:
 	var kasse := 0
 	var beste := 0
 	var t := 0.0
+	var _glanz := Control.new()
+	func _ready() -> void:
+		_glanz.material = Stil.additiv()
+		_glanz.draw.connect(_male_glanz)
+		_glanz.show_behind_parent = false
+		add_child(_glanz)
 	func _process(dt: float) -> void:
 		t += dt
 		queue_redraw()
+		_glanz.queue_redraw()
+	func _platz(i: int) -> Vector2:
+		return Vector2(776 + i * 184, 452 - (20 if i == 1 else 0))
 	func _draw() -> void:
-		draw_rect(Rect2(0, 0, 1920, 1080), Color(0.05, 0.04, 0.05, 0.5 * minf(1, t * 4)))
-		var o := Vector2(0, -40 * pow(1 - minf(1, t * 4), 2))
-		draw_style_box(Stil.kasten(Stil.PAPIER, Stil.TINTE, 7, 22, 6), Rect2(Vector2(560, 250) + o, Vector2(800, 610)))
-		Stil.schreibe(self, "Geliefert" if e.ok else "Auftrag geplatzt", Vector2(960, 312) + o, 54, Stil.TINTE if e.ok else Color("a8392c"), 900)
+		draw_rect(Rect2(0, 0, 1920, 1080), Color(0.03, 0.015, 0.05, 0.6 * minf(1, t * 4)))
+		var o := Vector2(0, -60 * pow(1 - minf(1, t * 4), 2))
+		draw_style_box(Stil.flaeche("f_pergament", 110), Rect2(Vector2(500, 196) + o, Vector2(920, 690)))
+		Stil.schreibe(self, "Geliefert" if e.ok else "Auftrag geplatzt", Vector2(960, 304) + o, 112, Color("4a1c14") if e.ok else Color("9c2a22"), 1)
 		for i in 3:
-			var p := Vector2(790 + i * 170, 440 - (18 if i == 1 else 0)) + o
+			var p := _platz(i) + o
 			var u := clampf((t - 0.25 - i * 0.22) * 5, 0, 1)
-			Stil.zeichne(self, "z_medaille", p, 128, Color(0.4, 0.35, 0.3, 0.28))
+			Stil.zeichne(self, "z_medaille", p, 142, Color(0.36, 0.22, 0.16, 0.28))
 			if i < e.medaille and u > 0:
-				Stil.zeichne(self, "z_medaille", p, 140 + 110 * (1 - u), Color(Stil.MEDAILLE[i], u))
-		var x := 960 - auftrag.size() * 90 + 90 - 90
-		for a: Array in auftrag:
+				Stil.zeichne(self, "z_medaille", p, 162 + 120 * (1 - u), Color(Stil.MEDAILLE[i], u))
+		var n := auftrag.size()
+		for i in n:
+			var a: Array = auftrag[i]
 			var ok: bool = a[2] >= a[1]
-			Stil.zeichne(self, a[0], Vector2(x + 50, 590) + o, 76)
-			Stil.schreibe(self, "%d/%d" % [a[2], a[1]], Vector2(x + 126, 590) + o, 34, Color("4f8a2f") if ok else Color("a8392c"), 900)
-			x += 180
-		Stil.zeichne(self, "z_muenze", Vector2(880, 672) + o, 52)
-		Stil.schreibe(self, str(e.wert), Vector2(980, 672) + o, 54, Stil.TINTE, 900)
+			var x := 960.0 + (i - (n - 1) / 2.0) * 224.0
+			draw_texture_rect(Stil.bild("f_fach"), Rect2(Vector2(x - 96, 556) + o, Vector2(92, 92)), false)
+			Stil.zeichne(self, a[0], Vector2(x - 50, 602) + o, 76)
+			Stil.schreibe(self, "%d/%d" % [a[2], a[1]], Vector2(x + 44, 602) + o, 48, Color("3d6b22") if ok else Color("9c2a22"), 900)
+		var z := int(e.wert * clampf((t - 0.3) * 1.6, 0, 1))
+		Stil.zeichne(self, "z_muenze", Vector2(960 - 72, 700) + o, 66)
+		Stil.schreibe(self, str(z), Vector2(960 + 36, 700) + o, 78, Color("4a1c14"), 900)
 		if in_reihe:
-			Stil.schreibe(self, "Reihe %d   ·   beste %d   ·   Kasse %d" % [reihe, beste, kasse], Vector2(960, 842) + o, 24, Color("7a6c56"), 800)
+			Stil.schreibe(self, "Reihe %d   ·   beste %d   ·   Kasse %d" % [reihe, beste, kasse], Vector2(960, 756) + o, 32, Color("7a4a32"), 700)
+	func _male_glanz() -> void:
+		for i in e.medaille:
+			var u: float = t - 0.25 - i * 0.22
+			if u > 0.0:
+				Stil.schein(_glanz, _platz(i), 130 + 90 * u, Color(Stil.MEDAILLE[i], maxf(0.10, 0.8 - u * 1.4)))

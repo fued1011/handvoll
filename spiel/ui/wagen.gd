@@ -14,29 +14,106 @@ var warnzeichen := ""
 var _rad := 0.0
 var _t := 0.0
 var _beben := 0.0
-var _puff := 0.0
 var _inhalt := Node2D.new()
 var _oben := Node2D.new()
-var _basis := Vector2.ZERO
+var _basis := Vector2.ZERO: set = _setze_basis
+var blick := 0.0: set = _setze_blick     # wie weit der Wagen beim Fahren nach unten rückt
+var _grund := Vector2.ZERO
+var _bau := Node2D.new()
+var _glut := Node2D.new()
+var _kegel := ColorRect.new()
+var _funken := CPUParticles2D.new()
+var _lichter: Array[PointLight2D] = []
+var _hitze := 0.0
+var _rauch := CPUParticles2D.new()
 
 func _ready() -> void:
-	add_child(_inhalt)
-	add_child(_oben)
+	light_mask = 2
+	_bau.light_mask = 2
+	_glut.material = Stil.additiv()
+	_oben.z_index = 2
+	for n: Node2D in [_inhalt, _bau, _glut, _oben]:
+		add_child(n)
+	_bau.draw.connect(_male_bau)
+	_glut.draw.connect(_male_glut)
 	_oben.draw.connect(_zeichne_oben)
+	_kegel.material = ShaderMaterial.new()
+	_kegel.material.shader = load("res://ui/licht/kegel.gdshader")
+	_kegel.size = Vector2(1000, 620)
+	_kegel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_kegel)
+	for i in 12:
+		var l := PointLight2D.new()
+		l.texture = Stil.bild("f_schein")
+		l.range_item_cull_mask = 2
+		l.height = 46
+		l.enabled = false
+		add_child(l)
+		_lichter.append(l)
+	_rauch.texture = Stil.bild("f_dampf")
+	_rauch.show_behind_parent = true
+	_rauch.amount = 48
+	_rauch.lifetime = 2.6
+	_rauch.direction = Vector2(-0.25, -1)
+	_rauch.spread = 14
+	_rauch.initial_velocity_min = 170
+	_rauch.initial_velocity_max = 240
+	_rauch.angle_min = -180
+	_rauch.angle_max = 180
+	_rauch.angular_velocity_min = -30
+	_rauch.angular_velocity_max = 30
+	_rauch.scale_amount_min = 0.9
+	_rauch.scale_amount_max = 1.3
+	var wuchs := Curve.new()
+	wuchs.add_point(Vector2(0, 0.24))
+	wuchs.add_point(Vector2(1, 1.0))
+	_rauch.scale_amount_curve = wuchs
+	var ton := Gradient.new()
+	ton.offsets = PackedFloat32Array([0, 0.12, 0.45, 1])
+	ton.colors = PackedColorArray([Color(1.0, 0.74, 0.54, 0.7), Color(0.86, 0.76, 0.84, 0.75), Color(0.72, 0.66, 0.82, 0.42), Color(0.5, 0.46, 0.62, 0)])
+	_rauch.color_ramp = ton
+	_rauch.local_coords = false
+	add_child(_rauch)
+	_funken.texture = Stil.bild("f_schein")
+	_funken.material = Stil.additiv()
+	_funken.amount = 26
+	_funken.lifetime = 1.9
+	_funken.direction = Vector2(-0.5, -1)
+	_funken.spread = 24
+	_funken.gravity = Vector2(-60, -30)
+	_funken.initial_velocity_min = 40
+	_funken.initial_velocity_max = 130
+	_funken.scale_amount_min = 0.02
+	_funken.scale_amount_max = 0.07
+	_funken.color = Color(1, 0.6, 0.2)
+	_funken.local_coords = false
+	add_child(_funken)
 
 func richte(breite: int, hoehe: int) -> void:
 	b = breite
 	h = hoehe
-	zelle = minf(100.0, 462.0 / h)
+	zelle = minf(100.0, 420.0 / h)
 	if h <= 3:
 		zelle = 124.0
-	var ganz := b * zelle + 40 + 270
-	_basis = Vector2(352 + (1226 - ganz) / 2.0 + 20, 606 - h * zelle)
+	var ganz := b * zelle + 40 + 330
+	_basis = Vector2(352 + (1226 - ganz) / 2.0 + 40, 606 - h * zelle)
 	position = _basis
 	for k: Ding in knoten.values():
 		k.queue_free()
 	knoten.clear()
+	var g := Vector2(b, h) * zelle
+	_kegel.position = Vector2(g.x + 34 + 330, g.y - 319 + 103 - 310)
+	_funken.position = Vector2(g.x - 84, -190)
+	_rauch.position = Vector2(g.x + 34 + 246, g.y - 300)
 	queue_redraw()
+
+func _setze_basis(p: Vector2) -> void:
+	_grund = p
+	_basis = p + Vector2(0, 96.0 * blick)
+
+func _setze_blick(x: float) -> void:
+	blick = x
+	_setze_basis(_grund)
 
 func beben(k: float) -> void:
 	_beben = maxf(_beben, k)
@@ -49,12 +126,43 @@ func _process(dt: float) -> void:
 		_rad += dt * 5.0
 		v.y = absf(sin(_t * 9.0)) * -3.0
 		queue_redraw()
-		_puff -= dt
-		if _puff <= 0:
-			_puff = 0.24
-			_dampf()
+	_rauch.emitting = visible
+	_rauch.gravity = Vector2(-300, 40) if faehrt else Vector2(-14, -8)
+	_rauch.speed_scale = 1.0 if faehrt else 0.55
 	position = _basis + v + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _beben
 	_oben.queue_redraw()
+	_bau.queue_redraw()
+	_glut.queue_redraw()
+	_kegel.material.set_shader_parameter("kraft", 0.62 if faehrt else 0.24)
+	_kegel.material.set_shader_parameter("weg", _rad * 84.0)
+	_leuchte()
+
+## Jede Hitzequelle im Wagen ist eine echte Lampe. Dazu zwei Laternen, damit man immer alles erkennt.
+func _leuchte() -> void:
+	var n := 0
+	var heiss := 0.0
+	for x in 2:
+		_lampe(n, Vector2((0.22 + 0.56 * x) * b, 0.0) * zelle, 3.6 * zelle, Color(1.0, 0.80, 0.56), 0.62)
+		n += 1
+	for k: Ding in knoten.values():
+		if Ding.GLUEHT.has(k.art):
+			var s: float = Ding.GLUEHT[k.art]
+			heiss += s
+			if n < _lichter.size() and is_instance_valid(k):
+				_lampe(n, k.position + k.groesse() * Vector2(0.5, 0.58), zelle * (3.4 if k.art == "ofen" else 1.6 + 0.9 * s), Color(1.0, 0.50, 0.17), 1.25 * s * k.flackern())
+				n += 1
+	_hitze = lerpf(_hitze, minf(1.0, heiss), 0.08)
+	_funken.emitting = _hitze > 0.3
+	for i in range(n, _lichter.size()):
+		_lichter[i].enabled = false
+
+func _lampe(i: int, p: Vector2, r: float, farbe: Color, kraft: float) -> void:
+	var l := _lichter[i]
+	l.enabled = true
+	l.position = p
+	l.texture_scale = r / 128.0
+	l.color = farbe
+	l.energy = kraft
 
 func feld_bei(p: Vector2) -> Vector2i:
 	var q := (p - _basis) / zelle
@@ -65,41 +173,44 @@ func mitte(p: Vector2i) -> Vector2:
 
 func _draw() -> void:
 	var g := Vector2(b, h) * zelle
-	# Kessel vorn
-	var k := Stil.bild("kessel")
-	var kg := k.get_size() * 0.80
-	var kp := Vector2(g.x + 14, g.y + 34 - kg.y)
-	draw_texture_rect(k, Rect2(kp, kg), false)
-	# Kasten
-	draw_style_box(Stil.kasten(Color("7a4f2c"), Stil.TINTE, 7, 12), Rect2(-24, -24, g.x + 48, g.y + 50))
-	draw_rect(Rect2(-14, -14, g.x + 28, 8), Color("a87542"))
-	draw_rect(Rect2(-7, -7, g.x + 14, g.y + 14), Stil.TINTE)
-	draw_rect(Rect2(Vector2.ZERO, g), Color("43301f"))
-	for y in h:
-		for x in b:
-			var r := Rect2(Vector2(x, y) * zelle + Vector2(2, 2), Vector2(zelle - 4, zelle - 4))
-			draw_rect(r, Color("553d28") if (x + y) % 2 == 0 else Color("4d3724"))
-			draw_line(r.position + Vector2(10, zelle * 0.35), r.position + Vector2(zelle * 0.5, zelle * 0.35), Color(0, 0, 0, 0.13), 3)
-			draw_line(r.position + Vector2(zelle * 0.4, zelle * 0.68), r.position + Vector2(zelle - 16, zelle * 0.68), Color(0, 0, 0, 0.13), 3)
-	# Dach
-	var dach := PackedVector2Array()
-	for i in 25:
-		var a := i / 24.0
-		dach.append(Vector2(lerpf(-50, g.x + 50, a), -24 - sin(a * PI) * 34))
-	dach.append(Vector2(g.x + 50, -12))
-	dach.append(Vector2(-50, -12))
-	draw_colored_polygon(dach, Color("9c3f2c"))
-	dach.append(dach[0])
-	draw_polyline(dach, Stil.TINTE, 7, true)
-	# Laterne hinten
-	draw_line(Vector2(-24, 26), Vector2(-46, 26), Stil.TINTE, 7)
-	draw_style_box(Stil.kasten(Color("ffd45e"), Stil.TINTE, 5, 6), Rect2(-62, 28, 32, 40))
-	# Räder
-	var rad := Stil.bild("rad")
-	for x: float in [70.0, g.x - 60, g.x + 180]:
-		draw_set_transform(Vector2(x, g.y + 70), _rad, Vector2.ONE)
-		draw_texture_rect(rad, Rect2(-64, -64, 128, 128), false)
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	draw_texture_rect(Stil.bild("w_%d_%d_innen" % [b, h]), Rect2(Vector2.ZERO, g), false, Color(0.62, 0.56, 0.70))
+
+## Alles vor der Ladung: Aufbau, Maschine, Räder. Die Ladefläche selbst ist im Bild ausgespart.
+func _male_bau() -> void:
+	var g := Vector2(b, h) * zelle
+	var ton := Color(0.80, 0.74, 0.86)
+	_bau.draw_texture_rect(Stil.bild("maschine"), Rect2(g.x + 34, g.y - 319, 362, 452), false, ton)
+	_bau.draw_texture_rect(Stil.bild("w_%d_%d" % [b, h]), Rect2(-90, -250, g.x + 180, g.y + 360), false, ton)
+	for x: float in [70.0, g.x - 60, g.x + 190]:
+		_bau.draw_set_transform(Vector2(x, g.y + 82), _rad, Vector2.ONE)
+		_bau.draw_texture_rect(Stil.bild("rad"), Rect2(-62, -62, 124, 124), false, ton)
+	_bau.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	for i in 3:
+		var p := _haken(i)
+		_bau.draw_set_transform(p, sin(_t * (2.6 if faehrt else 1.1) + i * 1.7) * (0.16 if faehrt else 0.05), Vector2.ONE)
+		_bau.draw_line(Vector2(0, -8), Vector2(0, 10), Stil.TINTE, 4)
+		_bau.draw_texture_rect(Stil.bild("laterne"), Rect2(-27, 4, 54, 72), false)
+	_bau.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+
+func _haken(i: int) -> Vector2:
+	var g := Vector2(b, h) * zelle
+	return [Vector2(-66, -8), Vector2(g.x + 66, -8), Vector2(g.x * 0.5, g.y + 56)][i]
+
+## Leuchten, das nur addiert wird: Laternen, Feuerbüchse, Scheinwerfer, Widerschein auf der Straße.
+func _male_glut() -> void:
+	var g := Vector2(b, h) * zelle
+	var f := 0.9 + 0.06 * sin(_t * 8.0) + 0.04 * sin(_t * 19.0)
+	for i in 3:
+		var p := _haken(i) + Vector2(0, 42)
+		Stil.schein(_glut, p, 150, Color(1, 0.62, 0.22, 0.42 * f))
+		Stil.schein(_glut, p, 36, Color(1, 0.9, 0.6, 0.8 * f))
+	Stil.schein(_glut, Vector2(g.x + 34 + 112, g.y - 319 + 316), 120, Color(1, 0.4, 0.08, 0.6 * f))
+	Stil.schein(_glut, Vector2(g.x + 34 + 334, g.y - 319 + 103), 110, Color(1, 0.82, 0.5, 0.75))
+	_glut.draw_set_transform(Vector2(g.x * 0.5 + 40, g.y + 148), 0, Vector2(1, 0.17))
+	Stil.schein(_glut, Vector2.ZERO, g.x * 0.95 + 190, Color(1, 0.48, 0.16, 0.34 + 0.22 * _hitze * f))
+	_glut.draw_set_transform(Vector2(g.x + 760, g.y + 150), 0, Vector2(1, 0.15))
+	Stil.schein(_glut, Vector2.ZERO, 470, Color(1, 0.78, 0.45, 0.42 if faehrt else 0.2))
+	_glut.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 func _zeichne_oben() -> void:
 	for p: Vector2i in warnfelder:
@@ -112,10 +223,11 @@ func _zeichne_oben() -> void:
 			_oben.draw_rect(r, hervor.farbe, false, 5)
 	for e: Dictionary in einfluss:
 		var p: Vector2 = mitte(e.p) + Vector2(e.n) * zelle * 0.5
-		var s := 30.0 + 4.0 * sin(_t * 5.0)
-		_oben.draw_circle(p, s * 0.62, Stil.TINTE)
-		_oben.draw_circle(p, s * 0.52, Stil.PAPIER)
-		Stil.zeichne(_oben, "z_" + e.kraft, p, s * 0.86)
+		var s := 29.0 + 3.0 * sin(_t * 5.0)
+		_oben.draw_circle(p, s * 0.60, Stil.TINTE)
+		_oben.draw_circle(p, s * 0.52, Stil.MESSING)
+		_oben.draw_circle(p, s * 0.44, Color("2a191d"))
+		Stil.zeichne(_oben, "z_" + e.kraft, p, s * 0.74)
 	for q: Array in greifer_zeigen:
 		_pfeil(mitte(q[0]), mitte(q[1]), 26)
 		_pfeil(mitte(q[1]), mitte(q[0]), 26)
@@ -134,20 +246,6 @@ func _pfeil(a: Vector2, z: Vector2, bauch: float) -> void:
 	_oben.draw_colored_polygon(PackedVector2Array([e + r * 17, e + r.orthogonal() * 12, e - r.orthogonal() * 12]), Stil.GOLD)
 
 ## Rauchwölkchen aus dem Schornstein, ziehen nach hinten weg.
-func _dampf() -> void:
-	var s := Sprite2D.new()
-	s.texture = Stil.bild("rauch")
-	s.z_index = -1
-	s.position = Vector2(b * zelle + 14 + 192, h * zelle + 34 - 368 + 6)
-	s.scale = Vector2(0.14, 0.14)
-	add_child(s)
-	var tw := s.create_tween().set_parallel()
-	tw.tween_property(s, "position", s.position + Vector2(randf_range(-420, -330), randf_range(-150, -90)), 1.5)
-	tw.tween_property(s, "scale", Vector2(0.55, 0.55), 1.5)
-	tw.tween_property(s, "rotation", randf_range(-1, 1), 1.5)
-	tw.tween_property(s, "modulate:a", 0.0, 1.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.chain().tween_callback(s.queue_free)
-
 # --- Dinge -------------------------------------------------------------
 
 func ding(id: int) -> Ding:
@@ -210,6 +308,9 @@ static func fortschritt(t: Dictionary) -> Array:
 func stoss(p: Vector2, farbe: Color, n := 14, hoch := false, gross := 9.0) -> void:
 	var c := CPUParticles2D.new()
 	c.position = p
+	c.texture = Stil.bild("f_schein")
+	if farbe.r > 0.9 and farbe.b < 0.7:
+		c.material = Stil.additiv()
 	c.one_shot = true
 	c.explosiveness = 0.9
 	c.amount = n
@@ -219,8 +320,8 @@ func stoss(p: Vector2, farbe: Color, n := 14, hoch := false, gross := 9.0) -> vo
 	c.gravity = Vector2(0, -60 if hoch else 420)
 	c.initial_velocity_min = 60
 	c.initial_velocity_max = 160 if hoch else 260
-	c.scale_amount_min = gross * 0.5
-	c.scale_amount_max = gross * (2.2 if hoch else 1.0)
+	c.scale_amount_min = gross * 0.5 / 46.0
+	c.scale_amount_max = gross * (2.2 if hoch else 1.0) / 46.0
 	c.color = farbe
 	var kurve := Curve.new()
 	kurve.add_point(Vector2(0, 1))

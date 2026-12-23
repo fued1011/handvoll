@@ -22,11 +22,10 @@ func _draw() -> void:
 		var fo := Ladung.form(fahrt.griff.art, 0)
 		if fo.x != fo.y or fahrt.griff.art == "greifer":
 			var p: Vector2 = fahrt._maus + Vector2(fahrt.wagen.zelle * 0.9, -fahrt.wagen.zelle * 0.75)
-			draw_circle(p, 27, Stil.TINTE)
-			draw_circle(p, 22, Stil.PAPIER)
-			Stil.schreibe(self, "R", p, 26, Stil.TINTE, 900)
-			draw_arc(p, 35, -0.4, 1.9, 14, Stil.TINTE, 9, true)
-			draw_arc(p, 35, -0.4, 1.9, 14, Stil.GOLD, 4, true)
+			Stil.zeichne(self, "f_marke", p, 60)
+			Stil.schreibe(self, "R", p, 32, Stil.GOLD, 900)
+			draw_arc(p, 40, -0.4, 1.9, 14, Stil.TINTE, 9, true)
+			draw_arc(p, 40, -0.4, 1.9, 14, Stil.GOLD, 4, true)
 		return
 	if fahrt.phase != "packen":
 		return

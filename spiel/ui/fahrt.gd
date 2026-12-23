@@ -32,6 +32,7 @@ var _seit := 0.0
 var _beginn := 0
 var _zuege := 0
 var schnell := 1.0
+var _blick := 0.0
 var letzte_packung: Ladung = null
 var geste := Geste.new()
 signal weiter
@@ -44,12 +45,14 @@ func _ready() -> void:
 	add_child(hinweis)
 	add_child(geste)
 	geste.fahrt = self
-	geste.z_index = 20
+	# Der Vordergrund der Landschaft liegt auf Ebene 3: Wagen darunter, Bedienung darüber.
+	for q: Array in [[seiten, 4], [zeit, 5], [knopf_los, 6], [knopf_halt, 6], [hinweis, 12], [geste, 20]]:
+		q[0].z_index = q[1]
 	hinweis.visible = false
-	knopf_los.position = Vector2(1600, 700)
-	knopf_los.custom_minimum_size = Vector2(290, 92)
-	knopf_halt.position = Vector2(1600, 700)
-	knopf_halt.custom_minimum_size = Vector2(290, 92)
+	knopf_los.position = Vector2(1586, 742)
+	knopf_los.custom_minimum_size = Vector2(310, 104)
+	knopf_halt.position = Vector2(1586, 742)
+	knopf_halt.custom_minimum_size = Vector2(310, 104)
 	knopf_los.pressed.connect(_los)
 	knopf_halt.pressed.connect(func() -> void: _halt_will = true; ton.spiel("klick"))
 	zeit.gewaehlt.connect(_zeit_gewaehlt)
@@ -273,6 +276,7 @@ func _greife() -> void:
 	hinweis.zeige("", _maus)
 	hand = Ding.neu(griff.art, griff.d, wagen.zelle)
 	hand.gehalten = true
+	hand.z_index = 10
 	add_child(hand)
 	ton.spiel("nimm")
 	_bewegt()
@@ -439,6 +443,16 @@ func _zurueck_auf_rampe() -> void:
 	ton.spiel("nimm")
 
 func _process(dt: float) -> void:
+	if visible:
+		var weit := smoothstep(0.0, 1.0, _blick)
+		_blick = move_toward(_blick, 0.0 if phase == "packen" else 1.0, dt * 1.1)
+		wagen.blick = weit
+		szene.blick = weit
+		zeit.position.y = 178.0 * weit
+		knopf_halt.position.y = 742 + 172 * weit
+		knopf_los.position.y = 742 + 172 * weit
+	if visible and phase != "ende":   # Der Himmel folgt der Stunde, auch in der Vorschau
+		szene.zeit_ziel = float(zeit.zeige) / maxf(1.0, zeit.std)
 	if not visible or not griff.is_empty() or phase == "ende" or phase == "zu":
 		return
 	var a := seiten.art_bei(_maus) if phase == "packen" else ""
@@ -649,7 +663,7 @@ func _ankunft() -> void:
 	for i in ids.size():
 		var k := wagen.ding(ids[i])
 		k.schicksal = ""
-		k.z_index = 5
+		k.z_index = 8
 		var tw := k.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		tw.tween_property(k, "global_position", Vector2(1715, 130), 0.42)
 		tw.tween_property(k, "scale", Vector2(0.35, 0.35), 0.42)

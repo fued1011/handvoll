@@ -127,6 +127,13 @@ func fahre(fotos: Array) -> void:
 				await maus(Vector2(420, 600))
 				await taste(Vector2(420, 600), false)
 				pruefe(fa.haende == vor - 1, "Handgriff wirft hinaus")
+				var st := InputEventKey.new()      # zurücknehmen, sonst kann der Auftrag am Wurf scheitern
+				st.keycode = KEY_Z
+				st.ctrl_pressed = true
+				st.pressed = true
+				Input.parse_input_event(st)
+				await warte(0.2)
+				pruefe(fa.haende == vor, "Handgriff zurückgenommen")
 			await knopf("Weiter")
 	await bis(func() -> bool: return haupt._tafel != null, 20)
 	await warte(1.6)

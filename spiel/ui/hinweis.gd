@@ -24,11 +24,11 @@ func zeige(a: String, bei: Vector2) -> void:
 		_zeilen.append(["kaelte", 0, [a]])
 	visible = true
 	var g := _groesse()
-	position = Vector2(clampf(bei.x + 30, 10, 1910 - g.x), clampf(bei.y - g.y - 20, 10, 1070 - g.y))
+	position = Vector2(clampf(bei.x + 50, 30, 1886 - g.x), clampf(bei.y - g.y - 40, 30, 1040 - g.y))
 	queue_redraw()
 
 func _groesse() -> Vector2:
-	var w := 250.0
+	var w := maxf(250.0, Stil.breite(Ladung.stoff(art).name, 40, 1) + 150.0)
 	for z: Array in _zeilen:
 		w = maxf(w, 190.0 + 62.0 * maxi(1, z[2].size()) + (z[1] * 24.0))
 	if art == "greifer":
@@ -40,12 +40,12 @@ func _draw() -> void:
 		return
 	var s := Ladung.stoff(art)
 	var g := _groesse()
-	draw_style_box(Stil.kasten(Stil.PAPIER, Stil.TINTE, 5, 14, 4), Rect2(Vector2.ZERO, g))
-	draw_string(Stil.schrift(800), Vector2(22, 46), s.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Stil.TINTE)
+	draw_style_box(Stil.flaeche("f_pergament", 70), Rect2(Vector2(-26, -24), g + Vector2(56, 54)))
+	draw_string(Stil.schrift(1), Vector2(20, 48), s.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color("4a1c14"))
 	var w := Ladung.wert(art)
 	if not s.get("geraet", false):
 		Stil.zeichne(self, "z_muenze", Vector2(g.x - 34, 36), 34)
-		draw_string(Stil.schrift(800), Vector2(g.x - 100, 46), str(w), HORIZONTAL_ALIGNMENT_RIGHT, 44, 27, Stil.TINTE)
+		draw_string(Stil.schrift(900), Vector2(g.x - 104, 48), str(w), HORIZONTAL_ALIGNMENT_RIGHT, 48, 36, Stil.TINTE)
 	var y := 74.0
 	if art == "greifer":
 		Stil.zeichne(self, "erz", Vector2(60, 166), 70)

@@ -2,8 +2,8 @@
 """Zeichnet alle Waren und Zeichen als SVG (Tusche-Stil: dicke Kontur, flache Farben, Schraffur) und rendert PNG.
 Aufruf: python3 zeichne.py   (braucht rsvg-convert)"""
 import subprocess, os
-T='#17120e'
-def p(d,f='none',w=5.5,s=T,e=''): return f'<path d="{d}" fill="{f}" stroke="{s}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {e}/>'
+T='#130b0f'
+def p(d,f='none',w=5.5,s=T,e=''): return f'<path d="{d}" fill="{f}" stroke="{s}" stroke-width="{w*.68:.2f}" stroke-linejoin="round" stroke-linecap="round" {e}/>'
 def fl(d,f,o=1): return f'<path d="{d}" fill="{f}" opacity="{o}"/>'
 def st(d,s=T,w=3,o=1): return f'<path d="{d}" fill="none" stroke="{s}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{o}"/>'
 def kr(x,y,r,f,w=5,s=T): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f}" stroke="{s}" stroke-width="{w}"/>'
@@ -58,8 +58,27 @@ neu('z_hand',100,100,p('M30 92 L24 62 L10 46 q-2 -10 9 -8 L30 48 L28 18 q2 -9 11
 neu('z_muenze',100,100,kr(50,50,40,'#f0b545',7)+kr(50,50,27,'#ffd77a',4)+st('M50 36 V64 M42 42 H58 M42 58 H58',T,5))
 neu('z_ton',100,100,p('M14 38 H32 L56 18 V82 L32 62 H14 Z','#efe6d2',6)+st('M68 36 q10 14 0 28 M80 26 q18 24 0 48','#efe6d2',7))
 neu('z_medaille',100,100,p('M30 6 L50 44 L70 6 L88 6 L62 54 L38 54 L12 6 Z','#a8392c',5)+kr(50,66,28,'#ffffff',6))
+import numpy as np, cv2
+def plastisch(n):
+    """Aus flacher Zeichnung ein Körper: Wölbung aus dem Umriss, Licht von oben links eingebacken, Normalen und Eigenleuchten als eigene Bilder."""
+    im=cv2.imread(f'../{n}.png',-1).astype(np.float32); a=im[...,3]/255; h,w=a.shape
+    pad=cv2.copyMakeBorder((a>.4).astype(np.uint8),2,2,2,2,cv2.BORDER_CONSTANT); d=cv2.distanceTransform(pad,cv2.DIST_L2,5)[2:-2,2:-2]
+    R=min(h,w)*.24; u=np.clip(d/R,0,1); z=np.sqrt(np.clip(1-(1-u)**2,0,1))*R*.55; lum=cv2.GaussianBlur(im[...,:3].mean(2)*a,(0,0),2.2)
+    z=cv2.GaussianBlur(z,(0,0),3)+lum*(.05 if n!='ofen' else .09); gx,gy=cv2.Sobel(z,cv2.CV_32F,1,0,ksize=3)/8,cv2.Sobel(z,cv2.CV_32F,0,1,ksize=3)/8
+    N=np.dstack([-gx,-gy,np.full_like(z,.55)]); N/=np.linalg.norm(N,axis=2,keepdims=True)
+    L=np.array([-.45,-.65,.62]); L/=np.linalg.norm(L); l=(N*L).sum(2)
+    rgb=im[...,2::-1]; heiss=np.clip((rgb[...,0]-190)/50,0,1)*np.clip((rgb[...,0]-rgb[...,2]-90)/60,0,1)*np.clip((rgb[...,1]-70)/50,0,1)
+    if n not in('glut','brand','becken','ofen'): heiss*=0
+    y=np.linspace(0,1,h)[:,None]; s_=(.62+.62*l)*(1.06-.2*y); s_=s_*(1-heiss)+heiss*1.05
+    r=np.random.default_rng(len(n)); korn=cv2.GaussianBlur(r.normal(0,1,(h,w)).astype(np.float32),(0,0),1.1); korn/=korn.std(); s_*=1+.035*korn*(1-heiss)
+    c=im[...,:3]*s_[...,None]; glanz=np.clip(l-.86,0,1)*5*(1-heiss); c+=glanz[...,None]*np.array([215,235,255])*.22
+    schatt=np.clip(.62-l,0,1)[...,None]; c=c*(1-schatt*.5)+np.array([70,30,45])*schatt*.5          # Schatten ziehen ins Violette
+    cv2.imwrite(f'../{n}.png',np.dstack([np.clip(c,0,255),im[...,3]]).astype(np.uint8))
+    nn=np.dstack([N[...,2],-N[...,1],N[...,0]])*127.5+127.5; cv2.imwrite(f'../{n}_n.png',np.dstack([np.clip(nn,0,255),im[...,3]]).astype(np.uint8))
+    if heiss.max()>.1: e=cv2.GaussianBlur(heiss*a,(0,0),1.2); cv2.imwrite(f'../{n}_e.png',np.dstack([im[...,:3],np.clip(e*255,0,255)]).astype(np.uint8))
 for n,(b,h,s) in B.items():
     svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {b} {h}" width="{b}" height="{h}">{s}</svg>'
     open(n+'.svg','w').write(svg)
     subprocess.run(['rsvg-convert','-z','2',n+'.svg','-o','../'+n+'.png'],check=True)
+    if not n.startswith('z_') and n!='knall': plastisch(n)
 open('.gdignore','w').close()
