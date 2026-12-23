@@ -99,6 +99,12 @@ func _knopf(text: String, haupt: bool, p: Vector2, tat: Callable, breite := 100.
 		ton.spiel("klick")
 		Probe.notiere("knopf", {"text": text})
 		tat.call())
+	if _tafel.get_children().any(func(k: Node) -> bool: return k is Brief):      # erst liegt der Brief, dann kommt der Knopf
+		b.modulate.a = 0.0
+		b.ready.connect(func() -> void:
+			var tw := b.create_tween()
+			tw.tween_interval(0.55)
+			tw.tween_property(b, "modulate:a", 1.0, 0.2))
 	_tafel.add_child(b)
 	return b
 

@@ -34,7 +34,7 @@ static func neu(wurf: int, erste := false) -> Laden:
 	if erste:
 		l.leute[0].satz = "Einen Barren Eisen. Dein Ofen brennt."
 		l.leute[1].satz = "Zwei Brote. Mehl gibt es hier am Stand."
-		l.leute[2].satz = "Für mich auch Eisen. Das schaffst du allein."
+		l.leute[2].satz = "Für mich auch Eisen, bitte."
 	l.dauer = float(Raster.spiel().offen)
 	l.uhr = l.dauer
 	l._wuerfle_ziele()

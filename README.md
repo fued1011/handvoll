@@ -10,7 +10,8 @@ Eine Reise: drei Gegenden mit je vier Halten, dann verlangt der Eintreiber seine
 - Regeln: `spiel/core/raster.gd` (Formen, Kammern, Herstellen), `spiel/core/laden.gd` (Leute, Stand, Fahrt, Raten, Speichern). Kein Zufall außer dem Startwert, keine Knoten.
 - Inhalte: `spiel/daten/dinge.json` (Waren und Geräte mit Form), `spiel/daten/spiel.json` (Rezepte, Orte, Leute, Gegenden, Ausbau)
 - Bildschirm: `spiel/ui/spielbild.gd` (Halt, Fahrt, Planung, Zahltag), `haupt.gd` (Titel, Brief, Karten, Ende, Menü), `ware.gd`, `wagenbild.gd`, `hinweis.gd`
-- Tests: `godot --headless --path spiel -s tools/test.gd`, erwartet `TESTS OK 93/93`
+- Tests: `godot --headless --path spiel -s tools/test.gd`, erwartet `TESTS OK 90/90`
+- Passen alle Sätze auf den Zettel: `godot --headless --path spiel -s tools/saetze.gd`, erwartet `SAETZE OK`
 - Klicktest, eine ganze Reise mit echten Mausereignissen (ohne Grafikkarte rund 20 Minuten): `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path spiel --rendering-driver opengl3 --audio-driver Dummy --resolution 1920x1080 -- --fotos <ordner>`, erwartet `KLICKTEST ... fehler=0`. `HILFE` heißt: Der Test hat sich am Zahltag Gold zugesteckt, damit er alles sieht.
 - Standbilder: derselbe Aufruf mit `-- --stand <ordner> t,a,0,1,2`
 - Raten eichen: `godot --headless --path spiel -s tools/eichen.gd -- <startwert> <reisen> <sekunden je griff>`. Der Bot ist kein Maßstab für einen Menschen.

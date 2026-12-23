@@ -104,12 +104,10 @@ func _init() -> void:
 	for i in 700:
 		l.schritt(0.1)
 	ok(l.phase == "ort" and l.halt == 1 and l.ort.geraete.has("werkbank"), "Ankunft mit Werkbank im Angebot")
-	# Jeder Satz passt auf den Zettel
+	# Grob; mit der echten Schrift misst tools/saetze.gd
 	for a: String in Raster.spiel().saetze:
 		for x: String in Raster.spiel().saetze[a]:
 			ok(x.length() <= 40, "Satz zu lang: " + x)
-	for q: Dictionary in Laden.neu(1).leute:
-		ok(q.satz.length() <= 40, "Satz am ersten Halt zu lang: " + q.satz)
 	# Zufallsproben: Raster bleibt stimmig
 	for wurf in 30:
 		var z := RandomNumberGenerator.new()

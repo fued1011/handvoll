@@ -45,7 +45,7 @@ func _setze(t: String, x: String, bei: Vector2) -> void:
 	_text = x
 	var w := 112.0
 	for r: Array in _oben + _unten:
-		w = maxf(w, 62.0 + r[1].size() * 18.0)
+		w = maxf(w, 76.0 + r[1].size() * 19.0)
 	var h := 24.0
 	if x != "":
 		h += Stil.absatz(self, x, Vector2.ZERO, w - 20, 19, Color.WHITE, false, true) * Stil.zeile(19) + 2
