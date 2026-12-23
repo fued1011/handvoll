@@ -8,9 +8,14 @@ static var _start := 0
 static func beginne() -> void:
 	if aus:
 		return
-	var ordner := ProjectSettings.globalize_path("res://").path_join("../proben")
-	DirAccess.make_dir_recursive_absolute(ordner)
-	_datei = FileAccess.open(ordner.path_join("fracht_%s.jsonl" % Time.get_datetime_string_from_system().replace(":", "-")), FileAccess.WRITE)
+	var orte := [ProjectSettings.globalize_path("res://").path_join("../proben")]
+	if OS.has_feature("template"):          # fertige Fassung: neben der .exe, sonst im Nutzerordner
+		orte = [OS.get_executable_path().get_base_dir().path_join("Aufzeichnungen"), ProjectSettings.globalize_path("user://Aufzeichnungen")]
+	for ordner: String in orte:
+		DirAccess.make_dir_recursive_absolute(ordner)
+		_datei = FileAccess.open(ordner.path_join("fracht_%s.jsonl" % Time.get_datetime_string_from_system().replace(":", "-")), FileAccess.WRITE)
+		if _datei:
+			break
 	_start = Time.get_ticks_msec()
 
 static func notiere(art: String, d := {}) -> void:

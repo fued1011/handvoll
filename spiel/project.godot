@@ -4,13 +4,16 @@ config_version=5
 
 config/name="Lebende Fracht"
 run/main_scene="res://ui/haupt.tscn"
+config/version="0.2"
+config/icon="res://icon.png"
+config/windows_native_icon="res://icon.ico"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
-window/size/mode=2
+window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 

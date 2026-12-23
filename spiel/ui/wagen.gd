@@ -512,11 +512,11 @@ func baue(z: Dictionary) -> void:
 			tw.tween_property(k, "position", m - k.groesse() / 2.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 			tw.tween_callback(k.queue_free)
 	for i in 3:
-		get_tree().create_timer(0.16 + i * 0.10).timeout.connect(func() -> void:
+		get_tree().create_timer(0.16 + i * 0.10, false).timeout.connect(func() -> void:
 			koerner.funken(m, 22, 120.0, 0.5)
 			bank.stauche(0.8)
 			lichtblitz(m, 40, Color(1.0, 0.75, 0.4, 0.8), 0.12))
-	get_tree().create_timer(0.44).timeout.connect(func() -> void:
+	get_tree().create_timer(0.44, false).timeout.connect(func() -> void:
 		var k := setze_ding(z.ding)
 		k.blitze(Color("fff2b4"), 0.35)
 		var ziel := k.position

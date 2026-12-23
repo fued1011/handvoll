@@ -187,10 +187,10 @@ func verkaufe_alles() -> void:
 	_auf_stunde_null()
 	for i in ids.size():
 		_fliege_zur_kasse(ids[i], i)
-		await get_tree().create_timer(0.07).timeout
+		await get_tree().create_timer(0.07, false).timeout
 	mitgebracht.clear()
 	_laeuft = false
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(0.35, false).timeout
 	if phase == "packen":
 		_neu_rechnen()
 
@@ -675,7 +675,7 @@ func _los() -> void:
 	_fahre()
 
 func _warte(s: float) -> void:
-	await get_tree().create_timer(s / schnell).timeout
+	await get_tree().create_timer(s / schnell, false).timeout
 
 func _fahre() -> void:
 	phase = "fahren"
@@ -795,7 +795,7 @@ func _spiele(z: Dictionary, n: int) -> float:
 			return 0.44
 		"bau":
 			ton.spiel("greifer")
-			get_tree().create_timer(0.44).timeout.connect(func() -> void: ton.spiel("medaille", -6, 1.2))
+			get_tree().create_timer(0.44, false).timeout.connect(func() -> void: ton.spiel("medaille", -6, 1.2))
 			wagen.baue(z)
 			_lerne(z.ding.art)
 			return 0.85
@@ -860,7 +860,7 @@ func _ankunft() -> void:
 			if k.art == boss_art:
 				k.create_tween().tween_property(k, "position:y", k.position.y - 150, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 				wagen.knoten.erase(id)
-				get_tree().create_timer(0.75).timeout.connect(k.queue_free)
+				get_tree().create_timer(0.75, false).timeout.connect(k.queue_free)
 			else:
 				wagen.koerner.dampf(k.position + Vector2(16, 20), 20, 12.0)
 				wagen.entferne(id)

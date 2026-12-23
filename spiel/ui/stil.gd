@@ -31,6 +31,7 @@ static func setze(pixel: int) -> void:
 static func schrift(groesse: int) -> Font:
 	if not _schrift.has(groesse):
 		var f: FontFile = (load("res://px/schrift/%s.ttf" % FONT[groesse][0]) as FontFile).duplicate()
+		f.oversampling = 1.0        # sonst rastert Godot die Schrift nach der Fenstergröße neu, und kleine Bildschirme zeigen Brei
 		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		f.hinting = TextServer.HINTING_NONE
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED

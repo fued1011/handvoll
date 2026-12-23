@@ -222,6 +222,7 @@ func _lauf() -> void:
 	await warte(0.6)
 	pruefe(_suche(haupt, "Neue Reise") != null, "Wieder am Titel")
 	await _verlieren()
+	await _menue_test()
 	print("KLICKTEST klicks=%d fehler=%d" % [klicks, fehler])
 	print("FOTOS OK %d" % _nr)
 	get_tree().quit()
@@ -253,3 +254,40 @@ func _verlieren() -> void:
 	await knopf("Zum Titel")
 	await warte(0.6)
 	pruefe(_suche(haupt, "Weiterfahren") == null, "Kein Weiterfahren mehr")
+
+func _esc() -> void:
+	var e := InputEventKey.new()
+	e.keycode = KEY_ESCAPE
+	e.pressed = true
+	Input.parse_input_event(e)
+	await warte(0.3)
+
+## Menü mit Escape: hält die Fahrt an, lässt nichts durch, geht wieder zu.
+func _menue_test() -> void:
+	await knopf("Neue Reise")
+	await warte(1.4)
+	await klick(haupt._tafel.get_child(1)._platz(0).get_center())
+	await warte(1.0)
+	await knopf("Aufbrechen")
+	await warte(1.5)
+	haupt._sichere()
+	await kaufe("erz", Vector2i(3, 0), 0)
+	var gold: int = haupt.lauf.gold
+	haupt._sichere_jetzt()
+	haupt.titel()
+	await warte(0.8)
+	await knopf("Weiterfahren")
+	await warte(1.5)
+	pruefe(haupt.lauf.gold == gold and haupt.fahrt.plan.zaehle("erz") == 1, "Einkauf überlebt das Beenden")
+	await knopf("Losfahren")
+	await warte(1.0)
+	await _esc()
+	pruefe(get_tree().paused and haupt._pause != null, "Escape hält an")
+	await foto("menue")
+	var st: int = haupt.fahrt.plan.stunde
+	await warte(4.0)
+	pruefe(haupt.fahrt.plan.stunde == st, "Fahrt steht")
+	await knopf("Weiter")
+	await warte(4.0)
+	pruefe(not get_tree().paused and haupt.fahrt.plan.stunde > st, "Fahrt geht weiter")
+	DirAccess.remove_absolute(haupt.REISE)

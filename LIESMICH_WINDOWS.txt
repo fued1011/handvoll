@@ -1,0 +1,17 @@
+LEBENDE FRACHT
+
+Erst die ZIP entpacken, dann "Lebende Fracht.exe" starten. Nichts zu installieren.
+
+Meldet Windows "Der Computer wurde durch Windows geschützt":
+"Weitere Informationen", dann "Trotzdem ausführen". Das Spiel ist nicht signiert, deshalb fragt Windows.
+
+Maus links    nehmen, ablegen, verkaufen (auf die Theke ziehen)
+Maus rechts   drehen, solange du etwas hältst; sonst verkaufen
+R             drehen
+Strg+Z        rückgängig
+Leertaste     unterwegs anhalten und weiterfahren
+F11           Vollbild und Fenster wechseln
+Esc           Menü
+
+Das Spiel schreibt mit, wie du spielst: Ordner "Aufzeichnungen" neben der .exe.
+Nichts davon geht ins Netz. Die neueste Datei einfach in den Chat hängen.

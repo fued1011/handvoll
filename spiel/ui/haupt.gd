@@ -8,13 +8,19 @@ var rahmen := SubViewportContainer.new()     # hier drin ist alles klein; drauß
 var sicht := SubViewport.new()
 var laut := Button.new()
 var lauf: Lauf = null
-var merk := {"entdeckt": {}, "reisen": 0, "siege": 0, "weit": 0, "stufe": 0}   # bleibt über Reisen
+var merk := {"entdeckt": {}, "reisen": 0, "siege": 0, "weit": 0, "stufe": 0, "fenster": false}   # bleibt über Reisen
 var _tafel: Control = null
+var _pause: Control = null
 var _titelwagen: Wagen
 const MERK := "user://frachtbuch.txt"
 static var REISE := "user://reise.txt"
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	fahrt.process_mode = Node.PROCESS_MODE_PAUSABLE
+	szene.process_mode = Node.PROCESS_MODE_PAUSABLE
+	get_tree().paused = false
+	get_tree().auto_accept_quit = false
 	add_child(ton)
 	rahmen.stretch = true
 	rahmen.size = Vector2(1920, 1080)
@@ -47,6 +53,8 @@ func _ready() -> void:
 		var d: Variant = str_to_var(FileAccess.get_file_as_string(MERK))
 		if d is Dictionary:
 			merk.merge(d, true)
+	if not probe and merk.fenster:
+		_fenster()
 	fahrt.kennt = merk.entdeckt
 	Hinweis.entdeckt = merk.entdeckt
 	var a := OS.get_cmdline_user_args()
@@ -91,6 +99,7 @@ func _weg_tafel() -> void:
 func _neue_tafel(inhalt: Control) -> void:
 	_weg_tafel()
 	_tafel = Control.new()
+	_tafel.process_mode = Node.PROCESS_MODE_PAUSABLE
 	decke.add_child(_tafel)
 	_tafel.add_child(inhalt)
 
@@ -140,13 +149,92 @@ func titel() -> void:
 	var y := 118.0
 	var alt: Lauf = Lauf.lade(FileAccess.get_file_as_string(REISE)) if FileAccess.file_exists(REISE) else null
 	if alt:
-		_knopf("Weiterfahren", true, Vector2(10, y), func() -> void: lauf = alt; _betritt())
+		_knopf("Weiterfahren", true, Vector2(10, y), func() -> void: 
+			lauf = alt
+			fahrt.mitgebracht.clear()
+			for id: int in lauf.ladung.dinge:
+				if not lauf.gekauft.has(id):
+					fahrt.mitgebracht[id] = true
+			_betritt())
 		y += 30
 	_knopf("Neue Reise", alt == null, Vector2(10, y), _aufbruch)
 	y += 30
 	_knopf("Frachtbuch", false, Vector2(10, y), _buch)
 	y += 30
-	_knopf("Beenden", false, Vector2(10, y), func() -> void: get_tree().quit())
+	_knopf("Beenden", false, Vector2(10, y), _beende)
+
+## Vollbild und Fenster wechseln: F11, Alt+Enter oder im Menü.
+func _fenster() -> void:
+	var w := get_window()
+	if merk.fenster:
+		w.mode = Window.MODE_WINDOWED
+		var platz := DisplayServer.screen_get_usable_rect(w.current_screen)
+		var k := maxi(1, mini((platz.size.x - 16) / 480, (platz.size.y - 48) / 270))
+		w.size = Vector2i(480, 270) * k
+		w.position = platz.position + (platz.size - w.size) / 2 + Vector2i(0, 14)
+	else:
+		w.mode = Window.MODE_FULLSCREEN
+
+func _wechsle_fenster() -> void:
+	merk.fenster = not merk.fenster
+	_fenster()
+	_merke()
+
+## Am Markt wird der jetzige Stand gesichert, unterwegs gilt der vor der Abfahrt.
+func _sichere_jetzt() -> void:
+	if lauf and _tafel == null and fahrt.phase == "packen" and not fahrt._laeuft:
+		_sichere()
+
+func _beende() -> void:
+	_sichere_jetzt()
+	get_tree().quit()
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_WM_CLOSE_REQUEST:
+		_beende()
+
+func _input(e: InputEvent) -> void:
+	if not (e is InputEventKey and e.pressed and not e.echo):
+		return
+	if e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed):
+		_wechsle_fenster()
+		get_viewport().set_input_as_handled()
+	elif e.keycode == KEY_ESCAPE and fahrt.phase != "zu":
+		_menue()
+		get_viewport().set_input_as_handled()
+
+func _menue() -> void:
+	if _pause:
+		_pause.queue_free()
+		_pause = null
+		get_tree().paused = false
+		return
+	get_tree().paused = true
+	_pause = Control.new()
+	_pause.process_mode = Node.PROCESS_MODE_ALWAYS
+	_pause.size = Vector2(Stil.b, Stil.h)
+	decke.add_child(_pause)
+	_pause.add_child(_dunkel())
+	var y := Stil.h / 2.0 - 76
+	for z: Array in [["Weiter", _menue], ["Vollbild" if merk.fenster else "Fenster", func() -> void:
+			_wechsle_fenster()
+			_menue()
+			_menue()], ["Ton an" if ton.stumm else "Ton aus", func() -> void:
+			laut.pressed.emit()
+			_menue()
+			_menue()], ["Zum Titel", func() -> void:
+			_sichere_jetzt()
+			get_tree().paused = false
+			get_tree().reload_current_scene()], ["Beenden", _beende]]:
+		var b := Stil.knopf(z[0], z[0] == "Weiter")
+		b.position = Vector2(Stil.b / 2.0 - 55, y).round()
+		b.custom_minimum_size = Vector2(110, 26)
+		var tat: Callable = z[1]
+		b.pressed.connect(func() -> void:
+			ton.spiel("klick")
+			tat.call())
+		_pause.add_child(b)
+		y += 31
 
 func _dunkel() -> Dunkel:
 	return Dunkel.new()

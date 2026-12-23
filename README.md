@@ -5,6 +5,8 @@ Eine Reise: drei Gegenden mit je vier Fahrten, die vierte ist eine Sonderfracht.
 Wagen, Ware und Gold bleiben über die ganze Reise. Nach jeder Rate gibt es einen von drei Umbauten, der eine Regel ändert.
 
 - Spielen: `./spielen.sh [godot]` (Godot 4.3). Proben schicken: `./probe_senden.sh`
+- Windows: `./bauen_windows.sh [godot] [ziel]` baut die ZIP mit der .exe (Exportvorlagen 4.3 nötig, rcedit und wine für das Symbol). Aufzeichnungen landen dort neben der .exe.
+- Tasten: Esc Menü, F11 Vollbild, R drehen, Strg+Z rückgängig, Leertaste anhalten
 - Regeln: `spiel/core/ladung.gd` (was im Wagen passiert), `spiel/core/lauf.gd` (Markt, Preise, Ziele, Raten, Speichern). Kein Zufall außer dem Startwert, keine Knoten.
 - Inhalte: `spiel/daten/stoffe.json` (Waren, Geräte), `spiel/daten/lauf.json` (Rezepte, Orte, Gegenden, Umbauten, Startwagen)
 - Tests: `godot --headless --path spiel -s tools/test.gd`, erwartet `TESTS OK`
