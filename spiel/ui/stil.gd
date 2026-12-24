@@ -1,21 +1,21 @@
 class_name Stil
 extends RefCounted
 ## Farben, Schrift, Bilder. Gerechnet wird in Einheiten (480x270 oder 640x360), gezeichnet in voller Auflösung: Jede Einheit sind k Bildschirmpunkte.
-const TINTE := Color("2a1c2e")
-const FACH := Color("5a4654")
+const TINTE := Color("3b2620")
+const FACH := Color("f3e2b6")
 const TAFEL := Color("2a171b")
-const PAPIER := Color("f8ebcf")
+const PAPIER := Color("f7e7c0")
 const BEIN := Color("fbf1da")
 const MATT := Color("948fa0")
 const BRAUN := Color("40221f")
-const GOLD := Color("ffce5c")
+const GOLD := Color("ffd468")
 const MESSING := Color("c98a54")
 const ROT := Color("cc3f1f")
 const GRUEN := Color("96a854")
 const BLAU := Color("86a9c9")
 const HITZE := Color("ee6b1f")
 const MEDAILLE := [Color("c98a54"), Color("bcd7e2"), Color("ffce5c")]
-const FONT := {8: ["alegreya-sans-800", 5.8, 9], 19: ["alegreya-sans-700", 9.0, 14], 27: ["alegreya-sans-900", 13.0, 20], 21: ["alegreya-800", 11.5, 18]}   # Rolle: Schrift, Höhe der Großbuchstaben, Größe
+const FONT := {8: ["alegreya-sans-800", 5.8, 9], 19: ["alegreya-800", 8.6, 13], 17: ["alegreya-800", 7.3, 11], 27: ["alegreya-sans-900", 13.0, 20], 21: ["alegreya-800", 11.5, 18], 33: ["alegreya-800", 12.4, 19]}   # Rolle: Schrift, Höhe der Großbuchstaben, Größe
 static var k := 4                 # so viele Bildschirmpunkte hat ein Pixel
 static var b := 480
 static var h := 270
@@ -50,7 +50,7 @@ static func bild(name: String) -> Texture2D:
 	if not _bild.has(name):
 		var n: String = {"s_wasser": "z_naesse", "m_wasser": "z_naesse", "s_rauch": "z_rauch", "m_rauch": "z_rauch", "z_frost": "z_kaelte"}.get(name, name)
 		var i: Image = (load("res://px/%s.png" % n) as Texture2D).get_image()
-		var teil := 2 if n.begins_with("l_") or n.begins_with("k_") or n == "raeuber" or n.ends_with("_n") else 4
+		var teil := 3 if n.begins_with("l_") else 2 if n.begins_with("k_") or n == "raeuber" or n.ends_with("_n") else 4
 		var g := i.get_size() / teil
 		if not n.begins_with("l_"):
 			i.generate_mipmaps()
@@ -130,6 +130,28 @@ static func absatz(c: CanvasItem, t: String, p: Vector2, weite: float, groesse :
 static func zeile(groesse: int) -> float:
 	return FONT[groesse][1] + 4.8
 
+## Wie im Buch: Der erste Buchstabe steht groß auf Rautengrund, die ersten zwei Zeilen rücken ein. "sichtbar" lässt den Satz entstehen.
+static func initiale(c: CanvasItem, t: String, p: Vector2, weite: float, sichtbar := 999, farbe := TINTE, nur_messen := false) -> int:
+	var kopf := t.left(1)
+	var x := 24.0
+	var zeilen: Array = [""]
+	for w in t.substr(1).split(" "):
+		var neu: String = w if zeilen[-1] == "" else zeilen[-1] + " " + w
+		if breite(neu, 19) > weite - (x if zeilen.size() < 3 else 0.0) and zeilen[-1] != "":
+			zeilen.append(w)
+		else:
+			zeilen[-1] = neu
+	if nur_messen:
+		return zeilen.size()
+	c.draw_texture_rect(bild("u_initiale"), Rect2(p + Vector2(0, -6.5), Vector2(22, 22)), false)
+	var f := schrift(33)
+	c.draw_string(f, p + Vector2(11 - f.get_string_size(kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, punkt(33)).x / 2.0, 4.5 + FONT[33][1] / 2.0), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, punkt(33), BEIN)
+	var rest := sichtbar
+	for i in zeilen.size():
+		schreibe_links(c, (zeilen[i] as String).left(maxi(0, rest)), p + Vector2(x if i < 2 else 0.0, i * zeile(19) * 0.92), 19, farbe)
+		rest -= zeilen[i].length()
+	return zeilen.size()
+
 ## Kasten mit runden Ecken, sauber geglättet.
 static func kasten(c: CanvasItem, r: Rect2, farbe: Color, rand := Color.TRANSPARENT, dicke := 0.0, rund := 2.0) -> void:
 	var s := "%s%s%s%s" % [farbe, rand, dicke, rund]
@@ -161,8 +183,8 @@ static func knopf(t: String, haupt := false) -> Button:
 		s.content_margin_bottom = 1 if z[0] == "pressed" else 3
 		q.add_theme_stylebox_override(z[0], s)
 	for f: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		q.add_theme_color_override(f, Color("2a1c2e") if haupt else BEIN)
-	q.add_theme_color_override("font_disabled_color", Color("d6a574"))
+		q.add_theme_color_override(f, BEIN)
+	q.add_theme_color_override("font_disabled_color", Color("d8c8a4"))
 	return q
 
 ## Kreis, Bogen und Strich mit scharfer Kante: im Maßstab des Bildschirms gezeichnet, sonst wird der Rand vier Punkte weich.

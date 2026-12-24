@@ -786,8 +786,8 @@ func _male_person(k: String, u: float, weg := false) -> void:
 		x = PERSON.position.x + u * u * 130.0
 		a = 1.0 - u
 	var o := Vector2(x, STAND_Y + 2 - g.y + sin(_t * 1.6) * 0.8)
-	_vorn.draw_texture_rect(t, Rect2(o + Vector2(3, 2), g), false, Color(0, 0, 0, 0.35 * a))
-	_vorn.draw_texture_rect(t, Rect2(o, g), false, Color(0.96, 0.92, 0.90, a))
+	_vorn.draw_texture_rect(t, Rect2(o + Vector2(3, 2), g), false, Color(0.23, 0.13, 0.08, 0.30 * a))
+	_vorn.draw_texture_rect(t, Rect2(o, g), false, Color(1, 1, 1, a))
 
 func _zeile(i: int) -> Rect2:
 	var oben := PLAN.position.y + 21 + (l.ziele.size() * 15 if l.phase == "ort" else 0)
@@ -846,7 +846,7 @@ func _male_andrang() -> void:
 	var c := _vorn
 	var m := Vector2(296, 163)
 	var g := 1.0 + 0.35 * _feuer * _feuer + 0.03 * mini(l.kette, 8)
-	Stil.kasten(c, Rect2(m - Vector2(30, 11), Vector2(60, 22)), Color("d9432f") if l.kette > 3 else Color("f28b36"), Stil.TINTE, 1.0, 2.0)
+	Stil.kasten(c, Rect2(m - Vector2(30, 11), Vector2(60, 22)), Color("cf3322") if l.kette > 3 else Color("2a56a8"), Stil.TINTE, 1.0, 2.0)
 	c.draw_rect(Rect2(m + Vector2(-27, 6.5), Vector2(54.0 * clampf(l.kette_t / l.kette_dauer(), 0, 1), 2)), Stil.BEIN)
 	Stil.gross(c, "x" + ("%.2f" % l.kette_mal()).replace(".", ","), m + Vector2(0, -2.5), 0.72 * g, Stil.BEIN, sin(_t * 30.0) * 0.06 * _feuer)
 
@@ -878,7 +878,7 @@ func _male_schild() -> void:
 	c.draw_style_box(Stil.flaeche("u_tafel", 6), r)
 	Stil.gross(c, l.ort.name, r.position + Vector2(r.size.x / 2, 15), 1.0, Stil.GOLD)
 	if not la.is_empty():
-		Stil.schreibe(c, la.name, r.position + Vector2(r.size.x / 2, 34), 19, Color("f28b36"))
+		Stil.schreibe(c, la.name, r.position + Vector2(r.size.x / 2, 34), 19, Stil.BEIN)
 
 func _reiter(i: int) -> void:
 	var q: Dictionary = l.leute[i]
@@ -902,10 +902,10 @@ func _zettel(satz: String, q: Dictionary) -> void:
 		return
 	var r := ZETTEL
 	r.position.y += (1.0 - u) * 14.0
-	var braun := Color("4a2f3a")
+	var braun := Color("5a3a2a")
 	var hoch := r.size.y if not q.is_empty() and q.typ != "raub" else 62.0
 	c.draw_style_box(Stil.flaeche("u_papier", 10, Color(1, 1, 1, u)), Rect2(r.position, Vector2(r.size.x, hoch)))
-	Stil.absatz(c, satz.substr(0, int(maxf(0.0, _auftritt * 2.0 - 0.7) * 90.0)) if _antwort_t <= 0.0 else satz, r.position + Vector2(10, 14), r.size.x - 18, 19, Color("2a1c2e"))
+	Stil.initiale(c, satz, r.position + Vector2(9, 15), r.size.x - 17, int(maxf(0.0, _auftritt * 2.0 - 0.7) * 90.0) if _antwort_t <= 0.0 else 999)
 	if q.is_empty() or q.typ == "raub":
 		return
 	var nimmt: bool = not hand.is_empty() and l.will(q, hand.art)
@@ -915,16 +915,16 @@ func _zettel(satz: String, q: Dictionary) -> void:
 	Ware.wunsch(c, q, w.get_center(), w.size - Vector2(8, 6))
 	var rechts := w.end.x + 16
 	if q.n > 1:
-		Stil.schreibe(c, "%d/%d" % [q.da, q.n], Vector2(rechts, w.position.y + 9), 19, Color("2a1c2e"))
+		Stil.schreibe(c, "%d/%d" % [q.da, q.n], Vector2(rechts, w.position.y + 9), 19, Stil.TINTE)
 	if q.preis > 0:
-		Stil.schreibe(c, "+%d" % int(q.preis), Vector2(rechts, w.position.y + (26 if q.n > 1 else 18)), 19, Color("2f7d4a"))
+		Stil.schreibe(c, "+%d" % int(q.preis), Vector2(rechts, w.position.y + (26 if q.n > 1 else 18)), 19, Color("2a7044"))
 	var y := w.end.y + 7
 	if q.typ != "kauf":
 		Stil.schreibe(c, "In den Wagen ziehen", Vector2(r.position.x + r.size.x / 2, y + 6), 8, braun)
 		return
-	Stil.schreibe_links(c, Ware.wunsch_name(q), Vector2(r.position.x + 10, y), 8, Color("b8452c"))
+	Stil.schreibe_links(c, Ware.wunsch_name(q), Vector2(r.position.x + 10, y), 8, Color("b02c1c"))
 	if q.art == "":
-		Stil.schreibe(c, "x" + str(q.faktor).replace(".", ","), Vector2(rechts, w.position.y + 18), 19, Color("2f7d4a"))
+		Stil.schreibe(c, "x" + str(q.faktor).replace(".", ","), Vector2(rechts, w.position.y + 18), 19, Color("2a7044"))
 		Stil.schreibe_links(c, "Je wertvoller, desto besser.", Vector2(r.position.x + 10, y + 14), 8, braun)
 		return
 	var rez := Raster.rezept_von(q.art)
@@ -939,20 +939,20 @@ func _male_plan() -> void:
 	var fahrt := l.phase == "fahrt"
 	var oben := (l.ziele.size() * 15.0 if not fahrt else 0.0)
 	c.draw_style_box(Stil.flaeche("u_papier", 10), Rect2(PLAN.position, Vector2(PLAN.size.x, 27 + oben + z.leute.size() * 21)))
-	Stil.schreibe_links(c, "%s wartet" % z.name if fahrt else "Wohin als Nächstes?", PLAN.position + Vector2(10, 12), 19, Color("2a1c2e"))
+	Stil.schreibe_links(c, "%s wartet" % z.name if fahrt else "Wohin als Nächstes?", PLAN.position + Vector2(10, 12), 19, Stil.TINTE)
 	if not fahrt:
 		for i in l.ziele.size():
 			var r := ziel_knopf(i)
 			var an := i == l.wahl
-			Stil.kasten(c, r, Color("f28b36") if an else Color("f3dfb6"), Stil.TINTE, 1.0, 0.5)
-			Stil.schreibe_links(c, l.ziele[i].name, r.position + Vector2(6, 7), 19, Color("fff2d0") if an else Color("4a2f3a"))
+			Stil.kasten(c, r, Color("cf3a28") if an else Color("f3e2b6"), Stil.TINTE, 1.0, 0.5)
+			Stil.schreibe_links(c, l.ziele[i].name, r.position + Vector2(6, 7), 17, Color("fff2d0") if an else Color("5a3a2a"))
 			var s := 0
 			for q: Dictionary in l.ziele[i].leute:
 				s += int(q.preis) * int(q.n)
 			var la := Laden.lage_von(l.ziele[i])
 			if not la.is_empty():
-				Stil.schreibe_links(c, la.name, r.position + Vector2(9 + Stil.breite(l.ziele[i].name, 19), 7.5), 8, Color("6b1f1c") if an else Color("b8452c"))
-			Stil.schreibe(c, str(s), Vector2(r.end.x - 10, r.position.y + 7), 8, Color("fff2d0") if an else Color("4a2f3a"))
+				Stil.schreibe_links(c, la.name, r.position + Vector2(9 + Stil.breite(l.ziele[i].name, 17), 7.3), 8, Color("ffe0a0") if an else Color("b02c1c"))
+			Stil.schreibe(c, str(s), Vector2(r.end.x - 10, r.position.y + 7), 8, Color("fff2d0") if an else Color("5a3a2a"))
 	for i in z.leute.size():
 		var q: Dictionary = z.leute[i]
 		var r := _zeile(i)
@@ -961,17 +961,17 @@ func _male_plan() -> void:
 		c.draw_texture_rect(Stil.bild("q_" + q.wer), Rect2(r.position + Vector2(3, 1.5), Vector2.ONE * (r.size.y - 3)), false)
 		Ware.wunsch(c, q, r.position + Vector2(33, r.size.y / 2), Vector2(22, r.size.y - 4))
 		if q.art == "":
-			Stil.schreibe_links(c, Ware.wunsch_name(q), r.position + Vector2(50, r.size.y / 2), 8, Color("b8452c"))
-			Stil.schreibe(c, "x" + str(q.faktor).replace(".", ","), Vector2(r.end.x - 9, r.get_center().y), 8, Color("2f7d4a"))
+			Stil.schreibe_links(c, Ware.wunsch_name(q), r.position + Vector2(50, r.size.y / 2), 8, Color("b02c1c"))
+			Stil.schreibe(c, "x" + str(q.faktor).replace(".", ","), Vector2(r.end.x - 9, r.get_center().y), 8, Color("2a7044"))
 			continue
 		if q.n > 1:
-			Stil.schreibe(c, "x%d" % q.n, r.position + Vector2(48, r.size.y - 5), 8, Color("2a1c2e"))
+			Stil.schreibe(c, "x%d" % q.n, r.position + Vector2(48, r.size.y - 5), 8, Stil.TINTE)
 		var rez := Raster.rezept_von(q.art)
 		if l.raster.zaehle(q.art) >= int(q.n):
 			Stil.zeichne(c, "u_siegel", r.position + Vector2(78, r.size.y / 2))      # liegt schon im Wagen
 		elif not rez.is_empty():
 			Ware.rezept(c, rez, r.position + Vector2(54, r.size.y / 2), 8.2, false, l.geraete())
-		Stil.schreibe(c, "%d" % (int(q.preis) * int(q.n)), Vector2(r.end.x - 9, r.get_center().y), 8, Color("2f7d4a"))
+		Stil.schreibe(c, "%d" % (int(q.preis) * int(q.n)), Vector2(r.end.x - 9, r.get_center().y), 8, Color("2a7044"))
 
 func _male_stand() -> void:
 	var c := _vorn
@@ -987,8 +987,8 @@ func _male_stand() -> void:
 		var an := r.has_point(_maus) and hand.is_empty()
 		var preis := int(l.naechster_ausbau()[2]) if a == "+" else l.preis(a)
 		var kann := l.gold >= preis
-		Stil.kasten(c, Rect2(r.position, Vector2(25, 28)), Color("3a8f92") if an and kann else Stil.FACH, Stil.GOLD if an and kann else Stil.TINTE, 1.0, 2.0)
-		var f := Color.WHITE if kann else Color(0.55, 0.45, 0.45)
+		Stil.kasten(c, Rect2(r.position, Vector2(25, 28)), Color("fff6dc") if an and kann else Stil.FACH, Stil.GOLD if an and kann else Stil.TINTE, 1.0, 2.0)
+		var f := Color.WHITE if kann else Color(1, 1, 1, 0.42)
 		if a == "+":
 			c.draw_texture_rect(Stil.bild("wr_%d_%d" % [int(l.naechster_ausbau()[0]), int(l.naechster_ausbau()[1])]), Rect2(r.position + Vector2(3, 6), Vector2(19, 14)), false, f)
 			Stil.schreibe(c, "+", r.position + Vector2(12.5, 13), 27, Stil.GOLD, true)
@@ -996,8 +996,8 @@ func _male_stand() -> void:
 			Ware.klein(c, a, r.position + Vector2(12.5, 14.5), Vector2(21, 23) * (1.08 if an else 1.0), f)
 			if not Raster.ist_geraet(a):
 				Stil.schreibe(c, str(l.vorrat(a)), r.position + Vector2(5, 6), 8, Stil.BEIN, true)
-		Stil.kasten(c, Rect2(r.position + Vector2(4, 26), Vector2(17, 10)), Color("f8ebcf") if kann else Color("a83a2c"), Stil.TINTE, 0.75, 0.5)
-		Stil.schreibe(c, str(preis) if preis > 0 else "frei", r.position + Vector2(12.5, 31), 8, Color("2a1c2e") if kann else Color("e79a94"))
+		Stil.kasten(c, Rect2(r.position + Vector2(4, 26), Vector2(17, 10)), Color("f8ebcf") if kann else Color("e2c3a0"), Stil.TINTE, 0.75, 0.5)
+		Stil.schreibe(c, str(preis) if preis > 0 else "frei", r.position + Vector2(12.5, 31), 8, Stil.TINTE if kann else Color("b02c1c"))
 	if zurueck:
 		var w := l.rueckgabe(hand.id)
 		if w >= 0:
@@ -1011,9 +1011,9 @@ func _male_kasse() -> void:
 	Stil.schreibe(c, str(roundi(gold_gezeigt)), Vector2(447, 12), 27, Stil.GOLD, true)
 	for i in Laden.HALTE:
 		var p := Vector2(412 + i * 9.0, 27)
-		Stil.kreis(c, p, 3.0, Color("2a1c2e"))
-		Stil.kreis(c, p, 2.3, Stil.GOLD if i < l.halt else Color("5a4654"))
-	Stil.schreibe(c, str(l.schuld()), Vector2(461, 27.5), 19, Color("9fce7a") if l.gold >= l.schuld() else Color("e08070"))
+		Stil.kreis(c, p, 3.0, Stil.TINTE)
+		Stil.kreis(c, p, 2.3, Stil.GOLD if i < l.halt else Color("16285a"))
+	Stil.schreibe(c, str(l.schuld()), Vector2(461, 27.5), 19, Color("a8dc8c") if l.gold >= l.schuld() else Color("ffb09c"))
 
 func _male_leiste() -> void:
 	var c := _vorn
@@ -1024,7 +1024,7 @@ func _male_leiste() -> void:
 	var p := Vector2(21, UNTEN + 12.5)
 	Stil.zeichne(c, "u_marke_hell" if still else "u_marke", p)
 	if still:
-		c.draw_colored_polygon(PackedVector2Array([p + Vector2(-3, -5), p + Vector2(5, 0), p + Vector2(-3, 5)]), Color("6b2a1c"))
+		c.draw_colored_polygon(PackedVector2Array([p + Vector2(-3, -5), p + Vector2(5, 0), p + Vector2(-3, 5)]), Stil.TINTE)
 	else:
 		c.draw_rect(Rect2(p + Vector2(-4, -4.5), Vector2(3, 9)), Stil.GOLD)
 		c.draw_rect(Rect2(p + Vector2(1, -4.5), Vector2(3, 9)), Stil.GOLD)
@@ -1033,17 +1033,17 @@ func _male_leiste() -> void:
 		var q := Vector2(46, UNTEN + 12.5)
 		Stil.zeichne(c, "u_marke_hell" if schnell else "u_marke", q)
 		for i in 2:
-			c.draw_colored_polygon(PackedVector2Array([q + Vector2(-5 + i * 5, -4), q + Vector2(0 + i * 5, 0), q + Vector2(-5 + i * 5, 4)]), Color("6b2a1c") if schnell else Stil.GOLD)
+			c.draw_colored_polygon(PackedVector2Array([q + Vector2(-5 + i * 5, -4), q + Vector2(0 + i * 5, 0), q + Vector2(-5 + i * 5, 4)]), Stil.TINTE if schnell else Stil.GOLD)
 		var a := 66.0
 		var z := 234.0
-		Stil.strich(c, Vector2(a, q.y), Vector2(z, q.y), Color("5a3a20"), 2.0)
+		Stil.strich(c, Vector2(a, q.y), Vector2(z, q.y), Color("16285a"), 2.0)
 		Stil.strich(c, Vector2(a, q.y), Vector2(lerpf(a, z, u), q.y), Color("f29a35"), 2.0)
 		Stil.kreis(c, Vector2(z, q.y), 4, Stil.GOLD)
 		Stil.zeichne(c, "laterne", Vector2(lerpf(a, z, u), q.y - 1))
 	elif modus == "leute":
 		var a := 42.0
 		var z := 154.0
-		Stil.strich(c, Vector2(a, p.y), Vector2(z, p.y), Color("5a3a20"), 2.0)
+		Stil.strich(c, Vector2(a, p.y), Vector2(z, p.y), Color("16285a"), 2.0)
 		Stil.strich(c, Vector2(lerpf(a, z, u), p.y), Vector2(z, p.y), Color("f2b035") if u < 0.75 else Color("d8431c"), 2.0)
 		Stil.zeichne(c, "z_sonne" if u < 0.75 else "z_zeit", Vector2(lerpf(a, z, u), p.y))
 	else:

@@ -64,16 +64,16 @@ func _setze(t: String, x: String, bei: Vector2) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var braun := Color("4a2f3a")
+	var braun := Color("5a3a2a")
 	draw_style_box(Stil.flaeche("u_papier", 10), Rect2(Vector2.ZERO, _g))
-	Stil.schreibe_links(self, titel, Vector2(11, 13), 21, Color("2a1c2e"))
+	Stil.schreibe_links(self, titel, Vector2(11, 13), 21, Stil.TINTE)
 	if _preis != "":
-		Stil.schreibe(self, _preis, Vector2(_g.x - 20, 13), 19, Color("2f7d4a"))
+		Stil.schreibe(self, _preis, Vector2(_g.x - 20, 13), 19, Color("2a7044"))
 	var y := 26.0
 	if _text != "":
 		y += Stil.absatz(self, _text, Vector2(11, y + 4), _g.x - 20, 19, braun) * Stil.zeile(19) + 2
 	if not _oben.is_empty():
-		Stil.schreibe_links(self, "So geht's", Vector2(11, y + 3), 8, Color("b8452c"))
+		Stil.schreibe_links(self, "So geht's", Vector2(11, y + 3), 8, Color("b02c1c"))
 		y += 10
 		for r: Array in _oben:
 			Ware.rezept(self, r, Vector2(11, y + 7), 14, true, geraete)
@@ -81,7 +81,7 @@ func _draw() -> void:
 	if not _unten.is_empty():
 		if not _oben.is_empty():
 			draw_rect(Rect2(11, y, _g.x - 22, 0.5), Color("a4703c"))
-			Stil.schreibe_links(self, "Daraus wird", Vector2(11, y + 6), 8, Color("b8452c"))
+			Stil.schreibe_links(self, "Daraus wird", Vector2(11, y + 6), 8, Color("b02c1c"))
 			y += 12
 		for r: Array in _unten:
 			Ware.rezept(self, r, Vector2(11, y + 7), 14, true, geraete)

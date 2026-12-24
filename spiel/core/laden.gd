@@ -198,7 +198,7 @@ func _begegnung() -> Dictionary:
 		return {"wer": "ottilie", "typ": "fracht", "art": a, "n": 1, "da": 0, "preis": int(Raster.art(a).lohn), "satz": ["Halt es warm, dicht am Ofen.", "Er beißt nur, was ihn berührt."][region], "weg": false}
 	if w < 0.38:
 		var f := 12 + 14 * region + 4 * halt
-		return {"wer": "wenzel", "typ": "raub", "art": "", "n": 1, "da": 0, "preis": f, "satz": "Wegzoll. %d Gold oder etwas, das so viel wert ist." % f, "weg": false}
+		return {"wer": "wenzel", "typ": "raub", "art": "", "n": 1, "da": 0, "preis": f, "satz": "Wegzoll. %d Gold oder Ware dafür." % f, "weg": false}
 	if w < 0.72:
 		return {"wer": "tageloehner", "typ": "fracht", "art": "kiste", "n": 1, "da": 0, "preis": int(Raster.art("kiste").lohn) + 12 * region, "satz": "Nimm sie mit. Frag nicht, was drin ist.", "weg": false}
 	var roh: String = _zieh(["erz", "holz", "sand", "kraut", "leder", "kristall", "fleisch"] if region > 0 else ["erz", "holz", "mehl", "sand"])

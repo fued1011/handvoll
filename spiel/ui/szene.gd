@@ -1,11 +1,11 @@
 class_name Szene
 extends Node2D
 ## Die Welt draußen in kleinen Pixeln: Himmel, Hügel, Bäume, Straße, Vordergrund. "zeit" 0 = Abend, 0.5 = Nacht, 1 = Morgen.
-const F := {   # oben, mitte, horizont, nebel, licht, mond
-	"wiese": [["2b5a6e", "5a9a9a", "f6bf7a", "3f7f80", "ffd9a0", "fff1d2"], ["1c3352", "2f5c78", "6fa9a0", "2b5a6a", "9fd0c4", "fbf3da"], ["62a8b4", "a9d8c4", "ffe3a8", "7fb8a8", "fff2cc", "fffaf0"]],
-	"wald": [["27504c", "5c8f62", "f3cd78", "447660", "f4e0a0", "fff3d0"], ["15303c", "2a5a56", "86b07c", "264f4a", "b4d6a0", "f8f4d4"], ["62a486", "b6d494", "fff0b4", "82b084", "fff6d0", "fffaf0"]],
-	"pass": [["34457a", "7488c4", "f8c4ac", "5f76b0", "ffe0cc", "fff2e4"], ["1a2650", "38549a", "90c4dc", "30488a", "bcd8f0", "f6fafc"], ["78a4d8", "bcd6ee", "ffead2", "98b8de", "ffffff", "ffffff"]],
-	"wueste": [["5e2f55", "c06054", "fdb95e", "95475a", "ffcf92", "ffefc8"], ["2e2050", "663a6a", "de8a8e", "56305e", "eab0a0", "ffe8cc"], ["d27a62", "f4b074", "ffe6a8", "cf8462", "ffedc4", "fff8e4"]]}
+const F := {   # Abend, Nacht, Morgen: Himmel oben, mitte, unten, Dunst, Tageslicht, Scheibe
+	"wiese": [["34589c", "6f86b4", "f0c79a", "e8c8a4", "fff0dc", "fff1d2"], ["1e3576", "2c4c94", "6c88b8", "5a76a8", "b4c2ea", "fbf3da"], ["5f93cc", "94b9dc", "f7e2b8", "e4e4cc", "ffffff", "fffaf0"]],
+	"wald": [["2d6a5c", "5f9478", "ecca8c", "cfcfa0", "fff0d8", "fff3d0"], ["173f44", "25605a", "6c9c88", "4c8078", "aecbd4", "f8f4d4"], ["4c9684", "88b896", "f6e6b0", "d8e2c0", "ffffff", "fffaf0"]],
+	"pass": [["544e98", "8a80b4", "f2c8b0", "dcc4cc", "fff0ea", "fff2e4"], ["262a66", "40488e", "8c9cc8", "6c7cb0", "b8c4f0", "f6fafc"], ["6d92cc", "a4c0e0", "f6e6d4", "dce6f0", "ffffff", "ffffff"]],
+	"wueste": [["63397a", "a8628a", "f6bd78", "e8b088", "fff0d8", "ffefc8"], ["33245f", "56387c", "b0748c", "80587e", "c8b4dc", "ffe8cc"], ["3f8f98", "94c0b0", "fbe2a0", "f0d8b0", "ffffff", "fff8e4"]]}
 var gegend := "wiese": set = _setze_gegend
 var tempo := 0.0
 var weg := 0.0
@@ -132,15 +132,9 @@ func _process(dt: float) -> void:
 		var m: ShaderMaterial = _ebenen[i].material
 		_ebenen[i].position = Vector2(0, lage[i])
 		m.set_shader_parameter("versatz", fposmod(weg * [0.05, 0.16, 0.45, 1.0, 1.9][i], 1024.0))
-		var nah := farben[0].darkened(0.34).lerp(Color("2a1c2e"), 0.22) as Color
-		var grund := nah.lerp(farben[3], [0.88, 0.60, 0.22, 0.10, 0.0][i])
-		if i == 3:      # die Straße: warmer Sand im Licht der Tageszeit
-			m.set_shader_parameter("hell", _v(Color("b98a62").lerp(farben[3], 0.42).darkened(0.12)))
-		else:
-			m.set_shader_parameter("hell", _v(grund.lerp(farben[4], [0.26, 0.20, 0.17, 0.0, 0.0][i])))
-		m.set_shader_parameter("dunkel", _v(grund))
-		m.set_shader_parameter("nebel", _v(farben[3].lerp(farben[2], 0.35)))
-		m.set_shader_parameter("dunst", [0.55, 0.40, 0.0, 0.0, 0.0][i])
+		m.set_shader_parameter("tag", _v(farben[4]) * [1.0, 1.0, 0.97, 1.0, 0.80][i])
+		m.set_shader_parameter("nebel", _v(farben[3]))
+		m.set_shader_parameter("dunst", [0.42, 0.20, 0.0, 0.0, 0.0][i])
 	var s: ShaderMaterial = _ebenen[3].material
 	s.set_shader_parameter("schein_ort", licht_ort)
 	s.set_shader_parameter("glut", glut)
@@ -149,7 +143,8 @@ func _process(dt: float) -> void:
 	_stadt.position.y = y + 6.0
 	for q in _haeuser:
 		q.material.set_shader_parameter("ton", _v(farben[3]))
-		q.material.set_shader_parameter("fern", 0.42)
+		q.material.set_shader_parameter("tag", _v(farben[4]))
+		q.material.set_shader_parameter("fern", 0.06)
 	_nebel[0].position.y = y - 62
 	_nebel[1].position.y = y - 14
 	for i in 2:

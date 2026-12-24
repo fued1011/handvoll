@@ -20,14 +20,14 @@ func _init() -> void:
 			alle[b.satz] = true
 	var schlecht := 0
 	for x: String in alle:
-		var n := Stil.absatz(null, x, Vector2.ZERO, Spielbild.ZETTEL.size.x - 18, 19, Color.WHITE, false, true)
+		var n := Stil.initiale(null, x, Vector2.ZERO, Spielbild.ZETTEL.size.x - 17, 999, Color.WHITE, true)
 		if n > 3:
 			schlecht += 1
 			print("ZU LANG (%d Zeilen): %s" % [n, x])
 	for k: Dictionary in Raster.spiel().klassen.values():
 		for x: String in k.saetze:
 			alle[x] = true
-			if Stil.absatz(null, x, Vector2.ZERO, Spielbild.ZETTEL.size.x - 18, 19, Color.WHITE, false, true) > 3:
+			if Stil.initiale(null, x, Vector2.ZERO, Spielbild.ZETTEL.size.x - 17, 999, Color.WHITE, true) > 3:
 				schlecht += 1
 				print("ZU LANG: ", x)
 	for a: String in Raster.alle():

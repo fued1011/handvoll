@@ -355,7 +355,7 @@ class Dunkel extends Control:
 		dicht = d
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
-		draw_rect(Rect2(0, 0, Stil.b, Stil.h), Color(0.05, 0.035, 0.05, dicht))
+		draw_rect(Rect2(0, 0, Stil.b, Stil.h), Color(0.10, 0.055, 0.04, dicht))
 
 ## Drei Karten zur Wahl.
 class Karten extends Control:
@@ -402,10 +402,10 @@ class Karten extends Control:
 			var m := r.position + Vector2(G.x / 2.0, 0)
 			var hu := absf(sin(t * 5.0)) * 3.0 if i == _an else 0.0
 			Ware.klein(self, k.bild, m + Vector2(0, 30 - hu), Vector2(104, 44) if unter != "" else Vector2(56, 40))
-			Stil.schreibe(self, k.name, m + Vector2(0, 62), 21 if Stil.breite(k.name, 21) < 118 else 19, Color("2a1c2e"))
-			Stil.absatz(self, k.text, r.position + Vector2(10, 82), G.x - 20, 19, Color("4a2f3a"), true)
+			Stil.schreibe(self, k.name, m + Vector2(0, 62), 21 if Stil.breite(k.name, 21) < 118 else 19, Stil.TINTE)
+			Stil.absatz(self, k.text, r.position + Vector2(10, 82), G.x - 20, 19, Color("5a3a2a"), true)
 			if k.fuss != "":
-				Stil.schreibe(self, k.fuss, r.position + Vector2(G.x / 2.0, G.y - 14), 19, Color("b8452c"))
+				Stil.schreibe(self, k.fuss, r.position + Vector2(G.x / 2.0, G.y - 14), 19, Color("b02c1c"))
 
 ## Ein Brief: Anfang und Ende der Reise.
 class Brief extends Control:
@@ -429,17 +429,17 @@ class Brief extends Control:
 		draw_style_box(Stil.flaeche("u_papier", 10), Rect2(o, Vector2(300, h)))
 		draw_style_box(Stil.flaeche("u_tafel", 6), Rect2(o + Vector2(12, 14), Vector2(62, 62)))
 		draw_texture(Stil.bild("p_" + kunde), o + Vector2(15, 17))
-		Stil.schreibe_links(self, titel, o + Vector2(86, 24), 21, Color("2a1c2e"))
-		Stil.absatz(self, text.substr(0, int(t * 60.0)), o + Vector2(86, 44), 200, 19, Color("4a2f3a"))
+		Stil.schreibe_links(self, titel, o + Vector2(86, 24), 21, Stil.TINTE)
+		Stil.absatz(self, text.substr(0, int(t * 60.0)), o + Vector2(86, 44), 200, 19, Color("5a3a2a"))
 		var y := 96.0
 		for z: Array in zeilen:
 			Stil.schreibe_links(self, z[0], o + Vector2(20, y), 19, Color("7d4632"))
-			Stil.schreibe_links(self, z[1], o + Vector2(130, y), 19, Color("2a1c2e"))
+			Stil.schreibe_links(self, z[1], o + Vector2(130, y), 19, Stil.TINTE)
 			y += 16
 		if bestes != "":
 			draw_texture(Stil.bild("u_fach"), o + Vector2(190, 92))
 			Ware.klein(self, bestes, o + Vector2(209, 110), Vector2(28, 30))
-			Stil.schreibe(self, "+%d" % wert, o + Vector2(254, 111), 27, Color("2f7d4a"))
+			Stil.schreibe(self, "+%d" % wert, o + Vector2(254, 111), 27, Color("2a7044"))
 		for i in tiere.size():
 			Ware.klein(self, tiere[i], o + Vector2(28 + i * minf(34.0, 250.0 / maxf(1.0, tiere.size())), 157), Vector2(30, 24))
 
@@ -468,8 +468,8 @@ class Tierbuch extends Control:
 		for i in l.size():
 			var r := _platz(i)
 			var da: bool = kennt.has(l[i])
-			Stil.kasten(self, r, Color("f8ebcf") if da else Color("4a3847"), Stil.GOLD if l[i] == _an else Stil.TINTE, 1.5, 0.75)
-			Ware.klein(self, l[i], r.get_center(), r.size - Vector2(8, 8), Color.WHITE if da else Color(0, 0, 0, 0.9))
+			Stil.kasten(self, r, Color("fdf4dc") if da else Color("d8c096"), Stil.GOLD if l[i] == _an else Stil.TINTE, 1.5, 0.75)
+			Ware.klein(self, l[i], r.get_center(), r.size - Vector2(8, 8), Color.WHITE if da else Color(0.23, 0.15, 0.12, 0.55))
 			if da:
 				Stil.sterne(self, Vector2(r.get_center().x, r.end.y - 4), int(kennt[l[i]]), 2.6)
 		if _an != "":

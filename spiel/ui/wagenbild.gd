@@ -35,7 +35,7 @@ func _ready() -> void:
 	_glut.material = Stil.additiv()
 	for n: Node in [_qualm, _hinten, _linien, _kammern, _feuer, _innen, _tiere, _ueber, koerner, _aussen, _glut, _oben]:
 		add_child(n)
-	_stoffe = [Stil.licht(0.80, 1.22), Stil.licht(1.0, 1.06), Stil.licht(1.0, 1.10)]      # Rückwand, Ware, Wagen
+	_stoffe = [Stil.licht(0.90, 1.04), Stil.licht(1.0, 1.06), Stil.licht(1.0, 1.10)]      # Rückwand, Ware, Wagen
 	_hinten.material = _stoffe[0]
 	_innen.material = _stoffe[1]
 	_aussen.material = _stoffe[2]
@@ -184,7 +184,7 @@ func _male_kammern() -> void:
 
 func _male_linien() -> void:
 	var g := masse()
-	var c := Color(0.95, 0.86, 0.68, 0.10 + 0.30 * gitter)
+	var c := Color(0.70, 0.24, 0.16, 0.24 + 0.36 * gitter)
 	for x in raster.b + 1:
 		_linien.draw_line(Vector2(x * Ware.Z, 0), Vector2(x * Ware.Z, g.y), c, 0.25)
 	for y in raster.h + 1:
@@ -298,13 +298,13 @@ func _male_oben() -> void:
 			var k: float = t.get("kalt", 0.0)
 			if k > 0.0:
 				var p := feld_ecke(t.id) + Vector2(4, Ware.groesse(t.art).y - 6)
-				Stil.kasten(_oben, Rect2(p, Vector2(Ware.groesse(t.art).x - 8, 4)), Color("2a1c2e"), Color("2a1c2e"), 0.5, 2)
+				Stil.kasten(_oben, Rect2(p, Vector2(Ware.groesse(t.art).x - 8, 4)), Stil.TINTE, Stil.TINTE, 0.5, 2)
 				Stil.kasten(_oben, Rect2(p + Vector2(0.7, 0.7), Vector2(maxf(1.0, (Ware.groesse(t.art).x - 9.4) * k), 2.6)), Color("6fb0ff"), Color.TRANSPARENT, 0, 1)
 
 ## Kleine Uhr mit dem Bild dessen, was gerade entsteht.
 static func uhr(c: CanvasItem, m: Vector2, u: float, a: String, stau: bool, r := 7.5) -> void:
 	Stil.kreis(c, m, r + 1.6, Stil.TINTE)
-	Stil.kreis(c, m, r + 0.6, Color("7d5442"))
+	Stil.kreis(c, m, r + 0.6, Color("e2cb9b"))
 	if u > 0.01:
 		var g := PackedVector2Array([m * 4.0])
 		for i in 33:
