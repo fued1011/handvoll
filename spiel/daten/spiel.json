@@ -404,28 +404,28 @@
 },
 "klassen": {
 "essen": {
-"name": "Etwas zu essen",
+"name": "Zu essen",
 "saetze": [
 "Ich hab Hunger. Zeig, was du hast.",
 "Irgendwas Warmes für die Kinder."
 ]
 },
 "eisen": {
-"name": "Etwas aus Eisen",
+"name": "Aus Eisen",
 "saetze": [
 "Etwas aus Eisen. Etwas Gutes.",
 "Ich zahle für Handwerk."
 ]
 },
 "trank": {
-"name": "Etwas zu trinken",
+"name": "Zu trinken",
 "saetze": [
 "Hast du etwas in Flaschen?",
 "Mir ist kalt. Etwas zu trinken."
 ]
 },
 "egal": {
-"name": "Dein bestes Stück",
+"name": "Das Beste",
 "saetze": [
 "Zeig mir dein bestes Stück.",
 "Ich sammle. Überrasch mich."

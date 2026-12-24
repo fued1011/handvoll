@@ -35,15 +35,11 @@ func _ready() -> void:
 	_glut.material = Stil.additiv()
 	for n: Node in [_qualm, _hinten, _linien, _kammern, _feuer, _innen, _tiere, _ueber, koerner, _aussen, _glut, _oben]:
 		add_child(n)
-	_stoffe = [Stil.druck(0.05, 0.0), Stil.druck(0.80, 0.10), Stil.druck(0.46, 0.26)]      # Rückwand, Ware, Wagen
-	_stoffe[0].set_shader_parameter("licht_mal", 0.62)
-	_stoffe[0].set_shader_parameter("hoechst", 0.66)
-	_stoffe[0].set_shader_parameter("ton", Vector3(0.62, 0.60, 0.66))
+	_stoffe = [Stil.licht(0.80, 1.22), Stil.licht(1.0, 1.06), Stil.licht(1.0, 1.10)]      # Rückwand, Ware, Wagen
 	_hinten.material = _stoffe[0]
 	_innen.material = _stoffe[1]
 	_aussen.material = _stoffe[2]
-	_stoffe.append(Stil.druck(0.42, 0.0))
-	_stoffe[3].set_shader_parameter("hoechst", 0.8)
+	_stoffe.append(Stil.licht(0.62, 0.85))
 	_tiere.draw.connect(_male_tiere)
 	_kammern.material = _stoffe[3]
 	_kammern.draw.connect(_male_kammern)
@@ -292,7 +288,7 @@ func _male_oben() -> void:
 				uhr(_oben, p, t.uhr / float(mc[1]), mc[0], false, 5.5)
 			if int(t.get("stufe", 1)) > 1:
 				var m := feld_ecke(t.id) + Vector2(5, Ware.groesse(t.art).y - 4)
-				Stil.kasten(_oben, Rect2(m - Vector2(5, 4.5), Vector2(10, 9)), Color("f08a2a"), Stil.TINTE, 0.75, 0.5)
+				Stil.kasten(_oben, Rect2(m - Vector2(5, 4.5), Vector2(10, 9)), Color("f28b36"), Stil.TINTE, 0.75, 0.5)
 				Stil.schreibe(_oben, "II" if t.stufe == 2 else "III", m, 8, Stil.TINTE)
 		elif int(t.get("g", 0)) > 0:
 			Stil.sterne(_oben, (_ort.get(t.id, feld_ecke(t.id)) as Vector2) + Vector2(Ware.groesse(t.art, t.d).x / 2.0, Ware.groesse(t.art, t.d).y - 2.0), int(t.g))
@@ -302,19 +298,19 @@ func _male_oben() -> void:
 			var k: float = t.get("kalt", 0.0)
 			if k > 0.0:
 				var p := feld_ecke(t.id) + Vector2(4, Ware.groesse(t.art).y - 6)
-				Stil.kasten(_oben, Rect2(p, Vector2(Ware.groesse(t.art).x - 8, 4)), Color("0e0a12"), Color("0e0a12"), 0.5, 2)
+				Stil.kasten(_oben, Rect2(p, Vector2(Ware.groesse(t.art).x - 8, 4)), Color("2a1c2e"), Color("2a1c2e"), 0.5, 2)
 				Stil.kasten(_oben, Rect2(p + Vector2(0.7, 0.7), Vector2(maxf(1.0, (Ware.groesse(t.art).x - 9.4) * k), 2.6)), Color("6fb0ff"), Color.TRANSPARENT, 0, 1)
 
 ## Kleine Uhr mit dem Bild dessen, was gerade entsteht.
 static func uhr(c: CanvasItem, m: Vector2, u: float, a: String, stau: bool, r := 7.5) -> void:
 	Stil.kreis(c, m, r + 1.6, Stil.TINTE)
-	Stil.kreis(c, m, r + 0.6, Color("5b2a18"))
+	Stil.kreis(c, m, r + 0.6, Color("7d5442"))
 	if u > 0.01:
 		var g := PackedVector2Array([m * 4.0])
 		for i in 33:
 			g.append((m + Vector2.from_angle(-PI / 2 + TAU * minf(u, 0.999) * i / 32.0) * (r + 0.6)) * 4.0)
 		c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
-		c.draw_colored_polygon(g, Stil.ROT if stau else Color("f7bf3a"))
+		c.draw_colored_polygon(g, Stil.ROT if stau else Color("ffd050"))
 		c.draw_set_transform(Vector2.ZERO)
 	Stil.kreis(c, m, r - 1.3, Stil.TINTE)
 	Stil.kreis(c, m, r - 2.0, Stil.BEIN)

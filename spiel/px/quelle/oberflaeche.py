@@ -1,39 +1,39 @@
-"""Rahmen einfärben, Papier, Zeichen, Logo, Porträts, Schein und Dampf. Aufruf: python3 oberflaeche.py (nach rahmen.py)"""
-import numpy as np, cv2, os, glob
+"""Zettel, Knöpfe, Logo, Geräte-Zeichen, Dampf und Symbole. Aufruf: python3 oberflaeche.py (nach sauber.py)"""
+import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-from packen import saum
-hier=os.path.dirname(os.path.abspath(__file__)); aus=os.path.join(hier,'..'); alt=os.path.join(hier,'vorlagen'); r=np.random.default_rng(5)
-def sp(n,c,a): Image.fromarray((np.dstack([np.clip(saum(c.astype(np.float32),a.astype(np.float32)),0,1),a])*255+.5).astype(np.uint8)).save(f'{aus}/{n}.png')
-def rgb(h): return np.array([int(h[i:i+2],16)/255 for i in(0,2,4)],np.float32)
-def rausch(h,w,k,um=False):
-    q=r.random((h//k+3,w//k+3)).astype(np.float32); return cv2.resize(q,((w//k+3)*k,(h//k+3)*k),interpolation=cv2.INTER_CUBIC)[k:h+k,k:w+k]
-def verkleinern(p,s):
-    a=np.array(Image.open(p).convert('RGBA')).astype(np.float32)/255; m=cv2.resize(a[...,3],(s,s),interpolation=cv2.INTER_AREA); return cv2.resize(a[...,:3]*a[...,3:],(s,s),interpolation=cv2.INTER_AREA)/np.maximum(m,1e-3)[...,None],m
+from sauber import male, sp, klein, aus
+from palette import rgb, KONTUR
+from tiere import Blatt
+def block(b,h,farbe,rund=10,rand=4,lippe=0,dunkel=.74,kante=KONTUR):
+    """Glatte Fläche mit Kontur; "lippe" ist die dunklere Unterkante, damit Knöpfe greifbar sind. Maße in Bildpunkten (4 je Einheit)."""
+    S=4; B,H=b*S,h*S
+    def m(x0,y0,x1,y1,r): i=Image.new('L',(B,H)); ImageDraw.Draw(i).rounded_rectangle([x0*S,y0*S,x1*S-1,y1*S-1],r*S,fill=255); return cv2.resize(np.array(i),(b,h),interpolation=cv2.INTER_AREA).astype(np.float32)[...,None]/255
+    a=m(0,0,b,h,rund); i=m(rand,rand,b-rand,h-rand,rund-rand*.6); o=m(rand,rand,b-rand,h-rand-lippe,rund-rand*.6); c=kante*(1-i)+farbe*dunkel*i; c=c*(1-o)+farbe*o; return np.dstack([c,a[...,0]])
 if __name__=='__main__':
-    # Rahmen: kühles Blender-Licht ins Warme ziehen, Flächen beruhigen
-    for p in glob.glob('/tmp/px/u_*.png'):
-        n=os.path.basename(p)[:-4]; a=np.array(Image.open(p)).astype(np.float32)/255; c,m=a[...,:3],a[...,3]; hart={'u_tafel':.62,'u_theke':.60,'u_fach':.66,'u_fach_an':1.0,'u_knopf2':.80,'u_marke':.8}.get(n,1.)
-        c=np.clip((c-.02)*np.array([1.12,.98,.82],np.float32)*hart,0,1); c=np.clip((c-.35)*1.18+.35*(.94 if hart<1 else 1),0,1); sp(n,c,m)
-    # Papier: 48 Einheiten = 192 Punkte, gerissener Rand, Fasern, dunkler zum Rand hin
-    W=192; yy,xx=np.mgrid[0:W,0:W].astype(np.float32); d=np.minimum(np.minimum(xx,W-1-xx),np.minimum(yy,W-1-yy)); riss=5+rausch(W,W,12)*5+rausch(W,W,5)*3.2+rausch(W,W,2)*1.2; e=d-riss; a=np.clip(e/1.6,0,1)
-    f=rausch(W,W,2)*.4+rausch(W,W,7)*.3+cv2.GaussianBlur(r.random((W,W)).astype(np.float32),(0,0),.8)*.6; c=rgb('e9cf9c')[None,None]*(.93+.12*(f-.6))[...,None]; tief=np.exp(-np.maximum(e,0)/9); c=c*(1-tief[...,None]*(1-rgb('b07a45'))*.8); c=c*(1-.55*np.exp(-np.maximum(e,0)/1.4))[...,None]; sp('u_papier',c,a)
-    # Zeichen: 16 Einheiten = 64 Punkte, mit dunklem Hof
-    for p in glob.glob(f'{alt}/z_*.png'):
-        n=os.path.basename(p)[:-4]; s=64 if n!='z_medaille' else 80; c,m=verkleinern(p,s-6); c=np.pad(c,((3,3),(3,3),(0,0))); m=np.pad(m,3); hof=np.clip(cv2.GaussianBlur(cv2.dilate(m,np.ones((3,3))),(0,0),1.2)*1.3,0,1); A=np.maximum(m,hof*.85); l=c@np.array([.3,.59,.11],np.float32); c=(l[...,None]*.30+c*.70)*np.array([1.03,.93,.78],np.float32)*(.90+.16*rausch(*m.shape,3))[...,None]; C=(np.clip(c,0,1)*m[...,None]+rgb('120b12')*(1-m[...,None])); sp(n,C,A)
-    c,m=verkleinern(f'{alt}/z_medaille.png',176); sp('z_medaille_g',c,m)
-    # Logo: 478x74 Einheiten, gegossenes Metall mit Glut von unten
-    k=4; W,H=478*k,74*k; F=ImageFont.truetype(f'{aus}/schrift/grenze-gotisch-700.ttf',69*k); im=Image.new('L',(W,H)); q=ImageDraw.Draw(im); w=q.textlength('Lebende Fracht',font=F); q.text(((W-w)/2,-14*k),'Lebende Fracht',font=F,fill=255); g=np.array(im).astype(np.float32)/255
-    dist=cv2.distanceTransform((g>.5).astype(np.uint8),cv2.DIST_L2,5); ho=np.minimum(dist,9.)/9; ho=cv2.GaussianBlur(ho,(0,0),1.6); gx=cv2.Sobel(ho,cv2.CV_32F,1,0); gy=cv2.Sobel(ho,cv2.CV_32F,0,1); licht=np.clip(.80+(-gy*.9-gx*.45)*.55,.45,1.25); y=np.mgrid[0:H,0:W][0]/H; v=np.clip((y-.12)/.72,0,1)[...,None]
-    ton=np.where(v<.5,rgb('ffe9b0')*(1-v*2)+rgb('f3a63c')*v*2,rgb('f3a63c')*(2-v*2)+rgb('a83414')*(v*2-1)); ton=ton*(.90+.22*(rausch(H,W,6)*.5+rausch(H,W,24)*.5-.5))[...,None]; c=np.clip(ton*(.28+.80*licht[...,None]),0,1)*np.clip(dist/5,.25,1)[...,None]
-    sch=cv2.GaussianBlur(cv2.dilate(np.roll(g,(7,0),(0,1)),np.ones((9,9))),(0,0),3.); glueh=cv2.GaussianBlur(g,(0,0),20); hin=rgb('100910')*(1-np.clip(glueh*.35,0,1))[...,None]+rgb('7a2410')*np.clip(glueh*.35,0,1)[...,None]; A=np.clip(np.maximum(g,sch*.95),0,1); Image.fromarray((np.dstack([np.clip(c*g[...,None]+hin*(1-g[...,None]),0,1),A])*255).astype(np.uint8)).save(f'{aus}/logo.png')
-    # Schein und Dampf
-    g=np.hypot(*(np.mgrid[0:256,0:256].astype(np.float32)-127.5))/127.5; Image.fromarray((np.dstack([np.ones((256,256,3)),np.clip(1-g,0,1)**2.1])*255).astype(np.uint8)).save(f'{aus}/schein.png')
-    for i in range(5):
-        S=128; q=np.mgrid[0:S,0:S].astype(np.float32)-S/2+.5; n=rausch(S,S,24)*.6+rausch(S,S,11)*.4; dd=np.hypot(*q)/(S/2)+(n-.5)*.55; a=np.clip((.86-dd)/.62,0,1)**1.3; l=np.clip(.80-(q[0]*.55+q[1]*.25)/(S/2)*.32+(n-.5)*.5,0,1); Image.fromarray((np.dstack([np.repeat(l[...,None],3,2),a])*255).astype(np.uint8)).save(f'{aus}/dampf_{i}.png')
-    # Porträts: groß 56 Einheiten, klein 24
-    for p in glob.glob(f'{alt}/*.jpg'):
-        n=os.path.basename(p)[:-4]; a=np.array(Image.open(p).convert('RGB')).astype(np.float32)/255; W=a.shape[1]; a=a[int(W*.04):int(W*.96),int(W*.04):int(W*.96)]; hell=a.min(2); u=np.clip((cv2.GaussianBlur(hell,(0,0),4)-.62)/.2,0,1)
-        # nur die helle Fläche, die am Rand hängt, ist Hintergrund
-        m=(u>.4).astype(np.uint8); z,l=cv2.connectedComponents(m); rand=set(l[0])|set(l[:,0])|set(l[:,-1]); rand.discard(0); bg=np.isin(l,list(rand)).astype(np.float32); bg=cv2.GaussianBlur(bg,(0,0),2.2)
-        yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]/a.shape[0]; ab=np.hypot(xx-.5,yy-.42)[...,None]; hg=rgb('4a3a52')*np.clip(1-ab*1.3,0,1)+rgb('15101c')*np.clip(ab*1.3,0,1); c=a*np.array([1.0,.93,.82],np.float32)*(1-bg[...,None])+hg*bg[...,None]; c=c*np.clip(1.12-ab*.55,0,1)
-        for v,s in(('p',224),('q',96)): b=cv2.resize(c.astype(np.float32),(s,s),interpolation=cv2.INTER_AREA); b=np.clip(b+(b-cv2.GaussianBlur(b,(0,0),1))*.4,0,1); Image.fromarray((np.dstack([b,np.ones((s,s))])*255).astype(np.uint8)).save(f'{aus}/{v}_{n}.png')
+    sp('u_papier',block(192,192,rgb('f8ebcf'),14,4,5,.84)); sp('u_tafel',block(144,144,rgb('3a2a3f'),12,4)); sp('u_fach',block(152,152,rgb('4a3847'),10,4)); sp('u_fach_an',block(152,152,rgb('orange'),10,4))
+    sp('u_knopf',block(400,104,rgb('f28b36'),14,4,9)); sp('u_knopf2',block(400,104,rgb('3a8f92'),14,4,9))
+    k=4; W,H=478*k,74*k; F=ImageFont.truetype(f'{aus}/schrift/grenze-gotisch-700.ttf',69*k); im=Image.new('L',(W,H)); q=ImageDraw.Draw(im); w=q.textlength('Lebende Fracht',font=F); q.text(((W-w)/2,-15*k),'Lebende Fracht',font=F,fill=255); g=np.array(im).astype(np.float32)/255
+    tief=g.copy()
+    for i in range(1,14): tief=np.maximum(tief,np.roll(g,i,0))
+    hof=cv2.GaussianBlur(cv2.dilate(tief,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25))),(0,0),1); y=(np.mgrid[0:H,0:W][0]/H)[...,None]; licht=np.where(y<.50,rgb('fff3d6'),rgb('ffd98a')); c=KONTUR*(1-tief[...,None])+rgb('c9502f')*tief[...,None]; c=c*(1-g[...,None])+licht*g[...,None]; sp('logo',np.dstack([c,np.maximum(hof,tief)]))
+    voll=lambda n: np.load(f'/tmp/hs/i_{n}.npy')
+    for n,(x,y,b,h) in dict(ofen=(1,1,4,3),kessel=(1,1,3,3),werkbank=(0,0,5,3)).items():
+        r=male(voll(n),3.0,1.0,.8); H_,W_=r.shape[:2]; bk=male(voll('rueck_'+n),3.0,1,.6); ho,wo=bk.shape[:2]; Y,X=np.mgrid[0:ho,0:wo].astype(np.float32); X/=wo; Y=1-Y/ho; c=(bk[...,:3]*.62).copy()
+        if n=='ofen':
+            hh=.42+.26*np.abs(np.sin(X*3.14*3+.5))
+            for f,z in(('rot',.10),('orange',-.02),('gelb',-.20),('fff3d6',-.38)): c=np.where((Y<hh+z)[...,None],rgb(f),c)
+        if n=='kessel':
+            c=np.ascontiguousarray(np.where((Y<.62)[...,None],rgb('petrolh'),c).astype(np.float32))
+            for a,v,d in((.25,.35,15),(.6,.45,22),(.75,.2,12),(.4,.15,10)): cv2.circle(c,(int(a*wo),int((1-v)*ho)),d,[float(t) for t in rgb('c8f0e4')],-1,cv2.LINE_AA)
+        if n=='werkbank':
+            c=np.ascontiguousarray(c.astype(np.float32))
+            for t,px,py in(('eisen',.08,.45),('hufeisen',.56,.15)): d=male(voll(t),3.0); a,e=int(py*ho),int(px*wo); z=c[a:a+d.shape[0],e:e+d.shape[1]]; d=d[:z.shape[0],:z.shape[1]]; z[:]=z*(1-d[...,3:])+d[...,:3]*d[...,3:]
+        G=np.zeros((H_,W_,4),np.float32); G[y*96:y*96+ho,x*96:x*96+wo]=np.dstack([c,np.ones((ho,wo))]); m=r[...,3:]; Z=G*(1-m)+r*m; Z[...,3]=np.maximum(G[...,3],m[...,0]); sp('j_'+n,klein(Z,(int(W_*.55),int(H_*.55))))
+    for i in range(5):      # Dampf: runde Ballen, zwei Töne
+        S=192; q=np.mgrid[0:S,0:S].astype(np.float32)-S/2+.5; r=np.random.default_rng(i+3); K=[(0,0,.30)]+[(np.cos(k*1.05)*.26,np.sin(k*1.05)*.24,r.uniform(.17,.23)) for k in range(6)]; d=np.min([np.hypot(q[1]-x*S,q[0]-y*S)-R*S for x,y,R in K],0); e=np.min([np.hypot(q[1]-(x+.045)*S,q[0]-(y-.05)*S)-R*S*.82 for x,y,R in K],0); k=np.clip(.5-e,0,1)[...,None]; sp(f'dampf_{i}',np.dstack([rgb('c9cbd3')*(1-k)+rgb('f4f1ea')*k,np.clip(.5-d,0,1)]))
+    def zeichen(n,g,f): b=Blatt(1,1); f(b); sp(n,klein(male(b.fertig(),2.25,1.1),(g,g)))
+    def muenze(b): b.oval(.5,.5,.44,.44,'gelb',flach=True); b.oval(.5,.5,.31,.31,'ocker',flach=True); b.form([(.5,.30),(.62,.5),(.5,.70),(.38,.5)],'creme',eckig=True,flach=True)
+    def sonne(b):
+        for i in range(8): a=i*np.pi/4; u,v=np.cos(a),np.sin(a); b.form([(.5+u*.30-v*.09,.5+v*.30+u*.09),(.5+u*.49,.5+v*.49),(.5+u*.30+v*.09,.5+v*.30-u*.09)],'gelb',eckig=True,flach=True)
+        b.oval(.5,.5,.27,.27,'orange',flach=True)
+    zeichen('z_muenze',64,muenze); zeichen('z_sonne',64,sonne)

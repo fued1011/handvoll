@@ -1,83 +1,69 @@
-"""Wiederholbare Streifen je Gegend und Tiefe aus den gerenderten Bäumen und Steinen. Zwei Bildpunkte je Einheit: Der Hintergrund darf weicher sein als der Wagen.
-Aufruf: python3 landschaft.py (nach wagen.py)"""
-import numpy as np, cv2, os, random, math
-from packen import klein, saum
-hier=os.path.dirname(os.path.abspath(__file__)); aus=os.path.join(hier,'..'); W=2048; S=2
-def lade(n,k,weich=0):
-    im=cv2.imread(f'/tmp/px/{n}.png',-1).astype(np.float32)/255; a=im[...,3]; c=im[...,:3]*a[...,None]
-    a=klein(a,k); c=klein(c,k)
-    if weich: a=cv2.GaussianBlur(a,(0,0),weich); c=cv2.GaussianBlur(c,(0,0),weich)
-    return np.dstack([c/np.maximum(a,1e-3)[...,None],a])
-def setze(z,s,x,y,ton=1.):
-    h,w=s.shape[:2]; y0=y-h; a0=max(0,-y0); a1=min(h,z.shape[0]-y0)
-    if a1<=a0: return
-    ix=(np.arange(w)+x)%W; al=s[a0:a1,:,3:]; alt=z[y0+a0:y0+a1][:,ix]; A=al+alt[...,3:]*(1-al); c=(s[a0:a1,:,:3]*ton*al+alt[...,:3]*alt[...,3:]*(1-al))/np.maximum(A,1e-4); z[y0+a0:y0+a1,ix]=np.dstack([c,A])
-def welle(r,n,h):
-    x=np.arange(W)/W*2*math.pi; y=np.zeros(W)
-    for i in range(1,n): y+=np.sin(x*i+r.uniform(0,6.28))*r.uniform(.4,1)/i**.9
-    return y*h*S
-def rausch(h,w,k,r):
-    k*=S; q=np.random.default_rng(r).random((h//k+3,w//k)).astype(np.float32); q=np.hstack([q[:,-2:],q,q[:,:2]]); return cv2.resize(q,((w//k+4)*k,(h//k+3)*k),interpolation=cv2.INTER_CUBIC)[k:h+k,2*k:w+2*k]
-def fbm(h,w,k,r): return rausch(h,w,k,r)*.5+rausch(h,w,max(1,k//2),r+1)*.28+rausch(h,w,max(1,k//4),r+2)*.22
-def sp(n,z): cv2.imwrite(f'{aus}/{n}.png',(np.clip(np.dstack([saum(z[...,:3].astype(np.float32),z[...,3].astype(np.float32)),z[...,3]]),0,1)*255+.5).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,9])
-def glatt(l,n): return np.convolve(np.pad(l,60,mode='wrap'),np.ones(n)/n,'same')[60:-60]
-def verzerrt(g,H,r):   # Licht- und Schattenseite greifen in Graten ineinander
-    yy=np.arange(H)[:,None]; x=np.arange(W)[None]+(fbm(H,W,34,r+40)-.5)*300*np.clip(yy/(H*.5),.15,1)+(rausch(H,W,6,r+44)-.5)*46; return cv2.GaussianBlur(np.interp(x.ravel()%W,np.arange(W),g).reshape(H,W).astype(np.float32),(0,0),2.)
-def huegel(z,lin,ton,r,zackig=0):
-    H=z.shape[0]; yy=np.arange(H)[:,None]; m=np.clip(yy-lin[None]+.5,0,1)[...,None]; t=np.maximum(0,yy-lin[None]); n=fbm(H,W,16,r); g=np.gradient(glatt(lin,31 if zackig else 21))[None]
-    if zackig: g=verzerrt(g[0],H,r)*.62
-    l=.46+np.clip(g*.35*(1 if zackig else .6),-.22,.26)+(n-.5)*.34-np.clip(t/(160*S),0,.2); l+=.16*np.exp(-t/(5*S)); c=np.dstack([l*ton[0],l*ton[1],l*ton[2]]); z[...,:3]=c*m+z[...,:3]*(1-m); z[...,3]=np.maximum(z[...,3],m[...,0])
-def berg(r,b,h):
-    y=np.full(W,999.)
-    for i in range(b):
-        x0=r.randrange(W); hh=h*S*r.uniform(.55,1.); s1,s2=r.uniform(.7,1.3),r.uniform(.7,1.3); d=(np.arange(W)-x0+W//2)%W-W//2; y=np.minimum(y,-(hh-np.where(d<0,-d*s1,d*s2)))
-    k=np.zeros(W)
-    for st,am in((64,7),(32,4),(16,2.4),(8,1.4)): q=np.array([r.gauss(0,1) for _ in range(W//st)]); k+=np.interp(np.arange(W)/st,np.arange(W//st+1),np.append(q,q[0]))*am
-    return glatt(np.minimum(y,0)+k,3)
-KA=['k_kahl_%d'%i for i in range(4)]; TA=['k_tanne_%d'%i for i in range(4)]
-GEG={'wiese':(KA,(1,1,1),0),'wald':(TA+['k_kahl_1'],(.9,1.05,.95),0),'pass':(TA,(1.15,1.05,1),1),'wueste':(['k_kahl_2','k_kahl_0'],(.75,.95,1.2),2)}
-def baue(g,saat):
-    b,ton,art=GEG[g]; r=random.Random(saat); cache={}
-    def L(n,k,w=0):
-        if (n,k,w) not in cache: cache[n,k,w]=lade(n,k,w)
-        return cache[n,k,w]
+"""Landschaft in ruhigen Flächen: Rot = Licht (0 Grundton, 1 Lichtseite), Alpha = Umriss. Farben gibt ui/szene.gd.
+Je Gegend fünf Lagen, 1024 Einheiten breit, ohne Naht. Aufruf: python3 landschaft.py -> ../l_*.png"""
+import numpy as np, cv2, os
+aus=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); W=1024; K=2; S=2; Z=K*S      # Bildpunkte je Einheit, Überabtastung
+H=(130,150,250,172,120)
+class Lage:
+    def __init__(s,h): s.h=h; s.a=np.zeros((h*Z,W*Z),np.uint8); s.r=np.zeros_like(s.a)
+    def poly(s,p,hell=0,nur_licht=False):
+        for v in(-W,0,W):
+            q=[np.round((np.array(p,float)+(v,0))*Z*16).astype(np.int32)]
+            if nur_licht: m=np.zeros_like(s.a); cv2.fillPoly(m,q,255,cv2.LINE_AA,4); m=np.minimum(m,s.a); s.r[:]=np.where(m>0,(s.r*(1-m/255.)+hell*255*(m/255.)).astype(np.uint8),s.r)
+            else: cv2.fillPoly(s.a,q,255,cv2.LINE_AA,4); cv2.fillPoly(s.r,q,int(hell*255),cv2.LINE_AA,4)
+    def kreis(s,x,y,r,hell=0,ry=None): t=np.linspace(0,2*np.pi,48,endpoint=False); s.poly(np.stack([x+np.cos(t)*r,y+np.sin(t)*(ry or r)],1),hell)
+    def boden(s,f,hell=0): x=np.arange(0,W+1,2.); s.poly([(0,s.h+4)]+[(a,f(a)) for a in x]+[(W,s.h+4)],hell)
+    def sichere(s,n): o=np.dstack([s.r]*3+[s.a]); cv2.imwrite(f'{aus}/{n}.png',cv2.resize(o,(W*K,s.h*K),interpolation=cv2.INTER_AREA))
+def welle(r,basis,*teile): # teile: (Zahl der Wellen, Höhe)
+    ph=[r.uniform(0,6.28) for _ in teile]; return lambda x: basis+sum(h*np.sin(x*2*np.pi*n/W+p) for (n,h),p in zip(teile,ph))
+def laubbaum(l,x,y,g,r):
+    l.poly([(x-g*.07,y+2),(x-g*.045,y-g*.6),(x+g*.045,y-g*.6),(x+g*.07,y+2)],0); K_=[(0,-.95,.34),(-.26,-.72,.28),(.27,-.70,.29),(0,-.62,.30)]
+    for a,b,c in K_: l.kreis(x+a*g,y+b*g,c*g,0)
+    for a,b,c in K_[:3]: l.kreis(x+a*g+.06*g,y+b*g-.06*g,c*g*.68,1)
+def tanne(l,x,y,g,r):
+    l.poly([(x-g*.04,y+2),(x-g*.04,y-g*.2),(x+g*.04,y-g*.2),(x+g*.04,y+2)],0)
+    for i in range(3): t=y-g*(.14+i*.25); b=g*(.27-.06*i); h=g*.40; l.poly([(x-b,t),(x,t-h),(x+b,t)],0); l.poly([(x+b*.12,t),(x,t-h),(x+b,t)],1)
+def fels(l,x,y,g,r): l.poly([(x-g,y+2),(x-g*.75,y-g*.5),(x-g*.15,y-g*.85),(x+g*.55,y-g*.6),(x+g,y+2)],0); l.poly([(x-g*.15,y-g*.85),(x+g*.55,y-g*.6),(x+g,y+2),(x+g*.25,y-g*.25)],1)
+def kaktus(l,x,y,g,r):
+    def arm(p,b): 
+        p=np.array(p,float)
+        for (a,c) in zip(p[:-1],p[1:]): d=(c-a)/np.hypot(*(c-a)); n=np.array([-d[1],d[0]])*b/2; l.poly([a+n,c+n,c-n,a-n],0)
+        for q in p: l.kreis(q[0],q[1],b/2,0)
+    arm([(x,y+2),(x,y-g)],g*.17); arm([(x,y-g*.42),(x-g*.28,y-g*.42),(x-g*.28,y-g*.70)],g*.12); arm([(x,y-g*.30),(x+g*.26,y-g*.30),(x+g*.26,y-g*.58)],g*.12)
+def gras(l,x,y,g,r,hell=0):
+    for i in range(5): a=(i-2)*.24+r.uniform(-.08,.08); b=g*r.uniform(.7,1.1); X=x+(i-2)*g*.13; l.poly([(X-g*.06,y+2),(X+np.sin(a)*b,y-np.cos(a)*b),(X+g*.06,y+2)],hell)
+def zaun(l,x,y,n):
+    for i in range(n): l.poly([(x+i*13-1.6,y+2),(x+i*13-1.6,y-14),(x+i*13,y-16),(x+i*13+1.6,y-14),(x+i*13+1.6,y+2)],0)
+    for h in(5,10): l.poly([(x-5,y-h-1),(x+n*13-8,y-h-1),(x+n*13-8,y-h+1),(x-5,y-h+1)],0)
+BAUM=dict(wiese=laubbaum,wald=tanne,**{'pass':tanne},wueste=kaktus)
+for g_i,g in enumerate(('wiese','wald','pass','wueste')):
+    r=np.random.default_rng(g_i+21); B=BAUM[g]; L=[Lage(h) for h in H]
     # 1 Ferne
-    H=130*S; z=np.zeros((H,W,4),np.float32)
-    if art==1: lin=berg(r,16,120)+128*S
-    elif art==2:
-        lin=np.full(W,112.*S)
-        for i in range(9): x=r.randrange(W); w=r.randrange(40,130)*S; h=r.uniform(20,85)*S; ix=(np.arange(w)+x)%W; u=np.abs(np.arange(w)-w/2)/(w/2); lin[ix]=np.minimum(lin[ix],112*S-h*np.clip((1-u)*9,0,1)**.6)
-        lin+=welle(r,9,2)+welle(r,40,1.2)
-    else: lin=62*S+welle(r,7,16)
-    huegel(z,lin,ton,saat,art==1)
-    if art==1:
-        yy=np.arange(H)[:,None]; tief=(10+26*fbm(H,W,10,5))*S; s=np.clip((lin[None]+tief-yy)/3,0,1)*np.clip((78*S-lin[None])/(8*S),0,1); g_=np.clip(verzerrt(np.gradient(glatt(lin,25)),H,saat)*2+.5,0,1)[...,None]; f=np.array([.95,.89,.84])*g_+np.array([.66,.57,.51])*(1-g_); z[...,:3]=z[...,:3]*(1-s[...,None])+f*s[...,None]
-    z[...,:3]=cv2.GaussianBlur(z[...,:3],(0,0),1.2); sp(f'l_{g}_1',z)
-    # 2 ferner Baumgürtel, halbe Größe, etwas unscharf
-    z=np.zeros((150*S,W,4),np.float32); lin=128*S+welle(r,6,5); n={0:30,1:26,2:7}[art] if g!='wald' else 60
-    for i in range(n): x=r.randrange(W); s=L(r.choice(b),2,.8); setze(z,s if r.random()<.5 else s[:,::-1],x,int(lin[(x+s.shape[1]//2)%W])+4*S,r.uniform(.8,1.1))
-    huegel(z,lin,ton,saat+3); sp(f'l_{g}_2',z)
-    # 3 nahe Bäume, volle Größe
-    z=np.zeros((250*S,W,4),np.float32); lin=226*S+welle(r,6,4); n={0:9,1:8,2:5}[art] if g!='wald' else 15
-    for i in range(n): x=int((i+r.uniform(-.25,.25))*W/n); s=L(r.choice(b),1); setze(z,s if r.random()<.5 else s[:,::-1],x,int(lin[(x+s.shape[1]//2)%W])+5*S,r.uniform(.85,1.1))
-    huegel(z,lin,ton,saat+6)
-    if g=='wiese':
-        for i in range(5): setze(z,L('k_zaun',1),(200+i*94)*S,int(lin[(247+i*94)*S])+5*S)
-        setze(z,L('k_schild',1),700*S,int(lin[724*S])+8*S)
-    for i in range(16): x=r.randrange(W); s=L('k_fels_%d'%r.randrange(3),1); setze(z,s,x,int(lin[(x+30*S)%W])+10*S,r.uniform(.8,1))
-    for i in range({0:150,1:50,2:40}[art] if g!='wald' else 100): x=r.randrange(W); s=L('k_gras_%d'%r.randrange(3),1 if r.random()<.5 else 2); setze(z,s,x,int(lin[(x+20*S)%W])+(6+r.randrange(8))*S,r.uniform(.8,1.15))
-    sp(f'l_{g}_3',z)
-    # 4 Straße: Erde mit zwei Fahrspuren
-    O=22; H=(150+O)*S; yy=np.arange(H)[:,None]/S-O; n=fbm(H,W,30,saat+9)*.30+fbm(H,W,5,saat+10)*.35+rausch(H,W,1,saat+13)*.35; q=np.random.default_rng(saat).random((H,W)).astype(np.float32); n=n+(cv2.GaussianBlur(q,(0,0),.7)-.5)*.9; l=.30+(n-.5)*.40
-    for y0,b0 in((26,5),(58,7)): q=(yy-(y0+welle(r,5,.7)[None]))/b0; l=l*(1-.34*np.exp(-q**4)); l=l*(1+.16*np.exp(-((q-1.35)/.35)**2)*(n+.2))
-    l=l*(1-np.clip((yy-70)/140,0,.6)); kante=6+welle(r,14,.8)+(rausch(1,W,3,saat+12)[0]-.5)*4; z=np.dstack([l*.80*ton[0],l*.84*ton[1],l*.98*ton[2],np.clip((yy-kante[None])/1.5,0,1)]).astype(np.float32)
-    for i in range(420): x=r.randrange(W); y=r.randrange((12+O)*S,H); s=L('k_fels_%d'%r.randrange(3),4 if r.random()<.10 else 8 if r.random()<.35 else 16); setze(z,s,x,y,r.uniform(.45,.85))
-    for i in range(130): x=r.randrange(W); s=L('k_gras_%d'%r.randrange(3),1 if r.random()<.6 else 2); setze(z,s,x,(11+O+r.randrange(6))*S if r.random()<.7 else r.randrange((84+O)*S,H),r.uniform(.6,1))
-    sp(f'l_{g}_4',z)
-    # 5 Vordergrund, dunkel und unscharf, weil ganz nah
-    z=np.zeros((120*S,W,4),np.float32)
-    def gross(s,f): return cv2.GaussianBlur(cv2.resize(s,None,fx=f,fy=f,interpolation=cv2.INTER_CUBIC),(0,0),2.4)
-    for i in range(44): x=r.randrange(W); s=gross(L('k_gras_%d'%r.randrange(3),1),r.uniform(1.6,2.4)); setze(z,np.clip(s,0,1),x,(122+r.randrange(12))*S,.28)
-    for i in range(5): x=r.randrange(W); s=gross(L('k_fels_%d'%r.randrange(3),1),2); setze(z,np.clip(s,0,1),x,130*S,.28)
-    sp(f'l_{g}_5',z)
-for i,g in enumerate(GEG): baue(g,40+i*7)
+    l=L[0]
+    if g=='pass':
+        x=0
+        while x<W: b=r.uniform(90,150); h=r.uniform(60,112); m=x+b*.5; l.poly([(x-b*.35,130),(m,130-h),(x+b*1.35,130)],0); l.poly([(m,130-h),(x+b*1.35,130),(m+b*.22,130)],.35); l.poly([(m-h*.20,130-h*.72),(m,130-h),(m+h*.24,130-h*.70),(m+h*.11,130-h*.76),(m+.02*h,130-h*.66),(m-h*.08,130-h*.75)],1); x+=b
+    elif g=='wueste':
+        for i in range(8): x=i*128+r.uniform(-20,20); b=r.uniform(36,70); h=r.uniform(45,100); l.poly([(x-b-14,130),(x-b,130-h*.55),(x-b*.8,130-h),(x+b*.8,130-h),(x+b,130-h*.55),(x+b+14,130)],0); l.poly([(x+b*.25,130-h),(x+b*.8,130-h),(x+b,130-h*.55),(x+b+14,130),(x+b*.4,130)],.6)
+        l.boden(welle(r,112,(2,6),(5,3)))
+    else: l.boden(welle(r,62,(2,20),(3,12),(7,4)))
+    # 2 Hügel mit kleinen Bäumen
+    l=L[1]; f=welle(r,78,(2,12),(3,9),(5,4)); l.boden(f)
+    n=dict(wiese=26,wald=80,wueste=9)[g] if g!='pass' else 44
+    for x in np.sort(r.uniform(0,W,n)): B(l,x,f(x)+3,r.uniform(16,30)*(1.25 if g!='wiese' else 1),r)
+    # 3 Nahes: wenige große Umrisse in Gruppen, dazwischen Ruhe
+    l=L[2]; f=welle(r,222,(2,4),(5,2)); l.boden(f)
+    for x0 in dict(wiese=(90,430,760),wald=(60,270,480,700,900),wueste=(120,520,830))[g] if g!='pass' else (80,360,640,880):
+        for i in range(r.integers(1,4) if g!='wueste' else 1): x=x0+i*46+r.uniform(-12,12); B(l,x,f(x)+2,r.uniform(74,132)*(.62 if g=='wueste' else 1),r)
+    if g=='wiese': zaun(l,250,f(300),9); zaun(l,590,f(640),8)
+    for x in r.uniform(0,W,7): fels(l,x,f(x)+3,r.uniform(7,14),r)
+    # 4 Straße: Grasnarbe, Bahn, ein paar flache Steine und Spuren
+    l=L[3]; l.boden(lambda x:16+1.2*np.sin(x*2*np.pi*9/W),0); l.poly([(-2,30),(W+2,30),(W+2,176),(-2,176)],.62)
+    for x in np.arange(0,W,8.): l.poly([(x-5,31),(x,25+2.5*np.sin(x*.21)),(x+5,31)],0)
+    for i in range(26): x,y=r.uniform(0,W),r.uniform(44,165); l.kreis(x,y,r.uniform(3,9)*(y/80),.80,r.uniform(1,2.2)*(y/80))
+    for y in(52,74,104): 
+        x=r.uniform(0,60)
+        while x<W-60: b=r.uniform(30,110); l.poly([(x,y),(x+b,y-.4),(x+b,y+1.0),(x,y+1.4)],.42); x+=b+r.uniform(30,120)
+    # 5 Vordergrund
+    l=L[4]; f=welle(r,104,(3,3),(7,2)); l.boden(f)
+    for x in np.sort(r.uniform(0,W,60)): (gras if g!='wueste' or r.random()<.5 else fels)(l,x,f(x)+2,r.uniform(9,20),r)
+    for i,l in enumerate(L): l.sichere(f'l_{g}_{i+1}')

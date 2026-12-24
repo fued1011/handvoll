@@ -32,7 +32,7 @@ static func pfeil(c: CanvasItem, p: Vector2, farbe: Color) -> void:
 	c.draw_colored_polygon(PackedVector2Array([p + Vector2(4, -2.4), p + Vector2(8, 0), p + Vector2(4, 2.4)]), farbe)
 
 ## Zutaten, Gerät, Ergebnis als Bilderzeile. "hat" färbt fehlende Zutaten blass. Gibt die Breite zurück.
-static func rezept(c: CanvasItem, r: Array, p: Vector2, k := 13.0, ergebnis := true, geraete: Array = [], farbe := Color("3a2018")) -> float:
+static func rezept(c: CanvasItem, r: Array, p: Vector2, k := 13.0, ergebnis := true, geraete: Array = [], farbe := Color("4a2f3a")) -> float:
 	var x := p.x
 	for i in r[1].size():
 		if i > 0:

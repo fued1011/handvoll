@@ -1,11 +1,11 @@
 class_name Stil
 extends RefCounted
 ## Farben, Schrift, Bilder. Gerechnet wird in Einheiten (480x270 oder 640x360), gezeichnet in voller Auflösung: Jede Einheit sind k Bildschirmpunkte.
-const TINTE := Color("140e10")
-const FACH := Color("1d605b")
+const TINTE := Color("2a1c2e")
+const FACH := Color("5a4654")
 const TAFEL := Color("2a171b")
-const PAPIER := Color("f6dfae")
-const BEIN := Color("f6dfae")
+const PAPIER := Color("f8ebcf")
+const BEIN := Color("fbf1da")
 const MATT := Color("948fa0")
 const BRAUN := Color("40221f")
 const GOLD := Color("ffce5c")
@@ -15,7 +15,7 @@ const GRUEN := Color("96a854")
 const BLAU := Color("86a9c9")
 const HITZE := Color("ee6b1f")
 const MEDAILLE := [Color("c98a54"), Color("bcd7e2"), Color("ffce5c")]
-const FONT := {8: ["grenze-700", 5.6, 9], 19: ["grenze-600", 9.2, 15], 27: ["grenze-700", 13.0, 21], 21: ["grenze-gotisch-700", 11.0, 18]}   # Rolle: Schrift, Höhe der Großbuchstaben, Größe
+const FONT := {8: ["alegreya-sans-800", 5.8, 9], 19: ["alegreya-sans-700", 9.0, 14], 27: ["alegreya-sans-900", 13.0, 20], 21: ["alegreya-800", 11.5, 18]}   # Rolle: Schrift, Höhe der Großbuchstaben, Größe
 static var k := 4                 # so viele Bildschirmpunkte hat ein Pixel
 static var b := 480
 static var h := 270
@@ -62,22 +62,14 @@ static func bild(name: String) -> Texture2D:
 static func hat(name: String) -> bool:
 	return ResourceLoader.exists("res://px/%s.png" % name)
 
-## Farbe und Schnittplan zusammen, für den Druck-Shader.
 static func koerper(name: String) -> Texture2D:
-	var s := name + "#"
-	if not _bild.has(s):
-		var c := CanvasTexture.new()
-		c.diffuse_texture = bild(name)
-		c.normal_texture = bild(name + "_s")
-		c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		_bild[s] = c
-	return _bild[s]
+	return bild(name)
 
-static func druck(grund: float, himmel := 0.12) -> ShaderMaterial:
+static func licht(grund: float, hoechst := 1.15) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://ui/licht/druck.gdshader")
+	m.shader = load("res://ui/licht/licht.gdshader")
 	m.set_shader_parameter("grund", grund)
-	m.set_shader_parameter("himmel_kraft", himmel)
+	m.set_shader_parameter("hoechst", hoechst)
 	return m
 
 static func additiv() -> CanvasItemMaterial:
@@ -169,7 +161,7 @@ static func knopf(t: String, haupt := false) -> Button:
 		s.content_margin_bottom = 1 if z[0] == "pressed" else 3
 		q.add_theme_stylebox_override(z[0], s)
 	for f: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		q.add_theme_color_override(f, Color("140e10") if haupt else BEIN)
+		q.add_theme_color_override(f, Color("2a1c2e") if haupt else BEIN)
 	q.add_theme_color_override("font_disabled_color", Color("d6a574"))
 	return q
 
@@ -194,7 +186,7 @@ static func sterne(c: CanvasItem, m: Vector2, n: int, r := 2.6) -> void:
 	c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
 	for i in n:
 		var o := (m + Vector2((i - (n - 1) / 2.0) * r * 1.75, 0)) * 4.0
-		for lage: Array in [[r + 1.3, TINTE], [r, Color("f7bf3a")]]:
+		for lage: Array in [[r + 1.3, TINTE], [r, Color("ffd050")]]:
 			var p := PackedVector2Array()
 			for k in 10:
 				p.append(o + Vector2.from_angle(-PI / 2 + k * PI / 5) * (lage[0] if k % 2 == 0 else lage[0] * 0.48) * 4.0)

@@ -1,8 +1,8 @@
-"""Die blinden Passagiere: gezeichnete Formen statt 3D, danach dieselbe Schnitzmaschine (schneiden.py).
+"""Die blinden Passagiere: gezeichnete Formen statt 3D, danach dieselbe Malweise (sauber.py).
 Maße in Feldern, y nach unten, Blick nach rechts. Aufruf: python3 tiere.py [name,...] -> ../i_*.png, ../d_*.png"""
 import numpy as np, cv2, sys, zlib
-from schneiden import schneide, fest, schrumpf, speichere, druck, TINTE
-from holzfarben import rgb
+from sauber import male, sp, zeichen, bogen
+from palette import rgb
 K=96; UE=2          # Bildpunkte je Feld, Überabtastung
 def kurve(p,zu=True,n=14):
     p=np.array(p,float); m=len(p); o=[]
@@ -158,12 +158,5 @@ if __name__=='__main__':
     nur=sys.argv[1].split(',') if len(sys.argv)>1 else list(MASS); ims=[]
     for n in MASS:
         if n not in nur: continue
-        t=Blatt(*MASS[n]); globals()[n](t); B=t.fertig(); saat=zlib.crc32(n.encode())%90
-        o,s=schneide(B,2.25,.62,saat); speichere('i_'+n,o,s); o2,s2=schneide(B,2.4,.70,saat); d=fest(o2,s2,.98); h,w=d.shape[:2]; f=min(1,300/max(h,w)); speichere('d_'+n,schrumpf(d,(round(w*f),round(h*f))),None,False); ims.append(d)
-    A=np.full((1330,1700,3),(.15,.11,.10),np.float32); x=y=16; z=0
-    for d in ims:
-        h,w=d.shape[:2]
-        if x+w>1690: x=16; y+=z+14; z=0
-        if y+h<1330: A[y:y+h,x:x+w]=A[y:y+h,x:x+w]*(1-d[...,3:])+d[...,:3]*d[...,3:]
-        x+=w+18; z=max(z,h)
-    cv2.imwrite('/tmp/tiere.png',(A[...,::-1]*255).astype(np.uint8))
+        t=Blatt(*MASS[n]); globals()[n](t); d=male(t.fertig(),2.25,.9); sp('i_'+n,d); zeichen(n,d); ims.append(d)
+    bogen(ims,'/tmp/tiere.png',mass=(1400,1900))
