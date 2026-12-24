@@ -2,6 +2,8 @@
 Aufruf: python3 schneiden.py [name,...] [--probe]"""
 import numpy as np, cv2, glob, os, sys
 hier=os.path.dirname(os.path.abspath(__file__)); aus=os.path.join(hier,'..')
+TINTE=np.array([0x14,0x0e,0x10],np.float32)/255
+SCHMAL={'schwert','runenschwert','axt','kristall','kraut','pilz','glas','heiltrank','zaubertrank','brandflasche','greifer','met','wasser'}      # dünne Dinge brauchen einen dünnen Umriss
 def rausch(h,w,sx,sy,saat):
     r=np.random.default_rng(saat); return cv2.resize(r.random((int(h/sy)+4,int(w/sx)+4)).astype(np.float32),(int(w)+int(3*sx),int(h)+int(3*sy)),interpolation=cv2.INTER_CUBIC)[:h,:w]
 def gleich(a,m):
@@ -39,14 +41,13 @@ def schneide(B,f=1.0,dick=1.0,saat=3):
     grob=streifen(tx,ty,5.5*f,34*f,saat+5); fein=streifen(tx,ty,2.6*f,16*f,saat+9); m=fest if fest.any() else np.ones_like(fest); cut=gleich(gleich(grob,m)*.78+gleich(fein,m)*.22,m)
     # Hohlkehlen: nahe an inneren Kanten eher schwarz
     cut=np.clip(cut+.22*np.exp(-di/(5*f))+.18*np.exp(-da/(6*f)),0,1)
-    cut=np.where(leucht,.0,cut); cut=np.where(cv2.erode(fest.astype(np.uint8),np.ones((3,3)))>0,np.maximum(cut,linie),1)      # Umriss: immer schwarz (1)
+    cut=np.where(leucht,.0,cut); cut=np.maximum(cut,linie)      # Umriss: immer schwarz (1)
     # Druckkorn und leichte Farbunterschiede je Teil
     r=np.random.default_rng(saat); korn=cv2.GaussianBlur(r.random((h,w)).astype(np.float32),(0,0),.8*f); korn=(korn-korn.mean())/korn.std(); wolke=rausch(h,w,14*f,14*f,saat+3)-.5; teil=np.modf(idd[...,0]*7.13)[0]-.5
     c=c*(1+.055*korn[...,None]+.16*wolke[...,None]+.16*teil[...,None]*~leucht[...,None]); A=np.maximum(a,la)
     out=np.dstack([np.clip(c,0,1),A]); plan=np.dstack([cut,nx*.5+.5,nz*.5+.5]); sl=np.s_[rand:-rand,rand:-rand]
-    w_=cv2.GaussianBlur((fest).astype(np.float32),(0,0),3*f); cc=cv2.GaussianBlur(out[...,:3]*fest[...,None],(0,0),3*f)/np.maximum(w_,1e-3)[...,None]; out[...,:3]=np.where(fest[...,None],out[...,:3],np.clip(cc,0,1))
+    w_=cv2.GaussianBlur((fest).astype(np.float32),(0,0),3*f); cc=cv2.GaussianBlur(out[...,:3]*fest[...,None],(0,0),3*f)/np.maximum(w_,1e-3)[...,None]; out[...,:3]=np.where(fest[...,None],out[...,:3],TINTE)      # draußen Tinte, sonst bleibt ein heller Saum
     return out[sl],plan[sl]
-TINTE=np.array([0x14,0x0e,0x10],np.float32)/255
 def druck(o,p,ton,f=1.0):
     k=np.clip((ton-p[...,0])/(.05)+.5,0,1); k=np.where(p[...,0]>.985,0,k); return np.dstack([o[...,:3]*k[...,None]+TINTE*(1-k[...,None]),o[...,3]])
 
@@ -64,7 +65,7 @@ if __name__=='__main__':
         if n.startswith(('wi_','raeuber','rad_1','rad_2','rad_3','rad_4','rad_5')) or (nur and not any(n.startswith(x) for x in nur)): continue
         if n.startswith('k_'):
             o,s=schneide(np.load(p),1.0); d=fest(o,s,.55); cv2.imwrite(f'/tmp/hs/{n}.png',(np.dstack([d[...,2::-1],d[...,3]])*255).astype(np.uint8)); continue
-        o,s=schneide(np.load(p),2.25 if n.startswith('i_') else 1.1,0.95 if n.startswith('i_') else 1.0)
+        o,s=schneide(np.load(p),2.25 if n.startswith('i_') else 1.1,(.55 if n[2:] in SCHMAL else .95) if n.startswith('i_') else 1.0)
         if n.startswith('u_'): speichere(n,fest(o,s,.62 if n=='u_theke' else 1.05),s,False); continue
         speichere(n,o,s)
         if n.startswith('i_') and 'rueck' not in n:      # Zeichenfassung: dickerer Strich, weniger Schnitte

@@ -14,11 +14,13 @@ def ding_(n,b,h,rand=.06,dehn=1.18):
 def flasche(m,b=.42,hals=.18,kork='schnitt'):
     kug(.5,.4,.62,b,m,(1,1,1.12),4); zyl(.5,.4,1.22,hals,.50,'glas'); ring(.5,.4,1.42,hals+.02,.05,'messing'); zyl(.5,.4,1.60,hals*.85,.26,kork); kug(.36,.02,.86,.07,'schaum',(1,.4,1.6)); ring(.5,.4,.14,.24,.04,'messing')
 def klinge(l,m,z0=1.35,w=.20):
+    if 'HOLZSCHNITT' in globals(): w*=1.35
     for s,ww in((m,w),):
         bpy.ops.mesh.primitive_cone_add(vertices=4,radius1=ww,radius2=ww*.8,depth=l,location=(.5,.4,z0+l/2),rotation=(0,0,0)); o=bpy.context.object; o.scale=(1,.35,1); ding(o,s,.01)
         bpy.ops.mesh.primitive_cone_add(vertices=4,radius1=ww*.8,radius2=0,depth=.45,location=(.5,.4,z0+l+.225)); o=bpy.context.object; o.scale=(1,.35,1); ding(o,s,0)
     box(.5,.30,z0+l*.45,.035,.06,l*.8,'eisen',0)
-def griff(z0=1.35):
+def griff(z0=1.35):      # Griff und Parierstange kräftig, sonst bleibt im Druck nur ein Stab
+    if 'HOLZSCHNITT' in globals(): zyl(.5,.4,z0-.55,.15,.95,'schnitt'); kug(.5,.4,z0-1.08,.21,'messing'); box(.5,.36,z0-.05,.96,.26,.26,'messing',.05); return
     zyl(.5,.4,z0-.55,.09,.85,'leder'); [ring(.5,.4,z0-.85+i*.15,.10,.022,'messing') for i in range(5)]; kug(.5,.4,z0-1.08,.16,'messing'); box(.5,.38,z0-.05,.92,.22,.16,'messing',.05); kug(.06,.38,z0-.05,.10,'messing'); kug(.94,.38,z0-.05,.10,'messing')
 def aus_alt(n): return lambda: ALT[n][0]()
 for n,a,b,h in(('erz','erz',2,2),('kohle','kohle',1,1),('sand','sand',2,2),('pilz','pilz',1,1),('fleisch','fleisch',2,3),('braten','braten',2,3),('drachenei','drachenei',4,4),('nimmersatt','nimmersatt',5,5)): I[n]=(aus_alt(a),b,h,.04 if b>3 else .06,1.3)
