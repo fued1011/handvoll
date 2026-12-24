@@ -336,10 +336,10 @@ class Karten extends Control:
 				draw_rect(r.grow(1), Stil.GOLD, false, 1)
 			var m := r.position + Vector2(G.x / 2.0, 0)
 			Ware.klein(self, k.bild, m + Vector2(0, 32), Vector2(56, 40))
-			Stil.schreibe(self, k.name, m + Vector2(0, 62), 21 if Stil.breite(k.name, 21) < 118 else 19, Color("34101a"))
-			Stil.absatz(self, k.text, r.position + Vector2(10, 82), G.x - 20, 19, Color("5c3228"), true)
+			Stil.schreibe(self, k.name, m + Vector2(0, 62), 21 if Stil.breite(k.name, 21) < 118 else 19, Color("140e10"))
+			Stil.absatz(self, k.text, r.position + Vector2(10, 82), G.x - 20, 19, Color("3a2018"), true)
 			if k.fuss != "":
-				Stil.schreibe(self, k.fuss, r.position + Vector2(G.x / 2.0, G.y - 14), 19, Color("a4623f"))
+				Stil.schreibe(self, k.fuss, r.position + Vector2(G.x / 2.0, G.y - 14), 19, Color("a63a1c"))
 
 ## Ein Brief: Anfang und Ende der Reise.
 class Brief extends Control:
@@ -362,12 +362,12 @@ class Brief extends Control:
 		draw_style_box(Stil.flaeche("u_papier", 10), Rect2(o, Vector2(300, h)))
 		draw_style_box(Stil.flaeche("u_tafel", 6), Rect2(o + Vector2(12, 14), Vector2(62, 62)))
 		draw_texture(Stil.bild("p_" + kunde), o + Vector2(15, 17))
-		Stil.schreibe_links(self, titel, o + Vector2(86, 24), 21, Color("34101a"))
-		Stil.absatz(self, text.substr(0, int(t * 60.0)), o + Vector2(86, 44), 200, 19, Color("5c3228"))
+		Stil.schreibe_links(self, titel, o + Vector2(86, 24), 21, Color("140e10"))
+		Stil.absatz(self, text.substr(0, int(t * 60.0)), o + Vector2(86, 44), 200, 19, Color("3a2018"))
 		var y := 96.0
 		for z: Array in zeilen:
 			Stil.schreibe_links(self, z[0], o + Vector2(20, y), 19, Color("7d4632"))
-			Stil.schreibe_links(self, z[1], o + Vector2(130, y), 19, Color("34101a"))
+			Stil.schreibe_links(self, z[1], o + Vector2(130, y), 19, Color("140e10"))
 			y += 16
 		if bestes != "":
 			draw_texture(Stil.bild("u_fach"), o + Vector2(190, 92))

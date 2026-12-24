@@ -1,7 +1,8 @@
 class_name Stil
 extends RefCounted
 ## Farben, Schrift, Bilder. Gerechnet wird in Einheiten (480x270 oder 640x360), gezeichnet in voller Auflösung: Jede Einheit sind k Bildschirmpunkte.
-const TINTE := Color("0b0a14")
+const TINTE := Color("140e10")
+const FACH := Color("1d605b")
 const TAFEL := Color("2a171b")
 const PAPIER := Color("f6dfae")
 const BEIN := Color("f6dfae")
@@ -49,7 +50,7 @@ static func bild(name: String) -> Texture2D:
 	if not _bild.has(name):
 		var n: String = {"s_wasser": "z_naesse", "m_wasser": "z_naesse", "s_rauch": "z_rauch", "m_rauch": "z_rauch", "z_frost": "z_kaelte"}.get(name, name)
 		var i: Image = (load("res://px/%s.png" % n) as Texture2D).get_image()
-		var teil := 2 if n.begins_with("l_") or n.begins_with("k_") or n.begins_with("o_") or n == "raeuber" or (n.ends_with("_n") and not n.begins_with("o_")) else 4
+		var teil := 2 if n.begins_with("l_") or n.begins_with("k_") or n == "raeuber" or n.ends_with("_n") else 4
 		var g := i.get_size() / teil
 		if not n.begins_with("l_"):
 			i.generate_mipmaps()
@@ -61,15 +62,23 @@ static func bild(name: String) -> Texture2D:
 static func hat(name: String) -> bool:
 	return ResourceLoader.exists("res://px/%s.png" % name)
 
-## Bild samt Normalen, damit Ofen und Glut es von der Seite beleuchten.
+## Farbe und Schnittplan zusammen, für den Druck-Shader.
 static func koerper(name: String) -> Texture2D:
 	var s := name + "#"
 	if not _bild.has(s):
 		var c := CanvasTexture.new()
 		c.diffuse_texture = bild(name)
-		c.normal_texture = bild(name + "_n")
+		c.normal_texture = bild(name + "_s")
+		c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_bild[s] = c
 	return _bild[s]
+
+static func druck(grund: float, himmel := 0.12) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://ui/licht/druck.gdshader")
+	m.set_shader_parameter("grund", grund)
+	m.set_shader_parameter("himmel_kraft", himmel)
+	return m
 
 static func additiv() -> CanvasItemMaterial:
 	if _add == null:
@@ -160,6 +169,22 @@ static func knopf(t: String, haupt := false) -> Button:
 		s.content_margin_bottom = 1 if z[0] == "pressed" else 3
 		q.add_theme_stylebox_override(z[0], s)
 	for f: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		q.add_theme_color_override(f, Color("34101a") if haupt else BEIN)
+		q.add_theme_color_override(f, Color("140e10") if haupt else BEIN)
 	q.add_theme_color_override("font_disabled_color", Color("d6a574"))
 	return q
+
+## Kreis, Bogen und Strich mit scharfer Kante: im Maßstab des Bildschirms gezeichnet, sonst wird der Rand vier Punkte weich.
+static func kreis(c: CanvasItem, m: Vector2, r: float, f: Color) -> void:
+	c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
+	c.draw_circle(m * 4.0, r * 4.0, f, true, -1.0, true)
+	c.draw_set_transform(Vector2.ZERO)
+
+static func bogen(c: CanvasItem, m: Vector2, r: float, von: float, bis: float, f: Color, dick: float) -> void:
+	c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
+	c.draw_arc(m * 4.0, r * 4.0, von, bis, 48, f, dick * 4.0, true)
+	c.draw_set_transform(Vector2.ZERO)
+
+static func strich(c: CanvasItem, a: Vector2, z: Vector2, f: Color, dick: float) -> void:
+	c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
+	c.draw_line(a * 4.0, z * 4.0, f, dick * 4.0, true)
+	c.draw_set_transform(Vector2.ZERO)

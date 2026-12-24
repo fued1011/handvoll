@@ -18,17 +18,35 @@ var _puffs: Array = []
 var _puff := 0.0
 var _hinten := Node2D.new()
 var _feuer := Node2D.new()
+var _linien := Node2D.new()
+var _kammern := Node2D.new()
 var _innen := Node2D.new()
+var _ueber := Node2D.new()
+var _stoffe: Array[ShaderMaterial] = []
 var _aussen := Node2D.new()
 var _glut := Node2D.new()
 var _oben := Node2D.new()
 var _flammen := {}
+var _schwall := {}
 var _qualm := Node2D.new()
 
 func _ready() -> void:
 	_glut.material = Stil.additiv()
-	for n: Node in [_qualm, _hinten, _feuer, _innen, koerner, _aussen, _glut, _oben]:
+	for n: Node in [_qualm, _hinten, _linien, _kammern, _feuer, _innen, _ueber, koerner, _aussen, _glut, _oben]:
 		add_child(n)
+	_stoffe = [Stil.druck(0.05, 0.0), Stil.druck(0.80, 0.10), Stil.druck(0.46, 0.26)]      # Rückwand, Ware, Wagen
+	_stoffe[0].set_shader_parameter("licht_mal", 0.62)
+	_stoffe[0].set_shader_parameter("hoechst", 0.66)
+	_stoffe[0].set_shader_parameter("ton", Vector3(0.62, 0.60, 0.66))
+	_hinten.material = _stoffe[0]
+	_innen.material = _stoffe[1]
+	_aussen.material = _stoffe[2]
+	_stoffe.append(Stil.druck(0.42, 0.0))
+	_stoffe[3].set_shader_parameter("hoechst", 0.8)
+	_kammern.material = _stoffe[3]
+	_kammern.draw.connect(_male_kammern)
+	_linien.draw.connect(_male_linien)
+	_ueber.draw.connect(_male_ueber)
 	_hinten.draw.connect(_male_hinten)
 	_innen.draw.connect(_male_innen)
 	_aussen.draw.connect(_male_aussen)
@@ -122,7 +140,7 @@ func _process(dt: float) -> void:
 						koerner.funken(p, 3, 40.0, 0.4)
 	_puff -= dt
 	if lok and _puff < 0.0:
-		_puff = 0.12 if faehrt else 0.26
+		_puff = 0.34 if faehrt else 0.55
 		_puffs.append([Vector2(masse().x + 14 + 70, masse().y - 96), Vector2(randf_range(-7, 7), randf_range(-46, -34)), 0.0, randi() % 5, randf() * TAU])
 	for i in range(_puffs.size() - 1, -1, -1):
 		var q: Array = _puffs[i]
@@ -131,23 +149,70 @@ func _process(dt: float) -> void:
 		q[0] += q[1] * dt
 		if q[2] > 3.6:
 			_puffs.remove_at(i)
-	for n: Node2D in [_hinten, _innen, _aussen, _glut, _oben, _qualm]:
+	_beleuchte()
+	for n: Node2D in [_hinten, _linien, _kammern, _innen, _ueber, _aussen, _glut, _oben, _qualm]:
 		n.queue_redraw()
 
+## Alles Licht im Wagen: Feuer flackert langsam, Laternen stehen.
+func _beleuchte() -> void:
+	var li := PackedVector4Array()
+	var o := global_position
+	for t: Dictionary in raster.dinge.values():
+		if t.art == "ofen" and t.id != verdeckt and li.size() < 5:
+			var m := o + kammer_rechteck(t.id).get_center() + Vector2(0, 6)
+			var an: bool = not t.arbeit.is_empty()
+			_schwall[t.id] = lerpf(_schwall.get(t.id, 0.0), 1.0 if an else 0.0, 0.03)
+			var f := 0.95 + 0.035 * sin(_t * 1.7 + t.id) + 0.015 * sin(_t * 2.9 + t.id * 2.0)
+			li.append(Vector4(m.x, m.y, 78.0 + 130.0 * _schwall[t.id], (0.62 + 1.15 * _schwall[t.id]) * f))
+	for p in _haken():
+		li.append(Vector4(o.x + p.x, o.y + p.y + 18, 74, 0.85))
+	li.append(Vector4(o.x + masse().x * 0.5, o.y - 6, masse().x * 0.75, 0.42))
+	var n := li.size()
+	while li.size() < 8:
+		li.append(Vector4(0, 0, 1, 0))
+	for m in _stoffe:
+		m.set_shader_parameter("lichter", li)
+		m.set_shader_parameter("zahl", n)
+
 func _male_hinten() -> void:
-	var g := masse()
-	_hinten.draw_rect(Rect2(-6, -8, g.x + 12, g.y + 18), Color("0c0a10"))
-	_hinten.draw_texture(Stil.bild("wr_%d_%d" % [raster.b / 3, raster.h / 3]), Vector2.ZERO, Color(0.72, 0.62, 0.60))
-	var c := Color(1, 0.86, 0.66, 0.15 + 0.16 * gitter)
-	for x in raster.b + 1:
-		_hinten.draw_line(Vector2(x * Ware.Z, 0), Vector2(x * Ware.Z, g.y), c, 0.25)
-	for y in raster.h + 1:
-		_hinten.draw_line(Vector2(0, y * Ware.Z), Vector2(g.x, y * Ware.Z), c, 0.25)
+	_hinten.draw_texture(Stil.koerper("wr_%d_%d" % [raster.b / 3, raster.h / 3]), Vector2.ZERO)
+
+func _male_kammern() -> void:
 	for t: Dictionary in raster.dinge.values():
 		if t.has("arbeit") and Raster.art(t.art).has("kammer") and t.id != verdeckt:
 			var k := kammer_rechteck(t.id)
 			k.position += (_ort.get(t.id, feld_ecke(t.id)) as Vector2) - feld_ecke(t.id)
-			_hinten.draw_texture_rect(Stil.bild("i_rueck_" + t.art), k, false)
+			_kammern.draw_texture_rect(Stil.koerper("i_rueck_" + t.art), k, false)
+
+func _male_linien() -> void:
+	var g := masse()
+	var c := Color(0.95, 0.86, 0.68, 0.10 + 0.30 * gitter)
+	for x in raster.b + 1:
+		_linien.draw_line(Vector2(x * Ware.Z, 0), Vector2(x * Ware.Z, g.y), c, 0.25)
+	for y in raster.h + 1:
+		_linien.draw_line(Vector2(0, y * Ware.Z), Vector2(g.x, y * Ware.Z), c, 0.25)
+
+func _male_ueber() -> void:
+	for t: Dictionary in raster.dinge.values():
+		if t.id == verdeckt or not t.has("arbeit") or not Raster.art(t.art).has("kammer"):
+			continue
+		var k := kammer_rechteck(t.id)
+		k.position += (_ort.get(t.id, feld_ecke(t.id)) as Vector2) - feld_ecke(t.id)
+		if t.art == "kessel" and not t.arbeit.is_empty():
+			var ob := k.position.y + k.size.y * 0.34
+			_ueber.draw_rect(Rect2(k.position.x, ob, k.size.x, k.end.y - ob), Color(0.25, 0.62, 0.55, 0.55))
+			for i in 5:
+				var u := fposmod(_t * (0.25 + i * 0.05) + i * 0.37, 1.0)
+				var p := Vector2(k.position.x + k.size.x * (0.14 + 0.18 * i), lerpf(k.end.y, ob, u))
+				Stil.kreis(_ueber, p, 1.4 + (i % 3) * 0.5, Stil.TINTE)
+				Stil.kreis(_ueber, p, 0.8 + (i % 3) * 0.5, Stil.BEIN)
+			_ueber.draw_line(Vector2(k.position.x, ob), Vector2(k.end.x, ob), Stil.TINTE, 1.2)
+		if gitter > 0.02:
+			var c := Color(0.95, 0.86, 0.68, 0.35 * gitter)
+			for x in range(1, int(k.size.x / Ware.Z + 0.5)):
+				_ueber.draw_line(k.position + Vector2(x * Ware.Z, 0), k.position + Vector2(x * Ware.Z, k.size.y), c, 0.25)
+			for y in range(1, int(k.size.y / Ware.Z + 0.5)):
+				_ueber.draw_line(k.position + Vector2(0, y * Ware.Z), k.position + Vector2(k.size.x, y * Ware.Z), c, 0.25)
 
 func _male_innen() -> void:
 	for lage in 2:
@@ -163,52 +228,29 @@ func _male_innen() -> void:
 			if not geraet:
 				var g := raster.geraet_von(t.id)
 				if g != 0 and raster.dinge[g].art == "ofen":
-					f = Color(1.25, 0.95, 0.78)
+					f = Color(1.3, 1, 1)
 				if t.get("kalt", 0.0) > 0.0:
-					f = f.lerp(Color(0.45, 0.62, 0.95), t.kalt)
+					f = f.lerp(Color(0.6, 1, 1), t.kalt)
 			Ware.male(_innen, t.art, p, t.d, f, not geraet, s)
-			if geraet and Raster.art(t.art).has("kammer"):
-				var k := kammer_rechteck(t.id)
-				k.position += p - feld_ecke(t.id)
-				if t.art == "kessel" and not t.arbeit.is_empty():
-					_innen.draw_rect(Rect2(k.position + Vector2(0, k.size.y * 0.3), k.size * Vector2(1, 0.7)), Color(0.25, 0.62, 0.55, 0.30))
-				if gitter > 0.02:
-					for x in range(1, int(k.size.x / Ware.Z + 0.5)):
-						_innen.draw_line(k.position + Vector2(x * Ware.Z, 0), k.position + Vector2(x * Ware.Z, k.size.y), Color(1, 0.9, 0.7, 0.14 * gitter), 0.25)
-					for y in range(1, int(k.size.y / Ware.Z + 0.5)):
-						_innen.draw_line(k.position + Vector2(0, y * Ware.Z), k.position + Vector2(k.size.x, y * Ware.Z), Color(1, 0.9, 0.7, 0.14 * gitter), 0.25)
 
 func _male_aussen() -> void:
 	var g := masse()
-	var ton := Color(0.74, 0.68, 0.74)
+	var ton := Color.WHITE
 	if lok:
-		_aussen.draw_texture(Stil.bild("lok"), Vector2(g.x + 14, g.y - 101), ton)
-	_aussen.draw_texture(Stil.bild("w_%d_%d" % [raster.b / 3, raster.h / 3]), Vector2(-32, -72), ton)
+		_aussen.draw_texture(Stil.koerper("lok"), Vector2(g.x + 14, g.y - 101), ton)
+	_aussen.draw_texture(Stil.koerper("w_%d_%d" % [raster.b / 3, raster.h / 3]), Vector2(-32, -72), ton)
 	for x: float in [26.0, g.x - 26] + ([g.x + 76] if lok else []):
 		_aussen.draw_set_transform(Vector2(x, g.y + 24), fposmod(_rad, TAU))
-		_aussen.draw_texture(Stil.bild("rad_0"), Vector2(-21, -21), ton)
+		_aussen.draw_texture(Stil.koerper("rad_0"), Vector2(-21, -21), ton)
 	_aussen.draw_set_transform(Vector2.ZERO)
 	for p in _haken():
-		_aussen.draw_texture(Stil.bild("laterne"), p - Vector2(8, 0))
+		_aussen.draw_texture(Stil.koerper("laterne"), p - Vector2(8, 0))
 
 func _haken() -> Array[Vector2]:
 	return [Vector2(-22, 4), Vector2(masse().x + 25, 6)]
 
 func _male_glut() -> void:
-	var f := 0.96 + 0.04 * sin(_t * 2.1)
-	var g := masse()
-	for p in _haken():
-		Stil.schein(_glut, p + Vector2(0, 18), 32, Color(1, 0.62, 0.24, 0.42 * f))
-	Stil.schein(_glut, Vector2(g.x * 0.5, 4), g.x * 0.55, Color(1, 0.62, 0.3, 0.20 * f))
-	if lok:
-		Stil.schein(_glut, Vector2(g.x + 65, g.y - 16), 24, Color(1, 0.38, 0.08, 0.75 * f))
-		Stil.schein(_glut, Vector2(g.x + 124, g.y - 67), 20, Color(1, 0.84, 0.55, 0.9))
-	for t: Dictionary in raster.dinge.values():
-		if t.art == "ofen" and t.id != verdeckt:
-			var k := kammer_rechteck(t.id)
-			Stil.schein(_glut, k.get_center(), 40, Color(1, 0.36, 0.08, 0.30 * f))
-			for i: int in raster.inhalt(t.id):
-				Stil.schein(_glut, mitte(i), 14, Color(1, 0.42, 0.10, 0.35 * f))
+	pass
 
 ## Fortschritt, Warnungen, Leuchten.
 func _male_oben() -> void:
@@ -239,19 +281,25 @@ func _male_oben() -> void:
 
 ## Kleine Uhr mit dem Bild dessen, was gerade entsteht.
 static func uhr(c: CanvasItem, m: Vector2, u: float, a: String, stau: bool, r := 7.5) -> void:
-	c.draw_circle(m, r + 1.2, Color(0.06, 0.03, 0.03, 0.88), true, -1.0, true)
-	c.draw_arc(m, r - 0.2, 0, TAU, 40, Color(0.35, 0.24, 0.18), 1.6, true)
+	Stil.kreis(c, m, r + 1.6, Stil.TINTE)
+	Stil.kreis(c, m, r + 0.6, Color("5b2a18"))
 	if u > 0.01:
-		c.draw_arc(m, r - 0.2, -PI / 2, -PI / 2 + TAU * u, 40, Stil.ROT if stau else Stil.GOLD, 1.8, true)
+		var g := PackedVector2Array([m * 4.0])
+		for i in 33:
+			g.append((m + Vector2.from_angle(-PI / 2 + TAU * minf(u, 0.999) * i / 32.0) * (r + 0.6)) * 4.0)
+		c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
+		c.draw_colored_polygon(g, Stil.ROT if stau else Color("f7bf3a"))
+		c.draw_set_transform(Vector2.ZERO)
+	Stil.kreis(c, m, r - 1.3, Stil.TINTE)
+	Stil.kreis(c, m, r - 2.0, Stil.BEIN)
 	if a != "":
-		Ware.klein(c, a, m, Vector2(r, r) * 1.35)
+		Ware.klein(c, a, m, Vector2(r, r) * 1.3)
 
 func _male_qualm() -> void:
 	for p: Array in _puffs:
 		var u: float = p[2] / 3.6
-		var c := Color(0.62, 0.62, 0.72).lerp(Color(0.30, 0.33, 0.48), minf(1.0, u * 1.2))
-		c.a = smoothstep(0.0, 0.05, u) * (1.0 - u) * (1.0 - u) * 0.62
-		var r := 7.0 + 30.0 * sqrt(u)
-		_qualm.draw_set_transform(p[0], p[4] + u * 0.7)
+		var c := Color(1, 1, 1, smoothstep(1.0, 0.75, u))
+		var r := (5.0 + 15.0 * sqrt(u)) * smoothstep(1.05, 0.55, u)
+		_qualm.draw_set_transform(p[0], p[4] * 0.05 + u * 0.4)
 		_qualm.draw_texture_rect(Stil.bild("dampf_%d" % p[3]), Rect2(-r, -r, r * 2, r * 2), false, c)
 	_qualm.draw_set_transform(Vector2.ZERO)
