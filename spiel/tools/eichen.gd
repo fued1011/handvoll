@@ -34,8 +34,9 @@ func _init() -> void:
 			while l.phase == "fahrt":
 				l.schritt(0.1)
 				b.schritt(0.1)
+			b.waehle_tier()
 			if l.halt < Laden.HALTE:
 				b.kaufe_geraet()
 				b.plane()
-		print("reise %d%s bedient %d verpasst %d griffe %d gewartet %d" % [int(a[0]) + n, zeile, l.bilanz.bedient, l.bilanz.verpasst, b.griffe, b.gewartet])
+		print("reise %d%s [%s] bedient %d verpasst %d griffe %d gewartet %d" % [int(a[0]) + n, zeile, " ".join(l.raster.tiere().map(func(t: Dictionary) -> String: return "%s%d" % [t.art, t.get("stufe", 1)])), l.bilanz.bedient, l.bilanz.verpasst, b.griffe, b.gewartet])
 	quit()

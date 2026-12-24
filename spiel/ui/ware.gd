@@ -51,3 +51,18 @@ static func rezept(c: CanvasItem, r: Array, p: Vector2, k := 13.0, ergebnis := t
 		klein(c, Raster.ergebnis(r)[0], Vector2(x + k * 0.6, p.y), Vector2(k, k) * 1.2)
 		x += k * 1.2
 	return x - p.x
+
+const WUNSCH := {"essen": ["brot", "braten", "suppe", "festmahl"], "eisen": ["axt", "schild", "schwert", "laterne"], "trank": ["met", "heiltrank", "brandflasche", "zaubertrank"], "egal": ["festmahl", "schild", "zaubertrank", "laterne"]}
+
+## Was jemand will: ein bestimmtes Ding, oder reihum Beispiele aus dem, was passt.
+static func wunsch(c: CanvasItem, q: Dictionary, m: Vector2, platz: Vector2) -> void:
+	if q.art != "":
+		klein(c, q.art, m, platz)
+		return
+	var t := Time.get_ticks_msec() / 1500.0
+	var l: Array = WUNSCH[q.klasse]
+	var u := fposmod(t, 1.0)
+	klein(c, l[int(t) % l.size()], m, platz * (1.0 - 0.25 * smoothstep(0.85, 1.0, u) - 0.25 * smoothstep(0.12, 0.0, u)))
+
+static func wunsch_name(q: Dictionary) -> String:
+	return Raster.art(q.art).name if q.art != "" else Raster.spiel().klassen[q.klasse].name

@@ -12,6 +12,7 @@ var dinge := {}
 var feld := PackedInt32Array()      # wer liegt hier (Ding oder Wand eines Geräts)
 var kammer := PackedInt32Array()    # zu welchem Gerät gehört dieses Feld als Kammer
 var naechste_id := 1
+var hast := 0.0                     # so viel schneller arbeitet gerade alles (Laden setzt es)
 
 static func art(a: String) -> Dictionary:
 	if _dinge.is_empty():
@@ -29,6 +30,27 @@ static func spiel() -> Dictionary:
 
 static func ist_geraet(a: String) -> bool:
 	return art(a).get("geraet", false)
+
+static func ist_tier(a: String) -> bool:
+	return art(a).get("tier", false)
+
+## Was ein Tier auf dieser Stufe bewirkt.
+static func kraft(t: Dictionary) -> float:
+	return float(art(t.art).st[int(t.get("stufe", 1)) - 1])
+
+static func wirkt(a: String) -> String:
+	return art(a).wirkt[0] if ist_tier(a) else ""
+
+## Der Satz zu einem Tier, mit der Zahl seiner Stufe.
+static func tiersatz(a: String, stufe: int) -> String:
+	var k: float = art(a).st[stufe - 1]
+	var z := str(int(k)) if is_equal_approx(k, roundf(k)) else ("%.1f" % k).replace(".", ",")
+	if wirkt(a) in ["guete", "reift"]:
+		z = ["einen Stern", "zwei Sterne", "drei Sterne"][stufe - 1]
+	return (art(a).text as String) % z
+
+func tiere(wirkung := "") -> Array:
+	return dinge.values().filter(func(t: Dictionary) -> bool: return ist_tier(t.art) and (wirkung == "" or wirkt(t.art) == wirkung))
 
 static func wert(a: String) -> int:
 	return int(art(a).wert)
@@ -214,6 +236,43 @@ func _unterbrich(id: int) -> void:
 		if t.has("arbeit"):
 			t.arbeit = t.arbeit.filter(func(j: Dictionary) -> bool: return not j.ids.has(id))
 
+## Bester Platz für ein Tier: neben dem, worauf es wirkt, sonst in eine Ecke, damit wenig Raum zerfällt.
+func platz_fuer_tier(a: String) -> Array:
+	var best: Array = []
+	var gut := -1.0
+	for y in h:
+		for x in b:
+			if not passt(a, x, y, 0) or kammer[y * b + x] != 0:
+				continue
+			var s := 0.0
+			var bei_ := {}
+			for q: Vector2i in form(a):
+				for n: Vector2i in NACHBARN:
+					var p := q + n
+					if p.x >= 0 and p.y >= 0 and p.x < mass(a).x and p.y < mass(a).y:
+						continue
+					p += Vector2i(x, y)
+					var i := bei(p)
+					if not drin(p) or i != 0:
+						s += 1.0
+					if i != 0:
+						bei_[i] = true
+			for i: int in bei_:
+				var g: Dictionary = dinge[i]
+				var w: Array = art(a).wirkt
+				if (w[0] == "guete" and g.art == w[1]) or (w[0] in ["nah", "doppelt"] and g.has("arbeit") and art(g.art).has("kammer")):
+					s += 40.0
+			if w_frei(a, x, y):
+				s -= 6.0
+			if s > gut:
+				gut = s
+				best = [x, y, 0]
+	return best
+
+## Steht das Tier mitten im Raum?
+func w_frei(a: String, x: int, y: int) -> bool:
+	return x > 0 and y > 0 and x + mass(a).x < b and y + mass(a).y < h
+
 ## Welche Dinge aus "ids" ergeben das Rezept? Leer, wenn etwas fehlt.
 func _treffer(r: Array, ids: Array) -> Array:
 	var rest := ids.duplicate()
@@ -231,10 +290,12 @@ func _treffer(r: Array, ids: Array) -> Array:
 	return aus
 
 func tempo(id: int) -> float:
-	var f := 1.0
+	var f := 1.0 + hast
 	for i: int in beruehrt(id):
 		if dinge[i].art == "blasebalg":
 			f += 0.6
+		elif wirkt(dinge[i].art) == "nah" or (wirkt(dinge[i].art) == "feuer" and dinge[id].art == "ofen"):
+			f += kraft(dinge[i]) / 100.0
 	return f
 
 ## Zeit vergeht. Gibt zurück, was geschehen ist: [{t: fertig|los|voll|neu|griff, ...}]
@@ -246,7 +307,7 @@ func schritt(dt: float) -> Array:
 			continue
 		if art(t.art).has("kammer"):
 			_arbeite(t, dt, aus)
-		elif art(t.art).has("macht"):
+		elif art(t.art).has("macht") or wirkt(t.art) == "macht":
 			_wachse(t, dt, aus)
 		elif t.art == "greifer":
 			_greife(t, dt, aus)
@@ -307,6 +368,31 @@ func _vollende(t: Dictionary, j: Dictionary, aus: Array) -> void:
 	for i: int in j.ids:
 		dinge.erase(i)
 	t.arbeit.erase(j)
+	var g := 0.0
+	for w: Dictionary in weg:
+		g += float(w.get("g", 0)) / weg.size()
+	for i: int in beruehrt(t.id):
+		var n: Dictionary = dinge[i]
+		if wirkt(n.art) == "guete" and art(n.art).wirkt[1] == t.art:
+			g += kraft(n)
+			aus.append({"t": "tier", "id": i, "text": "*"})
+	for i: int in neu:
+		dinge[i]["g"] = clampi(roundi(g), 0, 3)
+	for i: int in beruehrt(t.id):
+		var n: Dictionary = dinge[i]
+		if wirkt(n.art) == "doppelt":
+			n["zahl"] = n.get("zahl", 0) + 1
+			if n.zahl >= int(kraft(n)):
+				var a: String = dinge[neu[0]].art
+				var p := _platz_in(t.id, a, Vector2i(-1, -1), 0)
+				if p.is_empty():
+					p = platz_fuer(a)
+				if not p.is_empty():
+					n.zahl = 0
+					var id := lege(a, p[0], p[1], p[2])
+					dinge[id]["g"] = dinge[neu[0]].g
+					neu.append(id)
+					aus.append({"t": "tier", "id": i, "text": "x2"})
 	aus.append({"t": "fertig", "geraet": t.id, "weg": weg, "neu": neu, "art": ergebnis(j.rez)[0]})
 
 func _platz_in(geraet: int, a: String, wunsch: Vector2i, d0: int) -> Array:
@@ -323,8 +409,14 @@ func _platz_in(geraet: int, a: String, wunsch: Vector2i, d0: int) -> Array:
 func _ganz_in(geraet: int, a: String, p: Vector2i, d: int) -> bool:
 	return kammer_bei(p + form(a, d)[0]) == geraet
 
+## [Ware, Sekunden] für alles, was von selbst etwas hervorbringt.
+static func macht(t: Dictionary) -> Array:
+	if ist_tier(t.art):
+		return [art(t.art).wirkt[1], kraft(t)] if wirkt(t.art) == "macht" else []
+	return art(t.art).get("macht", [])
+
 func _wachse(t: Dictionary, dt: float, aus: Array) -> void:
-	var m: Array = art(t.art).macht
+	var m := macht(t)
 	t.uhr = minf(float(m[1]), t.uhr + dt * tempo(t.id))
 	if t.uhr < float(m[1]):
 		return

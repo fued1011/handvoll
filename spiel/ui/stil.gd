@@ -188,3 +188,21 @@ static func strich(c: CanvasItem, a: Vector2, z: Vector2, f: Color, dick: float)
 	c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
 	c.draw_line(a * 4.0, z * 4.0, f, dick * 4.0, true)
 	c.draw_set_transform(Vector2.ZERO)
+
+## Güte: kleine geschnittene Sterne nebeneinander.
+static func sterne(c: CanvasItem, m: Vector2, n: int, r := 2.6) -> void:
+	c.draw_set_transform(Vector2.ZERO, 0, Vector2(0.25, 0.25))
+	for i in n:
+		var o := (m + Vector2((i - (n - 1) / 2.0) * r * 1.75, 0)) * 4.0
+		for lage: Array in [[r + 1.3, TINTE], [r, Color("f7bf3a")]]:
+			var p := PackedVector2Array()
+			for k in 10:
+				p.append(o + Vector2.from_angle(-PI / 2 + k * PI / 5) * (lage[0] if k % 2 == 0 else lage[0] * 0.48) * 4.0)
+			c.draw_colored_polygon(p, lage[1])
+	c.draw_set_transform(Vector2.ZERO)
+
+## Text in beliebiger Größe (für Zahlen, die wachsen).
+static func gross(c: CanvasItem, t: String, m: Vector2, mal: float, farbe := GOLD, dreh := 0.0) -> void:
+	c.draw_set_transform(m, dreh, Vector2(mal, mal))
+	schreibe(c, t, Vector2.ZERO, 27, farbe, true)
+	c.draw_set_transform(Vector2.ZERO)

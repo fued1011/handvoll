@@ -104,6 +104,73 @@ func _init() -> void:
 	for i in 700:
 		l.schritt(0.1)
 	ok(l.phase == "ort" and l.halt == 1 and l.ort.geraete.has("werkbank"), "Ankunft mit Werkbank im Angebot")
+	# Blinde Passagiere, Güte, Andrang
+	ok(l.passagiere.size() == 3 and l.kaufe("mehl", 0, 0, 0) >= 0, "Nach der Fahrt sitzen drei im Wagen")
+	r = Raster.new(18, 12)
+	o = r.lege("ofen", 0, 0)
+	var sa := r.lege("salamander", 6, 0)
+	var ra := r.lege("ratte", 6, 1)
+	r.lege("mehl", 1, 1)
+	laufe(r, 10)
+	ok(r.dinge.values().any(func(t: Dictionary) -> bool: return t.art == "brot" and t.g == 1), "Salamander gibt einen Stern")
+	for i in 3:
+		r.lege("mehl", 3, 1)
+		laufe(r, 10)
+		for t: Dictionary in r.dinge.values():
+			if t.art == "brot" and r.geraet_von(t.id) != 0:
+				var pl := r.platz_fuer("brot")
+				r.bewege(t.id, pl[0], pl[1], pl[2])
+	ok(sa != 0 and ra != 0 and r.zaehle("brot") == 5, "Ratte: jedes vierte Stück doppelt (%d)" % r.zaehle("brot"))
+	r = Raster.new(18, 12)
+	w = r.lege("werkbank", 0, 0)
+	for a: Array in [["eisen", 0, 0], ["holz", 0, 1]]:
+		r.dinge[r.lege(a[0], a[1], a[2])]["g"] = 2
+	laufe(r, 10)
+	ok(r.dinge.values().any(func(t: Dictionary) -> bool: return t.art == "axt" and t.g == 2), "Güte vererbt sich")
+	var mm := Laden.neu(3)
+	mm.raster = Raster.new(18, 15)
+	var ei1 := mm.raster.lege("eisen", 0, 0)
+	var ei2 := mm.raster.lege("eisen", 0, 1)
+	mm.raster.dinge[ei2]["g"] = 1
+	ok(mm.gib(ei1, 0) == 16 and mm.kette == 1 and mm.gib(ei2, 2) == roundi(17 * 1.4 * 1.15), "Güte und Andrang im Preis")
+	mm.schritt(8.0)
+	ok(mm.kette == 0, "Andrang verfliegt")
+	mm.leute = [mm._wunsch("berta", "eisen")]
+	ok(mm.will(mm.leute[0], "axt") and not mm.will(mm.leute[0], "brot") and not mm.will(mm.leute[0], "erz"), "Offener Wunsch")
+	for a: String in ["fuchs", "bock", "katze", "rabe", "elster", "hase"]:
+		ok(mm.behalte(a) != 0, "Platz für " + a)
+	mm.verkauft_hier = 0
+	var ap := mm.raster.platz_fuer("axt")
+	var ax := mm.raster.lege("axt", ap[0], ap[1], ap[2])
+	var re := mm.rechnung(ax, 0)
+	ok(re.size() == 5 and re[-1].gold == mm.gib(ax, 0), "Vorschau ist der Preis: %s" % str(re))
+	ok(mm.behalte("fuchs") != 0 and mm.stufe("fuchs") == 2 and mm.raster.tiere().size() == 6, "Zweiter Fuchs macht den ersten stärker")
+	mm.passagiere = ["igel", "gans", "baer"]
+	mm.gold = 100
+	ok(mm.rufe_andere() and mm.gold == 90 and mm.passagiere.size() == 3, "Andere rufen kostet")
+	var dr := Laden.neu(4)
+	dr.waehle(0)
+	dr.fahr_los()
+	dr.raster = Raster.new(18, 12)
+	dr.raster.lege("ofen", 0, 7)
+	dr.raster.lege("drachenei", 6, 8)
+	for i in 500:
+		dr.schritt(0.1)
+	ok(dr.phase == "ort" and dr.raster.zaehle("drache") == 1 and dr.raster.zaehle("drachenei") == 0 and dr.gold == 90, "Warm gehaltenes Ei schlüpft")
+	ok(dr.raster.tempo(dr.raster.dinge.values().filter(func(t: Dictionary) -> bool: return t.art == "ofen")[0].id) > 2.9, "Drache heizt den Ofen")
+	var g3 := Laden.neu(9)
+	g3.region = 4
+	ok(g3.schuld() == 16800 and not g3.reg().is_empty(), "Ohne Ende weiter")
+	for q in range(3, 6):      # die Endlosfahrt bis in die sechste Gegend
+		g3.region = q
+		for h in 4:
+			g3.halt = h
+			g3._geraete_im_angebot()
+			g3._wuerfle_ziele()
+			ok(g3.ziele.size() == (3 if h < 3 else 1) and g3.ziele.all(func(z: Dictionary) -> bool: return z.leute.size() >= 5), "Endlos: Gegend %d Halt %d" % [q, h])
+	for a: String in Raster.alle():
+		if Raster.ist_tier(a):
+			ok(Raster.tiersatz(a, 1) != "" and Raster.tiersatz(a, 3) != Raster.tiersatz(a, 1), "Satz zu " + a)
 	# Grob; mit der echten Schrift misst tools/saetze.gd
 	for a: String in Raster.spiel().saetze:
 		for x: String in Raster.spiel().saetze[a]:

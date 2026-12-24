@@ -24,5 +24,19 @@ func _init() -> void:
 		if n > 3:
 			schlecht += 1
 			print("ZU LANG (%d Zeilen): %s" % [n, x])
+	for k: Dictionary in Raster.spiel().klassen.values():
+		for x: String in k.saetze:
+			alle[x] = true
+			if Stil.absatz(null, x, Vector2.ZERO, Spielbild.ZETTEL.size.x - 18, 19, Color.WHITE, false, true) > 3:
+				schlecht += 1
+				print("ZU LANG: ", x)
+	for a: String in Raster.alle():
+		if Raster.ist_tier(a):
+			for st in [1, 2, 3]:
+				var x := Raster.tiersatz(a, st)
+				alle[x] = true
+				if Stil.absatz(null, x, Vector2.ZERO, 114, 19, Color.WHITE, true, true) > 4:
+					schlecht += 1
+					print("KARTE ZU VOLL: ", x)
 	print("SAETZE %s %d" % ["OK" if schlecht == 0 else "FEHLER", alle.size()])
 	quit()

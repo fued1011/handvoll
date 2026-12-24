@@ -29,15 +29,39 @@ func offen() -> Array:
 	for q: Dictionary in l.leute:
 		if q.typ == "kauf" and not q.weg:
 			for i in q.n - q.da:
-				aus.append([q.art, q.preis])
+				aus.append([q.art, q.preis] if q.art != "" else _statt(q))
 	return aus
+
+## Offener Wunsch: das Wertvollste, was sich mit diesem Wagen machen lässt.
+func _statt(q: Dictionary) -> Array:
+	var t := Laden.machbar(l.geraete()).filter(func(a: String) -> bool: return Laden.passt_klasse(a, q.klasse) and Laden.rohstoffe(a).all(func(x: String) -> bool: return l.raster.zaehle(x) > 0 or l.vorrat(x) > 0))
+	t.sort_custom(func(x: String, y: String) -> bool: return Raster.wert(x) > Raster.wert(y))
+	return [t[0], Raster.wert(t[0]) * q.faktor] if not t.is_empty() else ["eisen", 10]
+
+## Ein Tier wählen: Bekanntes stärken, sonst was zu den Geräten passt.
+var gewaehlt := ""
+
+func waehle_tier() -> void:
+	waehle_tier_nur()
+	if gewaehlt != "":
+		l.behalte(gewaehlt)
+
+func waehle_tier_nur() -> void:
+	gewaehlt = ""
+	if l.passagiere.is_empty():
+		return
+	var best: String = l.passagiere[0]
+	for a: String in l.passagiere:
+		if l.stufe(a) > l.stufe(best) or (l.stufe(best) == 0 and Raster.wirkt(a) in ["guete", "klasse", "teuer", "rudel"] and not Raster.wirkt(best) in ["guete", "klasse", "teuer", "rudel"]):
+			best = a
+	gewaehlt = best
 
 func voraus() -> Array:
 	var aus: Array = []
 	if l.wahl >= 0 and l.wahl < l.ziele.size() and l.phase in ["ort", "fahrt"]:
 		for q: Dictionary in l.ziele[l.wahl].leute:
 			for i in q.n:
-				aus.append([q.art, q.preis])
+				aus.append([q.art, q.preis] if q.art != "" else _statt(q))
 	return aus
 
 func tu() -> bool:
@@ -54,7 +78,7 @@ func tu() -> bool:
 					return true
 		elif q.typ == "kauf":
 			for id: int in l.raster.dinge:
-				if l.raster.dinge[id].art == q.art and _frei(id):
+				if (l.raster.dinge[id].art == q.art if q.art != "" else l.will(q, l.raster.dinge[id].art) and (Raster.wert(l.raster.dinge[id].art) >= 0.8 * Raster.wert(_statt(q)[0]) or l.uhr < 15.0)) and _frei(id):
 					l.gib(id, w)
 					return true
 	var plan := offen() + voraus()
@@ -140,7 +164,9 @@ func plane() -> void:
 	for i in l.ziele.size():
 		var s := 0.0
 		for q: Dictionary in l.ziele[i].leute:
-			if Laden.kann(q.art, l.geraete()):
+			if q.art == "":
+				s += _statt(q)[1]
+			elif Laden.kann(q.art, l.geraete()):
 				s += q.preis * q.n
 		if s > best:
 			best = s

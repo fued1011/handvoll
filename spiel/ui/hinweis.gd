@@ -24,12 +24,14 @@ func zeige(a: String, bei: Vector2, preis := "") -> void:
 	_oben = []
 	_unten = []
 	_preis = preis
-	if Raster.ist_geraet(a):
+	if Raster.ist_tier(a):
+		pass
+	elif Raster.ist_geraet(a):
 		_unten = Raster.rezepte_fuer(a)
 	else:
 		_kette(a)
 		_unten = Raster.spiel().rezepte.filter(func(r: Array) -> bool: return r[1].has(a)).slice(0, 5)
-	_setze(s.name, s.get("text", ""), bei)
+	_setze(s.name, s.get("text", "") if _unten.is_empty() or not Raster.ist_geraet(a) else "", bei)      # Geräte erklären sich über ihre Rezepte
 
 func _kette(a: String) -> void:
 	var r := Raster.rezept_von(a)

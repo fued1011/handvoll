@@ -12,9 +12,8 @@ func _ready() -> void:
 		_spieler.append(p)
 	for n: String in ["musik_packen", "musik_fahrt"]:
 		var p := AudioStreamPlayer.new()
-		var s: AudioStreamWAV = load("res://sfx/%s.wav" % n)
-		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		s.loop_end = int(s.get_length() * s.mix_rate)
+		var s: AudioStreamOggVorbis = load("res://sfx/%s.ogg" % n)
+		s.loop = true
 		p.stream = s
 		p.volume_db = -60
 		add_child(p)

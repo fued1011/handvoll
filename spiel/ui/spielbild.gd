@@ -4,6 +4,7 @@ extends Node2D
 signal zahltag_gezahlt
 signal pleite
 signal gesichert
+signal passagiere_da
 const X0 := 262.0                      # ab hier die rechte Seite
 const PERSON := Rect2(262, 30, 110, 146)
 const ZETTEL := Rect2(362, 40, 114, 132)
@@ -40,6 +41,10 @@ var _seit := 0.0
 var _ruhe := 0.0                       # so lange hat niemand etwas getan
 var _gesehen := {}
 var _abgang: Array = []                # Person geht: [wer, Alter]
+var _kassen: Array = []                # laufende Verkäufe: {r: Rechnung, i, t, gold}
+var _muenzen: Array = []               # fliegende Münzen: [von, Alter, Wert]
+var _schild := 0.0                     # Ortsname groß im Bild
+var _feuer := 0.0                      # Andrang zuckt bei jedem Verkauf
 
 func _ready() -> void:
 	for n: Node in [_hinten, bild, _vorn, _handbild, hinweis]:
@@ -85,6 +90,8 @@ func beginne(laden: Laden) -> void:
 		szene.zieht_ab = true
 	else:
 		_im_ort()
+		if not l.passagiere.is_empty():
+			passagiere_da.emit()
 
 func schliesse() -> void:
 	aktiv = false
@@ -114,7 +121,7 @@ func _naechste_person() -> void:
 	if l.phase == "ort":
 		if l.halt >= Laden.HALTE:
 			modus = "zahltag"
-		elif modus != "plan":
+		elif modus != "plan" and _kassen.is_empty() and _muenzen.is_empty():      # sonst erst, wenn das Geld in der Kasse ist
 			_plane()
 
 func _plane() -> void:
@@ -182,12 +189,22 @@ func _process(dt: float) -> void:
 	for q: Array in _texte:
 		q[2] += dt
 	_texte = _texte.filter(func(q: Array) -> bool: return q[2] < 1.7)
-	gold_gezeigt = lerpf(gold_gezeigt, l.gold, 1.0 - exp(-dt * 8.0)) if absf(gold_gezeigt - l.gold) > 0.6 else float(l.gold)
+	_kassiere(dt)
+	var soll := float(l.gold)      # was noch in der Luft ist, liegt noch nicht in der Kasse
+	for k: Dictionary in _kassen:
+		soll -= k.gold
+	for m: Array in _muenzen:
+		soll -= m[2]
+	gold_gezeigt = lerpf(gold_gezeigt, soll, 1.0 - exp(-dt * 14.0)) if absf(gold_gezeigt - soll) > 0.6 else soll
+	_schild = maxf(0.0, _schild - dt)
+	_feuer = maxf(0.0, _feuer - dt * 3.0)
 	if not steht():
 		var mal := 2.5 if schnell and l.phase == "fahrt" else 1.0
 		for z: Dictionary in l.schritt(minf(dt, hoechst) * mal):
 			_ereignis(z)
-	if _feierabend() and modus == "leute":
+	if modus == "leute" and l.phase == "ort" and l.passagiere.is_empty() and _kassen.is_empty() and _muenzen.is_empty() and not l.leute.is_empty() and l.leute.all(func(q: Dictionary) -> bool: return q.weg):
+		_naechste_person()
+	if _feierabend() and modus == "leute" and _kassen.is_empty() and _muenzen.is_empty():
 		if l.halt >= Laden.HALTE:
 			modus = "zahltag"
 			_auftritt = 0.0
@@ -205,7 +222,35 @@ func _process(dt: float) -> void:
 	_handbild.queue_redraw()
 
 func steht() -> bool:
-	return pause or _feierabend() or modus == "zahltag"
+	return pause or _feierabend() or modus == "zahltag" or not l.passagiere.is_empty()
+
+## Ein Verkauf läuft ab: erst der Grundpreis, dann legt jeder etwas drauf, dann fliegen die Münzen.
+func _kassiere(dt: float) -> void:
+	for k: Dictionary in _kassen:
+		k.t += dt
+		if k.i < k.r.size() - 1 and k.t > 0.15:
+			k.t = 0.0
+			k.i += 1
+			var z: Dictionary = k.r[k.i]
+			ton.spiel("tick", -2, 1.0 + 0.16 * k.i)
+			if z.id != 0 and l.raster.dinge.has(z.id):
+				bild.pop(z.id, 0.8)
+				_sage_text(z.text, bild.position + bild.mitte(z.id) - Vector2(0, 8), Stil.GOLD)
+		elif k.i >= k.r.size() - 1 and k.t > 0.26:
+			k["aus"] = true
+			var n := clampi(1 + int(k.gold / 12.0), 1, 14)
+			for i in n:
+				_muenzen.append([k.ort + Vector2(randf_range(-9, 9), randf_range(-7, 7)), -0.028 * i, float(k.gold) / n, randf_range(-20, 20)])
+			if k.gold >= 60:
+				bild.beben(2.0 + minf(4.0, k.gold / 100.0))
+				ton.spiel("medaille", -9)
+	_kassen = _kassen.filter(func(k: Dictionary) -> bool: return not k.has("aus"))
+	for m: Array in _muenzen:
+		var vor: float = m[1]
+		m[1] += dt * 2.3
+		if vor < 1.0 and m[1] >= 1.0:
+			ton.spiel("muenze", -13, 1.0 + 0.035 * mini(12, _muenzen.size()))
+	_muenzen = _muenzen.filter(func(m: Array) -> bool: return m[1] < 1.0)
 
 func _knoepfe() -> void:
 	knopf_weiter.visible = l.phase == "ort" and (modus != "leute" or not l.lehre)
@@ -240,6 +285,11 @@ func _ereignis(z: Dictionary) -> void:
 				ton.spiel("stahl" if g == "werkbank" else "glut", -6)
 			bild.koerner.glitzer(m, 14)
 			Probe.notiere("fertig", {"art": z.art})
+		"tier":
+			if l.raster.dinge.has(z.id):
+				bild.pop(z.id, 0.8)
+				if z.text != "":
+					_sage_text(z.text, bild.position + bild.mitte(z.id) - Vector2(0, 8), Stil.GOLD)
 		"los":
 			ton.spiel("tick", -10)
 		"voll":
@@ -271,6 +321,12 @@ func _ereignis(z: Dictionary) -> void:
 		"abgeholt":
 			_sage_text("+%d" % z.gold if z.gold > 0 else "Wertlos", bild.position + Vector2(z.x + 1, z.y + 1) * Ware.Z, Stil.GOLD if z.gold > 0 else Stil.ROT)
 			ton.spiel("muenze")
+		"geschluepft":
+			bild.pop(z.id, 1.0)
+			bild.beben(5)
+			bild.koerner.funken(bild.mitte(z.id), 40, 90)
+			_sage_text("Geschlüpft!", bild.position + bild.mitte(z.id) - Vector2(0, 16), Stil.GOLD)
+			ton.spiel("medaille")
 		"angekommen":
 			_lege_zurueck()
 			szene.gegend = l.ort.gegend
@@ -278,8 +334,13 @@ func _ereignis(z: Dictionary) -> void:
 			szene.zeit = 0.75
 			szene.zeit_ziel = 0.0
 			ton.spiel("halt")
+			_schild = 3.2
 			_im_ort()
+			if l.kraeht > 0.0:
+				for t: Dictionary in l.raster.tiere("ankunft"):
+					bild.pop(t.id, 0.9)
 			gesichert.emit()
+			passagiere_da.emit()
 
 func _sage_text(t: String, p: Vector2, f: Color) -> void:
 	_texte.append([t, p, 0.0, f])
@@ -292,6 +353,17 @@ func _sage(t: String) -> void:
 
 func _wer_nimmt() -> Dictionary:
 	var aus := {}
+	var tier: String = hand.art if not hand.is_empty() and Raster.ist_tier(hand.art) else ""
+	if hand.is_empty() and _drin():
+		var i := l.raster.bei(Vector2i(((_maus - bild.position) / Ware.Z).floor()))
+		if i != 0 and Raster.ist_tier(l.raster.dinge[i].art):
+			tier = l.raster.dinge[i].art
+	if tier != "":      # Worauf wirkt dieses Tier?
+		var w: Array = Raster.art(tier).wirkt
+		for t: Dictionary in l.raster.dinge.values():
+			if t.has("arbeit") and Raster.art(t.art).has("kammer") and (w[0] in ["nah", "doppelt"] or (w[0] == "guete" and w[1] == t.art) or (w[0] == "feuer" and t.art == "ofen")):
+				aus[t.id] = Stil.GOLD
+		return aus
 	if hand.is_empty() or Raster.ist_geraet(hand.art):
 		return aus
 	for t: Dictionary in l.raster.dinge.values():
@@ -356,7 +428,7 @@ func zettel_ware() -> Rect2:
 	return Rect2(ZETTEL.position + Vector2(8, 54), Vector2(66, 36))
 
 func _input(e: InputEvent) -> void:
-	if not aktiv or l == null:
+	if not aktiv or l == null or not l.passagiere.is_empty():
 		return
 	if e is InputEventMouse:
 		_maus = e.position
@@ -442,6 +514,10 @@ func _greife() -> void:
 	if _drin():
 		var f := Vector2i(((_maus - bild.position) / Ware.Z).floor())
 		var id := l.raster.bei(f)
+		if id == 0:      # Krumme Dinge: auch der leere Winkel einer Axt gehört zur Axt
+			for t: Dictionary in l.raster.dinge.values():
+				if not t.has("arbeit") and Rect2(bild.feld_ecke(t.id), Ware.groesse(t.art, t.d)).has_point(_maus - bild.position):
+					id = t.id
 		if id != 0:
 			var t: Dictionary = l.raster.dinge[id]
 			_nimm({"art": t.art, "von": "wagen", "id": id, "d": t.d, "griff": bild.position + bild.mitte(id) - _maus})
@@ -470,14 +546,19 @@ func _person_unter_maus() -> int:
 			if reiter(i).has_point(_maus) and not l.leute[i].weg:
 				return i
 	if not person().is_empty() and _maus.x > X0 and _maus.y > 28 and _maus.y < STAND_Y:
+		var a: String = hand.get("art", "")
+		if a != "" and not l.will(l.leute[wer], a):      # Will es jemand anders in der Reihe, bekommt es der
+			for i in l.leute.size():
+				if l.leute[i].typ == "kauf" and l.will(l.leute[i], a):
+					return i
 		return wer
 	return -1
 
 func _lass_los() -> void:
 	var h := hand
+	var p := _person_unter_maus()
 	hand = {}
 	bild.verdeckt = 0
-	var p := _person_unter_maus()
 	if _drin():
 		hand = h
 		var z := _ziel()
@@ -537,11 +618,19 @@ func _gib(id: int, p: int) -> void:
 		_sage("Nein. Das hilft mir nicht." if q.typ == "kauf" else "Willst du mich beleidigen?")
 		ton.spiel("nein")
 		return
-	bild.koerner.glitzer(Vector2.ZERO, 0)
+	if p != wer:      # wer kauft, tritt nach vorn
+		wer = p
+		_auftritt = 0.65
+		_antwort = ""
 	if w > 0:
-		_sage_text("+%d" % w, PERSON.position + Vector2(56, 60), Stil.GOLD)
-	ton.spiel("muenze")
-	Probe.notiere("verkauft", {"art": a, "gold": w, "wer": q.wer})
+		_kassen.append({"r": l.letzte_rechnung.duplicate(), "i": 0, "t": 0.0, "gold": w, "ort": PERSON.position + Vector2(50, 74 - 19 * (_kassen.size() % 3))})
+		_feuer = 1.0
+		ton.spiel("muenze", 0, pow(1.0595, mini(12, (l.kette - 1) * 2)))
+		for z: Dictionary in l.nachklang:
+			_ereignis(z)
+	else:
+		ton.spiel("muenze")
+	Probe.notiere("verkauft", {"art": a, "gold": w, "wer": q.wer, "kette": l.kette})
 	if p == wer:
 		_nach_person()
 
@@ -608,12 +697,18 @@ func _unter_maus() -> Array:
 			if li[i] == "+":
 				var a := l.naechster_ausbau()
 				return ["", "Größerer Wagen", "%d mal %d Felder." % [int(a[0]) * 3, int(a[1]) * 3]]
+			if Raster.ist_tier(li[i]):
+				return ["", Raster.art(li[i]).name, Raster.tiersatz(li[i], 1)]
 			return [li[i], ""]
 	if _drin():
 		var f := Vector2i(((_maus - bild.position) / Ware.Z).floor())
 		var id := l.raster.bei(f)
 		if id == 0:
 			id = l.raster.kammer_bei(f)
+		if id != 0 and Raster.ist_tier(l.raster.dinge[id].art):
+			var t: Dictionary = l.raster.dinge[id]
+			var st := int(t.get("stufe", 1))
+			return ["", Raster.art(t.art).name + ["", " II", " III"][st - 1], Raster.tiersatz(t.art, st)]
 		if id != 0:
 			var w := l.rueckgabe(id)
 			return [l.raster.dinge[id].art, "" if w < 0 or l.phase != "ort" else ""]
@@ -621,13 +716,18 @@ func _unter_maus() -> Array:
 	var q: Dictionary = person()
 	if not q.is_empty() and q.art != "" and zettel_ware().has_point(_maus):
 		return [q.art, ""]
+	if modus == "plan" and l.phase == "ort":
+		for i in l.ziele.size():
+			if ziel_knopf(i).has_point(_maus) and l.ziele[i].get("lage", "") != "":
+				var la := Laden.lage_von(l.ziele[i])
+				return ["", la.name, la.text]
 	if modus == "plan" and l.wahl >= 0 and l.wahl < l.ziele.size():
 		for i in l.ziele[l.wahl].leute.size():
-			if _zeile(i).has_point(_maus):
+			if _zeile(i).has_point(_maus) and l.ziele[l.wahl].leute[i].art != "":
 				return [l.ziele[l.wahl].leute[i].art, ""]
 	if modus == "leute" and l.phase == "ort":
 		for i in l.leute.size():
-			if reiter(i).has_point(_maus) and not l.leute[i].weg:
+			if reiter(i).has_point(_maus) and not l.leute[i].weg and l.leute[i].art != "":
 				return [l.leute[i].art, ""]
 	if Rect2(400, 2, 78, 36).has_point(_maus):
 		return ["", "Schulden", "Nach vier Halten kommt der Eintreiber und will %d Gold." % l.schuld()]
@@ -644,7 +744,7 @@ func _suche_hinweis(dt: float) -> void:
 		hinweis.weg()
 	elif not u.is_empty() and not hinweis.visible:
 		_seit += dt
-		if _seit > (0.35 if _maus.x > X0 else 0.7):
+		if _seit > (0.35 if _maus.x > X0 else 1.4 if u[0] != "" and Raster.ist_geraet(u[0]) else 0.7):
 			hinweis.geraete = l.geraete()
 			if u[0] == "":
 				hinweis.zeige_text(u[1], u[2], _maus)
@@ -721,9 +821,16 @@ func _male_seite() -> void:
 			c.draw_texture_rect_region(Stil.bild("u_theke"), Rect2(X0 - 8 + x * 64, STAND_Y - 2, 64, 13), Rect2(0, 0, 64, 13))
 	_male_kasse()
 	_male_leiste()
+	_male_andrang()
+	_male_kassen()
+	if _schild > 0.0 and l.phase == "ort" and l.passagiere.is_empty():
+		_male_schild()
 	for z: Array in _texte:
 		var u: float = z[2] / 1.7
-		Stil.schreibe(c, z[0], z[1] + Vector2(0, -26.0 * (1.0 - pow(1.0 - u, 3.0))), 27 if str(z[0]).begins_with("+") else 19, Color(z[3], 1.0 - pow(u, 4.0)), true)
+		if str(z[0]).begins_with("*"):
+			Stil.sterne(c, z[1] + Vector2(0, -26.0 * (1.0 - pow(1.0 - u, 3.0))), str(z[0]).length(), 5.0 * minf(1.0, (1.0 - u) * 4.0))
+			continue
+		Stil.schreibe(c, z[0], z[1] + Vector2(0, -26.0 * (1.0 - pow(1.0 - u, 3.0))), 27 if str(z[0]).begins_with("+") or str(z[0]).begins_with("x") else 19, Color(z[3], 1.0 - pow(u, 4.0)), true)
 	var h := _hilfe()
 	if not h.is_empty():
 		var u := fposmod(_t, 2.4) / 2.4
@@ -731,6 +838,47 @@ func _male_seite() -> void:
 		var a := smoothstep(0.0, 0.12, u) * smoothstep(1.0, 0.86, u)
 		Ware.klein(c, h[2], p, Vector2(30, 30), Color(1, 1, 1, 0.8 * a))
 		Stil.zeichne(c, "z_hand", p + Vector2(5, 9), Color(1, 1, 1, a))
+
+## Der Andrang: Faktor und eine Leiste, die abläuft.
+func _male_andrang() -> void:
+	if l.kette < 1 or l.phase != "ort" or modus != "leute":
+		return
+	var c := _vorn
+	var m := Vector2(296, 163)
+	var g := 1.0 + 0.35 * _feuer * _feuer + 0.03 * mini(l.kette, 8)
+	Stil.kasten(c, Rect2(m - Vector2(30, 11), Vector2(60, 22)), Color("c23a1a") if l.kette > 3 else Color("f08a2a"), Stil.TINTE, 1.5, 0.75)
+	c.draw_rect(Rect2(m + Vector2(-27, 6.5), Vector2(54.0 * clampf(l.kette_t / l.kette_dauer(), 0, 1), 2)), Stil.BEIN)
+	Stil.gross(c, "x" + ("%.2f" % l.kette_mal()).replace(".", ","), m + Vector2(0, -2.5), 0.72 * g, Stil.BEIN, sin(_t * 30.0) * 0.06 * _feuer)
+
+func _male_kassen() -> void:
+	var c := _vorn
+	for k: Dictionary in _kassen:
+		var z: Dictionary = k.r[k.i]
+		var g: float = 1.0 + 0.10 * k.i + 0.5 * maxf(0.0, 1.0 - k.t * 8.0)
+		Stil.gross(c, "+%d" % z.gold, k.ort, minf(2.2, g), Stil.GOLD if k.i < 3 else Color("ff9a3a"))
+		if z.id == 0 and z.text != "":
+			if str(z.text).begins_with("*"):
+				Stil.sterne(c, k.ort + Vector2(0, -17), str(z.text).length(), 4.0)
+			else:
+				Stil.schreibe(c, z.text, k.ort + Vector2(0, -18), 19, Stil.BEIN, true)
+	for m: Array in _muenzen:
+		if m[1] <= 0.0:
+			continue
+		var u: float = m[1]
+		var p := (m[0] as Vector2).lerp(Vector2(415, 12), u * u * (3.0 - 2.0 * u)) + Vector2(m[3], -26) * sin(u * PI)
+		var b := 9.0 * absf(cos(u * 11.0 + m[3])) + 1.5
+		c.draw_texture_rect(Stil.bild("z_muenze"), Rect2(p - Vector2(b / 2.0, 5), Vector2(b, 10)), false)
+
+## Ankunft: Name des Orts und was hier los ist.
+func _male_schild() -> void:
+	var la := Laden.lage_von(l.ort)
+	var u := smoothstep(3.2, 2.9, _schild) * smoothstep(0.0, 0.3, _schild)
+	var c := _vorn
+	var r := Rect2(48, 4 - (1.0 - u) * 70.0, 170, 32 if la.is_empty() else 46)
+	c.draw_style_box(Stil.flaeche("u_tafel", 6), r)
+	Stil.gross(c, l.ort.name, r.position + Vector2(r.size.x / 2, 15), 1.0, Stil.GOLD)
+	if not la.is_empty():
+		Stil.schreibe(c, la.name, r.position + Vector2(r.size.x / 2, 34), 19, Color("f08a2a"))
 
 func _reiter(i: int) -> void:
 	var q: Dictionary = l.leute[i]
@@ -744,7 +892,7 @@ func _reiter(i: int) -> void:
 			Stil.zeichne(_vorn, "u_siegel", r.get_center())
 	elif not an:
 		Stil.kasten(_vorn, Rect2(r.end - Vector2(12, 11), Vector2(13, 12)), Stil.BEIN, Stil.TINTE, 0.75, 0.75)
-		Ware.klein(_vorn, q.art, r.end - Vector2(5.5, 5), Vector2(10, 9))
+		Ware.wunsch(_vorn, q, r.end - Vector2(5.5, 5), Vector2(10, 9))
 
 ## Der Zettel neben der Person: Satz, Ware in wahrer Form, Preis, und wie man sie macht.
 func _zettel(satz: String, q: Dictionary) -> void:
@@ -764,17 +912,21 @@ func _zettel(satz: String, q: Dictionary) -> void:
 	var w := zettel_ware()
 	w.position.y += r.position.y - ZETTEL.position.y
 	Stil.kasten(c, w, Stil.FACH, Color("f08a2a") if nimmt else Stil.TINTE, 2.0 if nimmt else 1.25, 0.75)
-	Ware.klein(c, q.art, w.get_center(), w.size - Vector2(8, 6))
+	Ware.wunsch(c, q, w.get_center(), w.size - Vector2(8, 6))
 	var rechts := w.end.x + 16
 	if q.n > 1:
 		Stil.schreibe(c, "%d/%d" % [q.da, q.n], Vector2(rechts, w.position.y + 9), 19, Color("140e10"))
 	if q.preis > 0:
-		Stil.schreibe(c, "+%d" % roundi(q.preis * (l.aufpreis if q.typ == "kauf" else 1.0)), Vector2(rechts, w.position.y + (26 if q.n > 1 else 18)), 19, Color("2f6a3a"))
+		Stil.schreibe(c, "+%d" % int(q.preis), Vector2(rechts, w.position.y + (26 if q.n > 1 else 18)), 19, Color("2f6a3a"))
 	var y := w.end.y + 7
 	if q.typ != "kauf":
 		Stil.schreibe(c, "In den Wagen ziehen", Vector2(r.position.x + r.size.x / 2, y + 6), 8, braun)
 		return
-	Stil.schreibe_links(c, Raster.art(q.art).name, Vector2(r.position.x + 10, y), 8, Color("a63a1c"))
+	Stil.schreibe_links(c, Ware.wunsch_name(q), Vector2(r.position.x + 10, y), 8, Color("a63a1c"))
+	if q.art == "":
+		Stil.schreibe(c, "x" + str(q.faktor).replace(".", ","), Vector2(rechts, w.position.y + 18), 19, Color("2f6a3a"))
+		Stil.schreibe_links(c, "Je wertvoller, desto besser.", Vector2(r.position.x + 10, y + 14), 8, braun)
+		return
 	var rez := Raster.rezept_von(q.art)
 	if not rez.is_empty():
 		Ware.rezept(c, rez, Vector2(r.position.x + 10, y + 14), 15, false, l.geraete())
@@ -797,16 +949,21 @@ func _male_plan() -> void:
 			var s := 0
 			for q: Dictionary in l.ziele[i].leute:
 				s += int(q.preis) * int(q.n)
-			Stil.schreibe(c, str(s), Vector2(r.end.x - 20, r.position.y + 7), 8, Color("fff2d0") if an else Color("3a2018"))
-			Stil.bild("z_muenze")
-			c.draw_texture_rect(Stil.bild("z_muenze"), Rect2(r.end.x - 12, r.position.y + 2, 10, 10), false)
+			var la := Laden.lage_von(l.ziele[i])
+			if not la.is_empty():
+				Stil.schreibe_links(c, la.name, r.position + Vector2(9 + Stil.breite(l.ziele[i].name, 19), 7.5), 8, Color("5e1210") if an else Color("a63a1c"))
+			Stil.schreibe(c, str(s), Vector2(r.end.x - 10, r.position.y + 7), 8, Color("fff2d0") if an else Color("3a2018"))
 	for i in z.leute.size():
 		var q: Dictionary = z.leute[i]
 		var r := _zeile(i)
 		if i > 0:
 			c.draw_rect(Rect2(r.position + Vector2(3, -0.5), Vector2(r.size.x - 6, 0.4)), Color("a4703c"))
 		c.draw_texture_rect(Stil.bild("q_" + q.wer), Rect2(r.position + Vector2(3, 1.5), Vector2.ONE * (r.size.y - 3)), false)
-		Ware.klein(c, q.art, r.position + Vector2(33, r.size.y / 2), Vector2(22, r.size.y - 4))
+		Ware.wunsch(c, q, r.position + Vector2(33, r.size.y / 2), Vector2(22, r.size.y - 4))
+		if q.art == "":
+			Stil.schreibe_links(c, Ware.wunsch_name(q), r.position + Vector2(50, r.size.y / 2), 8, Color("a63a1c"))
+			Stil.schreibe(c, "x" + str(q.faktor).replace(".", ","), Vector2(r.end.x - 9, r.get_center().y), 8, Color("2f6a3a"))
+			continue
 		if q.n > 1:
 			Stil.schreibe(c, "x%d" % q.n, r.position + Vector2(48, r.size.y - 5), 8, Color("140e10"))
 		var rez := Raster.rezept_von(q.art)
@@ -919,6 +1076,10 @@ func _male_hand() -> void:
 			Ware.male(c, q.art, e + Vector2(q.x - t.x, q.y - t.y) * Ware.Z, q.d, Color.WHITE, false, 1.0, true)
 	else:
 		Ware.male(c, hand.art, e + Vector2(0, -1.5), hand.d, Color(1, 1, 1, 0.95), true, 1.05, true)
+	# Über einer Person: was sie dafür zahlt, mit allem Drum und Dran
+	var wp := _person_unter_maus() if hand.von == "wagen" else -1
+	if wp >= 0 and l.leute[wp].typ == "kauf" and l.will(l.leute[wp], hand.art):
+		Stil.gross(c, "+%d" % l.rechnung(hand.id, wp)[-1].gold, _maus + Vector2(0, -26), 1.15)
 	# Was wird daraus?
 	var kg := l.raster.kammer_bei(Vector2i(((_maus - bild.position) / Ware.Z).floor())) if _drin() else 0
 	if kg != 0 and kg != hand.get("id", 0) and not Raster.ist_geraet(hand.art) and l.raster.dinge.has(kg):

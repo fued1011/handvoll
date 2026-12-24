@@ -8,7 +8,7 @@ var rahmen := SubViewportContainer.new()     # rechnet in Einheiten, zeichnet in
 var sicht := SubViewport.new()
 var laut := Button.new()
 var laden: Laden = null
-var merk := {"reisen": 0, "siege": 0, "weit": 0, "fenster": false, "gelernt": false}   # bleibt über Reisen
+var merk := {"reisen": 0, "siege": 0, "weit": 0, "fenster": false, "gelernt": false, "tiere": {}, "rekord": 0}   # bleibt über Reisen
 var _tafel: Control = null
 var _pause: Control = null
 var _titelwagen: Wagenbild
@@ -42,6 +42,7 @@ func _ready() -> void:
 	spiel.gesichert.connect(_sichere)
 	spiel.zahltag_gezahlt.connect(_belohnung)
 	spiel.pleite.connect(_ende.bind(false))
+	spiel.passagiere_da.connect(_passagiere)
 	var probe := OS.get_cmdline_user_args().has("--fotos") or OS.get_cmdline_user_args().has("--stand")
 	if not probe and FileAccess.file_exists(MERK):
 		var d: Variant = str_to_var(FileAccess.get_file_as_string(MERK))
@@ -75,6 +76,8 @@ func _sichere() -> void:
 	merk.weit = maxi(merk.weit, laden.region * 4 + laden.halt)
 	if laden.halt > 0:
 		merk.gelernt = true
+	for t: Dictionary in laden.raster.tiere():
+		merk.tiere[t.art] = maxi(merk.tiere.get(t.art, 0), int(t.get("stufe", 1)))
 	_merke()
 	if not Probe.aus or REISE.contains("klicktest"):
 		FileAccess.open(REISE, FileAccess.WRITE).store_string(laden.sichere())
@@ -145,7 +148,17 @@ func titel() -> void:
 		y += 30
 	_knopf("Neue Reise", alt == null, Vector2(10, y), _aufbruch)
 	y += 30
+	if not merk.tiere.is_empty():
+		_knopf("Tierbuch", false, Vector2(10, y), _tierbuch)
+		y += 30
 	_knopf("Beenden", false, Vector2(10, y), _beende)
+
+func _tierbuch() -> void:
+	_neue_tafel(Dunkel.new(0.88))
+	var b := Tierbuch.new()
+	b.kennt = merk.tiere
+	_tafel.add_child(b)
+	_knopf("Zurück", true, Vector2(Stil.b / 2.0 - 50, Stil.h - 31), titel)
 
 ## Vollbild und Fenster wechseln: F11, Alt+Enter oder im Menü.
 func _fenster() -> void:
@@ -248,8 +261,8 @@ func _betritt() -> void:
 	_sichere()
 
 ## Nach der Rate: eins von drei Stücken, geschenkt. Es liegt danach am Stand.
-func _belohnung() -> void:
-	if laden.letzte_region():
+func _belohnung(weiter := false) -> void:
+	if laden.letzte_region() and not weiter:
 		_ende(true)
 		return
 	spiel.aktiv = false
@@ -271,6 +284,45 @@ func _belohnung() -> void:
 		_sichere())
 	_tafel.add_child(k)
 
+## Nach jeder Fahrt: Drei haben sich in den Wagen geschlichen, eins darf bleiben.
+func _passagiere() -> void:
+	await get_tree().create_timer(1.1 if spiel._schild > 0.0 else 0.2).timeout
+	if laden == null or laden.passagiere.is_empty() or not spiel.aktiv:
+		return
+	_zeige_passagiere()
+
+func _zeige_passagiere() -> void:
+	_neue_tafel(Dunkel.new(0.88))
+	var k := Karten.new()
+	k.titel = "Blinde Passagiere"
+	k.unter = "Eins darf bleiben."
+	var drei: Array = laden.passagiere.duplicate()
+	for a: String in drei:
+		var st := laden.stufe(a)
+		k.karten.append({"bild": a, "name": Raster.art(a).name + ["", " II", " III"][st], "text": Raster.tiersatz(a, st + 1), "offen": true, "neu": st > 0,
+			"fuss": "Wird stärker" if st > 0 else "%d mal %d Felder" % [Raster.mass(a).x, Raster.mass(a).y]})
+	k.gewaehlt.connect(func(i: int) -> void:
+		Probe.notiere("tier", {"name": drei[i], "aus": drei, "stufe": laden.stufe(drei[i]) + 1})
+		var id := laden.behalte(drei[i])
+		_weg_tafel()
+		if id != 0:
+			spiel.bild.pop(id, 1.0)
+			spiel.bild.koerner.glitzer(spiel.bild.mitte(id), 22)
+		else:
+			spiel._sage_text("Wartet am Stand", Vector2(360, 170), Stil.GOLD)
+		ton.spiel("lecker")
+		_sichere())
+	_tafel.add_child(k)
+	var b := _knopf("Andere rufen: %d" % laden.ruf_preis(), false, Vector2(Stil.b / 2.0 - 124, Stil.h - 33), func() -> void:
+		if laden.rufe_andere():
+			ton.spiel("pfiff", -6)
+			_zeige_passagiere(), 120.0)
+	b.disabled = laden.gold < laden.ruf_preis()
+	_knopf("Alle hinaus", false, Vector2(Stil.b / 2.0 + 4, Stil.h - 33), func() -> void:
+		laden.passagiere = []
+		_weg_tafel()
+		_sichere(), 120.0)
+
 func _ende(sieg: bool) -> void:
 	spiel.aktiv = false
 	DirAccess.remove_absolute(REISE)
@@ -283,31 +335,40 @@ func _ende(sieg: bool) -> void:
 	b.kunde = "ansgar"
 	b.titel = "Schuldenfrei" if sieg else "Der Wagen gehört mir"
 	b.text = "Quittiert. Dein Meister hat das nie geschafft." if sieg else "Dir fehlen %d. Steig ab." % (laden.schuld() - laden.gold)
-	b.zeilen = [["Bedient", str(laden.bilanz.bedient)], ["Gegangen", str(laden.bilanz.verpasst)], ["Verdient", str(laden.bilanz.verdient)]]
+	b.zeilen = [["Bedient", str(laden.bilanz.bedient)], ["Gegangen", str(laden.bilanz.verpasst)], ["Verdient", str(laden.bilanz.verdient) + (" Rekord!" if laden.bilanz.verdient > merk.get("rekord", 0) and merk.get("rekord", 0) > 0 else "")]]
 	b.bestes = laden.bilanz.bestes
+	b.tiere = laden.raster.tiere().map(func(t: Dictionary) -> String: return t.art)
+	merk.rekord = maxi(merk.get("rekord", 0), laden.bilanz.verdient)
+	_merke()
 	b.wert = laden.bilanz.wert
 	_neue_tafel(_dunkel())
 	_tafel.add_child(b)
 	_knopf("Zum Titel", false, Vector2(Stil.b / 2.0 - 106, Stil.h / 2.0 + 80), titel)
-	_knopf("Neue Reise", true, Vector2(Stil.b / 2.0 + 6, Stil.h / 2.0 + 80), _aufbruch)
+	if sieg:
+		_knopf("Weiterfahren", true, Vector2(Stil.b / 2.0 + 6, Stil.h / 2.0 + 80), _belohnung.bind(true))
+	else:
+		_knopf("Neue Reise", true, Vector2(Stil.b / 2.0 + 6, Stil.h / 2.0 + 80), _aufbruch)
 
 class Dunkel extends Control:
-	func _init() -> void:
+	var dicht := 0.72
+	func _init(d := 0.72) -> void:
+		dicht = d
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
-		draw_rect(Rect2(0, 0, Stil.b, Stil.h), Color(0.04, 0.03, 0.08, 0.72))
+		draw_rect(Rect2(0, 0, Stil.b, Stil.h), Color(0.05, 0.035, 0.05, dicht))
 
 ## Drei Karten zur Wahl.
 class Karten extends Control:
 	signal gewaehlt(i: int)
 	var titel := ""
+	var unter := ""
 	var karten: Array = []
 	var t := 0.0
 	var _an := -1
 	const G := Vector2(134, 164)
 	func _platz(i: int) -> Rect2:
 		var n := karten.size()
-		return Rect2(Vector2(Stil.b / 2.0 + (i - n / 2.0) * (G.x + 10) + 5, Stil.h / 2.0 - 70).floor(), G)
+		return Rect2(Vector2(Stil.b / 2.0 + (i - n / 2.0) * (G.x + 10) + 5, Stil.h / 2.0 - (70 if unter == "" else 80)).floor(), G)
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _process(dt: float) -> void:
@@ -325,7 +386,11 @@ class Karten extends Control:
 			get_viewport().set_input_as_handled()    # sonst greift derselbe Klick in den Wagen dahinter
 			gewaehlt.emit(i)
 	func _draw() -> void:
-		Stil.schreibe(self, titel, Vector2(Stil.b / 2.0, Stil.h / 2.0 - 96), 27, Stil.GOLD, true)
+		if unter == "":
+			Stil.schreibe(self, titel, Vector2(Stil.b / 2.0, Stil.h / 2.0 - 96), 27, Stil.GOLD, true)
+		else:
+			Stil.gross(self, titel, Vector2(Stil.b / 2.0, 20), 1.35, Stil.GOLD)
+			Stil.schreibe(self, unter, Vector2(Stil.b / 2.0, 42), 19, Stil.BEIN, true)
 		for i in karten.size():
 			var k: Dictionary = karten[i]
 			var r := _platz(i)
@@ -335,7 +400,8 @@ class Karten extends Control:
 			if i == _an:
 				draw_rect(r.grow(1), Stil.GOLD, false, 1)
 			var m := r.position + Vector2(G.x / 2.0, 0)
-			Ware.klein(self, k.bild, m + Vector2(0, 32), Vector2(56, 40))
+			var hu := absf(sin(t * 5.0)) * 3.0 if i == _an else 0.0
+			Ware.klein(self, k.bild, m + Vector2(0, 32 - hu), Vector2(104, 50) if unter != "" else Vector2(56, 40))
 			Stil.schreibe(self, k.name, m + Vector2(0, 62), 21 if Stil.breite(k.name, 21) < 118 else 19, Color("140e10"))
 			Stil.absatz(self, k.text, r.position + Vector2(10, 82), G.x - 20, 19, Color("3a2018"), true)
 			if k.fuss != "":
@@ -349,6 +415,7 @@ class Brief extends Control:
 	var zeilen: Array = []
 	var bestes := ""
 	var wert := 0
+	var tiere: Array = []
 	var t := 0.0
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -372,7 +439,42 @@ class Brief extends Control:
 		if bestes != "":
 			draw_texture(Stil.bild("u_fach"), o + Vector2(190, 92))
 			Ware.klein(self, bestes, o + Vector2(209, 110), Vector2(28, 30))
-			Stil.schreibe(self, "+%d" % wert, o + Vector2(254, 111), 27, Color("37502f"))
+			Stil.schreibe(self, "+%d" % wert, o + Vector2(254, 111), 27, Color("2f6a3a"))
+		for i in tiere.size():
+			Ware.klein(self, tiere[i], o + Vector2(28 + i * minf(34.0, 250.0 / maxf(1.0, tiere.size())), 157), Vector2(30, 24))
+
+## Alle Tiere, die es gibt. Wer noch nie mitgefahren ist, bleibt ein Schatten.
+class Tierbuch extends Control:
+	var kennt := {}
+	var _an := ""
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _platz(i: int) -> Rect2:
+		return Rect2(20 + (i % 7) * 63.5, 38 + (i / 7) * 52, 59, 48)
+	func _alle() -> Array:
+		return Raster.alle().keys().filter(func(a: String) -> bool: return Raster.ist_tier(a))
+	func _input(e: InputEvent) -> void:
+		if e is InputEventMouse:
+			_an = ""
+			var l := _alle()
+			for i in l.size():
+				if _platz(i).has_point(e.position):
+					_an = l[i]
+			queue_redraw()
+	func _draw() -> void:
+		var l := _alle()
+		Stil.gross(self, "Tierbuch", Vector2(Stil.b / 2.0, 18), 1.2, Stil.GOLD)
+		Stil.schreibe(self, "%d von %d" % [kennt.size(), l.size()], Vector2(Stil.b - 50, 20), 19, Stil.BEIN)
+		for i in l.size():
+			var r := _platz(i)
+			var da: bool = kennt.has(l[i])
+			Stil.kasten(self, r, Color("f2dcae") if da else Color("2a1f1c"), Stil.GOLD if l[i] == _an else Stil.TINTE, 1.5, 0.75)
+			Ware.klein(self, l[i], r.get_center(), r.size - Vector2(8, 8), Color.WHITE if da else Color(0, 0, 0, 0.9))
+			if da:
+				Stil.sterne(self, Vector2(r.get_center().x, r.end.y - 4), int(kennt[l[i]]), 2.6)
+		if _an != "":
+			var da: bool = kennt.has(_an)
+			Stil.schreibe(self, Raster.art(_an).name + ": " + Raster.tiersatz(_an, maxi(1, kennt.get(_an, 1))) if da else "Noch nie mitgefahren." if _an != "drache" else "Noch nie geschlüpft.", Vector2(Stil.b / 2.0, 214), 19, Stil.BEIN)
 
 class Titelzug extends Control:
 	var t := 0.0

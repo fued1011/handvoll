@@ -305,7 +305,7 @@
 "regionen": [
 {
 "name": "Das Tal",
-"schuld": 170,
+"schuld": 400,
 "gegenden": [
 "wiese",
 "wiese",
@@ -321,7 +321,7 @@
 },
 {
 "name": "Die Glutsteppe",
-"schuld": 480,
+"schuld": 1500,
 "gegenden": [
 "wueste",
 "wueste",
@@ -337,7 +337,7 @@
 },
 {
 "name": "Der Hohe Pass",
-"schuld": 950,
+"schuld": 4200,
 "gegenden": [
 "pass",
 "pass",
@@ -356,19 +356,80 @@
 [
 5,
 4,
-60
+70
 ],
 [
 6,
 4,
-110
+160
 ],
 [
 6,
 5,
-170
+380
 ]
 ],
 "offen": 75,
-"fahrt": 45
+"fahrt": 45,
+"lagen": {
+"hunger": {
+"name": "Hungersnot",
+"text": "Essen bringt hier das 1,6fache.",
+"klasse": "essen",
+"mal": 1.6
+},
+"krieg": {
+"name": "Krieg",
+"text": "Eisen bringt hier das 1,6fache.",
+"klasse": "eisen",
+"mal": 1.6
+},
+"seuche": {
+"name": "Seuche",
+"text": "Tränke bringen hier das 1,6fache.",
+"klasse": "trank",
+"mal": 1.6
+},
+"markt": {
+"name": "Markttag",
+"text": "Zwei Leute mehr am Fenster.",
+"mehr": 2
+},
+"eile": {
+"name": "Unwetter",
+"text": "Weniger Zeit, aber alles bringt das 1,4fache.",
+"mal": 1.4,
+"offen": 50
+}
+},
+"klassen": {
+"essen": {
+"name": "Etwas zu essen",
+"saetze": [
+"Ich hab Hunger. Zeig, was du hast.",
+"Irgendwas Warmes für die Kinder."
+]
+},
+"eisen": {
+"name": "Etwas aus Eisen",
+"saetze": [
+"Etwas aus Eisen. Etwas Gutes.",
+"Ich zahle für Handwerk."
+]
+},
+"trank": {
+"name": "Etwas zu trinken",
+"saetze": [
+"Hast du etwas in Flaschen?",
+"Mir ist kalt. Etwas zu trinken."
+]
+},
+"egal": {
+"name": "Dein bestes Stück",
+"saetze": [
+"Zeig mir dein bestes Stück.",
+"Ich sammle. Überrasch mich."
+]
+}
+}
 }

@@ -92,6 +92,9 @@ func sp() -> Spielbild:
 	return haupt.spiel
 
 func im_wagen(id: int) -> Vector2:
+	var t: Dictionary = sp().l.raster.dinge[id]
+	if not t.has("arbeit") and t.art == "axt":
+		return sp().bild.position + sp().bild.feld_ecke(id) + (Vector2(Raster.form(t.art, t.d)[0]) + Vector2(0.5, 0.5)) * Ware.Z
 	return sp().bild.position + sp().bild.mitte(id) if not sp().l.raster.dinge[id].has("arbeit") else sp().bild.position + sp().bild.feld_ecke(id) + Vector2(5, 5)
 
 func finde(a: String) -> int:
@@ -156,7 +159,7 @@ func _anfang() -> void:
 	pruefe(sp().l.raster.geraet_von(finde("erz")) == finde("ofen"), "Rechtsklick legt Erz in den Ofen")
 	await bis(func() -> bool: return finde("eisen") != 0, 20)
 	await klick(im_wagen(finde("eisen")), MOUSE_BUTTON_RIGHT)
-	await warte(1.0)
+	await warte(2.6)
 	pruefe(sp().modus == "plan" and sp().pause, "Alle bedient, jetzt planen")
 	await foto("planen")
 	await maus(sp()._zeile(0).get_center())
@@ -204,7 +207,15 @@ func _reise() -> void:
 					elif l.leute.is_empty() or l.leute[0].weg:
 						sp().modus = "plan"
 			Engine.time_scale = 1.0
-			await warte(2.8)
+			await bis(func() -> bool: return haupt._tafel != null, 6.0)
+			await warte(1.2)
+			await foto("r%d_h%d_tiere" % [l.region, l.halt])
+			var w: Array = l.passagiere.duplicate()
+			b.waehle_tier_nur()
+			await klick(haupt._tafel.get_child(1)._platz(w.find(b.gewaehlt)).get_center())
+			await warte(0.5)
+			pruefe(l.passagiere.is_empty() and haupt._tafel == null and l.stufe(b.gewaehlt) + l.ort.geraete.keys().count(b.gewaehlt) > 0, "Tier gewählt: " + b.gewaehlt)
+			await warte(2.2)
 			await foto("r%d_h%d_ort" % [l.region, l.halt])
 		Engine.time_scale = 3.0
 		await bis(func() -> bool:
@@ -235,6 +246,23 @@ func _reise() -> void:
 			await warte(0.8)
 			pruefe(sp().aktiv and sp().modus == "plan", "Neue Gegend, planen")
 	pruefe(erfolg, "Reise bis zum Ende")
+	await _schluss()
+
+## Nach dem Sieg: ohne Ende weiter, zurück zum Titel, Tierbuch, und eine Pleite.
+func _schluss() -> void:
+	await knopf("Weiterfahren")
+	await warte(1.8)
+	await klick(haupt._tafel.get_child(1)._platz(0).get_center())
+	await warte(1.0)
+	pruefe(sp().aktiv and sp().modus == "plan" and sp().l.region == 3 and sp().l.schuld() == 8400, "Ohne Ende weiter")
+	await foto("ohne_ende")
+	haupt.titel()
+	await warte(1.0)
+	await knopf("Tierbuch")
+	await warte(0.6)
+	pruefe(haupt.merk.tiere.size() > 0 and _suche(haupt, "Zurück") != null, "Tierbuch offen")
+	await knopf("Zurück")
+	await warte(0.6)
 	await knopf("Neue Reise")
 	await warte(1.0)
 	await knopf("Laden öffnen")

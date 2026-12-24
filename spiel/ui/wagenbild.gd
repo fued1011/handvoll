@@ -21,6 +21,7 @@ var _feuer := Node2D.new()
 var _linien := Node2D.new()
 var _kammern := Node2D.new()
 var _innen := Node2D.new()
+var _tiere := Node2D.new()
 var _ueber := Node2D.new()
 var _stoffe: Array[ShaderMaterial] = []
 var _aussen := Node2D.new()
@@ -32,7 +33,7 @@ var _qualm := Node2D.new()
 
 func _ready() -> void:
 	_glut.material = Stil.additiv()
-	for n: Node in [_qualm, _hinten, _linien, _kammern, _feuer, _innen, _ueber, koerner, _aussen, _glut, _oben]:
+	for n: Node in [_qualm, _hinten, _linien, _kammern, _feuer, _innen, _tiere, _ueber, koerner, _aussen, _glut, _oben]:
 		add_child(n)
 	_stoffe = [Stil.druck(0.05, 0.0), Stil.druck(0.80, 0.10), Stil.druck(0.46, 0.26)]      # Rückwand, Ware, Wagen
 	_stoffe[0].set_shader_parameter("licht_mal", 0.62)
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_aussen.material = _stoffe[2]
 	_stoffe.append(Stil.druck(0.42, 0.0))
 	_stoffe[3].set_shader_parameter("hoechst", 0.8)
+	_tiere.draw.connect(_male_tiere)
 	_kammern.material = _stoffe[3]
 	_kammern.draw.connect(_male_kammern)
 	_linien.draw.connect(_male_linien)
@@ -150,7 +152,7 @@ func _process(dt: float) -> void:
 		if q[2] > 3.6:
 			_puffs.remove_at(i)
 	_beleuchte()
-	for n: Node2D in [_hinten, _linien, _kammern, _innen, _ueber, _aussen, _glut, _oben, _qualm]:
+	for n: Node2D in [_hinten, _linien, _kammern, _innen, _tiere, _ueber, _aussen, _glut, _oben, _qualm]:
 		n.queue_redraw()
 
 ## Alles Licht im Wagen: Feuer flackert langsam, Laternen stehen.
@@ -231,7 +233,24 @@ func _male_innen() -> void:
 					f = Color(1.3, 1, 1)
 				if t.get("kalt", 0.0) > 0.0:
 					f = f.lerp(Color(0.6, 1, 1), t.kalt)
+			if Raster.ist_tier(t.art):
+				continue
 			Ware.male(_innen, t.art, p, t.d, f, not geraet, s)
+
+func _male_tiere() -> void:
+	for t: Dictionary in raster.tiere():
+		if t.id != verdeckt:
+			_male_tier(t, _ort.get(t.id, feld_ecke(t.id)))
+
+## Tiere stehen auf ihren Füßen: Sie atmen, und wenn sie etwas tun, machen sie einen Satz.
+func _male_tier(t: Dictionary, p: Vector2) -> void:
+	var g := Ware.groesse(t.art)
+	var k: float = _pop.get(t.id, 0.0)
+	var a := sin(_t * 1.7 + t.id * 1.3) * 0.012
+	var y := absf(sin(k * 6.0)) * 7.0 * minf(1.0, k * 3.0)
+	_tiere.draw_set_transform(p + Vector2(g.x / 2.0, g.y - y), sin(k * 9.0) * 0.12 * minf(1.0, k * 3.0), Vector2(1.0 - a + k * 0.10, 1.0 + a + k * 0.22))
+	_tiere.draw_texture_rect(Stil.bild("d_" + t.art), Rect2(Vector2(-g.x / 2.0, -g.y), g), false, Color.WHITE)
+	_tiere.draw_set_transform(Vector2.ZERO)
 
 func _male_aussen() -> void:
 	var g := masse()
@@ -267,9 +286,16 @@ func _male_oben() -> void:
 					if raster.dinge.has(i):
 						m += mitte(i) / j.ids.size()
 				uhr(_oben, m, j.t / j.dauer, Raster.ergebnis(j.rez)[0], j.get("voll", false))
-			if Raster.art(t.art).has("macht"):
+			var mc := Raster.macht(t)
+			if not mc.is_empty():
 				var p := feld_ecke(t.id) + Ware.groesse(t.art) * Vector2(1, 0) + Vector2(-5, 5)
-				uhr(_oben, p, t.uhr / float(Raster.art(t.art).macht[1]), Raster.art(t.art).macht[0], false, 5.5)
+				uhr(_oben, p, t.uhr / float(mc[1]), mc[0], false, 5.5)
+			if int(t.get("stufe", 1)) > 1:
+				var m := feld_ecke(t.id) + Vector2(5, Ware.groesse(t.art).y - 4)
+				Stil.kasten(_oben, Rect2(m - Vector2(5, 4.5), Vector2(10, 9)), Color("f08a2a"), Stil.TINTE, 0.75, 0.5)
+				Stil.schreibe(_oben, "II" if t.stufe == 2 else "III", m, 8, Stil.TINTE)
+		elif int(t.get("g", 0)) > 0:
+			Stil.sterne(_oben, (_ort.get(t.id, feld_ecke(t.id)) as Vector2) + Vector2(Ware.groesse(t.art, t.d).x / 2.0, Ware.groesse(t.art, t.d).y - 2.0), int(t.g))
 		elif Raster.art(t.art).has("frisst"):
 			uhr(_oben, feld_ecke(t.id) + Vector2(7, 7), minf(1.0, t.get("uhr2", 0.0) / float(Raster.art(t.art).frisst)), "", raster.beruehrt(t.id).any(func(i: int) -> bool: return not raster.dinge[i].has("arbeit")), 5.0)
 		elif Raster.art(t.art).get("warm", false):

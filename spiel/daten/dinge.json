@@ -101,7 +101,8 @@
 "form": [
 "XXX"
 ],
-"wert": 10
+"wert": 10,
+"klasse": "eisen"
 },
 "kohle": {
 "name": "Kohle",
@@ -123,14 +124,16 @@
 "form": [
 "XXX"
 ],
-"wert": 22
+"wert": 22,
+"klasse": "eisen"
 },
 "brot": {
 "name": "Brot",
 "form": [
 "XX"
 ],
-"wert": 11
+"wert": 11,
+"klasse": "essen"
 },
 "braten": {
 "name": "Braten",
@@ -139,7 +142,8 @@
 "XX",
 "XX"
 ],
-"wert": 18
+"wert": 18,
+"klasse": "essen"
 },
 "hufeisen": {
 "name": "Hufeisen",
@@ -147,7 +151,8 @@
 "XX",
 "XX"
 ],
-"wert": 18
+"wert": 18,
+"klasse": "eisen"
 },
 "axt": {
 "name": "Axt",
@@ -157,7 +162,8 @@
 "X.",
 "X."
 ],
-"wert": 27
+"wert": 27,
+"klasse": "eisen"
 },
 "schild": {
 "name": "Schild",
@@ -166,7 +172,8 @@
 "XXX",
 "XXX"
 ],
-"wert": 36
+"wert": 36,
+"klasse": "eisen"
 },
 "schwert": {
 "name": "Schwert",
@@ -177,7 +184,8 @@
 "X",
 "X"
 ],
-"wert": 52
+"wert": 52,
+"klasse": "eisen"
 },
 "runenschwert": {
 "name": "Runenschwert",
@@ -188,7 +196,8 @@
 "X",
 "X"
 ],
-"wert": 98
+"wert": 98,
+"klasse": "eisen"
 },
 "laterne": {
 "name": "Laterne",
@@ -197,7 +206,8 @@
 "XX",
 "XX"
 ],
-"wert": 34
+"wert": 34,
+"klasse": "eisen"
 },
 "suppe": {
 "name": "Pilzsuppe",
@@ -205,7 +215,8 @@
 "XX",
 "XX"
 ],
-"wert": 17
+"wert": 17,
+"klasse": "essen"
 },
 "heiltrank": {
 "name": "Heiltrank",
@@ -213,7 +224,8 @@
 "X",
 "X"
 ],
-"wert": 33
+"wert": 33,
+"klasse": "trank"
 },
 "met": {
 "name": "Met",
@@ -221,7 +233,8 @@
 "X",
 "X"
 ],
-"wert": 24
+"wert": 24,
+"klasse": "trank"
 },
 "zaubertrank": {
 "name": "Zaubertrank",
@@ -229,7 +242,8 @@
 "X",
 "X"
 ],
-"wert": 58
+"wert": 58,
+"klasse": "trank"
 },
 "brandflasche": {
 "name": "Brandflasche",
@@ -237,7 +251,8 @@
 "X",
 "X"
 ],
-"wert": 30
+"wert": 30,
+"klasse": "trank"
 },
 "festmahl": {
 "name": "Festmahl",
@@ -245,7 +260,8 @@
 "XXXX",
 "XXXX"
 ],
-"wert": 66
+"wert": 66,
+"klasse": "essen"
 },
 "ofen": {
 "name": "Ofen",
@@ -415,5 +431,442 @@
 "lohn": 150,
 "frisst": 12,
 "text": "Frisst, was ihn berührt. Lass Abstand."
+},
+"salamander": {
+"name": "Salamander",
+"form": [
+"XXXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"guete",
+"ofen"
+],
+"st": [
+1,
+2,
+3
+],
+"text": "Der Ofen daneben gibt jedem Stück %s."
+},
+"eule": {
+"name": "Eule",
+"form": [
+"XX",
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"guete",
+"werkbank"
+],
+"st": [
+1,
+2,
+3
+],
+"text": "Die Werkbank daneben gibt jedem Stück %s."
+},
+"kroete": {
+"name": "Kröte",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"guete",
+"kessel"
+],
+"st": [
+1,
+2,
+3
+],
+"text": "Der Kessel daneben gibt jedem Stück %s."
+},
+"ratte": {
+"name": "Ratte",
+"form": [
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"doppelt"
+],
+"st": [
+4,
+3,
+2
+],
+"text": "Beim Gerät daneben kommt jedes %s. Stück doppelt."
+},
+"schnecke": {
+"name": "Schnecke",
+"form": [
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"reift"
+],
+"st": [
+1,
+2,
+3
+],
+"text": "Ware neben ihr bekommt auf jeder Fahrt %s."
+},
+"fledermaus": {
+"name": "Fledermaus",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"fahrt"
+],
+"st": [
+60,
+120,
+180
+],
+"text": "Unterwegs arbeiten alle Geräte %s %% schneller."
+},
+"hahn": {
+"name": "Hahn",
+"form": [
+"XX",
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"ankunft"
+],
+"st": [
+15,
+25,
+35
+],
+"text": "Nach der Ankunft geht alles %s Sekunden dreimal so schnell."
+},
+"ferkel": {
+"name": "Ferkel",
+"form": [
+"XXXX",
+"XXXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"klasse",
+"essen"
+],
+"st": [
+1.4,
+1.8,
+2.2
+],
+"text": "Essen bringt das %sfache."
+},
+"bock": {
+"name": "Steinbock",
+"form": [
+"XXXX",
+"XXXX",
+"XXXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"klasse",
+"eisen"
+],
+"st": [
+1.4,
+1.8,
+2.2
+],
+"text": "Alles aus Eisen bringt das %sfache."
+},
+"schlange": {
+"name": "Schlange",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"klasse",
+"trank"
+],
+"st": [
+1.4,
+1.8,
+2.2
+],
+"text": "Tränke und Met bringen das %sfache."
+},
+"fuchs": {
+"name": "Fuchs",
+"form": [
+"XXXX",
+"XXXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"teuer",
+40
+],
+"st": [
+1.3,
+1.6,
+1.9
+],
+"text": "Verkäufe ab 40 Gold bringen das %sfache."
+},
+"katze": {
+"name": "Katze",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"erster"
+],
+"st": [
+2,
+3,
+4
+],
+"text": "Der erste Verkauf an jedem Halt zählt %sfach."
+},
+"rabe": {
+"name": "Rabe",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"rudel"
+],
+"st": [
+2,
+4,
+6
+],
+"text": "Jeder Verkauf bringt %s Gold je Tier im Wagen."
+},
+"gans": {
+"name": "Gans",
+"form": [
+"XXX",
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"andrang"
+],
+"st": [
+10,
+20,
+30
+],
+"text": "Der Andrang steigt mit jedem Verkauf um %s %% mehr."
+},
+"igel": {
+"name": "Igel",
+"form": [
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"dauer"
+],
+"st": [
+4,
+8,
+12
+],
+"text": "Der Andrang hält %s Sekunden länger."
+},
+"biber": {
+"name": "Biber",
+"form": [
+"XXXX",
+"XXXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"macht",
+"holz"
+],
+"st": [
+13,
+9,
+6
+],
+"text": "Bringt alle %s Sekunden Holz."
+},
+"maulwurf": {
+"name": "Maulwurf",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"macht",
+"erz"
+],
+"st": [
+15,
+10,
+7
+],
+"text": "Gräbt alle %s Sekunden Erz aus."
+},
+"baer": {
+"name": "Bär",
+"form": [
+"XXXXX",
+"XXXXX",
+"XXXXX",
+"XXXXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"nah"
+],
+"st": [
+100,
+170,
+240
+],
+"text": "Schläft. Was ihn berührt, arbeitet %s %% schneller."
+},
+"hase": {
+"name": "Hase",
+"form": [
+"XX",
+"XX",
+"XX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"sprung"
+],
+"st": [
+1.5,
+2.5,
+3.5
+],
+"text": "Nach jedem Verkauf springen alle Geräte %s Sekunden vor."
+},
+"elster": {
+"name": "Elster",
+"form": [
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"preis": 20,
+"wirkt": [
+"fund",
+"kristall"
+],
+"st": [
+5,
+4,
+3
+],
+"text": "Nach jedem %s. Verkauf legt sie einen Kristall ab."
+},
+"drache": {
+"name": "Drache",
+"form": [
+"XXX",
+"XXX",
+"XXX"
+],
+"wert": 0,
+"geraet": true,
+"tier": true,
+"selten": true,
+"preis": 60,
+"wirkt": [
+"feuer"
+],
+"st": [
+200,
+300,
+400
+],
+"text": "Öfen daneben arbeiten %s %% schneller."
 }
 }
